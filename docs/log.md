@@ -1166,3 +1166,7 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 - 2026-11-12: added - `planning/localization-reassessment-2026-11-12.md` (restored goal, R1–R7, AC1–AC6, drift findings F1–F8, owner decision register D1–D6; follow-ups #857, #858, #859). Updated - `planning/INDEX.md` and a pointer at the top of `planning/localization-rollout-plan-2026-11-04.md`.
 - 2026-11-12: updated - `planning/localization-reassessment-2026-11-12.md` (the owner adopted the recommendation for D1–D6 via `/go`; #694 and #851 closed; the #857 inventory is linked).
 - 2026-11-17: updated - `guides/REMOTE_GPU_RUNNER.md` (a completed worker failure cools a runner for that phase only; af-k1noy).
+
+## [2026-11-29] added | single CUDA stack research epic (#904)
+
+- 2026-11-29: added - `specs/single-cuda-stack/spec.md` and `specs/single-cuda-stack/tasks.md` (research epic af-6fgow: memory harness T-1, torch engine T-2, subprocess split T-3, ONNX/OpenVINO T-4, design overhaul T-5, decision record T-6). Updated - `specs/INDEX.md`.

@@ -11,3 +11,4 @@ okf_version: 0.1
 # Specifications
 
 - [As-built specifications](as-built/INDEX.md) — source-derived behavior, independent of proposed redesigns.
+- [One CUDA stack per process](single-cuda-stack/spec.md) — research epic (#904) on the scoring OOMs: memory profile, torch-only engine, subprocess split, ONNX/OpenVINO, and the scoring loop design.
