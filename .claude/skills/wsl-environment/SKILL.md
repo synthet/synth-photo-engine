@@ -54,11 +54,16 @@ Monitor from the **host** (log file / Postgres counts). Do not `wsl … sleep` l
 
 **GPU contention:** the 8 GB GPU is shared with `image-scoring-webui`. Prefer one heavy job at a time.
 
-**OOM:** bound in-flight decode memory. Confirm after the fact:
+**OOM:** bound in-flight decode memory. The limit is the Docker Desktop VM (`.wslconfig` `memory=`), not a container limit. Check from a container other than gpu-shell, and don't use gpu-shell while WebUI scoring runs:
 
 ```powershell
-docker exec image-scoring-gpu-shell dmesg 2>/dev/null | Select-String -Pattern "killed process|out of memory" | Select-Object -Last 5
+docker exec image-scoring-postgres sh -c "grep oom_kill /proc/vmstat; grep -E 'MemTotal|MemAvailable' /proc/meminfo"
 ```
+
+- A rising `oom_kill` count while the WebUI restarts silently mid-scoring means the VM killed it. `docker inspect … OOMKilled` stays `false`, because the container itself has no memory limit.
+- To see what holds the memory, run `scripts/research/memory_profile/sampler.sh` inside `image-scoring-webui`. It records per-second RSS (anonymous and file-backed), PSS, VM free memory and GPU memory ([README](../../../scripts/research/memory_profile/README.md)).
+- The 2026-11-29 profile measured the scoring stack at about 8.5 GB RSS. The WebUI keeps it loaded after a batch until it restarts ([report](../../../docs/reports/memory-profile-2026-11-29.md)).
+- A `.wslconfig` change applies only after `wsl --shutdown`. Restarting Docker Desktop keeps the old limit, so check `MemTotal` above afterwards.
 
 ## Maintain
 

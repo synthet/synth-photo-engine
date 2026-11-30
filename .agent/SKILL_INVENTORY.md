@@ -31,7 +31,7 @@ Central list of **first-party** `SKILL.md` files in this repository for governan
 | mcp-debugging-workflow | `.cursor/skills/mcp-debugging-workflow/SKILL.md` | MCP debugging workflow | L2 | Yes | 2026-04-25 |
 | security-review | `.cursor/skills/security-review/SKILL.md` | Pre-merge security sanity | L1 | Yes | 2026-04-25 |
 | wsl-tf-python-runner | `.cursor/skills/wsl-tf-python-runner/SKILL.md` | WSL / venv / pytest commands | L2 | Yes | 2026-04-25 |
-| wsl-environment | `.cursor/skills/wsl-environment/SKILL.md` | WSL2 lifecycle — venv provision, long GPU jobs, recovery, disk | L2 | Yes | 2026-05-30 |
+| wsl-environment | `.cursor/skills/wsl-environment/SKILL.md` | WSL2 lifecycle — venv provision, long GPU jobs, recovery, disk | L2 | Yes | 2026-11-29 |
 | windows-keep-awake | `.cursor/skills/windows-keep-awake/SKILL.md` | Detached Windows sleep/display lock via SetThreadExecutionState | L2 | — (Cursor only) | 2026-06-21 |
 | docs-wiki | `.cursor/skills/docs-wiki/SKILL.md` | Backend docs wiki maintenance | L1 | — (Cursor only; `.agent/skills/docs-wiki` is thin alias) | 2026-05-31 |
 | llm-wiki | `.cursor/skills/llm-wiki/SKILL.md` | Shared evidence-bound LLM Wiki via MCP `llmwiki-ro-core` / CLI | L2 | Yes | 2026-09-21 |
