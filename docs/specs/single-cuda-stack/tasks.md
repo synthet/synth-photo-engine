@@ -1,3 +1,14 @@
+---
+type: Feature Spec
+title: One CUDA stack per process — research tasks
+description: T-1 to T-6 task table and AC traceability for the single-CUDA-stack research epic, imported into agent-flow as af-6fgow.
+resource: docs/specs/single-cuda-stack/tasks.md
+tags: [specs, memory, scoring, research, tasks]
+timestamp: 2026-11-29T00:00:00Z
+okf_version: 0.2
+status: proposed
+---
+
 # Tasks: One CUDA stack per process (research)
 
 Spec: [spec.md](spec.md). Research only: each task is one PR containing a report plus reproducible scripts.
