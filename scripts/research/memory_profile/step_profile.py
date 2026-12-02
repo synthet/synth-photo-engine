@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -417,9 +418,17 @@ def run_profile(name: str, out_dir: Path, image: str | None, abort_free_mb: int)
     steps = PROFILES[name]
     out_dir.mkdir(parents=True, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="memprof_")
+    try:
+        return _run_steps(name, steps, out_dir, tmp, image, abort_free_mb)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _run_steps(name: str, steps, out_dir: Path, tmp: str, image: str | None, abort_free_mb: int) -> int:
     ctx: dict = {"tmp": tmp}
     state: dict = {"step": None}
-    with open(out_dir / f"{name}.jsonl", "a", encoding="utf-8") as out:
+    # "w": a rerun into the same --out replaces the profile, so --table never mixes two runs.
+    with open(out_dir / f"{name}.jsonl", "w", encoding="utf-8") as out:
         threading.Thread(target=_watchdog, args=(abort_free_mb * 1024, out, name, state),
                          daemon=True).start()
         for step_name, fn in steps:

@@ -99,3 +99,33 @@ def test_restarts_ignores_flapping_between_live_pids(tmp_path):
 def test_parse_jobs_ranges():
     summarize_trace = _load("summarize_trace")
     assert summarize_trace.parse_jobs("7109-7111,7115") == [7109, 7110, 7111, 7115]
+
+
+def test_ts_converts_offsets_to_naive_utc():
+    summarize_trace = _load("summarize_trace")
+    expected = dt.datetime(2026, 11, 29, 10, 0, 0)
+    assert summarize_trace._ts("2026-11-29T10:00:00") == expected
+    assert summarize_trace._ts("2026-11-29T10:00:00Z") == expected
+    assert summarize_trace._ts("2026-11-29T10:00:00+00:00") == expected
+    assert summarize_trace._ts("2026-11-29T12:00:00+02:00") == expected
+    assert summarize_trace._ts(None) is None
+
+
+def _fake_profile(step_profile, monkeypatch, tmp_path):
+    monkeypatch.setitem(step_profile.PROFILES, "fake", [("noop", lambda ctx: "done")])
+    monkeypatch.setattr(step_profile, "measure", lambda: {"rss_kb": 1})
+    monkeypatch.setattr(step_profile, "_watchdog", lambda *a, **k: None)
+    scratch = tmp_path / "memprof_scratch"
+    monkeypatch.setattr(step_profile.tempfile, "mkdtemp", lambda prefix="": (scratch.mkdir(), str(scratch))[1])
+    return scratch
+
+
+def test_rerun_replaces_the_profile_and_removes_its_temp_dir(monkeypatch, tmp_path):
+    step_profile = _load("step_profile")
+    scratch = _fake_profile(step_profile, monkeypatch, tmp_path)
+    out = tmp_path / "out"
+    assert step_profile.run_profile("fake", out, image=None, abort_free_mb=0) == 0
+    assert step_profile.run_profile("fake", out, image=None, abort_free_mb=0) == 0
+    lines = (out / "fake.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 1 and '"step": "noop"' in lines[0]
+    assert not scratch.exists()
