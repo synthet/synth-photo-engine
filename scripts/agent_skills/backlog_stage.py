@@ -36,8 +36,8 @@ PROJECT_NUMBER = "1"
 OWNER = "synthet"
 
 REPOS = {
-    "backend": "synthet/image-scoring-pipeline",
-    "gallery": "synthet/image-scoring-gallery",
+    "backend": "synthet/synth-photo-engine",
+    "gallery": "synthet/synth-photo-gallery",
 }
 
 STAGE_OPTIONS = {
@@ -105,9 +105,9 @@ def gh_json(*args: str) -> Any:
 
 def resolve_repo(alias: str) -> str:
     key = (alias or "backend").lower().strip()
-    if key in ("backend", "be", "image-scoring-pipeline"):
+    if key in ("backend", "be", "synth-photo-engine", "image-scoring-pipeline"):
         return REPOS["backend"]
-    if key in ("gallery", "ui", "image-scoring-gallery"):
+    if key in ("gallery", "ui", "synth-photo-gallery", "image-scoring-gallery"):
         return REPOS["gallery"]
     if "/" in key:
         return key

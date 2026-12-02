@@ -77,7 +77,7 @@ def test_add_puts_issue_on_board_and_sets_stage(bs, monkeypatch):
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     monkeypatch.delenv("GH_TOKEN", raising=False)
     issue = {"number": 7, "state": "OPEN", "assignees": [], "title": "t",
-             "url": "https://github.com/synthet/image-scoring-gallery/issues/7"}
+             "url": "https://github.com/synthet/synth-photo-gallery/issues/7"}
     fake = _install(bs, monkeypatch, [
         (0, json.dumps(issue), ""),
         (0, json.dumps({"id": "PVTI_7"}), ""),
@@ -95,10 +95,10 @@ def test_project_item_for_reads_the_issues_own_project_items(bs, monkeypatch):
     reply = {"data": {"repository": {"issue": {"projectItems": {"nodes": nodes}}}}}
     fake = _install(bs, monkeypatch, [(0, json.dumps(reply), ""), (0, json.dumps({**reply, "data": {
         "repository": {"issue": {"projectItems": {"nodes": nodes[:1]}}}}}), "")])
-    assert bs.project_item_for("synthet/image-scoring-pipeline", 725) == "PVTI_725"
+    assert bs.project_item_for("synthet/synth-photo-engine", 725) == "PVTI_725"
     assert fake.calls[0][0][:2] == ["api", "graphql"]
     assert "issue(number:725)" in fake.calls[0][0][-1]
-    assert bs.project_item_for("synthet/image-scoring-pipeline", 725) is None
+    assert bs.project_item_for("synthet/synth-photo-engine", 725) is None
 
 
 def test_add_dry_run_makes_no_board_call(bs, monkeypatch):

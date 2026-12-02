@@ -26,8 +26,8 @@ STAGE_BACKLOG = "83b7a780"
 STAGE_READY = "ddaf7773"
 STAGE_DONE = "73062c96"
 
-BACKEND = "synthet/image-scoring-pipeline"
-GALLERY = "synthet/image-scoring-gallery"
+BACKEND = "synthet/synth-photo-engine"
+GALLERY = "synthet/synth-photo-gallery"
 REPOS = (BACKEND, GALLERY)
 
 CONFIG_PATH = Path(__file__).resolve().parent / "backlog_housekeeping_config.json"

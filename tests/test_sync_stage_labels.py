@@ -106,18 +106,18 @@ def test_plan_closed_issue_moves_to_done_and_skips_non_issues(sync):
     items = [
         {"id": "a", "stage": {"optionId": "ddaf7773", "updatedAt": BOARD_AT},
          "content": {"__typename": "Issue", "number": 1, "state": "CLOSED",
-                     "repository": {"nameWithOwner": "synthet/image-scoring-pipeline"},
+                     "repository": {"nameWithOwner": "synthet/synth-photo-engine"},
                      "labels": {"nodes": []}}},
         {"id": "b", "stage": {"optionId": "ddaf7773", "updatedAt": BOARD_AT},
          "content": {"__typename": "PullRequest", "number": 2}},
         {"id": "c", "stage": None, "content": None},
         {"id": "d", "stage": {"optionId": "ddaf7773", "updatedAt": BOARD_AT},
          "content": {"__typename": "Issue", "number": 3, "state": "OPEN",
-                     "repository": {"nameWithOwner": "synthet/image-scoring-pipeline"},
+                     "repository": {"nameWithOwner": "synthet/synth-photo-engine"},
                      "labels": {"nodes": [{"name": "type:bug"}]}}},
         {"id": "e", "stage": {"optionId": "73062c96", "updatedAt": BOARD_AT},
          "content": {"__typename": "Issue", "number": 4, "state": "CLOSED",
-                     "repository": {"nameWithOwner": "synthet/image-scoring-pipeline"},
+                     "repository": {"nameWithOwner": "synthet/synth-photo-engine"},
                      "labels": {"nodes": []}}},
     ]
 
@@ -126,8 +126,8 @@ def test_plan_closed_issue_moves_to_done_and_skips_non_issues(sync):
 
     planned = list(sync.plan(items, label_events=lambda r, n: {} if n == 3 else no_events(r, n)))
     assert [(p.repo, p.number, p.decision) for p in planned] == [
-        ("synthet/image-scoring-pipeline", 1, sync.Decision(set_board="done")),
-        ("synthet/image-scoring-pipeline", 3, sync.Decision(add=("ready",))),
+        ("synthet/synth-photo-engine", 1, sync.Decision(set_board="done")),
+        ("synthet/synth-photo-engine", 3, sync.Decision(add=("ready",))),
     ]
 
 
@@ -141,15 +141,15 @@ def test_plan_only_fetches_events_on_mismatch(sync):
     items = [
         {"id": "x", "stage": {"optionId": "ddaf7773", "updatedAt": BOARD_AT},
          "content": {"__typename": "Issue", "number": 5, "state": "OPEN",
-                     "repository": {"nameWithOwner": "synthet/image-scoring-gallery"},
+                     "repository": {"nameWithOwner": "synthet/synth-photo-gallery"},
                      "labels": {"nodes": [{"name": "stage:ready"}]}}},
         {"id": "y", "stage": {"optionId": "ddaf7773", "updatedAt": BOARD_AT},
          "content": {"__typename": "Issue", "number": 6, "state": "OPEN",
-                     "repository": {"nameWithOwner": "synthet/image-scoring-gallery"},
+                     "repository": {"nameWithOwner": "synthet/synth-photo-gallery"},
                      "labels": {"nodes": [{"name": "stage:claimed"}]}}},
     ]
     planned = list(sync.plan(items, label_events=events))
-    assert calls == [("synthet/image-scoring-gallery", 6)]
+    assert calls == [("synthet/synth-photo-gallery", 6)]
     assert [(p.number, p.item_id, p.decision) for p in planned] == [
         (6, "y", sync.Decision(set_board="claimed")),
     ]

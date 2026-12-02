@@ -23,8 +23,8 @@ STAGE_FIELD_ID = "PVTSSF_lAHOAFXgIs4BWC3czhRaNZ0"
 STAGE_BACKLOG = "83b7a780"
 STAGE_READY = "ddaf7773"
 
-BACKEND = "synthet/image-scoring-pipeline"
-GALLERY = "synthet/image-scoring-gallery"
+BACKEND = "synthet/synth-photo-engine"
+GALLERY = "synthet/synth-photo-gallery"
 
 
 @dataclass

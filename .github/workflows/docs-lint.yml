@@ -51,7 +51,7 @@ jobs:
       - name: Checkout gallery
         uses: actions/checkout@v4
         with:
-          repository: synthet/image-scoring-gallery
+          repository: synthet/synth-photo-gallery
           path: image-scoring-gallery
           fetch-depth: 1
 

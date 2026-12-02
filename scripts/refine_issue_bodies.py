@@ -6,8 +6,8 @@ import subprocess
 import sys
 import time
 
-BACKEND = "synthet/image-scoring-pipeline"
-GALLERY = "synthet/image-scoring-gallery"
+BACKEND = "synthet/synth-photo-engine"
+GALLERY = "synthet/synth-photo-gallery"
 
 OBSOLETE_BANNER = """> **Status: obsolete** — {reason} Kept for historical tracking.
 
