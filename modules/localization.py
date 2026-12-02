@@ -472,7 +472,11 @@ def _auto_select(tx, run: dict[str, Any], run_id: int) -> None:
     """
     from modules import localization_auto_select as auto
 
-    rule = auto.settings()
+    try:
+        rule = auto.settings()
+    except Exception:  # noqa: BLE001 — a malformed config must not fail the run write (AC-10)
+        logger.exception("auto_select: invalid localization.auto_selection config; rule skipped")
+        return
     if not rule["enabled"]:
         return
     tx.execute("SAVEPOINT auto_select")

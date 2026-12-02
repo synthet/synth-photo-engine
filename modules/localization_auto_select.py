@@ -69,6 +69,14 @@ def _area(region: dict) -> float:
     return max(0.0, float(region["x2"]) - float(region["x1"])) * max(0.0, float(region["y2"]) - float(region["y1"]))
 
 
+def _is_skip(run: dict) -> bool:
+    """Error runs and a disabled detector (other than a scene-route skip) leave the image alone."""
+    status = run.get("status")
+    if status in ("retryable_error", "terminal_error"):
+        return True
+    return status == "disabled" and run.get("error_code") != "scene_route"
+
+
 def evaluate(run: dict, rank0: dict | None, active: dict | None, *,
              min_confidence: float | None) -> tuple[str, str | None]:
     """Decide one run: ``("select", None)``, ``("decline", reason)``, or ``("skip", None)``.
@@ -78,9 +86,7 @@ def evaluate(run: dict, rank0: dict | None, active: dict | None, *,
     the image is left for its next attempt.
     """
     status = run.get("status")
-    if status in ("retryable_error", "terminal_error"):
-        return "skip", None
-    if status == "disabled" and run.get("error_code") != "scene_route":
+    if _is_skip(run):
         return "skip", None
     if active:
         return "decline", "other_selection_active"
@@ -99,6 +105,9 @@ def evaluate(run: dict, rank0: dict | None, active: dict | None, *,
 
 def apply(tx, run: dict, run_id: int, *, min_confidence: float | None) -> str:
     """Run the rule for one just-written run inside ``tx``. Returns the outcome label."""
+    if _is_skip(run):
+        # Before any revoke: an error or disabled run must not undo the rule's own selection.
+        return "skipped"
     image_id = int(run["image_id"])
     sha = rule_sha(min_confidence)
     active = tx.query_one(_ACTIVE_SQL, (image_id, DETECTOR_KEY))

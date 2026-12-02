@@ -126,6 +126,16 @@ def test_apply_records_nothing_for_an_error_run(calls):
     assert _decisions(tx) == [] and calls["select"] == []
 
 
+@pytest.mark.parametrize("status,error_code", [("retryable_error", "source_unavailable"),
+                                               ("terminal_error", None), ("disabled", None)])
+def test_apply_keeps_its_own_selection_when_a_run_is_skipped(calls, status, error_code):
+    own = {"selected_by": auto.selected_by(None), "localization_run_id": 800}
+    tx = _Tx(active=own, region=_region())
+    run = _run(status=status, error_code=error_code)
+    assert auto.apply(tx, run, 900, min_confidence=None) == "skipped"
+    assert calls["revoke"] == [] and calls["select"] == [] and _decisions(tx) == []
+
+
 def test_apply_records_a_non_selected_status_from_select_region(monkeypatch):
     monkeypatch.setattr(auto, "select_region", lambda *a, **k: {"status": "production_changed"})
     tx = _Tx(region=_region())
@@ -197,6 +207,13 @@ def test_a_rule_failure_rolls_back_to_the_savepoint_and_keeps_the_run(conn, monk
     assert _write() == 900
     stmts = [s for s, _ in (x for x in conn.tx.sql if isinstance(x, tuple))]
     assert "ROLLBACK TO SAVEPOINT auto_select" in stmts
+
+
+def test_a_malformed_config_keeps_the_run_write(conn, monkeypatch):
+    def bad_settings():
+        raise ValueError("could not convert string to float: 'high'")
+    monkeypatch.setattr(auto, "settings", bad_settings)
+    assert _write() == 900
 
 
 # ---------------------------------------------------------------------------
