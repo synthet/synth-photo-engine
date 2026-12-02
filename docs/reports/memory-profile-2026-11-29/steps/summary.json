@@ -1,0 +1,114 @@
+{
+  "started": "2026-11-29T23:12:07Z",
+  "environment": {
+    "python": "3.11.18",
+    "gpu_runner_enabled": false,
+    "torch": "2.10.0",
+    "tensorflow": "2.21.0",
+    "pyiqa": "0.1.16",
+    "transformers": "5.3.0",
+    "open_clip_torch": "3.3.0",
+    "ultralytics": "8.4.120",
+    "gpu_used_mb_before": 228,
+    "vm_avail_mb_before": 10023
+  },
+  "profiles": {
+    "baseline": {
+      "exit": 0,
+      "seconds": 1.0,
+      "stderr_tail": []
+    },
+    "scoring_torch_only": {
+      "exit": 0,
+      "seconds": 24.0,
+      "stderr_tail": [
+        "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads."
+      ]
+    },
+    "scoring_tf_only": {
+      "exit": 0,
+      "seconds": 61.4,
+      "stderr_tail": [
+        "",
+        "I0000 00:00:1795993993.990126     687 subprocess_compilation.cc:348] ptxas warning : Registers are spilled to local memory in function 'gemm_fusion_dot_6', 52 bytes spill stores, 36 bytes spill loads",
+        "",
+        "I0000 00:00:1795993997.351075     615 device_compiler.h:208] Compiled cluster using XLA!  This line is logged at most once for the lifetime of the process.",
+        "I0000 00:00:1795994018.427899     615 dot_merger.cc:481] Merging Dots in computation: a_inference_converted_fun_tf_51211__.119"
+      ]
+    },
+    "scoring_production": {
+      "exit": 0,
+      "seconds": 63.7,
+      "stderr_tail": [
+        "",
+        "I0000 00:00:1795994074.520528    1045 subprocess_compilation.cc:348] ptxas warning : Registers are spilled to local memory in function 'gemm_fusion_dot_6', 52 bytes spill stores, 36 bytes spill loads",
+        "",
+        "I0000 00:00:1795994077.704133     965 device_compiler.h:208] Compiled cluster using XLA!  This line is logged at most once for the lifetime of the process.",
+        "I0000 00:00:1795994083.568140     968 dot_merger.cc:481] Merging Dots in computation: a_inference_converted_fun_tf_51205__.119"
+      ]
+    },
+    "scoring_torch_first": {
+      "exit": 0,
+      "seconds": 81.9,
+      "stderr_tail": [
+        "",
+        "I0000 00:00:1795994143.594824    1422 subprocess_compilation.cc:348] ptxas warning : Registers are spilled to local memory in function 'gemm_fusion_dot_6', 52 bytes spill stores, 36 bytes spill loads",
+        "",
+        "I0000 00:00:1795994149.212128    1336 device_compiler.h:208] Compiled cluster using XLA!  This line is logged at most once for the lifetime of the process.",
+        "I0000 00:00:1795994167.481347    1329 dot_merger.cc:481] Merging Dots in computation: a_inference_converted_fun_tf_51211__.119"
+      ]
+    },
+    "scoring_tf_first": {
+      "exit": 0,
+      "seconds": 76.5,
+      "stderr_tail": [
+        "",
+        "I0000 00:00:1795994224.758670    1679 device_compiler.h:208] Compiled cluster using XLA!  This line is logged at most once for the lifetime of the process.",
+        "I0000 00:00:1795994238.161861    1676 dot_merger.cc:481] Merging Dots in computation: a_inference_converted_fun_tf_51211__.119",
+        "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.",
+        "WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads."
+      ]
+    },
+    "keywords": {
+      "exit": 0,
+      "seconds": 17.7,
+      "stderr_tail": [
+        "------------------------------------------+------------+--+-",
+        "text_decoder.bert.embeddings.position_ids | UNEXPECTED |  | ",
+        "",
+        "\u001b[3mNotes:",
+        "- UNEXPECTED\u001b[3m\t:can be ignored when loading from different task/architecture; not ok if you expect identical arch.\u001b[0m"
+      ]
+    },
+    "localization": {
+      "exit": 0,
+      "seconds": 20.5,
+      "stderr_tail": [
+        "Loading weights:   0%|          | 0/408 [00:00<?, ?it/s]",
+        "Loading weights:  34%|\u2588\u2588\u2588\u258d      | 140/408 [00:00<00:00, 1398.64it/s]",
+        "Loading weights:  69%|\u2588\u2588\u2588\u2588\u2588\u2588\u258a   | 280/408 [00:00<00:00, 1377.15it/s]",
+        "Loading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 408/408 [00:00<00:00, 1555.56it/s]",
+        "The image processor of type `SiglipImageProcessor` is now loaded as a fast processor by default, even if the model checkpoint was saved with a slow processor. This is a breaking change and may produce slightly different outputs. To continue using the slow processor, instantiate this class with `use_fast=False`."
+      ]
+    },
+    "species": {
+      "exit": 0,
+      "seconds": 15.9,
+      "stderr_tail": [
+        "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.",
+        "WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads."
+      ]
+    },
+    "culling": {
+      "exit": 0,
+      "seconds": 50.2,
+      "stderr_tail": [
+        "I0000 00:00:1795994354.287249    2294 cuda_dnn.cc:461] Loaded cuDNN version 91002",
+        "E0000 00:00:1795994363.846032    2294 cuda_timer.cc:87] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.",
+        "I0000 00:00:1795994369.526923    2294 device_compiler.h:208] Compiled cluster using XLA!  This line is logged at most once for the lifetime of the process.",
+        "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.",
+        "WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads."
+      ]
+    }
+  }
+}
