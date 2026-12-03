@@ -13,7 +13,7 @@ import subprocess
 import sys
 from collections import defaultdict
 
-REPOS = ("synthet/image-scoring-pipeline", "synthet/image-scoring-gallery")
+REPOS = ("synthet/synth-photo-engine", "synthet/synth-photo-gallery")
 
 
 def gh_issues(repo: str) -> list[dict]:
