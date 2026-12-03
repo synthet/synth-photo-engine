@@ -41,7 +41,9 @@ def parse_jobs(spec: str) -> list[int]:
 def _ts(value) -> dt.datetime | None:
     if not value:
         return None
-    return dt.datetime.fromisoformat(str(value).replace("Z", ""))
+    parsed = dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    # Samples are naive UTC; an offset (Z, +00:00, +02:00) is converted, not dropped.
+    return parsed.astimezone(dt.timezone.utc).replace(tzinfo=None) if parsed.tzinfo else parsed
 
 
 def phase_windows(api: str, jobs: list[int]) -> list[tuple[str, dt.datetime, dt.datetime | None]]:
