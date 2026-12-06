@@ -72,11 +72,11 @@ To keep the discipline above from being silently skipped, this repo runs the [`C
 * `migrations/versions/**` (Alembic schema)
 * `modules/api.py` (FastAPI surface)
 * `modules/db_postgres.py` (PostgreSQL schema authority)
-* `frontend/package.json` / `frontend/package-lock.json` (`@synthet/image-scoring-design` dependency)
+* `frontend/package.json` / `frontend/package-lock.json` (`@synthet/synth-photo-design` dependency)
 
 The workflow posts (and idempotently updates) a comment listing the gallery files that typically need follow-up — `api-contract/openapi.json`, `electron/apiTypes.ts`, `electron/apiService.ts`, `electron/db.ts` — and links back to the discipline-tracking issue [`image-scoring-gallery#71`](https://github.com/synthet/image-scoring-gallery/issues/71). The comment is a nudge, not a hard gate; reviewers are still responsible for confirming the gallery side is updated or a counterpart issue is filed.
 
-The same workflow also runs when `frontend/package.json` changes the `@synthet/image-scoring-design` dependency and posts a **design token sync** checklist (gallery `package.json`, UI package rebuild, consumer CSS).
+The same workflow also runs when `frontend/package.json` changes the `@synthet/synth-photo-design` dependency and posts a **design token sync** checklist (gallery `package.json`, UI package rebuild, consumer CSS).
 
 ### 6. Design tokens
 
@@ -85,7 +85,7 @@ The same workflow also runs when `frontend/package.json` changes the `@synthet/i
 | Concern | Owner | Canonical source |
 |---------|-------|------------------|
 | UX/UI principles (constitution) | **image-scoring-ui** | [`docs/UX_UI_CONSTITUTION.md`](https://github.com/synthet/image-scoring-ui/blob/main/docs/UX_UI_CONSTITUTION.md); app bindings: [backend `docs/design/UX_UI_CONSTITUTION.md`](../design/UX_UI_CONSTITUTION.md), [gallery `docs/design/UX_UI_CONSTITUTION.md`](https://github.com/synthet/image-scoring-gallery/blob/main/docs/design/UX_UI_CONSTITUTION.md) |
-| Palette, status colors, Lucide icon contract, npm token package | **image-scoring-ui** | [`docs/DESIGN_SYSTEM.md`](https://github.com/synthet/image-scoring-ui/blob/main/docs/DESIGN_SYSTEM.md), package `@synthet/image-scoring-design` (currently **1.2.x**) |
+| Palette, status colors, Lucide icon contract, npm token package | **image-scoring-ui** | [`docs/DESIGN_SYSTEM.md`](https://github.com/synthet/image-scoring-ui/blob/main/docs/DESIGN_SYSTEM.md), package `@synthet/synth-photo-design` (currently **1.2.x**) |
 | User-facing stage labels (`STAGE_DISPLAY`, Discovery → Tagging) | **image-scoring-ui** + mirrored in consumers | UI package / backend [`frontend/src/types/api.ts`](../../frontend/src/types/api.ts); gallery [`pipelineLabels.ts`](https://github.com/synthet/image-scoring-gallery/blob/main/src/constants/pipelineLabels.ts) |
 | `phase_code`, REST `job_type`, DB phase rows | **image-scoring-pipeline** | [PIPELINE_TERMINOLOGY.md](PIPELINE_TERMINOLOGY.md), [`modules/phases.py`](../../modules/phases.py) |
 
@@ -96,7 +96,7 @@ The same workflow also runs when `frontend/package.json` changes the `@synthet/i
 
 **Agent protocol when the design package changes** (version bump, `src/tokens.json`, or breaking renames):
 
-1. Change **image-scoring-ui** first; run `npm run build` there and bump `@synthet/image-scoring-design` version if publishing.
+1. Change **image-scoring-ui** first; run `npm run build` there and bump `@synthet/synth-photo-design` version if publishing.
 2. Update `frontend/package.json` (backend) and gallery `package.json` to the new version or refresh `file:` sibling installs.
 3. Rebuild/sync generated CSS in both apps; run visual smoke on `/ui/` and gallery shell.
 4. Append both repos' `docs/log.md` and mention the version in the PR.

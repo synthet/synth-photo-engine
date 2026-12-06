@@ -8,7 +8,7 @@ One REST OpenAPI contract describes the Vexlum Scoring FastAPI server (default p
 |---------|-------------------|------|
 | **image-scoring-pipeline** | Yes — canonical | Schema authority; FastAPI generates live spec |
 | **image-scoring-gallery** | No — synced copy of backend | Consumer snapshot + generated TS types |
-| **image-scoring-ui** | No | Design system package (`@synthet/image-scoring-design`) only |
+| **image-scoring-ui** | No | Design system package (`@synthet/synth-photo-design`) only |
 
 The backend React SPA under `frontend/` uses hand-maintained types in `frontend/src/types/api.ts`; it calls the same REST surface documented by OpenAPI.
 
