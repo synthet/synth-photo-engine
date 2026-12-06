@@ -38,7 +38,7 @@ React SPA at `/ui/`; Gradio operator page at `/app`.
 ## Related projects
 
 - **image-scoring-gallery** — Electron desktop UI (sibling repo).
-- **image-scoring-ui** — shared design tokens (`@synthet/image-scoring-design`).
+- **image-scoring-ui** — shared design tokens (`@synthet/synth-photo-design`).
 
 ## Diagnostics
 

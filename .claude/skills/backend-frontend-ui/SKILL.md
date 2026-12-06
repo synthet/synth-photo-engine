@@ -2,7 +2,7 @@
 name: backend-frontend-ui
 description: >-
   Implements or styles the image-scoring-pipeline React SPA at /ui/, Gradio
-  design-token sync, and frontend/ components using @synthet/image-scoring-design.
+  design-token sync, and frontend/ components using @synthet/synth-photo-design.
   Use for frontend/ changes, visual components, Tailwind theming, or design:check
   failures—not Python backend modules unless API contract is in scope.
 ---
@@ -32,10 +32,10 @@ description: >-
 
 | Need | Import from |
 |------|-------------|
-| Theme CSS | `@synthet/image-scoring-design/tailwind-theme.css` in `frontend/src/index.css` |
+| Theme CSS | `@synthet/synth-photo-design/tailwind-theme.css` in `frontend/src/index.css` |
 | Label / phase colors | `@/constants/labelColors` (re-exports package) |
 | Stage names | `@/types/api` → `STAGE_DISPLAY`, `StageCode` |
-| Score display | `formatScoreValue` from `@synthet/image-scoring-design` |
+| Score display | `formatScoreValue` from `@synthet/synth-photo-design` |
 | Embedding badge | `EmbeddingSpaceIcon`, `EMBEDDING_SPACE_*` from package |
 | Phase status UI | `@/components/status/PhaseStatusIcon` |
 | Buttons, badges, cards | `@/components/ui/*` |

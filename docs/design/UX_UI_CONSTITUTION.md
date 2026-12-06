@@ -6,7 +6,7 @@ Mandatory UX/UI rules for **image-scoring-pipeline** surfaces. Shared principles
 
 | Surface | Route | Styling |
 |---------|-------|---------|
-| Primary product UI | `/ui/` (React + Vite SPA) | Tailwind v4 + `@synthet/image-scoring-design/tailwind-theme.css` |
+| Primary product UI | `/ui/` (React + Vite SPA) | Tailwind v4 + `@synthet/synth-photo-design/tailwind-theme.css` |
 | Operator status | `/app` (minimal Gradio) | Gradio base + synced `gradio-snippet.css` |
 
 See [design/INDEX.md](INDEX.md) for route map and mockup links.
@@ -24,7 +24,7 @@ See [design/INDEX.md](INDEX.md) for route map and mockup links.
 
 | Layer | Path |
 |-------|------|
-| CSS theme | `frontend/src/index.css` — `@import "@synthet/image-scoring-design/tailwind-theme.css"` |
+| CSS theme | `frontend/src/index.css` — `@import "@synthet/synth-photo-design/tailwind-theme.css"` |
 | Label / phase colors (TS) | `frontend/src/constants/labelColors.ts` — re-exports from package |
 | Stage labels | `frontend/src/types/api.ts` — re-exports `STAGE_DISPLAY`, `StageCode` |
 | Embedding UI | `EmbeddingSpaceChip.tsx`, `EmbeddingSpaceSelect.tsx`, `InspectorPrimitives.tsx` — direct package imports |
@@ -38,7 +38,7 @@ Palette tables: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) (pointer) · [image-scoring
 
 1. **Prefer theme tokens:** `var(--color-*)` in component CSS or Tailwind utilities from `@theme` — not new hex literals.
 2. **New components:** Start from `frontend/src/components/ui/` primitives; use Radix for focus/ARIA.
-3. **Scores:** `formatScoreValue()` from `@synthet/image-scoring-design` in tables and inspector.
+3. **Scores:** `formatScoreValue()` from `@synthet/synth-photo-design` in tables and inspector.
 4. **Connection indicator:** Follow DESIGN_SYSTEM live-connection states (Connecting / Reconnecting / Live / Offline).
 5. **Leaflet / map chrome:** Documented exceptions in [FRONTEND_VISUAL_SPEC.md](FRONTEND_VISUAL_SPEC.md) — prefer `--color-bg-preview` and accent tokens where feasible.
 6. **Gradio:** After token changes, run `npm run design:sync` from `frontend/`; verify with `npm run design:check`.
