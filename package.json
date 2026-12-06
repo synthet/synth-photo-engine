@@ -1,5 +1,5 @@
 {
-  "name": "image-scoring-pipeline-contract-tools",
+  "name": "@synthet/synth-photo-engine-contract-tools",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
