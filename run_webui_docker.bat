@@ -79,11 +79,12 @@ REM Must be a subroutine, not inside "if (...)", so %%GALLERY%% is expanded afte
 :webui_open_electron
 pushd "%~dp0.."
 set "GALLERY="
-if exist "image-scoring-gallery\package.json" set "GALLERY=%CD%\image-scoring-gallery"
+if exist "synth-photo-gallery\package.json" set "GALLERY=%CD%\synth-photo-gallery"
+if not defined GALLERY if exist "image-scoring-gallery\package.json" set "GALLERY=%CD%\image-scoring-gallery"
 if not defined GALLERY if exist "electron-image-scoring\package.json" set "GALLERY=%CD%\electron-image-scoring"
 popd
 if not defined GALLERY (
-    echo [ERROR] WEBUI_OPEN_UI=electron but no sibling gallery folder image-scoring-gallery.
+    echo [ERROR] WEBUI_OPEN_UI=electron but no sibling gallery folder synth-photo-gallery or image-scoring-gallery.
     exit /b 1
 )
 where npx >nul 2>&1
