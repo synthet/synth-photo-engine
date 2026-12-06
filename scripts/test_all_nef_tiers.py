@@ -104,7 +104,10 @@ extract();
             ['node', str(script_file), str(filepath), str(output_file)],
             capture_output=True,
             timeout=15,
-            cwd=str(Path(__file__).resolve().parents[2].parent / "image-scoring-gallery")
+            cwd=str(next(
+                (p for p in (Path(__file__).resolve().parents[2].parent / n for n in ("synth-photo-gallery", "image-scoring-gallery")) if p.is_dir()),
+                Path(__file__).resolve().parents[2].parent / "image-scoring-gallery",
+            ))
         )
         
         output_text = result.stdout.decode('utf-8').strip()

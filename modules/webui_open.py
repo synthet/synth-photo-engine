@@ -18,7 +18,7 @@ def resolve_electron_gallery_dir() -> str | None:
     if override and os.path.isfile(os.path.join(override, "package.json")):
         return os.path.abspath(override)
     parent = os.path.dirname(_backend_root)
-    for name in ("image-scoring-gallery", "electron-image-scoring"):
+    for name in ("synth-photo-gallery", "image-scoring-gallery", "electron-image-scoring"):
         p = os.path.join(parent, name)
         if os.path.isfile(os.path.join(p, "package.json")):
             return p
@@ -51,7 +51,7 @@ def _open_electron_shell(webui_url: str) -> None:
     if not gallery:
         print(
             "WEBUI_OPEN_UI=electron: no gallery repo found next to the backend "
-            "(expected sibling image-scoring-gallery). Set WEBUI_ELECTRON_GALLERY_DIR or use browser."
+            "(expected sibling synth-photo-gallery or image-scoring-gallery). Set WEBUI_ELECTRON_GALLERY_DIR or use browser."
         )
         return
     is_wsl = bool(os.environ.get("WSL_DISTRO_NAME"))
