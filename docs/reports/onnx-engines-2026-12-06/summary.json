@@ -1,0 +1,2903 @@
+{
+ "control": {
+  "topiq: windows torch vs gpu-shell torch": {
+   "n": 200,
+   "n_nonfinite": 0,
+   "max_abs": 0.0,
+   "mean_abs": 0.0,
+   "max_norm": 0.0,
+   "spearman": 1.0,
+   "equivalent": true
+  },
+  "topiq: stored (model_version 5.0.0) vs gpu-shell torch": {
+   "n": 43,
+   "n_nonfinite": 0,
+   "max_abs": 0.08351966500282293,
+   "mean_abs": 0.009174659557120749,
+   "max_norm": 0.08351966500282293,
+   "spearman": 0.9734324445378918,
+   "equivalent": false
+  },
+  "arniqa: windows torch vs gpu-shell torch": {
+   "n": 200,
+   "n_nonfinite": 0,
+   "max_abs": 0.0,
+   "mean_abs": 0.0,
+   "max_norm": 0.0,
+   "spearman": 1.0,
+   "equivalent": true
+  },
+  "arniqa: stored (model_version 5.0.0) vs gpu-shell torch": {
+   "n": 43,
+   "n_nonfinite": 0,
+   "max_abs": 0.11155605077743536,
+   "mean_abs": 0.007670326510141062,
+   "max_norm": 0.11155605077743536,
+   "spearman": 0.9882683590018929,
+   "equivalent": false
+  },
+  "liqe: windows torch vs gpu-shell torch": {
+   "n": 200,
+   "n_nonfinite": 0,
+   "max_abs": 2.86102294921875e-06,
+   "mean_abs": 5.53131103515625e-07,
+   "max_norm": 7.152557373046875e-07,
+   "spearman": 1.0,
+   "equivalent": true
+  },
+  "liqe: stored (model_version 5.0.0) vs gpu-shell torch": {
+   "n": 53,
+   "n_nonfinite": 0,
+   "max_abs": 0.5297458171844482,
+   "mean_abs": 0.048532167650618636,
+   "max_norm": 0.13243645429611206,
+   "spearman": 0.9882462145548672,
+   "equivalent": false
+  },
+  "mnv2: stored DB vs gpu-shell TF": {
+   "n": 200,
+   "min_cos": 0.6702714035468904,
+   "mean_cos": 0.9859033366041211,
+   "max_abs": 3.319500207901001,
+   "equivalent": false
+  },
+  "mnv2: windows TF CPU vs gpu-shell TF": {
+   "n": 200,
+   "min_cos": 0.9999873224398901,
+   "mean_cos": 0.999996209692471,
+   "max_abs": 0.02552008628845215,
+   "equivalent": true
+  }
+ },
+ "parity": {
+  "topiq": {
+   "ort-cpu-noarena": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0010033845901489258,
+    "mean_abs": 0.0003600718080997467,
+    "max_norm": 0.0010033845901489258,
+    "spearman": 0.9999504987624693,
+    "equivalent": true
+   },
+   "ort-cpu": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0010033845901489258,
+    "mean_abs": 0.0003600718080997467,
+    "max_norm": 0.0010033845901489258,
+    "spearman": 0.9999504987624693,
+    "equivalent": true
+   },
+   "ort-cuda-noarena": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0010030269622802734,
+    "mean_abs": 0.00035985082387924195,
+    "max_norm": 0.0010030269622802734,
+    "spearman": 0.9999504987624693,
+    "equivalent": true
+   },
+   "ort-cuda-samearena": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0010030269622802734,
+    "mean_abs": 0.00035985082387924195,
+    "max_norm": 0.0010030269622802734,
+    "spearman": 0.9999504987624693,
+    "equivalent": true
+   },
+   "ort-cuda": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0010030269622802734,
+    "mean_abs": 0.00035985082387924195,
+    "max_norm": 0.0010030269622802734,
+    "spearman": 0.9999504987624693,
+    "equivalent": true
+   },
+   "ort-dml-dev1": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.001003265380859375,
+    "mean_abs": 0.00036012008786201477,
+    "max_norm": 0.001003265380859375,
+    "spearman": 0.9999504987624693,
+    "equivalent": true
+   },
+   "ort-dml": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0010796785354614258,
+    "mean_abs": 0.0003707633912563324,
+    "max_norm": 0.0010796785354614258,
+    "spearman": 0.9999489987249682,
+    "equivalent": true
+   },
+   "ort-ov-cpu": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.001003265380859375,
+    "mean_abs": 0.0003600728511810303,
+    "max_norm": 0.001003265380859375,
+    "spearman": 0.9999504987624693,
+    "equivalent": true
+   },
+   "ort-ov-igpu": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0010033249855041504,
+    "mean_abs": 0.000360129177570343,
+    "max_norm": 0.0010033249855041504,
+    "spearman": 0.9999504987624693,
+    "equivalent": true
+   },
+   "torch-cpu": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0010031461715698242,
+    "mean_abs": 0.0003600361943244934,
+    "max_norm": 0.0010031461715698242,
+    "spearman": 0.9999504987624693,
+    "equivalent": true
+   },
+   "torch-cuda": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "max_norm": 0.0,
+    "spearman": 1.0,
+    "equivalent": true
+   }
+  },
+  "arniqa": {
+   "ort-cpu-noarena": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0006363391876220703,
+    "mean_abs": 0.0001253281533718109,
+    "max_norm": 0.0006363391876220703,
+    "spearman": 0.9999864996624916,
+    "equivalent": true
+   },
+   "ort-cpu": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0006363391876220703,
+    "mean_abs": 0.0001253281533718109,
+    "max_norm": 0.0006363391876220703,
+    "spearman": 0.9999864996624916,
+    "equivalent": true
+   },
+   "ort-cuda-noarena": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.000639796257019043,
+    "mean_abs": 0.00012360408902168274,
+    "max_norm": 0.000639796257019043,
+    "spearman": 0.9999864996624916,
+    "equivalent": true
+   },
+   "ort-cuda-samearena": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.000639796257019043,
+    "mean_abs": 0.00012360408902168274,
+    "max_norm": 0.000639796257019043,
+    "spearman": 0.9999864996624916,
+    "equivalent": true
+   },
+   "ort-cuda": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.000639796257019043,
+    "mean_abs": 0.00012360408902168274,
+    "max_norm": 0.000639796257019043,
+    "spearman": 0.9999864996624916,
+    "equivalent": true
+   },
+   "ort-dml-dev1": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0006358623504638672,
+    "mean_abs": 0.00012533903121948243,
+    "max_norm": 0.0006358623504638672,
+    "spearman": 0.9999864996624916,
+    "equivalent": true
+   },
+   "ort-dml": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0006358027458190918,
+    "mean_abs": 0.00012535572052001952,
+    "max_norm": 0.0006358027458190918,
+    "spearman": 0.9999864996624916,
+    "equivalent": true
+   },
+   "ort-ov-cpu": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0006358623504638672,
+    "mean_abs": 0.0001253323256969452,
+    "max_norm": 0.0006358623504638672,
+    "spearman": 0.9999864996624916,
+    "equivalent": true
+   },
+   "torch-cpu": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0006356239318847656,
+    "mean_abs": 0.00012531086802482604,
+    "max_norm": 0.0006356239318847656,
+    "spearman": 0.9999864996624916,
+    "equivalent": true
+   },
+   "torch-cuda": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "max_norm": 0.0,
+    "spearman": 1.0,
+    "equivalent": true
+   }
+  },
+  "liqe": {
+   "ort-cpu-noarena": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 5.4836273193359375e-06,
+    "mean_abs": 1.3560056686401367e-06,
+    "max_norm": 1.3709068298339844e-06,
+    "spearman": 1.0,
+    "equivalent": true
+   },
+   "ort-cpu": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 5.4836273193359375e-06,
+    "mean_abs": 1.3560056686401367e-06,
+    "max_norm": 1.3709068298339844e-06,
+    "spearman": 1.0,
+    "equivalent": true
+   },
+   "ort-cuda-liqe-ts": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 3.814697265625e-06,
+    "mean_abs": 8.064508438110351e-07,
+    "max_norm": 9.5367431640625e-07,
+    "spearman": 1.0,
+    "equivalent": true
+   },
+   "ort-cuda-noarena": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 3.337860107421875e-06,
+    "mean_abs": 8.046627044677734e-07,
+    "max_norm": 8.344650268554688e-07,
+    "spearman": 1.0,
+    "equivalent": true
+   },
+   "ort-cuda-samearena": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 3.337860107421875e-06,
+    "mean_abs": 8.046627044677734e-07,
+    "max_norm": 8.344650268554688e-07,
+    "spearman": 1.0,
+    "equivalent": true
+   },
+   "ort-cuda": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 3.337860107421875e-06,
+    "mean_abs": 8.046627044677734e-07,
+    "max_norm": 8.344650268554688e-07,
+    "spearman": 1.0,
+    "equivalent": true
+   },
+   "ort-dml-dev1-liqe-ts": {
+    "n": 200,
+    "n_nonfinite": 200,
+    "equivalent": false
+   },
+   "ort-ov-cpu": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 6.9141387939453125e-06,
+    "mean_abs": 1.431107521057129e-06,
+    "max_norm": 1.7285346984863281e-06,
+    "spearman": 1.0,
+    "equivalent": true
+   },
+   "ort-ov-igpu": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 5.4836273193359375e-06,
+    "mean_abs": 8.976459503173828e-07,
+    "max_norm": 1.3709068298339844e-06,
+    "spearman": 1.0,
+    "equivalent": true
+   },
+   "torch-cpu": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 6.4373016357421875e-06,
+    "mean_abs": 1.2969970703125e-06,
+    "max_norm": 1.6093254089355469e-06,
+    "spearman": 1.0,
+    "equivalent": true
+   },
+   "torch-cuda": {
+    "n": 200,
+    "n_nonfinite": 0,
+    "max_abs": 2.86102294921875e-06,
+    "mean_abs": 5.53131103515625e-07,
+    "max_norm": 7.152557373046875e-07,
+    "spearman": 1.0,
+    "equivalent": true
+   }
+  },
+  "mnv2": {
+   "ort-cpu-noarena": {
+    "n": 200,
+    "min_cos": 0.9999872944508226,
+    "mean_cos": 0.9999962098246775,
+    "max_abs": 0.0255126953125,
+    "equivalent": true
+   },
+   "ort-cpu": {
+    "n": 200,
+    "min_cos": 0.9999872944508226,
+    "mean_cos": 0.9999962098246775,
+    "max_abs": 0.0255126953125,
+    "equivalent": true
+   },
+   "ort-cuda-noarena": {
+    "n": 200,
+    "min_cos": 0.9999872924036246,
+    "mean_cos": 0.9999962099677829,
+    "max_abs": 0.025509119033813477,
+    "equivalent": true
+   },
+   "ort-cuda-samearena": {
+    "n": 200,
+    "min_cos": 0.9999872924036246,
+    "mean_cos": 0.9999962099677829,
+    "max_abs": 0.025509119033813477,
+    "equivalent": true
+   },
+   "ort-cuda": {
+    "n": 200,
+    "min_cos": 0.9999872924036246,
+    "mean_cos": 0.9999962099677829,
+    "max_abs": 0.025509119033813477,
+    "equivalent": true
+   },
+   "ort-dml-dev1": {
+    "n": 200,
+    "min_cos": 0.9999872906323406,
+    "mean_cos": 0.9999962099078595,
+    "max_abs": 0.02550959587097168,
+    "equivalent": true
+   },
+   "ort-dml": {
+    "n": 200,
+    "min_cos": 0.9999872924227133,
+    "mean_cos": 0.9999962099684825,
+    "max_abs": 0.025509119033813477,
+    "equivalent": true
+   },
+   "ort-ov-cpu": {
+    "n": 200,
+    "min_cos": 0.9999872954663094,
+    "mean_cos": 0.9999962099773346,
+    "max_abs": 0.0255129337310791,
+    "equivalent": true
+   },
+   "ort-ov-igpu": {
+    "n": 200,
+    "min_cos": 0.9999872928327926,
+    "mean_cos": 0.9999962099613147,
+    "max_abs": 0.025507450103759766,
+    "equivalent": true
+   },
+   "tf-cpu": {
+    "n": 200,
+    "min_cos": 0.9999873220813722,
+    "mean_cos": 0.9999962095894189,
+    "max_abs": 0.02551555633544922,
+    "equivalent": true
+   }
+  }
+ },
+ "memory": {
+  "ort-cpu-musiq": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 33,
+    "private_mb": 504,
+    "peak_wset_mb": 33,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_ort": {
+    "status": "ok",
+    "s": 0.445,
+    "wset_mb": 56,
+    "private_mb": 519,
+    "peak_wset_mb": 56,
+    "gpu_mb": 228,
+    "d_wset_mb": 23,
+    "d_private_mb": 15,
+    "d_gpu_mb": 0
+   },
+   "musiq-spaq-pyiqa_session": {
+    "status": "ok",
+    "s": 0.547,
+    "wset_mb": 177,
+    "private_mb": 636,
+    "peak_wset_mb": 201,
+    "gpu_mb": 228,
+    "d_wset_mb": 121,
+    "d_private_mb": 117,
+    "d_gpu_mb": 0
+   },
+   "musiq-spaq-pyiqa_first_run": {
+    "status": "ok",
+    "s": 2.042,
+    "wset_mb": 339,
+    "private_mb": 907,
+    "peak_wset_mb": 339,
+    "gpu_mb": 228,
+    "d_wset_mb": 162,
+    "d_private_mb": 271,
+    "d_gpu_mb": 0
+   },
+   "musiq-spaq-pyiqa_cohort": {
+    "status": "ok",
+    "s": 76.774,
+    "wset_mb": 493,
+    "private_mb": 1180,
+    "peak_wset_mb": 505,
+    "gpu_mb": 228,
+    "d_wset_mb": 154,
+    "d_private_mb": 273,
+    "d_gpu_mb": 0
+   },
+   "musiq-ava-pyiqa_session": {
+    "status": "ok",
+    "s": 0.531,
+    "wset_mb": 603,
+    "private_mb": 1290,
+    "peak_wset_mb": 627,
+    "gpu_mb": 228,
+    "d_wset_mb": 110,
+    "d_private_mb": 110,
+    "d_gpu_mb": 0
+   },
+   "musiq-ava-pyiqa_first_run": {
+    "status": "ok",
+    "s": 1.741,
+    "wset_mb": 766,
+    "private_mb": 1560,
+    "peak_wset_mb": 766,
+    "gpu_mb": 228,
+    "d_wset_mb": 163,
+    "d_private_mb": 270,
+    "d_gpu_mb": 0
+   },
+   "musiq-ava-pyiqa_cohort": {
+    "status": "ok",
+    "s": 70.19,
+    "wset_mb": 914,
+    "private_mb": 1829,
+    "peak_wset_mb": 924,
+    "gpu_mb": 228,
+    "d_wset_mb": 148,
+    "d_private_mb": 269,
+    "d_gpu_mb": 0
+   }
+  },
+  "ort-cpu-noarena": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 33,
+    "private_mb": 504,
+    "peak_wset_mb": 33,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_ort": {
+    "status": "ok",
+    "s": 0.195,
+    "wset_mb": 55,
+    "private_mb": 518,
+    "peak_wset_mb": 55,
+    "gpu_mb": 228,
+    "d_wset_mb": 22,
+    "d_private_mb": 14,
+    "d_gpu_mb": 0
+   },
+   "topiq_session": {
+    "status": "ok",
+    "s": 0.53,
+    "wset_mb": 243,
+    "private_mb": 703,
+    "peak_wset_mb": 460,
+    "gpu_mb": 228,
+    "d_wset_mb": 188,
+    "d_private_mb": 185,
+    "d_gpu_mb": 0
+   },
+   "topiq_first_run": {
+    "status": "ok",
+    "s": 0.265,
+    "wset_mb": 247,
+    "private_mb": 706,
+    "peak_wset_mb": 460,
+    "gpu_mb": 228,
+    "d_wset_mb": 4,
+    "d_private_mb": 3,
+    "d_gpu_mb": 0
+   },
+   "topiq_cohort": {
+    "status": "ok",
+    "s": 40.091,
+    "wset_mb": 249,
+    "private_mb": 708,
+    "peak_wset_mb": 460,
+    "gpu_mb": 228,
+    "d_wset_mb": 2,
+    "d_private_mb": 2,
+    "d_gpu_mb": 0
+   },
+   "arniqa_session": {
+    "status": "ok",
+    "s": 0.37,
+    "wset_mb": 341,
+    "private_mb": 800,
+    "peak_wset_mb": 460,
+    "gpu_mb": 228,
+    "d_wset_mb": 92,
+    "d_private_mb": 92,
+    "d_gpu_mb": 0
+   },
+   "arniqa_first_run": {
+    "status": "ok",
+    "s": 0.195,
+    "wset_mb": 344,
+    "private_mb": 803,
+    "peak_wset_mb": 460,
+    "gpu_mb": 228,
+    "d_wset_mb": 3,
+    "d_private_mb": 3,
+    "d_gpu_mb": 0
+   },
+   "arniqa_cohort": {
+    "status": "ok",
+    "s": 21.53,
+    "wset_mb": 344,
+    "private_mb": 803,
+    "peak_wset_mb": 460,
+    "gpu_mb": 228,
+    "d_wset_mb": 0,
+    "d_private_mb": 0,
+    "d_gpu_mb": 0
+   },
+   "liqe_session": {
+    "status": "ok",
+    "s": 0.694,
+    "wset_mb": 681,
+    "private_mb": 1141,
+    "peak_wset_mb": 717,
+    "gpu_mb": 228,
+    "d_wset_mb": 337,
+    "d_private_mb": 338,
+    "d_gpu_mb": 0
+   },
+   "liqe_first_run": {
+    "status": "ok",
+    "s": 0.438,
+    "wset_mb": 683,
+    "private_mb": 1143,
+    "peak_wset_mb": 798,
+    "gpu_mb": 228,
+    "d_wset_mb": 2,
+    "d_private_mb": 2,
+    "d_gpu_mb": 0
+   },
+   "liqe_cohort": {
+    "status": "ok",
+    "s": 77.788,
+    "wset_mb": 684,
+    "private_mb": 1143,
+    "peak_wset_mb": 834,
+    "gpu_mb": 228,
+    "d_wset_mb": 1,
+    "d_private_mb": 0,
+    "d_gpu_mb": 0
+   },
+   "mnv2_session": {
+    "status": "ok",
+    "s": 0.159,
+    "wset_mb": 694,
+    "private_mb": 1154,
+    "peak_wset_mb": 834,
+    "gpu_mb": 228,
+    "d_wset_mb": 10,
+    "d_private_mb": 11,
+    "d_gpu_mb": 0
+   },
+   "mnv2_first_run": {
+    "status": "ok",
+    "s": 0.12,
+    "wset_mb": 694,
+    "private_mb": 1153,
+    "peak_wset_mb": 834,
+    "gpu_mb": 228,
+    "d_wset_mb": 0,
+    "d_private_mb": -1,
+    "d_gpu_mb": 0
+   },
+   "mnv2_cohort": {
+    "status": "ok",
+    "s": 1.034,
+    "wset_mb": 816,
+    "private_mb": 1161,
+    "peak_wset_mb": 834,
+    "gpu_mb": 228,
+    "d_wset_mb": 122,
+    "d_private_mb": 8,
+    "d_gpu_mb": 0
+   }
+  },
+  "ort-cpu": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 33,
+    "private_mb": 504,
+    "peak_wset_mb": 33,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_ort": {
+    "status": "ok",
+    "s": 0.269,
+    "wset_mb": 55,
+    "private_mb": 518,
+    "peak_wset_mb": 55,
+    "gpu_mb": 228,
+    "d_wset_mb": 22,
+    "d_private_mb": 14,
+    "d_gpu_mb": 0
+   },
+   "topiq_session": {
+    "status": "ok",
+    "s": 0.715,
+    "wset_mb": 243,
+    "private_mb": 704,
+    "peak_wset_mb": 461,
+    "gpu_mb": 228,
+    "d_wset_mb": 188,
+    "d_private_mb": 186,
+    "d_gpu_mb": 0
+   },
+   "topiq_first_run": {
+    "status": "ok",
+    "s": 0.236,
+    "wset_mb": 385,
+    "private_mb": 848,
+    "peak_wset_mb": 461,
+    "gpu_mb": 228,
+    "d_wset_mb": 142,
+    "d_private_mb": 144,
+    "d_gpu_mb": 0
+   },
+   "topiq_cohort": {
+    "status": "ok",
+    "s": 36.815,
+    "wset_mb": 512,
+    "private_mb": 980,
+    "peak_wset_mb": 521,
+    "gpu_mb": 228,
+    "d_wset_mb": 127,
+    "d_private_mb": 132,
+    "d_gpu_mb": 0
+   },
+   "arniqa_session": {
+    "status": "ok",
+    "s": 0.407,
+    "wset_mb": 605,
+    "private_mb": 1073,
+    "peak_wset_mb": 720,
+    "gpu_mb": 228,
+    "d_wset_mb": 93,
+    "d_private_mb": 93,
+    "d_gpu_mb": 0
+   },
+   "arniqa_first_run": {
+    "status": "ok",
+    "s": 0.167,
+    "wset_mb": 647,
+    "private_mb": 1139,
+    "peak_wset_mb": 720,
+    "gpu_mb": 228,
+    "d_wset_mb": 42,
+    "d_private_mb": 66,
+    "d_gpu_mb": 0
+   },
+   "arniqa_cohort": {
+    "status": "ok",
+    "s": 20.265,
+    "wset_mb": 687,
+    "private_mb": 1206,
+    "peak_wset_mb": 720,
+    "gpu_mb": 228,
+    "d_wset_mb": 40,
+    "d_private_mb": 67,
+    "d_gpu_mb": 0
+   },
+   "liqe_session": {
+    "status": "ok",
+    "s": 0.942,
+    "wset_mb": 1027,
+    "private_mb": 1545,
+    "peak_wset_mb": 1062,
+    "gpu_mb": 228,
+    "d_wset_mb": 340,
+    "d_private_mb": 339,
+    "d_gpu_mb": 0
+   },
+   "liqe_first_run": {
+    "status": "ok",
+    "s": 0.428,
+    "wset_mb": 1182,
+    "private_mb": 1720,
+    "peak_wset_mb": 1182,
+    "gpu_mb": 228,
+    "d_wset_mb": 155,
+    "d_private_mb": 175,
+    "d_gpu_mb": 0
+   },
+   "liqe_cohort": {
+    "status": "ok",
+    "s": 74.099,
+    "wset_mb": 1338,
+    "private_mb": 1986,
+    "peak_wset_mb": 1347,
+    "gpu_mb": 228,
+    "d_wset_mb": 156,
+    "d_private_mb": 266,
+    "d_gpu_mb": 0
+   },
+   "mnv2_session": {
+    "status": "ok",
+    "s": 0.171,
+    "wset_mb": 1349,
+    "private_mb": 1997,
+    "peak_wset_mb": 1364,
+    "gpu_mb": 228,
+    "d_wset_mb": 11,
+    "d_private_mb": 11,
+    "d_gpu_mb": 0
+   },
+   "mnv2_first_run": {
+    "status": "ok",
+    "s": 0.113,
+    "wset_mb": 1356,
+    "private_mb": 2009,
+    "peak_wset_mb": 1364,
+    "gpu_mb": 228,
+    "d_wset_mb": 7,
+    "d_private_mb": 12,
+    "d_gpu_mb": 0
+   },
+   "mnv2_cohort": {
+    "status": "ok",
+    "s": 0.625,
+    "wset_mb": 1482,
+    "private_mb": 2020,
+    "peak_wset_mb": 1482,
+    "gpu_mb": 228,
+    "d_wset_mb": 126,
+    "d_private_mb": 11,
+    "d_gpu_mb": 0
+   }
+  },
+  "ort-cuda-liqe-ts": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 33,
+    "private_mb": 504,
+    "peak_wset_mb": 33,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_ort": {
+    "status": "ok",
+    "s": 0.216,
+    "wset_mb": 55,
+    "private_mb": 518,
+    "peak_wset_mb": 55,
+    "gpu_mb": 228,
+    "d_wset_mb": 22,
+    "d_private_mb": 14,
+    "d_gpu_mb": 0
+   },
+   "liqe_session": {
+    "status": "ok",
+    "s": 1.006,
+    "wset_mb": 448,
+    "private_mb": 1815,
+    "peak_wset_mb": 767,
+    "gpu_mb": 835,
+    "d_wset_mb": 393,
+    "d_private_mb": 1297,
+    "d_gpu_mb": 607
+   },
+   "liqe_first_run": {
+    "status": "ok",
+    "s": 0.26,
+    "wset_mb": 741,
+    "private_mb": 2110,
+    "peak_wset_mb": 767,
+    "gpu_mb": 845,
+    "d_wset_mb": 293,
+    "d_private_mb": 295,
+    "d_gpu_mb": 10
+   },
+   "liqe_cohort": {
+    "status": "ok",
+    "s": 6.477,
+    "wset_mb": 742,
+    "private_mb": 2113,
+    "peak_wset_mb": 767,
+    "gpu_mb": 845,
+    "d_wset_mb": 1,
+    "d_private_mb": 3,
+    "d_gpu_mb": 0
+   }
+  },
+  "ort-cuda-musiq": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 33,
+    "private_mb": 504,
+    "peak_wset_mb": 33,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_ort": {
+    "status": "ok",
+    "s": 0.236,
+    "wset_mb": 55,
+    "private_mb": 518,
+    "peak_wset_mb": 55,
+    "gpu_mb": 228,
+    "d_wset_mb": 22,
+    "d_private_mb": 14,
+    "d_gpu_mb": 0
+   },
+   "musiq-spaq-pyiqa_session": {
+    "status": "ok",
+    "s": 1.341,
+    "wset_mb": 432,
+    "private_mb": 1421,
+    "peak_wset_mb": 545,
+    "gpu_mb": 457,
+    "d_wset_mb": 377,
+    "d_private_mb": 903,
+    "d_gpu_mb": 229
+   },
+   "musiq-spaq-pyiqa_first_run": {
+    "status": "ok",
+    "s": 0.519,
+    "wset_mb": 817,
+    "private_mb": 1936,
+    "peak_wset_mb": 817,
+    "gpu_mb": 595,
+    "d_wset_mb": 385,
+    "d_private_mb": 515,
+    "d_gpu_mb": 138
+   },
+   "musiq-spaq-pyiqa_cohort": {
+    "status": "ok",
+    "s": 1.203,
+    "wset_mb": 818,
+    "private_mb": 1937,
+    "peak_wset_mb": 827,
+    "gpu_mb": 595,
+    "d_wset_mb": 1,
+    "d_private_mb": 1,
+    "d_gpu_mb": 0
+   },
+   "musiq-ava-pyiqa_session": {
+    "status": "ok",
+    "s": 0.369,
+    "wset_mb": 834,
+    "private_mb": 2099,
+    "peak_wset_mb": 956,
+    "gpu_mb": 739,
+    "d_wset_mb": 16,
+    "d_private_mb": 162,
+    "d_gpu_mb": 144
+   },
+   "musiq-ava-pyiqa_first_run": {
+    "status": "ok",
+    "s": 0.11,
+    "wset_mb": 862,
+    "private_mb": 2271,
+    "peak_wset_mb": 956,
+    "gpu_mb": 879,
+    "d_wset_mb": 28,
+    "d_private_mb": 172,
+    "d_gpu_mb": 140
+   },
+   "musiq-ava-pyiqa_cohort": {
+    "status": "ok",
+    "s": 1.14,
+    "wset_mb": 864,
+    "private_mb": 2271,
+    "peak_wset_mb": 956,
+    "gpu_mb": 879,
+    "d_wset_mb": 2,
+    "d_private_mb": 0,
+    "d_gpu_mb": 0
+   }
+  },
+  "ort-cuda-noarena": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 33,
+    "private_mb": 504,
+    "peak_wset_mb": 33,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_ort": {
+    "status": "ok",
+    "s": 0.209,
+    "wset_mb": 55,
+    "private_mb": 518,
+    "peak_wset_mb": 55,
+    "gpu_mb": 228,
+    "d_wset_mb": 22,
+    "d_private_mb": 14,
+    "d_gpu_mb": 0
+   },
+   "topiq_session": {
+    "status": "ok",
+    "s": 0.719,
+    "wset_mb": 439,
+    "private_mb": 1551,
+    "peak_wset_mb": 620,
+    "gpu_mb": 577,
+    "d_wset_mb": 384,
+    "d_private_mb": 1033,
+    "d_gpu_mb": 349
+   },
+   "topiq_first_run": {
+    "status": "ok",
+    "s": 0.384,
+    "wset_mb": 922,
+    "private_mb": 2291,
+    "peak_wset_mb": 922,
+    "gpu_mb": 845,
+    "d_wset_mb": 483,
+    "d_private_mb": 740,
+    "d_gpu_mb": 268
+   },
+   "topiq_cohort": {
+    "status": "ok",
+    "s": 5.223,
+    "wset_mb": 924,
+    "private_mb": 2294,
+    "peak_wset_mb": 933,
+    "gpu_mb": 845,
+    "d_wset_mb": 2,
+    "d_private_mb": 3,
+    "d_gpu_mb": 0
+   },
+   "arniqa_session": {
+    "status": "ok",
+    "s": 0.206,
+    "wset_mb": 939,
+    "private_mb": 2444,
+    "peak_wset_mb": 1028,
+    "gpu_mb": 981,
+    "d_wset_mb": 15,
+    "d_private_mb": 150,
+    "d_gpu_mb": 136
+   },
+   "arniqa_first_run": {
+    "status": "ok",
+    "s": 0.246,
+    "wset_mb": 1034,
+    "private_mb": 2690,
+    "peak_wset_mb": 1034,
+    "gpu_mb": 1129,
+    "d_wset_mb": 95,
+    "d_private_mb": 246,
+    "d_gpu_mb": 148
+   },
+   "arniqa_cohort": {
+    "status": "ok",
+    "s": 4.108,
+    "wset_mb": 1044,
+    "private_mb": 2956,
+    "peak_wset_mb": 1053,
+    "gpu_mb": 1385,
+    "d_wset_mb": 10,
+    "d_private_mb": 266,
+    "d_gpu_mb": 256
+   },
+   "liqe_session": {
+    "status": "ok",
+    "s": 0.462,
+    "wset_mb": 1068,
+    "private_mb": 3505,
+    "peak_wset_mb": 1395,
+    "gpu_mb": 1907,
+    "d_wset_mb": 24,
+    "d_private_mb": 549,
+    "d_gpu_mb": 522
+   },
+   "liqe_first_run": {
+    "status": "ok",
+    "s": 0.077,
+    "wset_mb": 1075,
+    "private_mb": 3520,
+    "peak_wset_mb": 1395,
+    "gpu_mb": 1915,
+    "d_wset_mb": 7,
+    "d_private_mb": 15,
+    "d_gpu_mb": 8
+   },
+   "liqe_cohort": {
+    "status": "ok",
+    "s": 6.445,
+    "wset_mb": 1077,
+    "private_mb": 3522,
+    "peak_wset_mb": 1395,
+    "gpu_mb": 1915,
+    "d_wset_mb": 2,
+    "d_private_mb": 2,
+    "d_gpu_mb": 0
+   },
+   "mnv2_session": {
+    "status": "ok",
+    "s": 0.086,
+    "wset_mb": 1086,
+    "private_mb": 3560,
+    "peak_wset_mb": 1395,
+    "gpu_mb": 1943,
+    "d_wset_mb": 9,
+    "d_private_mb": 38,
+    "d_gpu_mb": 28
+   },
+   "mnv2_first_run": {
+    "status": "ok",
+    "s": 0.307,
+    "wset_mb": 1135,
+    "private_mb": 3625,
+    "peak_wset_mb": 1395,
+    "gpu_mb": 1967,
+    "d_wset_mb": 49,
+    "d_private_mb": 65,
+    "d_gpu_mb": 24
+   },
+   "mnv2_cohort": {
+    "status": "ok",
+    "s": 0.757,
+    "wset_mb": 1257,
+    "private_mb": 3633,
+    "peak_wset_mb": 1395,
+    "gpu_mb": 1967,
+    "d_wset_mb": 122,
+    "d_private_mb": 8,
+    "d_gpu_mb": 0
+   }
+  },
+  "ort-cuda-samearena": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 33,
+    "private_mb": 504,
+    "peak_wset_mb": 33,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_ort": {
+    "status": "ok",
+    "s": 0.226,
+    "wset_mb": 56,
+    "private_mb": 519,
+    "peak_wset_mb": 56,
+    "gpu_mb": 228,
+    "d_wset_mb": 23,
+    "d_private_mb": 15,
+    "d_gpu_mb": 0
+   },
+   "topiq_session": {
+    "status": "ok",
+    "s": 1.004,
+    "wset_mb": 435,
+    "private_mb": 1481,
+    "peak_wset_mb": 619,
+    "gpu_mb": 505,
+    "d_wset_mb": 379,
+    "d_private_mb": 962,
+    "d_gpu_mb": 277
+   },
+   "topiq_first_run": {
+    "status": "ok",
+    "s": 0.584,
+    "wset_mb": 916,
+    "private_mb": 2122,
+    "peak_wset_mb": 916,
+    "gpu_mb": 673,
+    "d_wset_mb": 481,
+    "d_private_mb": 641,
+    "d_gpu_mb": 168
+   },
+   "topiq_cohort": {
+    "status": "ok",
+    "s": 6.064,
+    "wset_mb": 922,
+    "private_mb": 2249,
+    "peak_wset_mb": 931,
+    "gpu_mb": 793,
+    "d_wset_mb": 6,
+    "d_private_mb": 127,
+    "d_gpu_mb": 120
+   },
+   "arniqa_session": {
+    "status": "ok",
+    "s": 0.325,
+    "wset_mb": 933,
+    "private_mb": 2371,
+    "peak_wset_mb": 1026,
+    "gpu_mb": 903,
+    "d_wset_mb": 11,
+    "d_private_mb": 122,
+    "d_gpu_mb": 110
+   },
+   "arniqa_first_run": {
+    "status": "ok",
+    "s": 0.316,
+    "wset_mb": 1030,
+    "private_mb": 2584,
+    "peak_wset_mb": 1030,
+    "gpu_mb": 1015,
+    "d_wset_mb": 97,
+    "d_private_mb": 213,
+    "d_gpu_mb": 112
+   },
+   "arniqa_cohort": {
+    "status": "ok",
+    "s": 4.54,
+    "wset_mb": 1034,
+    "private_mb": 2660,
+    "peak_wset_mb": 1043,
+    "gpu_mb": 1087,
+    "d_wset_mb": 4,
+    "d_private_mb": 76,
+    "d_gpu_mb": 72
+   },
+   "liqe_session": {
+    "status": "ok",
+    "s": 1.313,
+    "wset_mb": 1052,
+    "private_mb": 3087,
+    "peak_wset_mb": 1384,
+    "gpu_mb": 1493,
+    "d_wset_mb": 18,
+    "d_private_mb": 427,
+    "d_gpu_mb": 406
+   },
+   "liqe_first_run": {
+    "status": "ok",
+    "s": 0.154,
+    "wset_mb": 1063,
+    "private_mb": 3263,
+    "peak_wset_mb": 1384,
+    "gpu_mb": 1657,
+    "d_wset_mb": 11,
+    "d_private_mb": 176,
+    "d_gpu_mb": 164
+   },
+   "liqe_cohort": {
+    "status": "ok",
+    "s": 7.232,
+    "wset_mb": 1070,
+    "private_mb": 3418,
+    "peak_wset_mb": 1384,
+    "gpu_mb": 1805,
+    "d_wset_mb": 7,
+    "d_private_mb": 155,
+    "d_gpu_mb": 148
+   },
+   "mnv2_session": {
+    "status": "ok",
+    "s": 0.372,
+    "wset_mb": 1079,
+    "private_mb": 3449,
+    "peak_wset_mb": 1384,
+    "gpu_mb": 1827,
+    "d_wset_mb": 9,
+    "d_private_mb": 31,
+    "d_gpu_mb": 22
+   },
+   "mnv2_first_run": {
+    "status": "ok",
+    "s": 0.564,
+    "wset_mb": 1127,
+    "private_mb": 3516,
+    "peak_wset_mb": 1384,
+    "gpu_mb": 1851,
+    "d_wset_mb": 48,
+    "d_private_mb": 67,
+    "d_gpu_mb": 24
+   },
+   "mnv2_cohort": {
+    "status": "ok",
+    "s": 0.951,
+    "wset_mb": 1251,
+    "private_mb": 3535,
+    "peak_wset_mb": 1384,
+    "gpu_mb": 1861,
+    "d_wset_mb": 124,
+    "d_private_mb": 19,
+    "d_gpu_mb": 10
+   }
+  },
+  "ort-cuda": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 37,
+    "private_mb": 508,
+    "peak_wset_mb": 42,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_ort": {
+    "status": "ok",
+    "s": 0.246,
+    "wset_mb": 58,
+    "private_mb": 521,
+    "peak_wset_mb": 60,
+    "gpu_mb": 228,
+    "d_wset_mb": 21,
+    "d_private_mb": 13,
+    "d_gpu_mb": 0
+   },
+   "topiq_session": {
+    "status": "ok",
+    "s": 1.538,
+    "wset_mb": 441,
+    "private_mb": 1550,
+    "peak_wset_mb": 621,
+    "gpu_mb": 577,
+    "d_wset_mb": 383,
+    "d_private_mb": 1029,
+    "d_gpu_mb": 349
+   },
+   "topiq_first_run": {
+    "status": "ok",
+    "s": 0.555,
+    "wset_mb": 925,
+    "private_mb": 2294,
+    "peak_wset_mb": 925,
+    "gpu_mb": 845,
+    "d_wset_mb": 484,
+    "d_private_mb": 744,
+    "d_gpu_mb": 268
+   },
+   "topiq_cohort": {
+    "status": "ok",
+    "s": 5.297,
+    "wset_mb": 927,
+    "private_mb": 2296,
+    "peak_wset_mb": 936,
+    "gpu_mb": 845,
+    "d_wset_mb": 2,
+    "d_private_mb": 2,
+    "d_gpu_mb": 0
+   },
+   "arniqa_session": {
+    "status": "ok",
+    "s": 0.188,
+    "wset_mb": 945,
+    "private_mb": 2451,
+    "peak_wset_mb": 1034,
+    "gpu_mb": 981,
+    "d_wset_mb": 18,
+    "d_private_mb": 155,
+    "d_gpu_mb": 136
+   },
+   "arniqa_first_run": {
+    "status": "ok",
+    "s": 0.268,
+    "wset_mb": 1037,
+    "private_mb": 2694,
+    "peak_wset_mb": 1037,
+    "gpu_mb": 1129,
+    "d_wset_mb": 92,
+    "d_private_mb": 243,
+    "d_gpu_mb": 148
+   },
+   "arniqa_cohort": {
+    "status": "ok",
+    "s": 4.031,
+    "wset_mb": 1047,
+    "private_mb": 2960,
+    "peak_wset_mb": 1056,
+    "gpu_mb": 1385,
+    "d_wset_mb": 10,
+    "d_private_mb": 266,
+    "d_gpu_mb": 256
+   },
+   "liqe_session": {
+    "status": "ok",
+    "s": 0.48,
+    "wset_mb": 1071,
+    "private_mb": 3509,
+    "peak_wset_mb": 1397,
+    "gpu_mb": 1907,
+    "d_wset_mb": 24,
+    "d_private_mb": 549,
+    "d_gpu_mb": 522
+   },
+   "liqe_first_run": {
+    "status": "ok",
+    "s": 0.095,
+    "wset_mb": 1078,
+    "private_mb": 3524,
+    "peak_wset_mb": 1397,
+    "gpu_mb": 1915,
+    "d_wset_mb": 7,
+    "d_private_mb": 15,
+    "d_gpu_mb": 8
+   },
+   "liqe_cohort": {
+    "status": "ok",
+    "s": 6.147,
+    "wset_mb": 1080,
+    "private_mb": 3526,
+    "peak_wset_mb": 1397,
+    "gpu_mb": 1915,
+    "d_wset_mb": 2,
+    "d_private_mb": 2,
+    "d_gpu_mb": 0
+   },
+   "mnv2_session": {
+    "status": "ok",
+    "s": 0.108,
+    "wset_mb": 1089,
+    "private_mb": 3565,
+    "peak_wset_mb": 1397,
+    "gpu_mb": 1943,
+    "d_wset_mb": 9,
+    "d_private_mb": 39,
+    "d_gpu_mb": 28
+   },
+   "mnv2_first_run": {
+    "status": "ok",
+    "s": 0.571,
+    "wset_mb": 1154,
+    "private_mb": 3632,
+    "peak_wset_mb": 1397,
+    "gpu_mb": 1967,
+    "d_wset_mb": 65,
+    "d_private_mb": 67,
+    "d_gpu_mb": 24
+   },
+   "mnv2_cohort": {
+    "status": "ok",
+    "s": 0.501,
+    "wset_mb": 1275,
+    "private_mb": 3639,
+    "peak_wset_mb": 1397,
+    "gpu_mb": 1967,
+    "d_wset_mb": 121,
+    "d_private_mb": 7,
+    "d_gpu_mb": 0
+   }
+  },
+  "ort-dml-dev1-liqe-ts": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 33,
+    "private_mb": 504,
+    "peak_wset_mb": 33,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_ort": {
+    "status": "ok",
+    "s": 0.217,
+    "wset_mb": 54,
+    "private_mb": 517,
+    "peak_wset_mb": 54,
+    "gpu_mb": 228,
+    "d_wset_mb": 21,
+    "d_private_mb": 13,
+    "d_gpu_mb": 0
+   },
+   "liqe_session": {
+    "status": "ok",
+    "s": 1.685,
+    "wset_mb": 670,
+    "private_mb": 1479,
+    "peak_wset_mb": 670,
+    "gpu_mb": 614,
+    "d_wset_mb": 616,
+    "d_private_mb": 962,
+    "d_gpu_mb": 386
+   },
+   "liqe_first_run": {
+    "status": "ok",
+    "s": 0.093,
+    "wset_mb": 679,
+    "private_mb": 1748,
+    "peak_wset_mb": 679,
+    "gpu_mb": 874,
+    "d_wset_mb": 9,
+    "d_private_mb": 269,
+    "d_gpu_mb": 260
+   },
+   "liqe_cohort": {
+    "status": "ok",
+    "s": 5.516,
+    "wset_mb": 680,
+    "private_mb": 1749,
+    "peak_wset_mb": 689,
+    "gpu_mb": 874,
+    "d_wset_mb": 1,
+    "d_private_mb": 1,
+    "d_gpu_mb": 0
+   }
+  },
+  "ort-dml-dev1-musiq": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 33,
+    "private_mb": 504,
+    "peak_wset_mb": 33,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_ort": {
+    "status": "ok",
+    "s": 0.331,
+    "wset_mb": 54,
+    "private_mb": 517,
+    "peak_wset_mb": 54,
+    "gpu_mb": 228,
+    "d_wset_mb": 21,
+    "d_private_mb": 13,
+    "d_gpu_mb": 0
+   },
+   "musiq-spaq-pyiqa_session": {
+    "status": "RuntimeException: [ONNXRuntimeError] : 6 : RUNTIME_EXCEPTION : Exception during initialization: E:\\_work\\1\\s\\onnxruntime\\core\\providers\\dml\\DmlExecutionProvider\\src\\MLOperatorAuthorImpl.cpp(2853)\\onnxruntime_pybind11_state.pyd!00007FFA3A9609AC: (caller: 00007FFA3A9803C1) Exception(1) tid(b110) 80070057 ???????? ?????",
+    "s": 4.545,
+    "wset_mb": 138,
+    "private_mb": 611,
+    "peak_wset_mb": 250,
+    "gpu_mb": 242,
+    "d_wset_mb": 84,
+    "d_private_mb": 94,
+    "d_gpu_mb": 14
+   },
+   "musiq-ava-pyiqa_session": {
+    "status": "RuntimeException: [ONNXRuntimeError] : 6 : RUNTIME_EXCEPTION : Exception during initialization: E:\\_work\\1\\s\\onnxruntime\\core\\providers\\dml\\DmlExecutionProvider\\src\\MLOperatorAuthorImpl.cpp(2853)\\onnxruntime_pybind11_state.pyd!00007FFA3A9609AC: (caller: 00007FFA3A9803C1) Exception(2) tid(b110) 80070057 ???????? ?????",
+    "s": 0.412,
+    "wset_mb": 152,
+    "private_mb": 626,
+    "peak_wset_mb": 288,
+    "gpu_mb": 242,
+    "d_wset_mb": 14,
+    "d_private_mb": 15,
+    "d_gpu_mb": 0
+   }
+  },
+  "ort-dml-dev1": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 33,
+    "private_mb": 504,
+    "peak_wset_mb": 33,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_ort": {
+    "status": "ok",
+    "s": 0.356,
+    "wset_mb": 54,
+    "private_mb": 517,
+    "peak_wset_mb": 54,
+    "gpu_mb": 228,
+    "d_wset_mb": 21,
+    "d_private_mb": 13,
+    "d_gpu_mb": 0
+   },
+   "topiq_session": {
+    "status": "ok",
+    "s": 4.69,
+    "wset_mb": 534,
+    "private_mb": 1247,
+    "peak_wset_mb": 547,
+    "gpu_mb": 520,
+    "d_wset_mb": 480,
+    "d_private_mb": 730,
+    "d_gpu_mb": 292
+   },
+   "topiq_first_run": {
+    "status": "ok",
+    "s": 0.131,
+    "wset_mb": 541,
+    "private_mb": 1387,
+    "peak_wset_mb": 547,
+    "gpu_mb": 652,
+    "d_wset_mb": 7,
+    "d_private_mb": 140,
+    "d_gpu_mb": 132
+   },
+   "topiq_cohort": {
+    "status": "ok",
+    "s": 4.916,
+    "wset_mb": 542,
+    "private_mb": 1388,
+    "peak_wset_mb": 551,
+    "gpu_mb": 652,
+    "d_wset_mb": 1,
+    "d_private_mb": 1,
+    "d_gpu_mb": 0
+   },
+   "arniqa_session": {
+    "status": "ok",
+    "s": 1.429,
+    "wset_mb": 625,
+    "private_mb": 1632,
+    "peak_wset_mb": 663,
+    "gpu_mb": 746,
+    "d_wset_mb": 83,
+    "d_private_mb": 244,
+    "d_gpu_mb": 94
+   },
+   "arniqa_first_run": {
+    "status": "ok",
+    "s": 0.358,
+    "wset_mb": 627,
+    "private_mb": 1706,
+    "peak_wset_mb": 663,
+    "gpu_mb": 888,
+    "d_wset_mb": 2,
+    "d_private_mb": 74,
+    "d_gpu_mb": 142
+   },
+   "arniqa_cohort": {
+    "status": "ok",
+    "s": 5.275,
+    "wset_mb": 607,
+    "private_mb": 1663,
+    "peak_wset_mb": 663,
+    "gpu_mb": 888,
+    "d_wset_mb": -20,
+    "d_private_mb": -43,
+    "d_gpu_mb": 0
+   },
+   "liqe_session": {
+    "status": "RuntimeException: [ONNXRuntimeError] : 6 : RUNTIME_EXCEPTION : Exception during initialization: E:\\_work\\1\\s\\onnxruntime\\core\\providers\\dml\\DmlExecutionProvider\\src\\MLOperatorAuthorImpl.cpp(2853)\\onnxruntime_pybind11_state.pyd!00007FFA3E8209AC: (caller: 00007FFA3E8403C1) Exception(1) tid(8a08) 80070057 ???????? ?????",
+    "s": 1.268,
+    "wset_mb": 624,
+    "private_mb": 1683,
+    "peak_wset_mb": 967,
+    "gpu_mb": 888,
+    "d_wset_mb": 17,
+    "d_private_mb": 20,
+    "d_gpu_mb": 0
+   },
+   "mnv2_session": {
+    "status": "ok",
+    "s": 0.26,
+    "wset_mb": 641,
+    "private_mb": 1704,
+    "peak_wset_mb": 967,
+    "gpu_mb": 898,
+    "d_wset_mb": 17,
+    "d_private_mb": 21,
+    "d_gpu_mb": 10
+   },
+   "mnv2_first_run": {
+    "status": "ok",
+    "s": 0.891,
+    "wset_mb": 648,
+    "private_mb": 1731,
+    "peak_wset_mb": 967,
+    "gpu_mb": 924,
+    "d_wset_mb": 7,
+    "d_private_mb": 27,
+    "d_gpu_mb": 26
+   },
+   "mnv2_cohort": {
+    "status": "ok",
+    "s": 1.072,
+    "wset_mb": 770,
+    "private_mb": 1739,
+    "peak_wset_mb": 967,
+    "gpu_mb": 924,
+    "d_wset_mb": 122,
+    "d_private_mb": 8,
+    "d_gpu_mb": 0
+   }
+  },
+  "ort-dml": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 37,
+    "private_mb": 508,
+    "peak_wset_mb": 42,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_ort": {
+    "status": "ok",
+    "s": 0.289,
+    "wset_mb": 58,
+    "private_mb": 521,
+    "peak_wset_mb": 58,
+    "gpu_mb": 228,
+    "d_wset_mb": 21,
+    "d_private_mb": 13,
+    "d_gpu_mb": 0
+   },
+   "topiq_session": {
+    "status": "ok",
+    "s": 19.426,
+    "wset_mb": 623,
+    "private_mb": 1037,
+    "peak_wset_mb": 623,
+    "gpu_mb": 228,
+    "d_wset_mb": 565,
+    "d_private_mb": 516,
+    "d_gpu_mb": 0
+   },
+   "topiq_first_run": {
+    "status": "ok",
+    "s": 0.224,
+    "wset_mb": 893,
+    "private_mb": 1307,
+    "peak_wset_mb": 893,
+    "gpu_mb": 228,
+    "d_wset_mb": 270,
+    "d_private_mb": 270,
+    "d_gpu_mb": 0
+   },
+   "topiq_cohort": {
+    "status": "ok",
+    "s": 31.448,
+    "wset_mb": 893,
+    "private_mb": 1307,
+    "peak_wset_mb": 902,
+    "gpu_mb": 228,
+    "d_wset_mb": 0,
+    "d_private_mb": 0,
+    "d_gpu_mb": 0
+   },
+   "arniqa_session": {
+    "status": "ok",
+    "s": 9.467,
+    "wset_mb": 1101,
+    "private_mb": 1529,
+    "peak_wset_mb": 1102,
+    "gpu_mb": 228,
+    "d_wset_mb": 208,
+    "d_private_mb": 222,
+    "d_gpu_mb": 0
+   },
+   "arniqa_first_run": {
+    "status": "ok",
+    "s": 0.481,
+    "wset_mb": 1213,
+    "private_mb": 1640,
+    "peak_wset_mb": 1214,
+    "gpu_mb": 228,
+    "d_wset_mb": 112,
+    "d_private_mb": 111,
+    "d_gpu_mb": 0
+   },
+   "arniqa_cohort": {
+    "status": "ok",
+    "s": 27.628,
+    "wset_mb": 1165,
+    "private_mb": 1592,
+    "peak_wset_mb": 1222,
+    "gpu_mb": 228,
+    "d_wset_mb": -48,
+    "d_private_mb": -48,
+    "d_gpu_mb": 0
+   },
+   "liqe_session": {
+    "status": "RuntimeException: [ONNXRuntimeError] : 6 : RUNTIME_EXCEPTION : Exception during initialization: E:\\_work\\1\\s\\onnxruntime\\core\\providers\\dml\\DmlExecutionProvider\\src\\MLOperatorAuthorImpl.cpp(2853)\\onnxruntime_pybind11_state.pyd!00007FFA438E09AC: (caller: 00007FFA439003C1) Exception(1) tid(aab8) 80070057 ???????? ?????",
+    "s": 0.371,
+    "wset_mb": 1166,
+    "private_mb": 1593,
+    "peak_wset_mb": 1509,
+    "gpu_mb": 228,
+    "d_wset_mb": 1,
+    "d_private_mb": 1,
+    "d_gpu_mb": 0
+   },
+   "mnv2_session": {
+    "status": "ok",
+    "s": 0.111,
+    "wset_mb": 1194,
+    "private_mb": 1621,
+    "peak_wset_mb": 1509,
+    "gpu_mb": 228,
+    "d_wset_mb": 28,
+    "d_private_mb": 28,
+    "d_gpu_mb": 0
+   },
+   "mnv2_first_run": {
+    "status": "ok",
+    "s": 8.562,
+    "wset_mb": 1240,
+    "private_mb": 1667,
+    "peak_wset_mb": 1509,
+    "gpu_mb": 228,
+    "d_wset_mb": 46,
+    "d_private_mb": 46,
+    "d_gpu_mb": 0
+   },
+   "mnv2_cohort": {
+    "status": "ok",
+    "s": 1.565,
+    "wset_mb": 1361,
+    "private_mb": 1674,
+    "peak_wset_mb": 1509,
+    "gpu_mb": 228,
+    "d_wset_mb": 121,
+    "d_private_mb": 7,
+    "d_gpu_mb": 0
+   }
+  },
+  "ort-ov-cpu": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 36,
+    "private_mb": 539,
+    "peak_wset_mb": 42,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_ort": {
+    "status": "ok",
+    "s": 0.225,
+    "wset_mb": 57,
+    "private_mb": 551,
+    "peak_wset_mb": 57,
+    "gpu_mb": 228,
+    "d_wset_mb": 21,
+    "d_private_mb": 12,
+    "d_gpu_mb": 0
+   },
+   "topiq_session": {
+    "status": "ok",
+    "s": 1.158,
+    "wset_mb": 477,
+    "private_mb": 1110,
+    "peak_wset_mb": 643,
+    "gpu_mb": 228,
+    "d_wset_mb": 420,
+    "d_private_mb": 559,
+    "d_gpu_mb": 0
+   },
+   "topiq_first_run": {
+    "status": "ok",
+    "s": 0.315,
+    "wset_mb": 563,
+    "private_mb": 1111,
+    "peak_wset_mb": 643,
+    "gpu_mb": 228,
+    "d_wset_mb": 86,
+    "d_private_mb": 1,
+    "d_gpu_mb": 0
+   },
+   "topiq_cohort": {
+    "status": "ok",
+    "s": 43.09,
+    "wset_mb": 563,
+    "private_mb": 1111,
+    "peak_wset_mb": 643,
+    "gpu_mb": 228,
+    "d_wset_mb": 0,
+    "d_private_mb": 0,
+    "d_gpu_mb": 0
+   },
+   "arniqa_session": {
+    "status": "ok",
+    "s": 0.514,
+    "wset_mb": 1038,
+    "private_mb": 1643,
+    "peak_wset_mb": 1038,
+    "gpu_mb": 228,
+    "d_wset_mb": 475,
+    "d_private_mb": 532,
+    "d_gpu_mb": 0
+   },
+   "arniqa_first_run": {
+    "status": "ok",
+    "s": 0.2,
+    "wset_mb": 1066,
+    "private_mb": 1633,
+    "peak_wset_mb": 1066,
+    "gpu_mb": 228,
+    "d_wset_mb": 28,
+    "d_private_mb": -10,
+    "d_gpu_mb": 0
+   },
+   "arniqa_cohort": {
+    "status": "ok",
+    "s": 28.756,
+    "wset_mb": 1067,
+    "private_mb": 1634,
+    "peak_wset_mb": 1076,
+    "gpu_mb": 228,
+    "d_wset_mb": 1,
+    "d_private_mb": 1,
+    "d_gpu_mb": 0
+   },
+   "liqe_session": {
+    "status": "ok",
+    "s": 1.306,
+    "wset_mb": 1780,
+    "private_mb": 2505,
+    "peak_wset_mb": 2115,
+    "gpu_mb": 228,
+    "d_wset_mb": 713,
+    "d_private_mb": 871,
+    "d_gpu_mb": 0
+   },
+   "liqe_first_run": {
+    "status": "ok",
+    "s": 0.48,
+    "wset_mb": 1894,
+    "private_mb": 2501,
+    "peak_wset_mb": 2115,
+    "gpu_mb": 228,
+    "d_wset_mb": 114,
+    "d_private_mb": -4,
+    "d_gpu_mb": 0
+   },
+   "liqe_cohort": {
+    "status": "ok",
+    "s": 69.396,
+    "wset_mb": 1894,
+    "private_mb": 2501,
+    "peak_wset_mb": 2115,
+    "gpu_mb": 228,
+    "d_wset_mb": 0,
+    "d_private_mb": 0,
+    "d_gpu_mb": 0
+   },
+   "mnv2_session": {
+    "status": "ok",
+    "s": 0.572,
+    "wset_mb": 1920,
+    "private_mb": 2527,
+    "peak_wset_mb": 2115,
+    "gpu_mb": 228,
+    "d_wset_mb": 26,
+    "d_private_mb": 26,
+    "d_gpu_mb": 0
+   },
+   "mnv2_first_run": {
+    "status": "ok",
+    "s": 0.181,
+    "wset_mb": 1936,
+    "private_mb": 2566,
+    "peak_wset_mb": 2115,
+    "gpu_mb": 228,
+    "d_wset_mb": 16,
+    "d_private_mb": 39,
+    "d_gpu_mb": 0
+   },
+   "mnv2_cohort": {
+    "status": "ok",
+    "s": 1.033,
+    "wset_mb": 2059,
+    "private_mb": 2575,
+    "peak_wset_mb": 2115,
+    "gpu_mb": 228,
+    "d_wset_mb": 123,
+    "d_private_mb": 9,
+    "d_gpu_mb": 0
+   }
+  },
+  "ort-ov-igpu": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 33,
+    "private_mb": 536,
+    "peak_wset_mb": 33,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_ort": {
+    "status": "ok",
+    "s": 0.752,
+    "wset_mb": 53,
+    "private_mb": 547,
+    "peak_wset_mb": 53,
+    "gpu_mb": 228,
+    "d_wset_mb": 20,
+    "d_private_mb": 11,
+    "d_gpu_mb": 0
+   },
+   "topiq_session": {
+    "status": "ok",
+    "s": 15.29,
+    "wset_mb": 965,
+    "private_mb": 1417,
+    "peak_wset_mb": 1342,
+    "gpu_mb": 228,
+    "d_wset_mb": 912,
+    "d_private_mb": 870,
+    "d_gpu_mb": 0
+   },
+   "topiq_first_run": {
+    "status": "ok",
+    "s": 0.256,
+    "wset_mb": 987,
+    "private_mb": 1431,
+    "peak_wset_mb": 1342,
+    "gpu_mb": 228,
+    "d_wset_mb": 22,
+    "d_private_mb": 14,
+    "d_gpu_mb": 0
+   },
+   "topiq_cohort": {
+    "status": "ok",
+    "s": 35.608,
+    "wset_mb": 929,
+    "private_mb": 1372,
+    "peak_wset_mb": 1342,
+    "gpu_mb": 228,
+    "d_wset_mb": -58,
+    "d_private_mb": -59,
+    "d_gpu_mb": 0
+   },
+   "arniqa_session": {
+    "status": "Fail: [ONNXRuntimeError] : 1 : FAIL : Exception during initialization: C:\\dev\\packaging\\ort-rel-1.24.1\\onnxruntime\\core\\providers\\openvino\\backends\\basic_backend.cc:136 __cdecl onnxruntime::openvino_ep::BasicBackend::BasicBackend(class std::unique_ptr<struct onnx::ModelProto,struct std::default_delete<str",
+    "s": 10.927,
+    "wset_mb": 1264,
+    "private_mb": 1722,
+    "peak_wset_mb": 1477,
+    "gpu_mb": 228,
+    "d_wset_mb": 335,
+    "d_private_mb": 350,
+    "d_gpu_mb": 0
+   },
+   "liqe_session": {
+    "status": "ok",
+    "s": 5.44,
+    "wset_mb": 1825,
+    "private_mb": 2270,
+    "peak_wset_mb": 2801,
+    "gpu_mb": 228,
+    "d_wset_mb": 561,
+    "d_private_mb": 548,
+    "d_gpu_mb": 0
+   },
+   "liqe_first_run": {
+    "status": "ok",
+    "s": 0.463,
+    "wset_mb": 1874,
+    "private_mb": 2321,
+    "peak_wset_mb": 2801,
+    "gpu_mb": 228,
+    "d_wset_mb": 49,
+    "d_private_mb": 51,
+    "d_gpu_mb": 0
+   },
+   "liqe_cohort": {
+    "status": "ok",
+    "s": 74.821,
+    "wset_mb": 1502,
+    "private_mb": 1949,
+    "peak_wset_mb": 2801,
+    "gpu_mb": 228,
+    "d_wset_mb": -372,
+    "d_private_mb": -372,
+    "d_gpu_mb": 0
+   },
+   "mnv2_session": {
+    "status": "ok",
+    "s": 4.22,
+    "wset_mb": 1535,
+    "private_mb": 1987,
+    "peak_wset_mb": 2801,
+    "gpu_mb": 228,
+    "d_wset_mb": 33,
+    "d_private_mb": 38,
+    "d_gpu_mb": 0
+   },
+   "mnv2_first_run": {
+    "status": "ok",
+    "s": 13.192,
+    "wset_mb": 1600,
+    "private_mb": 2052,
+    "peak_wset_mb": 2801,
+    "gpu_mb": 228,
+    "d_wset_mb": 65,
+    "d_private_mb": 65,
+    "d_gpu_mb": 0
+   },
+   "mnv2_cohort": {
+    "status": "ok",
+    "s": 4.978,
+    "wset_mb": 1732,
+    "private_mb": 2069,
+    "peak_wset_mb": 2801,
+    "gpu_mb": 228,
+    "d_wset_mb": 132,
+    "d_private_mb": 17,
+    "d_gpu_mb": 0
+   }
+  },
+  "tf-cpu": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 33,
+    "private_mb": 505,
+    "peak_wset_mb": 33,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_tf": {
+    "status": "ok",
+    "s": 2.171,
+    "wset_mb": 237,
+    "private_mb": 726,
+    "peak_wset_mb": 237,
+    "gpu_mb": 228,
+    "d_wset_mb": 204,
+    "d_private_mb": 221,
+    "d_gpu_mb": 0
+   },
+   "mnv2_load": {
+    "status": "ok",
+    "s": 0.608,
+    "wset_mb": 290,
+    "private_mb": 778,
+    "peak_wset_mb": 291,
+    "gpu_mb": 228,
+    "d_wset_mb": 53,
+    "d_private_mb": 52,
+    "d_gpu_mb": 0
+   },
+   "mnv2_first_run": {
+    "status": "ok",
+    "s": 0.264,
+    "wset_mb": 381,
+    "private_mb": 923,
+    "peak_wset_mb": 381,
+    "gpu_mb": 228,
+    "d_wset_mb": 91,
+    "d_private_mb": 145,
+    "d_gpu_mb": 0
+   },
+   "mnv2_cohort": {
+    "status": "ok",
+    "s": 23.224,
+    "wset_mb": 506,
+    "private_mb": 934,
+    "peak_wset_mb": 506,
+    "gpu_mb": 228,
+    "d_wset_mb": 125,
+    "d_private_mb": 11,
+    "d_gpu_mb": 0
+   }
+  },
+  "torch-cpu": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 33,
+    "private_mb": 505,
+    "peak_wset_mb": 33,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_torch": {
+    "status": "ok",
+    "s": 1.623,
+    "wset_mb": 480,
+    "private_mb": 1344,
+    "peak_wset_mb": 480,
+    "gpu_mb": 228,
+    "d_wset_mb": 447,
+    "d_private_mb": 839,
+    "d_gpu_mb": 0
+   },
+   "topiq_load": {
+    "status": "ok",
+    "s": 4.284,
+    "wset_mb": 1145,
+    "private_mb": 2621,
+    "peak_wset_mb": 1145,
+    "gpu_mb": 228,
+    "d_wset_mb": 665,
+    "d_private_mb": 1277,
+    "d_gpu_mb": 0
+   },
+   "topiq_first_run": {
+    "status": "ok",
+    "s": 0.54,
+    "wset_mb": 1197,
+    "private_mb": 2753,
+    "peak_wset_mb": 1200,
+    "gpu_mb": 228,
+    "d_wset_mb": 52,
+    "d_private_mb": 132,
+    "d_gpu_mb": 0
+   },
+   "topiq_cohort": {
+    "status": "ok",
+    "s": 63.312,
+    "wset_mb": 1217,
+    "private_mb": 2783,
+    "peak_wset_mb": 1259,
+    "gpu_mb": 228,
+    "d_wset_mb": 20,
+    "d_private_mb": 30,
+    "d_gpu_mb": 0
+   },
+   "arniqa_load": {
+    "status": "ok",
+    "s": 0.364,
+    "wset_mb": 1240,
+    "private_mb": 2784,
+    "peak_wset_mb": 1259,
+    "gpu_mb": 228,
+    "d_wset_mb": 23,
+    "d_private_mb": 1,
+    "d_gpu_mb": 0
+   },
+   "arniqa_first_run": {
+    "status": "ok",
+    "s": 0.376,
+    "wset_mb": 1250,
+    "private_mb": 2782,
+    "peak_wset_mb": 1268,
+    "gpu_mb": 228,
+    "d_wset_mb": 10,
+    "d_private_mb": -2,
+    "d_gpu_mb": 0
+   },
+   "arniqa_cohort": {
+    "status": "ok",
+    "s": 48.625,
+    "wset_mb": 1254,
+    "private_mb": 2800,
+    "peak_wset_mb": 1278,
+    "gpu_mb": 228,
+    "d_wset_mb": 4,
+    "d_private_mb": 18,
+    "d_gpu_mb": 0
+   },
+   "liqe_load": {
+    "status": "ok",
+    "s": 2.195,
+    "wset_mb": 1978,
+    "private_mb": 3558,
+    "peak_wset_mb": 2482,
+    "gpu_mb": 228,
+    "d_wset_mb": 724,
+    "d_private_mb": 758,
+    "d_gpu_mb": 0
+   },
+   "liqe_first_run": {
+    "status": "ok",
+    "s": 0.478,
+    "wset_mb": 1961,
+    "private_mb": 3632,
+    "peak_wset_mb": 2482,
+    "gpu_mb": 228,
+    "d_wset_mb": -17,
+    "d_private_mb": 74,
+    "d_gpu_mb": 0
+   },
+   "liqe_cohort": {
+    "status": "ok",
+    "s": 83.894,
+    "wset_mb": 1961,
+    "private_mb": 3632,
+    "peak_wset_mb": 2482,
+    "gpu_mb": 228,
+    "d_wset_mb": 0,
+    "d_private_mb": 0,
+    "d_gpu_mb": 0
+   }
+  },
+  "torch-cuda": {
+   "python_start": {
+    "status": null,
+    "s": 0.0,
+    "wset_mb": 33,
+    "private_mb": 505,
+    "peak_wset_mb": 33,
+    "gpu_mb": 228,
+    "d_wset_mb": null,
+    "d_private_mb": null,
+    "d_gpu_mb": null
+   },
+   "import_torch": {
+    "status": "ok",
+    "s": 3.397,
+    "wset_mb": 480,
+    "private_mb": 1343,
+    "peak_wset_mb": 480,
+    "gpu_mb": 228,
+    "d_wset_mb": 447,
+    "d_private_mb": 838,
+    "d_gpu_mb": 0
+   },
+   "cuda_init": {
+    "status": "ok",
+    "s": 0.439,
+    "wset_mb": 620,
+    "private_mb": 1620,
+    "peak_wset_mb": 620,
+    "gpu_mb": 327,
+    "d_wset_mb": 140,
+    "d_private_mb": 277,
+    "d_gpu_mb": 99
+   },
+   "topiq_load": {
+    "status": "ok",
+    "s": 10.965,
+    "wset_mb": 1121,
+    "private_mb": 2852,
+    "peak_wset_mb": 1255,
+    "gpu_mb": 515,
+    "d_wset_mb": 501,
+    "d_private_mb": 1232,
+    "d_gpu_mb": 188
+   },
+   "topiq_first_run": {
+    "status": "ok",
+    "s": 0.947,
+    "wset_mb": 1626,
+    "private_mb": 3505,
+    "peak_wset_mb": 1626,
+    "gpu_mb": 691,
+    "d_wset_mb": 505,
+    "d_private_mb": 653,
+    "d_gpu_mb": 176
+   },
+   "topiq_cohort": {
+    "status": "ok",
+    "s": 5.64,
+    "wset_mb": 1628,
+    "private_mb": 3508,
+    "peak_wset_mb": 1637,
+    "gpu_mb": 693,
+    "d_wset_mb": 2,
+    "d_private_mb": 3,
+    "d_gpu_mb": 2
+   },
+   "arniqa_load": {
+    "status": "ok",
+    "s": 0.768,
+    "wset_mb": 1725,
+    "private_mb": 3600,
+    "peak_wset_mb": 1797,
+    "gpu_mb": 701,
+    "d_wset_mb": 97,
+    "d_private_mb": 92,
+    "d_gpu_mb": 8
+   },
+   "arniqa_first_run": {
+    "status": "ok",
+    "s": 0.225,
+    "wset_mb": 1763,
+    "private_mb": 3639,
+    "peak_wset_mb": 1797,
+    "gpu_mb": 705,
+    "d_wset_mb": 38,
+    "d_private_mb": 39,
+    "d_gpu_mb": 4
+   },
+   "arniqa_cohort": {
+    "status": "ok",
+    "s": 4.762,
+    "wset_mb": 1765,
+    "private_mb": 3642,
+    "peak_wset_mb": 1797,
+    "gpu_mb": 705,
+    "d_wset_mb": 2,
+    "d_private_mb": 3,
+    "d_gpu_mb": 0
+   },
+   "liqe_load": {
+    "status": "ok",
+    "s": 3.325,
+    "wset_mb": 1747,
+    "private_mb": 4109,
+    "peak_wset_mb": 2980,
+    "gpu_mb": 1253,
+    "d_wset_mb": -18,
+    "d_private_mb": 467,
+    "d_gpu_mb": 548
+   },
+   "liqe_first_run": {
+    "status": "ok",
+    "s": 0.15,
+    "wset_mb": 1763,
+    "private_mb": 4181,
+    "peak_wset_mb": 2980,
+    "gpu_mb": 1311,
+    "d_wset_mb": 16,
+    "d_private_mb": 72,
+    "d_gpu_mb": 58
+   },
+   "liqe_cohort": {
+    "status": "ok",
+    "s": 6.428,
+    "wset_mb": 1764,
+    "private_mb": 4182,
+    "peak_wset_mb": 2980,
+    "gpu_mb": 1311,
+    "d_wset_mb": 1,
+    "d_private_mb": 1,
+    "d_gpu_mb": 0
+   }
+  }
+ },
+ "latency": {
+  "musiq-spaq-pyiqa": {
+   "ort-cpu-musiq": {
+    "selected_provider": "CPUExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 1521.14,
+    "warm_p90_ms": 2090.14,
+    "n": 50
+   },
+   "ort-cuda-musiq": {
+    "selected_provider": "CUDAExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 16.86,
+    "warm_p90_ms": 19.29,
+    "n": 50
+   },
+   "ort-dml-dev1-musiq": {
+    "selected_provider": null,
+    "load_status": "RuntimeException: [ONNXRuntimeError] : 6 : RUNTIME_EXCEPTION : Exception during initialization: E:\\_work\\1\\s\\onnxruntime\\core\\providers\\dml\\DmlExecutionProvider\\src\\MLOperatorAuthorImpl.cpp(2853)\\onnxruntime_pybind11_state.pyd!00007FFA3A9609AC: (caller: 00007FFA3A9803C1) Exception(1) tid(b110) 80070057 ???????? ?????",
+    "first_run_status": null,
+    "cohort_status": null,
+    "warm_p50_ms": null,
+    "warm_p90_ms": null,
+    "n": null
+   }
+  },
+  "musiq-ava-pyiqa": {
+   "ort-cpu-musiq": {
+    "selected_provider": "CPUExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 1372.24,
+    "warm_p90_ms": 1964.16,
+    "n": 50
+   },
+   "ort-cuda-musiq": {
+    "selected_provider": "CUDAExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 16.29,
+    "warm_p90_ms": 18.32,
+    "n": 50
+   },
+   "ort-dml-dev1-musiq": {
+    "selected_provider": null,
+    "load_status": "RuntimeException: [ONNXRuntimeError] : 6 : RUNTIME_EXCEPTION : Exception during initialization: E:\\_work\\1\\s\\onnxruntime\\core\\providers\\dml\\DmlExecutionProvider\\src\\MLOperatorAuthorImpl.cpp(2853)\\onnxruntime_pybind11_state.pyd!00007FFA3A9609AC: (caller: 00007FFA3A9803C1) Exception(2) tid(b110) 80070057 ???????? ?????",
+    "first_run_status": null,
+    "cohort_status": null,
+    "warm_p50_ms": null,
+    "warm_p90_ms": null,
+    "n": null
+   }
+  },
+  "topiq": {
+   "ort-cpu-noarena": {
+    "selected_provider": "CPUExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 189.87,
+    "warm_p90_ms": 206.72,
+    "n": 200
+   },
+   "ort-cpu": {
+    "selected_provider": "CPUExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 173.18,
+    "warm_p90_ms": 184.13,
+    "n": 200
+   },
+   "ort-cuda-noarena": {
+    "selected_provider": "CUDAExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 21.86,
+    "warm_p90_ms": 23.5,
+    "n": 200
+   },
+   "ort-cuda-samearena": {
+    "selected_provider": "CUDAExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 23.08,
+    "warm_p90_ms": 24.65,
+    "n": 200
+   },
+   "ort-cuda": {
+    "selected_provider": "CUDAExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 21.94,
+    "warm_p90_ms": 23.22,
+    "n": 200
+   },
+   "ort-dml-dev1": {
+    "selected_provider": "DmlExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 15.03,
+    "warm_p90_ms": 16.65,
+    "n": 200
+   },
+   "ort-dml": {
+    "selected_provider": "DmlExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 153.1,
+    "warm_p90_ms": 156.29,
+    "n": 200
+   },
+   "ort-ov-cpu": {
+    "selected_provider": "OpenVINOExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 208.94,
+    "warm_p90_ms": 225.31,
+    "n": 200
+   },
+   "ort-ov-igpu": {
+    "selected_provider": "OpenVINOExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 167.42,
+    "warm_p90_ms": 183.67,
+    "n": 200
+   },
+   "torch-cpu": {
+    "selected_provider": null,
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 303.06,
+    "warm_p90_ms": 331.84,
+    "n": 200
+   },
+   "torch-cuda": {
+    "selected_provider": null,
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 17.93,
+    "warm_p90_ms": 24.81,
+    "n": 200
+   }
+  },
+  "arniqa": {
+   "ort-cpu-noarena": {
+    "selected_provider": "CPUExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 101.93,
+    "warm_p90_ms": 105.97,
+    "n": 200
+   },
+   "ort-cpu": {
+    "selected_provider": "CPUExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 95.64,
+    "warm_p90_ms": 99.46,
+    "n": 200
+   },
+   "ort-cuda-noarena": {
+    "selected_provider": "CUDAExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 15.96,
+    "warm_p90_ms": 17.26,
+    "n": 200
+   },
+   "ort-cuda-samearena": {
+    "selected_provider": "CUDAExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 16.52,
+    "warm_p90_ms": 18.19,
+    "n": 200
+   },
+   "ort-cuda": {
+    "selected_provider": "CUDAExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 15.26,
+    "warm_p90_ms": 16.93,
+    "n": 200
+   },
+   "ort-dml-dev1": {
+    "selected_provider": "DmlExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 15.46,
+    "warm_p90_ms": 18.87,
+    "n": 200
+   },
+   "ort-dml": {
+    "selected_provider": "DmlExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 133.78,
+    "warm_p90_ms": 137.17,
+    "n": 200
+   },
+   "ort-ov-cpu": {
+    "selected_provider": "OpenVINOExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 139.04,
+    "warm_p90_ms": 148.36,
+    "n": 200
+   },
+   "ort-ov-igpu": {
+    "selected_provider": null,
+    "load_status": "Fail: [ONNXRuntimeError] : 1 : FAIL : Exception during initialization: C:\\dev\\packaging\\ort-rel-1.24.1\\onnxruntime\\core\\providers\\openvino\\backends\\basic_backend.cc:136 __cdecl onnxruntime::openvino_ep::BasicBackend::BasicBackend(class std::unique_ptr<struct onnx::ModelProto,struct std::default_delete<str",
+    "first_run_status": null,
+    "cohort_status": null,
+    "warm_p50_ms": null,
+    "warm_p90_ms": null,
+    "n": null
+   },
+   "torch-cpu": {
+    "selected_provider": null,
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 221.24,
+    "warm_p90_ms": 275.16,
+    "n": 200
+   },
+   "torch-cuda": {
+    "selected_provider": null,
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 15.61,
+    "warm_p90_ms": 24.49,
+    "n": 200
+   }
+  },
+  "liqe": {
+   "ort-cpu-noarena": {
+    "selected_provider": "CPUExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 376.8,
+    "warm_p90_ms": 393.76,
+    "n": 200
+   },
+   "ort-cpu": {
+    "selected_provider": "CPUExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 361.19,
+    "warm_p90_ms": 376.57,
+    "n": 200
+   },
+   "ort-cuda-liqe-ts": {
+    "selected_provider": "CUDAExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 26.45,
+    "warm_p90_ms": 29.07,
+    "n": 200
+   },
+   "ort-cuda-noarena": {
+    "selected_provider": "CUDAExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 27.69,
+    "warm_p90_ms": 30.13,
+    "n": 200
+   },
+   "ort-cuda-samearena": {
+    "selected_provider": "CUDAExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 27.75,
+    "warm_p90_ms": 30.41,
+    "n": 200
+   },
+   "ort-cuda": {
+    "selected_provider": "CUDAExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 26.06,
+    "warm_p90_ms": 29.55,
+    "n": 200
+   },
+   "ort-dml-dev1-liqe-ts": {
+    "selected_provider": "DmlExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 21.66,
+    "warm_p90_ms": 23.55,
+    "n": 200
+   },
+   "ort-dml-dev1": {
+    "selected_provider": null,
+    "load_status": "RuntimeException: [ONNXRuntimeError] : 6 : RUNTIME_EXCEPTION : Exception during initialization: E:\\_work\\1\\s\\onnxruntime\\core\\providers\\dml\\DmlExecutionProvider\\src\\MLOperatorAuthorImpl.cpp(2853)\\onnxruntime_pybind11_state.pyd!00007FFA3E8209AC: (caller: 00007FFA3E8403C1) Exception(1) tid(8a08) 80070057 ???????? ?????",
+    "first_run_status": null,
+    "cohort_status": null,
+    "warm_p50_ms": null,
+    "warm_p90_ms": null,
+    "n": null
+   },
+   "ort-dml": {
+    "selected_provider": null,
+    "load_status": "RuntimeException: [ONNXRuntimeError] : 6 : RUNTIME_EXCEPTION : Exception during initialization: E:\\_work\\1\\s\\onnxruntime\\core\\providers\\dml\\DmlExecutionProvider\\src\\MLOperatorAuthorImpl.cpp(2853)\\onnxruntime_pybind11_state.pyd!00007FFA438E09AC: (caller: 00007FFA439003C1) Exception(1) tid(aab8) 80070057 ???????? ?????",
+    "first_run_status": null,
+    "cohort_status": null,
+    "warm_p50_ms": null,
+    "warm_p90_ms": null,
+    "n": null
+   },
+   "ort-ov-cpu": {
+    "selected_provider": "OpenVINOExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 322.39,
+    "warm_p90_ms": 416.35,
+    "n": 200
+   },
+   "ort-ov-igpu": {
+    "selected_provider": "OpenVINOExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 367.86,
+    "warm_p90_ms": 391.15,
+    "n": 200
+   },
+   "torch-cpu": {
+    "selected_provider": null,
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 392.4,
+    "warm_p90_ms": 488.13,
+    "n": 200
+   },
+   "torch-cuda": {
+    "selected_provider": null,
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 24.78,
+    "warm_p90_ms": 27.21,
+    "n": 200
+   }
+  },
+  "mnv2": {
+   "ort-cpu-noarena": {
+    "selected_provider": "CPUExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 4.1,
+    "warm_p90_ms": 5.63,
+    "n": 200
+   },
+   "ort-cpu": {
+    "selected_provider": "CPUExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 2.11,
+    "warm_p90_ms": 4.03,
+    "n": 200
+   },
+   "ort-cuda-noarena": {
+    "selected_provider": "CUDAExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 3.4,
+    "warm_p90_ms": 4.29,
+    "n": 200
+   },
+   "ort-cuda-samearena": {
+    "selected_provider": "CUDAExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 3.91,
+    "warm_p90_ms": 5.27,
+    "n": 200
+   },
+   "ort-cuda": {
+    "selected_provider": "CUDAExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 1.84,
+    "warm_p90_ms": 3.57,
+    "n": 200
+   },
+   "ort-dml-dev1": {
+    "selected_provider": "DmlExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 4.28,
+    "warm_p90_ms": 6.57,
+    "n": 200
+   },
+   "ort-dml": {
+    "selected_provider": "DmlExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 7.3,
+    "warm_p90_ms": 8.62,
+    "n": 200
+   },
+   "ort-ov-cpu": {
+    "selected_provider": "OpenVINOExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 4.09,
+    "warm_p90_ms": 7.87,
+    "n": 200
+   },
+   "ort-ov-igpu": {
+    "selected_provider": "OpenVINOExecutionProvider",
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 7.28,
+    "warm_p90_ms": 11.12,
+    "n": 200
+   },
+   "tf-cpu": {
+    "selected_provider": null,
+    "load_status": "ok",
+    "first_run_status": "ok",
+    "cohort_status": "ok",
+    "warm_p50_ms": 115.28,
+    "warm_p90_ms": 125.3,
+    "n": 200
+   }
+  }
+ }
+}

@@ -1178,3 +1178,7 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 ## [2026-11-29] added | memory profile of the WebUI model stacks (#904 T-1)
 
 - 2026-11-29: added - `reports/memory-profile-2026-11-29.md` and its data folder (step profile of 10 model stacks and a 4-hour live WebUI trace; af-7qnf6). Updated - `reports/INDEX.md`.
+
+## [2026-12-06] added | ONNX / OpenVINO / native-Windows engines report (#904 T-4)
+
+- 2026-12-06: added - `reports/onnx-engines-2026-12-06.md` and its data folder (export, parity, memory and latency of TOPIQ, ARNIQA, LIQE, MobileNetV2 and pyiqa MUSIQ on ORT CPU/CUDA/DirectML/OpenVINO; af-cbrl3). Updated - `reports/INDEX.md`.
