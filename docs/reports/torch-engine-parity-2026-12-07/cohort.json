@@ -1,0 +1,5858 @@
+{
+ "seed": 904,
+ "timing_cohort": "docs/reports/timing-baseline-2026-10-18/cohort.json",
+ "n_random": 1000,
+ "images": [
+  {
+   "id": 244145,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 233621,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 233643,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 233689,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 233530,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 244123,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 244194,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 244223,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 244105,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 244167,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 243955,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 244083,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 233446,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 244029,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 233696,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 244204,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 243808,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 233545,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 243867,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 243793,
+   "stratum": "timing_jpeg",
+   "ext": ".jpg"
+  },
+  {
+   "id": 6043,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 23432,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 235995,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 167703,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 214785,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 9421,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 21858,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 44843,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 906,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 190538,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 5464,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 147036,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 234239,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 13517,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 21069,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 10903,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 163218,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 18928,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 192404,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 14055,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 17861,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 45624,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 36466,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 135568,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 192591,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 20550,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 211143,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 22713,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 50677,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 214549,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 236280,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 17439,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 162595,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 32019,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 208588,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 14485,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 208323,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 66427,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 14333,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 209235,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 13932,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 1946,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 6322,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 11253,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 42995,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 16823,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 35462,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 23457,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 162751,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 6456,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 36322,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 210636,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 38069,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 235971,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 40872,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 70439,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 194824,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 71012,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 213144,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 190534,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 211339,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 38088,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 869,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 7098,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 208333,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 5246,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 41308,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 7233,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 211221,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 163377,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 210623,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 11318,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 4661,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 31375,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 211067,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 70727,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 71974,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 212169,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 16932,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 43609,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 15579,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 208917,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 147156,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 68309,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 208156,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 15436,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 50574,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 13271,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 71841,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 22708,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 67685,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 211289,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 146888,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 16802,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 235949,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 13987,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 70661,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 209236,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 135129,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 47356,
+   "stratum": "timing_raw_bird",
+   "ext": ".nef"
+  },
+  {
+   "id": 162472,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 212127,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 2281,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 215411,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 31114,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 9157,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 10379,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 6324,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 74911,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 26706,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 22098,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 24188,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 9204,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 15259,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 32424,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 31191,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 32063,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 10052,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 13810,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 50822,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 24159,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 32535,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 207999,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 216031,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 25563,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 27695,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 31770,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 167512,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 177004,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 15184,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 154750,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 24540,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 215745,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 26770,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 14670,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 29009,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 207461,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 70396,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 24986,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 146931,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 67804,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 1641,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 30413,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 26939,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 50262,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 209370,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 29732,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 215834,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 33226,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 8486,
+   "stratum": "timing_raw_none",
+   "ext": ".nef"
+  },
+  {
+   "id": 71335,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 8498,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 153158,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 69697,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 152931,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 239955,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 40651,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 45125,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 154129,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 207859,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 74191,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28493,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 20684,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 36922,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 6532,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 24072,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 236210,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 41842,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 153310,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 213906,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 24238,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 16996,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23905,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 210481,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 147236,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1837,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 252215,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 22422,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 46097,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39292,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 8546,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 252048,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 209527,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 68503,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23590,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 4390,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 4160,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 211896,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28552,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 194887,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 248826,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 73834,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 194737,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 18763,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 195559,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 209365,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 38427,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 15677,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 50692,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28478,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 16849,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 4151,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 154904,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 38637,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 190351,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 253243,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 71814,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 73639,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 253072,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 243891,
+   "stratum": "random",
+   "ext": ".jpg"
+  },
+  {
+   "id": 201746,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28425,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 29894,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1455,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 19830,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 45583,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 213858,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33355,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25863,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 72712,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 27852,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 32838,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 200869,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 19997,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 66854,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 73727,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 154892,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 22314,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 38374,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 6787,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 239139,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 41408,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1243,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 36407,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 32644,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 49340,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 201067,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 24164,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 66607,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 4838,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 36110,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 27683,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 233625,
+   "stratum": "random",
+   "ext": ".jpg"
+  },
+  {
+   "id": 2012,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 167700,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 202110,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 5787,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 201458,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 44915,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 22675,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 237530,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 7224,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 35984,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 243985,
+   "stratum": "random",
+   "ext": ".jpg"
+  },
+  {
+   "id": 33302,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 208007,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 44895,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1910,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 22448,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21351,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21793,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 252773,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 15776,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 14027,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 44714,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23335,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 34187,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 6570,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 211364,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 243705,
+   "stratum": "random",
+   "ext": ".jpg"
+  },
+  {
+   "id": 239404,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 6515,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 65437,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 167749,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 74055,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 13628,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 26908,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 42627,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 50274,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 215686,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28535,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21651,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 40918,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 41515,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 199003,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25474,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 247498,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 72968,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21520,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23856,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 195227,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 70419,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 247453,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 198501,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28495,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33207,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 44035,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 234737,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 154410,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 30711,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 67831,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 5193,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 3492,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 67483,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 252228,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 234661,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28837,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 71586,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 45167,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 35913,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 214286,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 42906,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 147136,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 214301,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 20881,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 40146,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 65214,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 29703,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 210658,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 35337,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 134968,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23557,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 35867,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 26074,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 4259,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 47629,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 214073,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33664,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 10430,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 237284,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 14103,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 247593,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 45199,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 22648,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 201346,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 70919,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 43305,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 19581,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 195224,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 252061,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 161181,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 214225,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 66826,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 5012,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25435,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 36686,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 201940,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 215434,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 252998,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33479,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 2206,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33432,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 238797,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 27510,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 38587,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 10153,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 11237,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 15963,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21148,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 252012,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 73609,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 234680,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 11000,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 195910,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 19466,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 9970,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33504,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25556,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 19545,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 13202,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 36404,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 161116,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 163519,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 37489,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 19371,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21166,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 13140,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 177005,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 48720,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 45190,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 214638,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 9443,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33966,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 27130,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33271,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 4092,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 50840,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 17432,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 154497,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28048,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 208984,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 176810,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 163208,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 27648,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 14049,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 42793,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 210237,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 18899,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 233653,
+   "stratum": "random",
+   "ext": ".jpg"
+  },
+  {
+   "id": 1987,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 27861,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23449,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 7917,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 204412,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 47672,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 45483,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 16681,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 37764,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 27729,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 249095,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25130,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 41356,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 794,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 46507,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 36081,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 162972,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 4118,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 195656,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33133,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39972,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 192431,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 36151,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 8660,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 153163,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 43281,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 16747,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 47382,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 240268,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39210,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21204,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 64778,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 212096,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 163072,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 2117,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33335,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 19300,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 5189,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28722,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 14149,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 212263,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28344,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33027,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 66516,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 3422,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 35759,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 17412,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 47055,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 49898,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 46857,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 19685,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28132,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 208805,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 205534,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 16126,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 26067,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 48822,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 212558,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23265,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 198980,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 26465,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 3930,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 211312,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 740,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 208846,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 213700,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 11135,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 989,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 31067,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 47149,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 38433,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 74300,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 215868,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 16486,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 2505,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 201332,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 211556,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21137,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 146869,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 190422,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 11252,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 51281,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 8299,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 44532,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 992,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 70295,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 16387,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 212460,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 167743,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 9264,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 243974,
+   "stratum": "random",
+   "ext": ".jpg"
+  },
+  {
+   "id": 43001,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 47320,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 35981,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 7484,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 247504,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 7376,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 42282,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 15319,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 69302,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 163219,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25453,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 237787,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 24754,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 252788,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 201159,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 32495,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 35452,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 19491,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 210594,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 234340,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 65529,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 198558,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 236055,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 211680,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 43801,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 19405,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 35749,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 18577,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25304,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 38816,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 190229,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 13357,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 32115,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 41124,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 72831,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 45275,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 16864,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 51506,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 239920,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 41218,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 211034,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 40748,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 7713,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 213280,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 36695,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 236187,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 36065,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 27496,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28568,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 31857,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 68830,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 20905,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 66306,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 198863,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 163017,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 190742,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 252994,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 73421,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 41204,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 72086,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 162604,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 161059,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 212294,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 247487,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 213811,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 208511,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33688,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 215705,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 199080,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 244017,
+   "stratum": "random",
+   "ext": ".jpg"
+  },
+  {
+   "id": 68467,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 8472,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 32992,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 41673,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 239465,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 6595,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1014,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 31495,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 201192,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 237174,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 74653,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 211948,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 7474,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 51089,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 161225,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 70684,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 29939,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 17233,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 40005,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 4457,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 69701,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 215823,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 163552,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 7173,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 46137,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 154474,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 35039,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 167509,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 35502,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 192598,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 215531,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 6281,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 37481,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 69447,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 29956,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 192295,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 190208,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 7068,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 155125,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 18742,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 238790,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 48541,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 43221,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 17998,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 4737,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 243811,
+   "stratum": "random",
+   "ext": ".jpg"
+  },
+  {
+   "id": 70521,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 237235,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23664,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33980,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 42295,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 4444,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 4396,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21054,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 9803,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 36251,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 234269,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 73171,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 22885,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 73345,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 161265,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 22045,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 16774,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 47781,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 20845,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 47871,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28334,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 6805,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 43196,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 51459,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 73561,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 22108,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1637,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 16832,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 42434,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 15786,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 250535,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39850,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 167776,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 243686,
+   "stratum": "random",
+   "ext": ".jpg"
+  },
+  {
+   "id": 17358,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 199964,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 799,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 32026,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 4495,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 40561,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 214904,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 29917,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 67236,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 48553,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 18879,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 72682,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 239204,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 237775,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 209758,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 68348,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 190729,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 69465,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 50841,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 22195,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 59531,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 247552,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 37241,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 234461,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1651,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 70927,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 71639,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 24457,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 147150,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 207553,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 208831,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25662,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28099,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 27787,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 162693,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 44285,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 26060,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 16777,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 35027,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 38439,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 50884,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 177079,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 24481,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1123,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 153679,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 209336,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 66260,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25256,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 176883,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 208457,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 215724,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 206354,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25857,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 32185,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 19658,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 7463,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 253225,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 163161,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 59428,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 26553,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 32213,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 44163,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 32558,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 212616,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 248772,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 237478,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 134724,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25415,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 211961,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 72597,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 30792,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 135589,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 13587,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 36327,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 2337,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 69299,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 20979,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 236264,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 236260,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 73305,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 211881,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 30676,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 47896,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23587,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1473,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 41986,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 44334,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 27306,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 18268,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 176944,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 250455,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 5837,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33242,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 176930,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 194954,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 198855,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1002,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 214817,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 67869,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 200923,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 32563,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 162476,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28348,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1446,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 215759,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 3446,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 36640,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 234624,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 209003,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 212636,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 47536,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 3615,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 26177,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 30310,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 14768,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 240026,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 6588,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 190896,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 134814,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 8154,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 34332,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23729,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 177028,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 43698,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 211205,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 14736,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 27769,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 210204,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 43781,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 162543,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 22930,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 31991,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 16738,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 210223,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 10413,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 67600,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 213290,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 9414,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 45283,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 72223,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 45182,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 48288,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 46529,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 26820,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 202086,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 67485,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 213125,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 153228,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 45276,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 177032,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 208437,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 26416,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 47171,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 195223,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 67655,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 198871,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 239677,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 162648,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 68325,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 18343,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 73892,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 252465,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21017,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 14767,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 15200,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 214359,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 6608,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 20974,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 19568,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 192696,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 209764,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 192161,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 29656,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 213309,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 210168,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 26020,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 134747,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 68898,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 9254,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 50395,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 43199,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 45376,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 5419,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 32032,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 6446,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 152842,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 8968,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 13756,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 26813,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1118,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 20785,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 154047,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 253030,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 6346,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 2080,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 17764,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 59503,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 192510,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 17364,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 9272,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 250454,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 32390,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 146803,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 201457,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1289,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 42322,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 8941,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 215725,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 49500,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 195010,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 15570,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 38367,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 9244,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 195629,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 45216,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 233655,
+   "stratum": "random",
+   "ext": ".jpg"
+  },
+  {
+   "id": 44909,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 212172,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39368,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 239294,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 27142,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39916,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 44989,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 65621,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 34364,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 161362,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1867,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 190469,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 71387,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23614,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 69646,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 15255,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 239739,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21884,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 234297,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39076,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 34897,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 71111,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 38945,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25359,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 17622,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 239192,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 30437,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 35720,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 37785,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 2123,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 195372,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 207664,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 22848,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 65407,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25034,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28809,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 70358,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 213576,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 195130,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 70672,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 208682,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 240119,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 192507,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 209124,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 67038,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 45110,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 27825,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 19891,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 152869,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 74914,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 252581,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 19947,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 162511,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 215508,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 135256,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 68197,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1056,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 13134,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 7522,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 248979,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 3187,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25975,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 194938,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 163094,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 48158,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39706,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25564,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 66447,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 167661,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 211530,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 68045,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 4600,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 206044,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 41654,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 38074,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 50489,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 18848,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 208387,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 153319,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 43344,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 235941,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 214782,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 31209,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 192256,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 248819,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 71274,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 29195,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23521,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 4965,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 210354,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23264,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21656,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 247599,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 214458,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 66197,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 195617,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 71690,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21203,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 239988,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 44965,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 71480,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 234499,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39352,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23341,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 155953,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 204365,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 73063,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 74665,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 212179,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21600,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 167323,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 8605,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 69959,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 40676,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 7416,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 24894,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 167779,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 211752,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 250715,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 29482,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 29873,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 213057,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39861,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 201963,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25193,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 201524,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 160972,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 190201,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 26125,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 14433,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 206087,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 152787,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 153925,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 20145,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 31469,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 34512,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 190716,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33481,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 3057,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 41580,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 15223,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 43584,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23326,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 34944,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 46833,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33937,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 34685,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 211676,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 41085,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 153862,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33491,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 42542,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 212905,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 212693,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 42068,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 233467,
+   "stratum": "random",
+   "ext": ".jpg"
+  },
+  {
+   "id": 38998,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 45961,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 198923,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 214693,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 35527,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 17192,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 14516,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 66448,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 28851,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 72580,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1801,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1267,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 67108,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 7793,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25150,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 202182,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 3723,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 199115,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 43984,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 212098,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 155879,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 6518,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1025,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 6091,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39391,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 70281,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 40940,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21419,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 2116,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 19313,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 208295,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 212160,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 233485,
+   "stratum": "random",
+   "ext": ".jpg"
+  },
+  {
+   "id": 146812,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 13993,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 37454,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 234601,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39821,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 66676,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 146804,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 72764,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39098,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 243999,
+   "stratum": "random",
+   "ext": ".jpg"
+  },
+  {
+   "id": 41864,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 69673,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 13173,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 40922,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33722,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23798,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 26569,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 190768,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 8773,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33267,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 29254,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 23285,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 69853,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 26313,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 31630,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 17071,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21055,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 69331,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 47007,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 213411,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 45577,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 74753,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 212590,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25769,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 41165,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 214201,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 7024,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 195938,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 154268,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 66401,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 50299,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 27593,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 32827,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 49644,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 29192,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 8110,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 72646,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 238824,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 210531,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 49478,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 161025,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 14759,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 4454,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 213618,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 201011,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 22244,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 5345,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 135491,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25067,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 34207,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 167658,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 14508,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 17738,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 25479,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 237744,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 234254,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39507,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 211794,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 239220,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 33063,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 8812,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 72699,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 15228,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 249230,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 237545,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39816,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 36304,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 35339,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 37707,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 67136,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 32633,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 42345,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 8294,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 74796,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 11048,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 214270,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 39486,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 240007,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 13892,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 153958,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 38137,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 47891,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 35751,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 146899,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 22916,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 67028,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 37411,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 21076,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 210071,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 210190,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 7639,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 1057,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 8899,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 40530,
+   "stratum": "random",
+   "ext": ".nef"
+  },
+  {
+   "id": 153762,
+   "stratum": "random",
+   "ext": ".nef"
+  }
+ ],
+ "dropouts": []
+}

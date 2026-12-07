@@ -1178,3 +1178,7 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 ## [2026-11-29] added | memory profile of the WebUI model stacks (#904 T-1)
 
 - 2026-11-29: added - `reports/memory-profile-2026-11-29.md` and its data folder (step profile of 10 model stacks and a 4-hour live WebUI trace; af-7qnf6). Updated - `reports/INDEX.md`.
+
+## [2026-12-07] added | pyiqa MUSIQ vs TF Hub MUSIQ parity and torch-only stack (#904 T-2)
+
+- 2026-12-07: added - `reports/torch-engine-parity-2026-12-07.md` and its data folder (per-model parity, composite and star-rating deltas, re-anchoring, torch-only stack memory, MobileNetV2 options; af-ihsm8). Updated - `reports/INDEX.md`.
