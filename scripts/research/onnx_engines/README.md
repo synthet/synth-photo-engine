@@ -30,18 +30,36 @@ uv pip install --python $V/cuda/Scripts/python.exe -r scripts/research/onnx_engi
 ```bash
 # 1. cohort and references (gpu-shell; only while nothing is scoring)
 MSYS_NO_PATHCONV=1 docker exec -w /app -e PYTHONPATH=/app image-scoring-gpu-shell bash -lc \
-  'for s in renditions torch tf; do python scripts/research/onnx_engines/prepare_cohort.py --stage $s; done'
+  'python scripts/research/onnx_engines/prepare_cohort.py --stage renditions \
+     --ids-from docs/reports/onnx-engines-2026-12-06/cohort.json &&
+   for s in torch tf; do python scripts/research/onnx_engines/prepare_cohort.py --stage $s; done'
 # 2. exports (Windows; PYTHONIOENCODING=utf-8 avoids a cp1252 crash in the exporter's log)
 export PYTHONIOENCODING=utf-8
 $V/export/Scripts/python scripts/research/onnx_engines/export_torch.py \
   --cohort .agent/scratch/onnx_engines/cohort --out .agent/scratch/onnx_engines/models
 $V/tfexport/Scripts/python scripts/research/onnx_engines/export_mobilenet.py \
   --cohort .agent/scratch/onnx_engines/cohort --out .agent/scratch/onnx_engines/models
-# 3. one bench run per engine / EP (tags as in the report)
+# 3. one bench run per engine / EP; every run in the report (bench/<tag>.json):
 $V/export/Scripts/python scripts/research/onnx_engines/engine_bench.py --engine torch --device cuda --models topiq arniqa liqe --tag torch-cuda
 $V/cuda/Scripts/python scripts/research/onnx_engines/engine_bench.py --engine ort --ep cuda --tag ort-cuda
 $V/dml/Scripts/python scripts/research/onnx_engines/engine_bench.py --engine ort --ep dml --dml-device 1 --tag ort-dml-dev1
 $V/ov/Scripts/python scripts/research/onnx_engines/engine_bench.py --engine ort --ep ov-cpu --tag ort-ov-cpu
+#   torch-cpu       export   --engine torch --device cpu --models topiq arniqa liqe
+#   tf-cpu          tfexport --engine tf --models mnv2
+#   ort-cpu         cpu      --engine ort --ep cpu            (ort-cpu-noarena: add --no-arena)
+#   ort-cuda-noarena / ort-cuda-samearena / ort-cuda-tf32: cuda --ep cuda plus --no-arena /
+#                   --cuda-arena same / --cuda-tf32 --models topiq arniqa liqe
+#   ort-dml         dml      --engine ort --ep dml            (adapter 0 = Intel iGPU here)
+#   ort-ov-igpu     ov       --engine ort --ep ov-igpu
+#   LIQE TorchScript graph: export_torch.py --exporter torchscript --models liqe --skip-score
+#                   --out .agent/scratch/onnx_engines/models_liqe_ts, then ort-cuda-liqe-ts and
+#                   ort-dml-dev1-liqe-ts with --models liqe --models-dir that folder
+#   pyiqa MUSIQ:    export_musiq.py --route torch --out .agent/scratch/onnx_engines/models_musiq_torch,
+#                   then ort-cuda-musiq / ort-dml-dev1-musiq / ort-cpu-musiq with
+#                   --models musiq-spaq-pyiqa musiq-ava-pyiqa --models-dir that folder --limit 50
+#   ort-cuda-all6:  copy models/*.onnx and models_musiq_torch/*.onnx into models_all, then
+#                   --ep cuda --models topiq arniqa liqe mnv2 musiq-spaq-pyiqa musiq-ava-pyiqa
+#                   --models-dir .agent/scratch/onnx_engines/models_all --limit 50
 # 4. tables
 $V/cpu/Scripts/python scripts/research/onnx_engines/analyze.py --cohort .agent/scratch/onnx_engines/cohort \
   --bench .agent/scratch/onnx_engines/bench --json docs/reports/onnx-engines-2026-12-06/summary.json

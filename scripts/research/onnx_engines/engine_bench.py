@@ -123,7 +123,7 @@ def tf_load(name: str):
 
 # --------------------------------------------------------------------------- ORT arm
 
-def ort_providers(ep: str, dml_device: int = 0, cuda_arena: str = "default"):
+def ort_providers(ep: str, dml_device: int = 0, cuda_arena: str = "default", cuda_tf32: bool = False):
     import onnxruntime as ort
 
     if ep == "cpu":
@@ -131,7 +131,7 @@ def ort_providers(ep: str, dml_device: int = 0, cuda_arena: str = "default"):
     if ep == "cuda":
         if hasattr(ort, "preload_dlls"):
             ort.preload_dlls()
-        opts: dict[str, object] = {"device_id": 0, "use_tf32": 0}
+        opts: dict[str, object] = {"device_id": 0, "use_tf32": int(cuda_tf32)}
         if cuda_arena == "same":
             opts["arena_extend_strategy"] = "kSameAsRequested"
         return [("CUDAExecutionProvider", opts), "CPUExecutionProvider"]
@@ -149,7 +149,8 @@ def ort_providers(ep: str, dml_device: int = 0, cuda_arena: str = "default"):
     raise ValueError(ep)
 
 
-def ort_load(path: Path, ep: str, arena: bool, dml_device: int = 0, cuda_arena: str = "default"):
+def ort_load(path: Path, ep: str, arena: bool, dml_device: int = 0, cuda_arena: str = "default",
+             cuda_tf32: bool = False):
     import onnxruntime as ort
 
     so = ort.SessionOptions()
@@ -158,7 +159,7 @@ def ort_load(path: Path, ep: str, arena: bool, dml_device: int = 0, cuda_arena: 
         so.enable_mem_pattern = False
         so.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
     sess = ort.InferenceSession(str(path), sess_options=so,
-                                providers=ort_providers(ep, dml_device, cuda_arena))
+                                providers=ort_providers(ep, dml_device, cuda_arena, cuda_tf32))
     return sess
 
 
@@ -181,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dml-device", type=int, default=0, help="ORT DirectML adapter index")
     ap.add_argument("--cuda-arena", choices=("default", "same"), default="default",
                     help="ORT CUDA arena_extend_strategy: default (kNextPowerOfTwo) or kSameAsRequested")
+    ap.add_argument("--cuda-tf32", action="store_true", help="ORT CUDA use_tf32=1 (default 0)")
     ap.add_argument("--models", nargs="*", default=list(MODELS), help=f"any of {MODELS + EXTRA}")
     ap.add_argument("--cohort", type=Path, default=Path(".agent/scratch/onnx_engines/cohort"))
     ap.add_argument("--models-dir", type=Path, default=Path(".agent/scratch/onnx_engines/models"))
@@ -213,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
         import onnxruntime as ort
 
         env |= {"onnxruntime": ort.__version__, "ep": args.ep, "cpu_mem_arena": not args.no_arena,
-                "dml_device": args.dml_device, "cuda_arena": args.cuda_arena,
+                "dml_device": args.dml_device, "cuda_arena": args.cuda_arena, "cuda_tf32": args.cuda_tf32,
                 "available_providers": ort.get_available_providers()}
 
     results: dict = {}
@@ -230,7 +232,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             path = args.models_dir / f"{name}.onnx"
             status, model = rec.step(f"{name}_session", ort_load, path, args.ep, not args.no_arena,
-                                     args.dml_device, args.cuda_arena)
+                                     args.dml_device, args.cuda_arena, args.cuda_tf32)
             run = ort_runner(model) if status == "ok" else None
             if status == "ok":
                 info["selected_provider"] = model.get_providers()[0]

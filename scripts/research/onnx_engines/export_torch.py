@@ -100,14 +100,25 @@ def prepare_for_export(name: str, net: torch.nn.Module) -> dict:
             "regressor_copy_max_abs_diff": diff}
 
 
-def export_one(name: str, out: Path, opset: int, sample: torch.Tensor, prefer_dynamo: bool = False) -> dict:
+def export_order(name: str, exporter: str) -> tuple[bool, ...]:
+    """Exporters to try, as dynamo flags. 'auto' reproduces the report: LIQE via dynamo (the
+    graph benchmarked), the others TorchScript first."""
+    if exporter == "dynamo" or (exporter == "auto" and name == "liqe"):
+        return (True,)
+    if exporter == "torchscript":
+        return (False,)
+    return (False, True)
+
+
+def export_one(name: str, out: Path, opset: int, sample: torch.Tensor, exporter: str = "auto") -> dict:
+    order = export_order(name, exporter)
     metric = create_metric(name, "cpu")
     changes = prepare_for_export(name, metric.net)
     wrapper = NetOnly(metric.net).eval()
     path = out / f"{name}.onnx"
     info = {"model": name, "pyiqa_metric": MODELS[name], "opset_requested": opset,
             "input": [1, 3, SIZE, SIZE], **changes}
-    for dynamo in ((True,) if prefer_dynamo else (False, True)):
+    for dynamo in order:
         try:
             t0 = time.perf_counter()
             with torch.no_grad():
@@ -154,6 +165,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--opset", type=int, default=17)
     ap.add_argument("--models", nargs="*", default=list(MODELS))
+    ap.add_argument("--exporter", choices=("auto", "torchscript", "dynamo"), default="auto",
+                    help="auto: LIQE via dynamo, others TorchScript then dynamo (as in the report)")
     ap.add_argument("--skip-export", action="store_true")
     ap.add_argument("--skip-score", action="store_true")
     args = ap.parse_args(argv)
@@ -166,7 +179,7 @@ def main(argv: list[str] | None = None) -> int:
            "pillow": Image.__version__, "cuda": torch.cuda.is_available()}
     if not args.skip_export:
         sample = load_tensor(sorted((args.cohort / "renditions").glob("*.jpg"))[0])
-        results = [export_one(m, args.out, args.opset, sample) for m in args.models]
+        results = [export_one(m, args.out, args.opset, sample, args.exporter) for m in args.models]
         export_json = args.out / "export.json"
         previous = json.loads(export_json.read_text())["models"] if export_json.exists() else []
         merged = {r["model"]: r for r in previous} | {r["model"]: r for r in results}
@@ -174,11 +187,12 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(results, indent=1))
     if not args.skip_score:
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        torch.backends.cuda.matmul.allow_tf32 = False
-        torch.backends.cudnn.allow_tf32 = False
         scores = score_cohort(args.cohort, device)
+        # pyiqa's InferenceModel.forward runs under torch.backends.cudnn.flags(...), whose
+        # allow_tf32 defaults to True, so cuDNN convolutions use TF32 on CUDA as in production.
         (args.cohort / "windows_torch_scores.json").write_text(json.dumps(
-            {"env": {**env, "device": device, "allow_tf32": False}, "scores": scores}, indent=1))
+            {"env": {**env, "device": device, "cudnn_tf32": "on (pyiqa cudnn.flags default)"},
+             "scores": scores}, indent=1))
         print("windows torch scores", len(scores))
     return 0
 

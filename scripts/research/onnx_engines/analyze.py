@@ -10,9 +10,12 @@ References:
   embeddings are a control arm.
 
 Outcome levels follow docs/planning/models/ONNX_CONVERSION_FEASIBILITY.md. "equivalent" uses that
-doc's proposed gate (Spearman >= 0.999 and max |delta| / score span <= 0.005) for scores, and
-min cosine >= 0.9999 against the production embedding for MobileNetV2. Both are proposals; the
-thresholds are the owner's.
+doc's proposed gate: Spearman >= 0.999 and percentile-normalized |delta| <= 0.005, where the
+normalized delta is the delta of the 0-1 model score divided by the fusion anchor width
+(p98 - p02, modules/score_normalization.py, same values in config.json). MobileNetV2 uses min
+cosine >= 0.9999 against the production embedding. Both are proposals; the thresholds are the
+owner's. general_delta_max bounds the change of the general composite from the three IQA models
+(fusion weights and rescale_percentile as in modules/score_normalization.py, other models fixed).
 """
 
 from __future__ import annotations
@@ -23,7 +26,9 @@ from pathlib import Path
 
 import numpy as np
 
-SPAN = {"topiq": 1.0, "arniqa": 1.0, "liqe": 4.0}
+SPAN = {"topiq": (0.0, 1.0), "arniqa": (0.0, 1.0), "liqe": (1.0, 5.0)}  # raw score ranges
+ANCHORS = {"liqe": (0.311, 0.998), "topiq": (0.390, 0.709), "arniqa": (0.467, 0.746)}
+GENERAL_WEIGHTS = {"liqe": 0.35, "spaq": 0.30, "topiq": 0.13, "arniqa": 0.10, "ava": 0.12}
 GATE_RHO, GATE_NORM, GATE_COS = 0.999, 0.005, 0.9999
 
 
@@ -42,6 +47,18 @@ def spearman(a, b) -> float:
     return float(np.corrcoef(rankdata(np.asarray(a)), rankdata(np.asarray(b)))[0, 1])
 
 
+def to_unit(model: str, raw: np.ndarray) -> np.ndarray:
+    lo, hi = SPAN[model]
+    return np.clip((raw - lo) / (hi - lo), 0.0, 1.0)
+
+
+def rescale(model: str, unit: np.ndarray) -> np.ndarray:
+    """modules/score_normalization.rescale_percentile, vectorised."""
+    p02, p98 = ANCHORS[model]
+    low = np.where(unit >= 0, 0.15 * unit / p02, 0.0)
+    return np.where(unit <= p02, low, np.clip((unit - p02) / (p98 - p02), 0.0, 1.0))
+
+
 def score_stats(ref: dict, got: dict, model: str) -> dict:
     ids = [i for i in ref if i in got and ref[i] is not None]
     a = np.array([ref[i] for i in ids], dtype=np.float64)
@@ -50,10 +67,31 @@ def score_stats(ref: dict, got: dict, model: str) -> dict:
     if not finite.all():
         return {"n": len(ids), "n_nonfinite": int((~finite).sum()), "equivalent": False}
     d = np.abs(a - b)
+    lo, hi = SPAN[model]
+    p02, p98 = ANCHORS[model]
     out = {"n": len(ids), "n_nonfinite": 0, "max_abs": float(d.max()), "mean_abs": float(d.mean()),
-           "max_norm": float(d.max() / SPAN[model]), "spearman": spearman(a, b)}
-    out["equivalent"] = bool(out["spearman"] >= GATE_RHO and out["max_norm"] <= GATE_NORM)
+           "max_span_norm": float(d.max() / (hi - lo)),
+           "max_anchor_norm": float(d.max() / (hi - lo) / (p98 - p02)),
+           "max_rescaled": float(np.abs(rescale(model, to_unit(model, a)) - rescale(model, to_unit(model, b))).max()),
+           "spearman": spearman(a, b)}
+    out["equivalent"] = bool(out["spearman"] >= GATE_RHO and out["max_anchor_norm"] <= GATE_NORM)
     return out
+
+
+def general_delta_max(ref: dict, outs: dict, ids: list[str]) -> float | None:
+    """Largest change of the general composite when the three IQA scores come from one route."""
+    total = 0.0
+    weight = sum(GENERAL_WEIGHTS.values())
+    per_image = np.zeros(len(ids))
+    for m in ANCHORS:
+        got = outs.get(m) or {}
+        if any(i not in got or got[i] is None or not np.isfinite(got[i][0]) for i in ids):
+            return None
+        a = rescale(m, to_unit(m, np.array([ref[i][m] for i in ids], dtype=np.float64)))
+        b = rescale(m, to_unit(m, np.array([got[i][0] for i in ids], dtype=np.float64)))
+        per_image += GENERAL_WEIGHTS[m] / weight * (b - a)
+        total += 1
+    return float(np.abs(per_image).max())
 
 
 def cos_rows(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -79,7 +117,8 @@ def main(argv: list[str] | None = None) -> int:
     ref_scores = json.loads((c / "gpushell_torch_scores.json").read_text())["scores"]
     stored = json.loads((c / "stored_scores.json").read_text())
     ref_emb = np.load(c / "gpushell_tf_mnv2.npy")
-    summary: dict = {"control": {}, "parity": {}, "memory": {}, "latency": {}}
+    summary: dict = {"control": {}, "parity": {}, "memory": {}, "latency": {}, "general_delta_max": {}}
+    stored_emb = np.load(c / "stored_mnv2.npy")
 
     # control arms
     win = json.loads((c / "windows_torch_scores.json").read_text())["scores"]
@@ -102,6 +141,9 @@ def main(argv: list[str] | None = None) -> int:
         summary["memory"][tag] = {s["step"]: {k: s.get(k) for k in ("status", "s", "wset_mb", "private_mb",
                                   "peak_wset_mb", "gpu_mb", "d_wset_mb", "d_private_mb", "d_gpu_mb")}
                                   for s in steps}
+        if set(ANCHORS) <= set(run["models"]):
+            summary["general_delta_max"][tag] = general_delta_max(
+                ref_scores, {m: run["models"][m].get("outputs") for m in ANCHORS}, ids)
         for m, info in run["models"].items():
             summary["latency"].setdefault(m, {})[tag] = {
                 k: info.get(k) for k in ("selected_provider", "load_status", "first_run_status",
@@ -115,6 +157,7 @@ def main(argv: list[str] | None = None) -> int:
                 got = np.array([outs[i] for i in ids if i in outs], dtype=np.float32)
                 if len(got) == len(ids):
                     summary["parity"].setdefault(m, {})[tag] = emb_stats(ref_emb, got)
+                    summary["control"][f"mnv2: stored DB vs {tag}"] = emb_stats(stored_emb, got)
             else:
                 summary["parity"].setdefault(m, {})[tag] = score_stats(
                     {i: ref_scores[i][m] for i in ids}, {i: outs[i][0] for i in outs}, m)

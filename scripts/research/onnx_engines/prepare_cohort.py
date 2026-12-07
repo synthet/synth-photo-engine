@@ -42,8 +42,11 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _draw(n: int, seed: int) -> list[dict]:
-    """Seeded draw of images with all three stored IQA scores and a default-space embedding."""
+def _draw(n: int, seed: int, ids: list[int] | None = None) -> list[dict]:
+    """Seeded draw of images with all three stored IQA scores and a default-space embedding.
+
+    With ids (from a committed cohort.json) the same images are taken in the same order, since
+    the seeded draw shifts as new images are imported."""
     from modules.db_postgres import get_pg_connection, release_pg_connection
     from modules.thumbnails import _resolve_thumbnail_filesystem_path
     from modules.utils import convert_path_to_local
@@ -60,12 +63,16 @@ def _draw(n: int, seed: int) -> list[dict]:
             WHERE (SELECT count(DISTINCT m.model_name) FROM image_model_scores m
                    WHERE m.image_id = i.id AND m.status = 'success' AND NOT m.is_shadow
                      AND m.model_name IN ('liqe', 'topiq', 'arniqa')) = 3
+              AND (%s::int[] IS NULL OR i.id = ANY(%s::int[]))
             ORDER BY md5(i.id::text || %s)
             LIMIT %s
             """,
-            (MNV2_SPACE, str(seed), n * 2),
+            (MNV2_SPACE, ids, ids, str(seed), n * 2),
         )
         rows = cur.fetchall()
+        if ids:
+            order = {image_id: k for k, image_id in enumerate(ids)}
+            rows.sort(key=lambda r: order[r[0]])
     finally:
         release_pg_connection(conn)
 
@@ -112,7 +119,7 @@ def _stored(ids: list[int]) -> tuple[dict, np.ndarray]:
     return scores, np.stack([emb[i] for i in ids])
 
 
-def stage_renditions(out: Path, n: int, seed: int) -> None:
+def stage_renditions(out: Path, n: int, seed: int, ids: list[int] | None = None) -> None:
     from PIL import Image
     from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
 
@@ -122,7 +129,7 @@ def stage_renditions(out: Path, n: int, seed: int) -> None:
     rend_dir = out / "renditions"
     rend_dir.mkdir(parents=True, exist_ok=True)
     backend = MultiModelMUSIQ()
-    cohort = _draw(n, seed)
+    cohort = _draw(n, seed, ids)
     # A rerun reuses inputs already written for the same draw (decoding RAWs is the slow part).
     x_path = out / "mnv2_input.npy"
     reuse_x = x_path.exists() and np.load(x_path, mmap_mode="r").shape[0] == len(cohort)
@@ -201,11 +208,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=".agent/scratch/onnx_engines/cohort")
     ap.add_argument("--n", type=int, default=200)
     ap.add_argument("--seed", type=int, default=904)
+    ap.add_argument("--ids-from", type=Path,
+                    help="cohort.json from the report; reuse its image ids instead of a new draw")
     args = ap.parse_args(argv)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     if args.stage == "renditions":
-        stage_renditions(out, args.n, args.seed)
+        ids = None
+        if args.ids_from:
+            ids = [row["id"] for row in json.loads(args.ids_from.read_text())["images"]]
+        stage_renditions(out, len(ids) if ids else args.n, args.seed, ids)
     elif args.stage == "torch":
         stage_torch(out)
     else:

@@ -31,12 +31,29 @@ def test_spearman_of_a_monotonic_map_is_one():
     assert analyze.spearman(a, -a) == -1.0
 
 
-def test_score_stats_applies_the_gate_on_the_score_span():
-    ref = {"1": 1.0, "2": 2.0, "3": 3.0}
-    close = {"1": 1.0 + 0.01, "2": 2.0, "3": 3.0}  # 0.01 / 4 = 0.0025 <= 0.005
-    far = {"1": 1.0 + 0.04, "2": 2.0, "3": 3.0}  # 0.04 / 4 = 0.01 > 0.005
-    assert analyze.score_stats(ref, close, "liqe")["equivalent"] is True
-    assert analyze.score_stats(ref, far, "liqe")["equivalent"] is False
+def test_score_stats_gates_on_the_fusion_anchor_width():
+    # TOPIQ anchors p02 0.390 / p98 0.709: width 0.319, so the gate is |delta| <= 0.0016.
+    ref = {"1": 0.50, "2": 0.60, "3": 0.70}
+    close = {"1": 0.5015, "2": 0.60, "3": 0.70}
+    far = {"1": 0.5020, "2": 0.60, "3": 0.70}
+    assert analyze.score_stats(ref, close, "topiq")["equivalent"] is True
+    assert analyze.score_stats(ref, far, "topiq")["equivalent"] is False
+
+
+def test_rescale_matches_score_normalization():
+    from modules.score_normalization import rescale_percentile
+
+    unit = np.array([0.0, 0.2, 0.39, 0.5, 0.709, 0.9])
+    want = [rescale_percentile(float(u), 0.390, 0.709) for u in unit]
+    assert np.allclose(analyze.rescale("topiq", unit), want)
+
+
+def test_general_delta_max_weights_each_model():
+    ids = ["1"]
+    ref = {"1": {"liqe": 3.0, "topiq": 0.5, "arniqa": 0.6}}
+    outs = {"liqe": {"1": [3.0]}, "topiq": {"1": [0.5 + 0.0319]}, "arniqa": {"1": [0.6]}}
+    # +0.0319 TOPIQ = +0.1 rescaled; general weight 0.13 of 1.0
+    assert abs(analyze.general_delta_max(ref, outs, ids) - 0.013) < 1e-9
 
 
 def test_score_stats_flags_non_finite_outputs():
