@@ -14,10 +14,10 @@ T-4 of the research epic [#904](https://github.com/synthet/synth-photo-engine/is
 
 ## TL;DR
 
-- **TOPIQ, ARNIQA, LIQE and MobileNetV2 all export, and all four are equivalent to production** by the proposed gate (percentile-normalized Δ ≤ 0.005) on every FP32 route that loads them. The worst case is TOPIQ: 1.0e-3 raw, 3.1e-3 of its fusion anchor width (3.4e-3 on DirectML); ARNIQA 2.3e-3, LIQE below 1e-5. The `general` composite moves by at most 4.6e-4. Spearman ≥ 0.99994. Torch on the CPU shows the same 1e-3: production torch runs cuDNN in TF32 inside pyiqa, and FP32 ONNX matches the FP32 result. MobileNetV2 reaches cosine ≥ 0.99998 against the production Keras model on every route.
+- **TOPIQ, ARNIQA, LIQE and MobileNetV2 all export, and all four are equivalent to production** by the proposed gate (percentile-normalized Δ ≤ 0.005) on every FP32 route that loads them. The worst case is TOPIQ: 1.0e-3 raw, 3.1e-3 of its fusion anchor width (3.4e-3 on DirectML); ARNIQA 2.3e-3, LIQE below 1e-5. The `general` composite moves by at most 4.6e-4. Spearman ≥ 0.99994 on the 200-image runs (0.99990 in the 50-image all-six run). Torch on the CPU shows the same 1e-3: production torch runs cuDNN in TF32 inside pyiqa, and FP32 ONNX matches the FP32 result. MobileNetV2 reaches cosine ≥ 0.99998 against the production Keras model on every route.
 - **Engine RAM is far below the current stack.** One ORT CUDA process holds all four models in **1.28 GB working set and 1.74 GB of VRAM** (above the idle baseline), and all six including pyiqa MUSIQ SPAQ/AVA in **1.27 GB and 2.30 GB**. For calibration across operating systems: torch with the three IQA models is 1.76 GB working set here and 1.85 GB RSS in T-1's Linux run. T-1 measured TF MUSIQ at 7.5 GB RSS, MobileNetV2 on TF at about 1.7 GB, and the production scoring host at 8.5 GB.
 - **MUSIQ:** the production TF Hub SPAQ/AVA graphs are jax2tf exports that tf2onnx cannot convert (`XlaReduceWindow`). pyiqa's torch ports (`musiq-spaq`, `musiq-ava`) export and run, at 0.86 GB working set and +0.65 GB VRAM for both on ORT CUDA. Whether those ports match TF Hub MUSIQ is T-2's question (`af-ihsm8`).
-- **Per-session arenas cost VRAM.** Each ORT CUDA session keeps its own arena: the three IQA sessions take 1.69 GB of VRAM where torch's shared caching allocator takes 0.98 GB. `arena_extend_strategy=kSameAsRequested` trims it to 1.58 GB. The CPU arena costs host RAM the same way: turning it off cut ORT CPU from 1.48 to 0.82 GB working set, for 4–10% more latency on the IQA models.
+- **Per-session arenas cost VRAM.** Each ORT CUDA session keeps its own arena: the three IQA sessions take 1.69 GB of VRAM (including the CUDA context) where torch's shared caching allocator takes 0.98 GB, or 1.08 GB counting its +99 MB `cuda_init` the same way. `arena_extend_strategy=kSameAsRequested` trims it to 1.58 GB. The CPU arena costs host RAM the same way: turning it off cut ORT CPU from 1.48 to 0.82 GB working set, for 4–10% more latency on the IQA models.
 - **Latency:** ORT CUDA is within −0.4 to +4.0 ms of torch CUDA per image (TOPIQ 21.9 vs 17.9 ms, ARNIQA 15.3 vs 15.6, LIQE 26.1 vs 24.8). DirectML on the RTX was the fastest for TOPIQ and ARNIQA (15.0 / 15.5 ms) and lightest on host RAM, but **cannot run LIQE or pyiqa MUSIQ** (session init fails with `E_INVALIDARG`; a TorchScript LIQE export loads and returns NaN for every image).
 - **DirectML's adapter 0 was the Intel iGPU** in this session, not the RTX 4060; pass `device_id=1`. The #875 spike's DirectML latencies were RTX-class, so the adapter order differs between sessions: record the adapter in every run.
 - **Control arms.** The Windows research stack reproduces gpu-shell production torch bit for bit (TOPIQ, ARNIQA) or to 3e-6 (LIQE), and Windows TF matches gpu-shell TF. **Stored DB values do not all reproduce:** only `model_version 5.0.0` IQA rows mostly do, and 54 of 200 stored MobileNetV2 embeddings differ from a recompute from the current thumbnail (cosine < 0.999; 4 below 0.9). That is independent of the engine; filed as `af-x5yty`.
@@ -58,7 +58,7 @@ Each IQA cell is max |Δ| of the raw score / the same Δ as a share of the fusio
 | Route | TOPIQ (0–1) | ARNIQA (0–1) | LIQE (1–5) | MobileNetV2 | Max Δ general |
 |---|---|---|---|---|---|
 | torch, CPU | 1.0e-3 / 3.1e-3 | 6.4e-4 / 2.3e-3 | 6.4e-6 / 2.3e-6 | — | 4.6e-4 |
-| TF 2.21, CPU (no native Windows GPU) | fails to load | fails to load | fails to load | min cos 0.999987 | — |
+| TF 2.21, CPU (no native Windows GPU) | n/a | n/a | n/a | min cos 0.999987 | — |
 | ORT 1.32 CPU EP | 1.0e-3 / 3.1e-3 | 6.4e-4 / 2.3e-3 | 5.5e-6 / 2.0e-6 | min cos 0.999987 | 4.6e-4 |
 | ORT 1.32 CUDA EP, `use_tf32=0` | 1.0e-3 / 3.1e-3 | 6.4e-4 / 2.3e-3 | 3.3e-6 / 1.2e-6 | min cos 0.999987 | 4.5e-4 |
 | ORT-DirectML 1.24.4, RTX 4060 (adapter 1) | 1.0e-3 / 3.1e-3 | 6.4e-4 / 2.3e-3 | fails to load | min cos 0.999987 | — |
@@ -83,6 +83,8 @@ Working set / private bytes / device GPU MB. "After import" is the runtime alone
 | ORT-DirectML RTX (no LIQE; + mnv2) | 54/517/228 | 488/871/424 | 65/275/236 | FAIL | 146/56/36 | **770/1739/924** | 967 |
 | ORT CPU (+ mnv2) | 55/518/228 | 457/462/0 | 175/226/0 | 651/780/0 | 144/34/0 | **1482/2020/228** | 1482 |
 | ORT CPU, CPU arena off (+ mnv2) | 55/518/228 | 194/190/0 | 95/95/0 | 340/340/0 | 132/18/0 | **816/1161/228** | 834 |
+| ORT-DirectML Intel UHD, adapter 0 (no LIQE; + mnv2) | 58/521/228 | 835/786/0 | 272/285/0 | FAIL | 195/81/0 | **1361/1674/228** | 1509 |
+| ORT-OpenVINO iGPU, FP32 (no ARNIQA; + mnv2) | 53/547/228 | 876/825/0 | FAIL | 238/227/0 | 230/120/0 | **1732/2069/228** | 2801 |
 | ORT-OpenVINO CPU (+ mnv2) | 57/551/228 | 506/560/0 | 504/523/0 | 827/867/0 | 165/74/0 | **2059/2575/228** | 2115 |
 | torch CPU (topiq, arniqa, liqe) | 480/1344/228 | 737/1439/0 | 37/17/0 | 707/832/0 | — | **1961/3632/228** | 2482 |
 | TF CPU (mnv2 only) | 237/726/228 | — | — | — | 269/208/0 | **506/934/228** | 506 |
@@ -135,7 +137,7 @@ The engine comparison therefore uses the recomputed production outputs as its re
 - A single ONNX Runtime CUDA process served TOPIQ, ARNIQA, LIQE, MobileNetV2 and pyiqa MUSIQ SPAQ/AVA with no TensorFlow and no torch, in 1.27 GB working set and 2.3 GB VRAM, at torch-level latency. If T-2 accepts the pyiqa MUSIQ port, that is the whole scoring and embedding stack in about 15% of today's 8.5 GB of host RAM.
 - MobileNetV2 is the clean win: TensorFlow leaves culling and search without a new embedding space.
 - DirectML is not a full replacement (no LIQE, no MUSIQ port); OpenVINO CPU runs everything but at 140–320 ms per image.
-- Not measured here: composite and star-rating deltas (all per-model deltas are ≤ 1e-3 of span), Windows ML / TensorRT-RTX for these graphs, batch > 1, and concurrent sessions across processes.
+- Not measured here: star-rating flips (the `general` composite moves ≤ 4.6e-4; see the parity table), Windows ML / TensorRT-RTX for these graphs, batch > 1, and concurrent sessions across processes.
 
 ## Reproduce
 
