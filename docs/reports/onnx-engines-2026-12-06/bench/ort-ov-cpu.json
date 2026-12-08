@@ -1,0 +1,231 @@
+{
+ "tag": "ort-ov-cpu",
+ "env": {
+  "python": "3.12.13",
+  "engine": "ort",
+  "pillow": "11.3.0",
+  "onnxruntime": "1.24.1",
+  "ep": "ov-cpu",
+  "cpu_mem_arena": true,
+  "available_providers": [
+   "OpenVINOExecutionProvider",
+   "CPUExecutionProvider"
+  ]
+ },
+ "steps": [
+  {
+   "step": "python_start",
+   "s": 0.0,
+   "wset_mb": 36,
+   "private_mb": 539,
+   "peak_wset_mb": 42,
+   "gpu_mb": 228
+  },
+  {
+   "step": "import_ort",
+   "status": "ok",
+   "s": 0.225,
+   "wset_mb": 57,
+   "private_mb": 551,
+   "peak_wset_mb": 57,
+   "gpu_mb": 228,
+   "d_wset_mb": 21,
+   "d_private_mb": 12,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "topiq_session",
+   "status": "ok",
+   "s": 1.158,
+   "wset_mb": 477,
+   "private_mb": 1110,
+   "peak_wset_mb": 643,
+   "gpu_mb": 228,
+   "d_wset_mb": 420,
+   "d_private_mb": 559,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "topiq_first_run",
+   "status": "ok",
+   "s": 0.315,
+   "wset_mb": 563,
+   "private_mb": 1111,
+   "peak_wset_mb": 643,
+   "gpu_mb": 228,
+   "d_wset_mb": 86,
+   "d_private_mb": 1,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "topiq_cohort",
+   "status": "ok",
+   "s": 43.09,
+   "wset_mb": 563,
+   "private_mb": 1111,
+   "peak_wset_mb": 643,
+   "gpu_mb": 228,
+   "d_wset_mb": 0,
+   "d_private_mb": 0,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "arniqa_session",
+   "status": "ok",
+   "s": 0.514,
+   "wset_mb": 1038,
+   "private_mb": 1643,
+   "peak_wset_mb": 1038,
+   "gpu_mb": 228,
+   "d_wset_mb": 475,
+   "d_private_mb": 532,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "arniqa_first_run",
+   "status": "ok",
+   "s": 0.2,
+   "wset_mb": 1066,
+   "private_mb": 1633,
+   "peak_wset_mb": 1066,
+   "gpu_mb": 228,
+   "d_wset_mb": 28,
+   "d_private_mb": -10,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "arniqa_cohort",
+   "status": "ok",
+   "s": 28.756,
+   "wset_mb": 1067,
+   "private_mb": 1634,
+   "peak_wset_mb": 1076,
+   "gpu_mb": 228,
+   "d_wset_mb": 1,
+   "d_private_mb": 1,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "liqe_session",
+   "status": "ok",
+   "s": 1.306,
+   "wset_mb": 1780,
+   "private_mb": 2505,
+   "peak_wset_mb": 2115,
+   "gpu_mb": 228,
+   "d_wset_mb": 713,
+   "d_private_mb": 871,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "liqe_first_run",
+   "status": "ok",
+   "s": 0.48,
+   "wset_mb": 1894,
+   "private_mb": 2501,
+   "peak_wset_mb": 2115,
+   "gpu_mb": 228,
+   "d_wset_mb": 114,
+   "d_private_mb": -4,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "liqe_cohort",
+   "status": "ok",
+   "s": 69.396,
+   "wset_mb": 1894,
+   "private_mb": 2501,
+   "peak_wset_mb": 2115,
+   "gpu_mb": 228,
+   "d_wset_mb": 0,
+   "d_private_mb": 0,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "mnv2_session",
+   "status": "ok",
+   "s": 0.572,
+   "wset_mb": 1920,
+   "private_mb": 2527,
+   "peak_wset_mb": 2115,
+   "gpu_mb": 228,
+   "d_wset_mb": 26,
+   "d_private_mb": 26,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "mnv2_first_run",
+   "status": "ok",
+   "s": 0.181,
+   "wset_mb": 1936,
+   "private_mb": 2566,
+   "peak_wset_mb": 2115,
+   "gpu_mb": 228,
+   "d_wset_mb": 16,
+   "d_private_mb": 39,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "mnv2_cohort",
+   "status": "ok",
+   "s": 1.033,
+   "wset_mb": 2059,
+   "private_mb": 2575,
+   "peak_wset_mb": 2115,
+   "gpu_mb": 228,
+   "d_wset_mb": 123,
+   "d_private_mb": 9,
+   "d_gpu_mb": 0
+  }
+ ],
+ "models": {
+  "topiq": {
+   "selected_provider": "OpenVINOExecutionProvider",
+   "provider_options": {
+    "OpenVINOExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 208.94,
+   "warm_p90_ms": 225.31
+  },
+  "arniqa": {
+   "selected_provider": "OpenVINOExecutionProvider",
+   "provider_options": {
+    "OpenVINOExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 139.04,
+   "warm_p90_ms": 148.36
+  },
+  "liqe": {
+   "selected_provider": "OpenVINOExecutionProvider",
+   "provider_options": {
+    "OpenVINOExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 322.39,
+   "warm_p90_ms": 416.35
+  },
+  "mnv2": {
+   "selected_provider": "OpenVINOExecutionProvider",
+   "provider_options": {
+    "OpenVINOExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 4.09,
+   "warm_p90_ms": 7.87
+  }
+ }
+}

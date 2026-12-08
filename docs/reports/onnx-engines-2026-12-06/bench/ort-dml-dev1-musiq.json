@@ -1,0 +1,71 @@
+{
+ "tag": "ort-dml-dev1-musiq",
+ "env": {
+  "python": "3.12.13",
+  "engine": "ort",
+  "pillow": "11.3.0",
+  "onnxruntime": "1.24.4",
+  "ep": "dml",
+  "cpu_mem_arena": true,
+  "dml_device": 1,
+  "cuda_arena": "default",
+  "available_providers": [
+   "DmlExecutionProvider",
+   "CPUExecutionProvider"
+  ]
+ },
+ "steps": [
+  {
+   "step": "python_start",
+   "s": 0.0,
+   "wset_mb": 33,
+   "private_mb": 504,
+   "peak_wset_mb": 33,
+   "gpu_mb": 228
+  },
+  {
+   "step": "import_ort",
+   "status": "ok",
+   "s": 0.331,
+   "wset_mb": 54,
+   "private_mb": 517,
+   "peak_wset_mb": 54,
+   "gpu_mb": 228,
+   "d_wset_mb": 21,
+   "d_private_mb": 13,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "musiq-spaq-pyiqa_session",
+   "status": "RuntimeException: [ONNXRuntimeError] : 6 : RUNTIME_EXCEPTION : Exception during initialization: E:\\_work\\1\\s\\onnxruntime\\core\\providers\\dml\\DmlExecutionProvider\\src\\MLOperatorAuthorImpl.cpp(2853)\\onnxruntime_pybind11_state.pyd!00007FFA3A9609AC: (caller: 00007FFA3A9803C1) Exception(1) tid(b110) 80070057 ???????? ?????",
+   "s": 4.545,
+   "wset_mb": 138,
+   "private_mb": 611,
+   "peak_wset_mb": 250,
+   "gpu_mb": 242,
+   "d_wset_mb": 84,
+   "d_private_mb": 94,
+   "d_gpu_mb": 14
+  },
+  {
+   "step": "musiq-ava-pyiqa_session",
+   "status": "RuntimeException: [ONNXRuntimeError] : 6 : RUNTIME_EXCEPTION : Exception during initialization: E:\\_work\\1\\s\\onnxruntime\\core\\providers\\dml\\DmlExecutionProvider\\src\\MLOperatorAuthorImpl.cpp(2853)\\onnxruntime_pybind11_state.pyd!00007FFA3A9609AC: (caller: 00007FFA3A9803C1) Exception(2) tid(b110) 80070057 ???????? ?????",
+   "s": 0.412,
+   "wset_mb": 152,
+   "private_mb": 626,
+   "peak_wset_mb": 288,
+   "gpu_mb": 242,
+   "d_wset_mb": 14,
+   "d_private_mb": 15,
+   "d_gpu_mb": 0
+  }
+ ],
+ "models": {
+  "musiq-spaq-pyiqa": {
+   "load_status": "RuntimeException: [ONNXRuntimeError] : 6 : RUNTIME_EXCEPTION : Exception during initialization: E:\\_work\\1\\s\\onnxruntime\\core\\providers\\dml\\DmlExecutionProvider\\src\\MLOperatorAuthorImpl.cpp(2853)\\onnxruntime_pybind11_state.pyd!00007FFA3A9609AC: (caller: 00007FFA3A9803C1) Exception(1) tid(b110) 80070057 ???????? ?????"
+  },
+  "musiq-ava-pyiqa": {
+   "load_status": "RuntimeException: [ONNXRuntimeError] : 6 : RUNTIME_EXCEPTION : Exception during initialization: E:\\_work\\1\\s\\onnxruntime\\core\\providers\\dml\\DmlExecutionProvider\\src\\MLOperatorAuthorImpl.cpp(2853)\\onnxruntime_pybind11_state.pyd!00007FFA3A9609AC: (caller: 00007FFA3A9803C1) Exception(2) tid(b110) 80070057 ???????? ?????"
+  }
+ }
+}

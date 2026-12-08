@@ -1,0 +1,221 @@
+{
+ "iqa_and_mnv2": {
+  "env": {
+   "python": "3.11.15",
+   "torch": "2.10.0+cu128",
+   "torchvision": "0.25.0+cu128",
+   "pyiqa": "0.1.16",
+   "pillow": "11.3.0",
+   "cuda": true
+  },
+  "models": [
+   {
+    "model": "arniqa",
+    "pyiqa_metric": "arniqa",
+    "opset_requested": 17,
+    "input": [
+     1,
+     3,
+     512,
+     512
+    ],
+    "regressor_replaced": "sk2torch TorchLinearRegression -> ScriptedLinear",
+    "regressor_copy_max_abs_diff": 0,
+    "exportable": true,
+    "exporter": "torchscript",
+    "export_s": 2.7,
+    "bytes": 94012098,
+    "opset": 17,
+    "nodes": 388,
+    "torch_cpu_sample_score": 0.621857225894928
+   },
+   {
+    "model": "liqe",
+    "pyiqa_metric": "liqe",
+    "opset_requested": 17,
+    "input": [
+     1,
+     3,
+     512,
+     512
+    ],
+    "error_torchscript": "RuntimeError: Cannot insert a Tensor that requires grad as a constant. Consider making it a parameter or input, or detaching the gradient\nTensor:\nColumns 1 to 10-0.0592  0.0200  0.0374  0.0125  0.0669 -0.0363  0.0630 -0.0232 -0.0019  0.0206\n-0.0186  0.0320  0.0150  0.0011  0.0282 -0.0396  0.0421 -0.0715 -0.0169  0.0253\n-0.0190  0.0443 -0.0109  0.0070  0.0335 -0.0234  0.0132 -0.0462 -0.0492  0.0645\n-0.0101  0.03",
+    "exportable": true,
+    "exporter": "dynamo",
+    "export_s": 10.7,
+    "bytes": 352964016,
+    "opset": 18,
+    "nodes": 518,
+    "torch_cpu_sample_score": 3.75412654876709
+   },
+   {
+    "model": "topiq",
+    "pyiqa_metric": "topiq_nr",
+    "opset_requested": 17,
+    "input": [
+     1,
+     3,
+     512,
+     512
+    ],
+    "exportable": true,
+    "exporter": "torchscript",
+    "export_s": 4.8,
+    "bytes": 176827908,
+    "opset": 17,
+    "nodes": 1870,
+    "torch_cpu_sample_score": 0.6005436778068542
+   },
+   {
+    "model": "mnv2",
+    "source": "tf.keras.applications.MobileNetV2(imagenet, avg)",
+    "opset_requested": 17,
+    "input": [
+     null,
+     224,
+     224,
+     3
+    ],
+    "env": {
+     "python": "3.11.15",
+     "tensorflow": "2.21.0",
+     "keras": "3.15.1"
+    },
+    "exportable": true,
+    "exporter": "tf2onnx 1.17.0 from_keras",
+    "export_s": 7.1,
+    "bytes": 8900405,
+    "nodes": 138,
+    "opset": 17
+   }
+  ]
+ },
+ "liqe_torchscript": {
+  "env": {
+   "python": "3.11.15",
+   "torch": "2.10.0+cu128",
+   "torchvision": "0.25.0+cu128",
+   "pyiqa": "0.1.16",
+   "pillow": "11.3.0",
+   "cuda": true
+  },
+  "models": [
+   {
+    "model": "liqe",
+    "pyiqa_metric": "liqe",
+    "opset_requested": 17,
+    "input": [
+     1,
+     3,
+     512,
+     512
+    ],
+    "text_features_detached": true,
+    "exportable": true,
+    "exporter": "torchscript",
+    "export_s": 7.2,
+    "bytes": 352004524,
+    "opset": 17,
+    "nodes": 2622,
+    "torch_cpu_sample_score": 3.75412654876709
+   }
+  ]
+ },
+ "musiq_tf_hub": {
+  "models": [
+   {
+    "model": "musiq-spaq-tf",
+    "source": "https://tfhub.dev/google/musiq/spaq/1",
+    "saved_model": "bd271de24200fdd5e1e2b351027dfd248e83ec2a",
+    "opset_requested": 17,
+    "signatures": {
+     "serving_default": {
+      "inputs": {
+       "image_bytes_tensor": "string()"
+      }
+     }
+    },
+    "export_s": 27.4,
+    "exportable": false,
+    "tf2onnx_messages": [
+     "2026-12-06 19:14:02,133 - ERROR - pass1 convert failed for name: \"jax2tf_model_jax_/XlaReduceWindow\"",
+     "    raise TypeError(f\"'{value}' is not an accepted attribute value.\")",
+     "TypeError: 'name: \"__inference_function_31\""
+    ]
+   },
+   {
+    "model": "musiq-ava-tf",
+    "source": "https://tfhub.dev/google/musiq/ava/1",
+    "saved_model": "67ca28531d9dc9c7aacc09426e84ad611a437296",
+    "opset_requested": 17,
+    "signatures": {
+     "serving_default": {
+      "inputs": {
+       "image_bytes_tensor": "string()"
+      }
+     }
+    },
+    "export_s": 26.1,
+    "exportable": false,
+    "tf2onnx_messages": [
+     "2026-12-06 19:14:32,411 - ERROR - pass1 convert failed for name: \"jax2tf_model_jax_/XlaReduceWindow\"",
+     "    raise TypeError(f\"'{value}' is not an accepted attribute value.\")",
+     "TypeError: 'name: \"__inference_function_16\""
+    ]
+   }
+  ]
+ },
+ "musiq_pyiqa": {
+  "models": [
+   {
+    "model": "musiq-spaq-pyiqa",
+    "pyiqa_metric": "musiq-spaq",
+    "opset_requested": 17,
+    "input": [
+     1,
+     3,
+     512,
+     512
+    ],
+    "error_torchscript": "TypeError: type Tensor doesn't define __round__ method",
+    "exportable": true,
+    "exporter": "dynamo",
+    "export_s": 11.1,
+    "bytes": 110525930,
+    "runnable_cpu": true,
+    "sample_torch": 56.05243682861328,
+    "sample_ort": 56.05252456665039,
+    "sample_abs_diff": 0.000087738037109375
+   },
+   {
+    "model": "musiq-ava-pyiqa",
+    "pyiqa_metric": "musiq-ava",
+    "opset_requested": 17,
+    "input": [
+     1,
+     3,
+     512,
+     512
+    ],
+    "error_torchscript": "TypeError: type Tensor doesn't define __round__ method",
+    "exportable": true,
+    "exporter": "dynamo",
+    "export_s": 8.8,
+    "bytes": 110541645,
+    "runnable_cpu": true,
+    "sample_torch": 2.829221487045288,
+    "sample_ort": 2.8292248249053955,
+    "sample_abs_diff": 0.000003337860107421875
+   }
+  ]
+ },
+ "sha256": {
+  "models/arniqa.onnx": "b88337a7036fb68a64b4c26b0f3fa9b37e05f89faa0b6e978b077036f0cec07c",
+  "models/liqe.onnx": "c3c8d8c814e038c29797723a69eaab8555437c85c78dfc884cd9c6c709ac916b",
+  "models/mnv2.onnx": "dd9a7232441059557d8dd16c338172f0a0e181ec6fa546eb3fa0a7540865024d",
+  "models/topiq.onnx": "7013bcf382d5b8150a94ab23019708a10edf413801b267c1d0cd6bc677435631",
+  "models_liqe_ts/liqe.onnx": "88f4251dafe55e8343c50b3afc05c86d788ad1302b641e6c40d463ee8fcad36c",
+  "models_musiq_torch/musiq-ava-pyiqa.onnx": "245f470b9452d61af00021126feb5e01d09677a52c51b2caff52cf64ecfd1dee",
+  "models_musiq_torch/musiq-spaq-pyiqa.onnx": "dbefd6399131ac1a47a2b29a61d2bc27136ec1cd50437c3548b197c522616424"
+ }
+}

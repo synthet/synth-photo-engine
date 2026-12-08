@@ -1,0 +1,89 @@
+{
+ "tag": "ort-dml-dev1-liqe-ts",
+ "env": {
+  "python": "3.12.13",
+  "engine": "ort",
+  "pillow": "11.3.0",
+  "onnxruntime": "1.24.4",
+  "ep": "dml",
+  "cpu_mem_arena": true,
+  "dml_device": 1,
+  "cuda_arena": "default",
+  "available_providers": [
+   "DmlExecutionProvider",
+   "CPUExecutionProvider"
+  ]
+ },
+ "steps": [
+  {
+   "step": "python_start",
+   "s": 0.0,
+   "wset_mb": 33,
+   "private_mb": 504,
+   "peak_wset_mb": 33,
+   "gpu_mb": 228
+  },
+  {
+   "step": "import_ort",
+   "status": "ok",
+   "s": 0.217,
+   "wset_mb": 54,
+   "private_mb": 517,
+   "peak_wset_mb": 54,
+   "gpu_mb": 228,
+   "d_wset_mb": 21,
+   "d_private_mb": 13,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "liqe_session",
+   "status": "ok",
+   "s": 1.685,
+   "wset_mb": 670,
+   "private_mb": 1479,
+   "peak_wset_mb": 670,
+   "gpu_mb": 614,
+   "d_wset_mb": 616,
+   "d_private_mb": 962,
+   "d_gpu_mb": 386
+  },
+  {
+   "step": "liqe_first_run",
+   "status": "ok",
+   "s": 0.093,
+   "wset_mb": 679,
+   "private_mb": 1748,
+   "peak_wset_mb": 679,
+   "gpu_mb": 874,
+   "d_wset_mb": 9,
+   "d_private_mb": 269,
+   "d_gpu_mb": 260
+  },
+  {
+   "step": "liqe_cohort",
+   "status": "ok",
+   "s": 5.516,
+   "wset_mb": 680,
+   "private_mb": 1749,
+   "peak_wset_mb": 689,
+   "gpu_mb": 874,
+   "d_wset_mb": 1,
+   "d_private_mb": 1,
+   "d_gpu_mb": 0
+  }
+ ],
+ "models": {
+  "liqe": {
+   "selected_provider": "DmlExecutionProvider",
+   "provider_options": {
+    "DmlExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 21.66,
+   "warm_p90_ms": 23.55
+  }
+ }
+}
