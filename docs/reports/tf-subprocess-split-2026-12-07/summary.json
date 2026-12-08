@@ -1494,7 +1494,7 @@
  },
  "kill": {
   "spawn-kill": {
-   "parent_exit_code": 0,
+   "parent_reached_end": true,
    "image_rows": 200,
    "each_id_once": true,
    "failures_at": [
@@ -1521,7 +1521,7 @@
    }
   },
   "http-kill": {
-   "parent_exit_code": 0,
+   "parent_reached_end": true,
    "image_rows": 200,
    "each_id_once": true,
    "failures_at": [
@@ -1547,13 +1547,5 @@
     "ava": 0.001007
    }
   }
- },
- "exit_codes": {
-  "--arm inproc --tag r1": 0,
-  "--arm inproc --tag r2": 0,
-  "--arm spawn": 0,
-  "--arm http": 0,
-  "--arm spawn --kill": 0,
-  "--arm http --kill": 0
  }
 }

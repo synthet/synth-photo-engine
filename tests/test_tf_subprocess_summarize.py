@@ -22,11 +22,6 @@ def test_pct_interpolates_and_skips_none():
     assert summ.pct([], 0.5) is None
 
 
-def test_exit_codes_reads_run_log():
-    log = "t start --arm spawn --kill\nt end --arm spawn --kill rc=0\nt end --arm http rc=137\n"
-    assert summ.exit_codes(log) == {"--arm spawn --kill": 0, "--arm http": 137}
-
-
 def test_kill_check_pass_and_fail():
     ids = list(range(50))
     lines = [{"kind": "step", "step": "child_ready", "startup_seconds": 1, "first_request_seconds": 2}]
@@ -35,10 +30,11 @@ def test_kill_check_pass_and_fail():
             lines.append({"kind": "step", "step": "child_failure", "image_index": k, "error": "EOFError"})
             lines.append({"kind": "step", "step": "child_ready", "startup_seconds": 3, "first_request_seconds": 4})
         lines.append(_row(i, k))
-    ok = summ.kill_check(lines, ids, 0)
-    assert ok["pass"] and ok["respawn_seconds"] == [7, 7]
-    assert not summ.kill_check(lines, ids, 1)["pass"]  # parent died
-    assert not summ.kill_check(lines + [_row(3, 50)], ids, 0)["pass"]  # an image scored twice
+    end = [{"kind": "step", "step": "parent_cpu_backend"}]
+    ok = summ.kill_check(lines + end, ids)
+    assert ok["pass"] and ok["parent_reached_end"] and ok["respawn_seconds"] == [7, 7]
+    assert not summ.kill_check(lines, ids)["pass"]  # parent never wrote its last step
+    assert not summ.kill_check(lines + [_row(3, 50)] + end, ids)["pass"]  # an image scored twice
 
 
 def test_max_abs_diff_rounds_first_arm():

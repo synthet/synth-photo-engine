@@ -428,8 +428,8 @@ def run_split(args, rec: Recorder, ids: list[int], ref: dict, name: str) -> int:
     rec.step("parent_cpu_backend", note="MultiModelMUSIQ(skip_gpu=True), as RemoteScoringHost builds it")
 
     if args.kill:
-        # Survival (exit code) and "every image once" are checked by summarize.py from run.log and
-        # the image rows; this file records what the parent saw.
+        # Survival (the parent writes its last step) and "every image once" are checked by
+        # summarize.py from the run rows; this file records what the parent saw.
         result = {"respawns": respawns,
                   "retried_images": {str(i): n for i, n in attempts.items() if n > 1},
                   "mid_request": mid_request}

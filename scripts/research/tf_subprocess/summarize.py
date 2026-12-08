@@ -1,6 +1,6 @@
 """Summarize the split_bench.py runs into summary.json for the #904 T-3 report.
 
-    python scripts/research/tf_subprocess/summarize.py --runs <runs dir> --log <run.log> --out <summary.json>
+    python scripts/research/tf_subprocess/summarize.py --runs <runs dir> --out <summary.json>
 
 Plain Python (no numpy); runs on the Windows host. The summary holds ids and numbers only, no paths.
 """
@@ -105,22 +105,17 @@ def contention(lines: list[dict], samples: list[dict]) -> dict:
     return out
 
 
-def exit_codes(log_text: str) -> dict[str, int]:
-    """'end --arm spawn --kill rc=0' lines from run.log, keyed by the argument string."""
-    out = {}
-    for m in re.finditer(r" end (.+?) rc=(\d+)", log_text):
-        out[m.group(1).strip()] = int(m.group(2))
-    return out
-
-
-def kill_check(lines: list[dict], ids: list[int], rc: int | None, kill_at=(20, 40),
+def kill_check(lines: list[dict], ids: list[int], kill_at=(20, 40),
                score_diff: dict | None = None, spread: dict | None = None) -> dict:
+    """Parent survival is judged from the rows: it must write its last step (`parent_cpu_backend`,
+    after the kills, the culling batches and the child's exit). The driver's run log has no valid
+    exit codes (it logged `$?` after `$(date)`)."""
     rows = image_rows(lines)
     seen = [r["id"] for r in rows]
     failures = [r for r in lines if r.get("kind") == "step" and r["step"] == "child_failure"]
     readies = [r for r in lines if r.get("kind") == "step" and r["step"] == "child_ready"]
     out = {
-        "parent_exit_code": rc,
+        "parent_reached_end": any(r.get("kind") == "step" and r["step"] == "parent_cpu_backend" for r in lines),
         "image_rows": len(rows),
         "each_id_once": sorted(seen) == sorted(ids) and len(seen) == len(set(seen)),
         "failures_at": [r.get("image_index") for r in failures],
@@ -129,7 +124,7 @@ def kill_check(lines: list[dict], ids: list[int], rc: int | None, kill_at=(20, 4
         "respawn_seconds": [round((r.get("startup_seconds") or 0) + (r.get("first_request_seconds") or 0), 1)
                             for r in readies[1:]],
     }
-    out["pass"] = bool(rc == 0 and out["each_id_once"] and out["failures_at"] == list(kill_at)
+    out["pass"] = bool(out["parent_reached_end"] and out["each_id_once"] and out["failures_at"] == list(kill_at)
                        and out["children_started"] == len(kill_at) + 1)
     if score_diff is not None and spread is not None:
         # Not part of "pass": TF Hub scores move between processes, so this is reported, not gated.
@@ -143,8 +138,7 @@ def amortized(startup_s: float, per_image_extra_s: float, sizes=(1, 10, 50, 200,
     return {str(n): round(startup_s / n + per_image_extra_s, 3) for n in sizes}
 
 
-def summarize(runs: Path, log_text: str, ids: list[int]) -> dict:
-    rc = exit_codes(log_text)
+def summarize(runs: Path, ids: list[int]) -> dict:
     found = {p.stem: p for p in runs.glob("*.jsonl") if not p.stem.endswith(".samples")}
     out: dict = {"runs": {}}
     data = {}
@@ -168,8 +162,7 @@ def summarize(runs: Path, log_text: str, ids: list[int]) -> dict:
     out["kill"] = {}
     for n in ("spawn-kill", "http-kill"):
         if n in data:
-            out["kill"][n] = kill_check(data[n], ids, rc.get(f"--arm {n.split('-')[0]} --kill"),
-                                        score_diff=cmp.get(f"{n}_vs_inproc_r1"), spread=cmp.get("inproc_r1_vs_r2"))
+            out["kill"][n] = kill_check(data[n], ids, score_diff=cmp.get(f"{n}_vs_inproc_r1"), spread=cmp.get("inproc_r1_vs_r2"))
     for n in ("spawn", "http"):
         if n in data and "inproc-r1" in out["runs"]:
             st = out["runs"][n]["steps"]
@@ -181,19 +174,17 @@ def summarize(runs: Path, log_text: str, ids: list[int]) -> dict:
             out["runs"][n]["rtt_minus_inproc_ms"] = round(extra * 1000, 2)
             out["runs"][n]["amortized_s_per_image"] = amortized(start, extra)
             out["runs"][n]["startup_s_per_image"] = amortized(start, 0.0)
-    out["exit_codes"] = rc
     return out
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--runs", type=Path, required=True)
-    ap.add_argument("--log", type=Path, required=True)
     ap.add_argument("--ids", type=Path, default=Path("docs/reports/tf-subprocess-split-2026-12-07/ids.json"))
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
     ids = json.loads(args.ids.read_text())["ids"]
-    summary = summarize(args.runs, args.log.read_text(encoding="utf-8"), ids)
+    summary = summarize(args.runs, ids)
     args.out.write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({n: {"clean": r["contention"]["clean"], **r["timing"]} for n, r in summary["runs"].items()},
                      indent=1))

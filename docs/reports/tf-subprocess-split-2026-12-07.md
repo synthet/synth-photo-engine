@@ -16,7 +16,7 @@ Epic [#904](https://github.com/synthet/image-scoring-pipeline/issues/904), task 
 
 - **Splitting does not save memory; it makes the TensorFlow part disposable.** With both processes alive the total is **9.25–9.30 GB PSS**, about **0.45 GB more** than one process holding everything (8.74–8.85 GB). The parent stays at **1.6–1.7 GB**. The child holds 7.5–7.7 GB, and when it exits the VM gets **6.2–6.3 GB back** (MemAvailable 3.4–3.5 GB → 9.7–9.8 GB). A single process cannot do that ([T-1](memory-profile-2026-11-29.md): unloading frees almost nothing).
 - **Two CUDA contexts fit easily on the 8 GB card**: 3,095 MB device memory with both processes, against 3,003 MB for one process, so the second context costs **about 90 MB**. The child's 1,622 MB goes back to the device when it exits.
-- **The parent survives a killed child and resumes.** In both arms, SIGKILL between two images and in the middle of a request left the parent running. It started a new child (32–41 s), retried the one interrupted image, scored every image exactly once and exited 0.
+- **The parent survives a killed child and resumes.** In both arms, SIGKILL between two images and in the middle of a request left the parent running. It started a new child (32–41 s), retried the one interrupted image, scored every image exactly once and ran on to its last step.
 - **IPC is cheap for a pipe and noticeable for HTTP.** A spawn worker adds **0.28 ms** per image. The GPU-runner app adds **about 47 ms** per image on top of the model time it reports, and the 18.4 MB culling batch takes **161–173 ms** against 85–102 ms in-process.
 - **Per image, the split arms were not slower.** In the split runs, the TF models and the torch scorers were each faster than in the single process: the sum of medians was **159 ms (spawn)** and **189 ms (HTTP)** against **198–206 ms**. This was measured, but why it happens was not; see Limits.
 - **Start-up is the real cost: 37–43 s per child** (load plus first request). Spread over a batch, that is about 0.2 s per image for 200 images and about 0.04 s for 1,000. A new child per small batch does not pay; one child per phase or per run does.
@@ -111,7 +111,7 @@ A child per batch only pays for batches of several thousand images. A child that
 
 | Check | spawn | http |
 |---|---|---|
-| Parent exit code | 0 | 0 |
+| Parent ran on to its last step after both kills | yes | yes |
 | Error the parent saw, kill between images | `BrokenPipeError` | `RemoteGpuUnavailable` ("unreachable") |
 | Error the parent saw, kill mid-request | `EOFError` | `RemoteGpuAmbiguous` (connection reset) |
 | Children started (first + respawns) | 3 | 3 |
@@ -140,6 +140,8 @@ TF Hub SPAQ differs by up to 0.03 points (of 100) between two processes on the s
 - Why both frameworks run faster in separate processes was not investigated.
 - The culling numbers come from 5 warm repeats per run.
 - The HTTP arm ran a TF-only provider; the shipped GPU runner loads every scorer, which would make its child larger and the parent smaller still.
+- **The driver did not record exit codes.** Its log line read `$?` after `$(date …)`, so every `rc=0` in `runs/run_log.txt` is the exit status of `date`. Parent survival is judged from the run rows instead: in both kill tests the parent wrote image rows after each kill and then its last step (after the culling batches and the child's exit).
+- Another session's container was alive but idle on the GPU (228 MB) during the two in-process controls. Their traces show no contention, so the controls stand.
 
 ## What this means for T-5 / T-6
 
@@ -149,4 +151,4 @@ TF Hub SPAQ differs by up to 0.03 points (of 100) between two processes on the s
 
 ## Reproduce
 
-Scripts: [`scripts/research/tf_subprocess/`](../../scripts/research/tf_subprocess/README.md). Data: [summary.json](tf-subprocess-split-2026-12-07/summary.json) and the raw step, image and per-second rows in [runs/](tf-subprocess-split-2026-12-07/runs/) (ids and numbers only), with the driver's log as `runs/run_log.txt` (exit codes and idle-gate times). Rebuild the summary with `python scripts/research/tf_subprocess/summarize.py --runs docs/reports/tf-subprocess-split-2026-12-07/runs --log docs/reports/tf-subprocess-split-2026-12-07/runs/run_log.txt --out <file>`.
+Scripts: [`scripts/research/tf_subprocess/`](../../scripts/research/tf_subprocess/README.md). Data: [summary.json](tf-subprocess-split-2026-12-07/summary.json) and the raw step, image and per-second rows in [runs/](tf-subprocess-split-2026-12-07/runs/) (ids and numbers only), with the driver's log as `runs/run_log.txt` (start, end and idle-gate times; its `rc=` values are not exit codes, see Limits). Rebuild the summary with `python scripts/research/tf_subprocess/summarize.py --runs docs/reports/tf-subprocess-split-2026-12-07/runs --out <file>`.
