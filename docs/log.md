@@ -1194,3 +1194,7 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 ## [2026-12-08] added | Scoring loop order, model residency and overlapping phases (#904 T-5)
 
 - 2026-12-08: added - `reports/scoring-design-2026-12-08.md` and its data folder (throughput and memory per loop order, unloading per model and between phases, scoring and keywords overlap, kill-and-resume per order against production's completeness and finalize rules; af-ubdby). Updated - `reports/INDEX.md`.
+
+## [2026-12-08] added | One CUDA stack per process: decision record (#904 T-6)
+
+- 2026-12-08: added - `planning/single-cuda-stack-decision.md` (engine layout per model, loop/residency/concurrency policy, migration order, owner gate decisions, draft implementation epic; af-3lgoq). Updated - `planning/INDEX.md`.
