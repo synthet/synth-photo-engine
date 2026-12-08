@@ -1,0 +1,137 @@
+{
+ "tag": "ort-cpu-musiq",
+ "env": {
+  "python": "3.12.13",
+  "engine": "ort",
+  "pillow": "11.3.0",
+  "onnxruntime": "1.32.0",
+  "ep": "cpu",
+  "cpu_mem_arena": true,
+  "dml_device": 0,
+  "cuda_arena": "default",
+  "available_providers": [
+   "AzureExecutionProvider",
+   "CPUExecutionProvider"
+  ]
+ },
+ "steps": [
+  {
+   "step": "python_start",
+   "s": 0.0,
+   "wset_mb": 33,
+   "private_mb": 504,
+   "peak_wset_mb": 33,
+   "gpu_mb": 228
+  },
+  {
+   "step": "import_ort",
+   "status": "ok",
+   "s": 0.445,
+   "wset_mb": 56,
+   "private_mb": 519,
+   "peak_wset_mb": 56,
+   "gpu_mb": 228,
+   "d_wset_mb": 23,
+   "d_private_mb": 15,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "musiq-spaq-pyiqa_session",
+   "status": "ok",
+   "s": 0.547,
+   "wset_mb": 177,
+   "private_mb": 636,
+   "peak_wset_mb": 201,
+   "gpu_mb": 228,
+   "d_wset_mb": 121,
+   "d_private_mb": 117,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "musiq-spaq-pyiqa_first_run",
+   "status": "ok",
+   "s": 2.042,
+   "wset_mb": 339,
+   "private_mb": 907,
+   "peak_wset_mb": 339,
+   "gpu_mb": 228,
+   "d_wset_mb": 162,
+   "d_private_mb": 271,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "musiq-spaq-pyiqa_cohort",
+   "status": "ok",
+   "s": 76.774,
+   "wset_mb": 493,
+   "private_mb": 1180,
+   "peak_wset_mb": 505,
+   "gpu_mb": 228,
+   "d_wset_mb": 154,
+   "d_private_mb": 273,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "musiq-ava-pyiqa_session",
+   "status": "ok",
+   "s": 0.531,
+   "wset_mb": 603,
+   "private_mb": 1290,
+   "peak_wset_mb": 627,
+   "gpu_mb": 228,
+   "d_wset_mb": 110,
+   "d_private_mb": 110,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "musiq-ava-pyiqa_first_run",
+   "status": "ok",
+   "s": 1.741,
+   "wset_mb": 766,
+   "private_mb": 1560,
+   "peak_wset_mb": 766,
+   "gpu_mb": 228,
+   "d_wset_mb": 163,
+   "d_private_mb": 270,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "musiq-ava-pyiqa_cohort",
+   "status": "ok",
+   "s": 70.19,
+   "wset_mb": 914,
+   "private_mb": 1829,
+   "peak_wset_mb": 924,
+   "gpu_mb": 228,
+   "d_wset_mb": 148,
+   "d_private_mb": 269,
+   "d_gpu_mb": 0
+  }
+ ],
+ "models": {
+  "musiq-spaq-pyiqa": {
+   "selected_provider": "CPUExecutionProvider",
+   "provider_options": {
+    "CPUExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 50,
+   "warm_p50_ms": 1521.14,
+   "warm_p90_ms": 2090.14
+  },
+  "musiq-ava-pyiqa": {
+   "selected_provider": "CPUExecutionProvider",
+   "provider_options": {
+    "CPUExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 50,
+   "warm_p50_ms": 1372.24,
+   "warm_p90_ms": 1964.16
+  }
+ }
+}

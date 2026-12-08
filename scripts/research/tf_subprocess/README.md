@@ -17,8 +17,7 @@ Run the arms one after another on an otherwise idle GPU and VM (the driver used 
 for a in "inproc --tag r1" "inproc --tag r2" spawn http "spawn --kill" "http --kill"; do
   python scripts/research/tf_subprocess/split_bench.py --arm $a --out .agent/scratch/tf_subprocess/runs
 done
-python scripts/research/tf_subprocess/summarize.py --runs .agent/scratch/tf_subprocess/runs \
-  --log .agent/scratch/tf_subprocess/run.log --out docs/reports/tf-subprocess-split-2026-12-07/summary.json
+python scripts/research/tf_subprocess/summarize.py --runs .agent/scratch/tf_subprocess/runs --out docs/reports/tf-subprocess-split-2026-12-07/summary.json
 ```
 
-`run.log` holds the exit codes `summarize.py` checks for the kill test. `*.log` is git-ignored, so the committed copy is `runs/run_log.txt`; to rebuild the committed summary, pass `--runs docs/reports/tf-subprocess-split-2026-12-07/runs --log docs/reports/tf-subprocess-split-2026-12-07/runs/run_log.txt`.
+`summarize.py` judges parent survival in the kill test from the run rows (the parent must write its last step). The committed driver log, `runs/run_log.txt`, has start, end and gate times only: its `rc=` values are the exit status of `date`, not of the runs. To rebuild the committed summary, pass `--runs docs/reports/tf-subprocess-split-2026-12-07/runs`.

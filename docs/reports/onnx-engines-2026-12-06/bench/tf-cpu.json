@@ -1,0 +1,78 @@
+{
+ "tag": "tf-cpu",
+ "env": {
+  "python": "3.11.15",
+  "engine": "tf",
+  "pillow": "11.3.0",
+  "tensorflow": "2.21.0",
+  "gpus": 0
+ },
+ "steps": [
+  {
+   "step": "python_start",
+   "s": 0.0,
+   "wset_mb": 33,
+   "private_mb": 505,
+   "peak_wset_mb": 33,
+   "gpu_mb": 228
+  },
+  {
+   "step": "import_tf",
+   "status": "ok",
+   "s": 2.171,
+   "wset_mb": 237,
+   "private_mb": 726,
+   "peak_wset_mb": 237,
+   "gpu_mb": 228,
+   "d_wset_mb": 204,
+   "d_private_mb": 221,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "mnv2_load",
+   "status": "ok",
+   "s": 0.608,
+   "wset_mb": 290,
+   "private_mb": 778,
+   "peak_wset_mb": 291,
+   "gpu_mb": 228,
+   "d_wset_mb": 53,
+   "d_private_mb": 52,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "mnv2_first_run",
+   "status": "ok",
+   "s": 0.264,
+   "wset_mb": 381,
+   "private_mb": 923,
+   "peak_wset_mb": 381,
+   "gpu_mb": 228,
+   "d_wset_mb": 91,
+   "d_private_mb": 145,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "mnv2_cohort",
+   "status": "ok",
+   "s": 23.224,
+   "wset_mb": 506,
+   "private_mb": 934,
+   "peak_wset_mb": 506,
+   "gpu_mb": 228,
+   "d_wset_mb": 125,
+   "d_private_mb": 11,
+   "d_gpu_mb": 0
+  }
+ ],
+ "models": {
+  "mnv2": {
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 115.28,
+   "warm_p90_ms": 125.3
+  }
+ }
+}
