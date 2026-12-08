@@ -1,0 +1,25 @@
+{
+ "respawns": [
+  {
+   "image_index": 20,
+   "error": "BrokenPipeError",
+   "respawn_seconds": 40.86
+  },
+  {
+   "image_index": 40,
+   "error": "RuntimeError",
+   "respawn_seconds": 39.21
+  }
+ ],
+ "retried_images": {
+  "24238": 2,
+  "248826": 2
+ },
+ "mid_request": [
+  {
+   "image_index": 40,
+   "request_failed": true,
+   "error": "EOFError: "
+  }
+ ]
+}

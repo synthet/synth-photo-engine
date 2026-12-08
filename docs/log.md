@@ -1178,3 +1178,7 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 ## [2026-11-29] added | memory profile of the WebUI model stacks (#904 T-1)
 
 - 2026-11-29: added - `reports/memory-profile-2026-11-29.md` and its data folder (step profile of 10 model stacks and a 4-hour live WebUI trace; af-7qnf6). Updated - `reports/INDEX.md`.
+
+## [2026-12-08] added | TensorFlow models in a separate process (#904 T-3)
+
+- 2026-12-08: added - `reports/tf-subprocess-split-2026-12-07.md` and its data folder (per-process memory, two CUDA contexts, IPC and start-up cost, SIGKILL survival and resume; af-oytce). Updated - `reports/INDEX.md`.
