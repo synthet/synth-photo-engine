@@ -113,7 +113,8 @@ def exit_codes(log_text: str) -> dict[str, int]:
     return out
 
 
-def kill_check(lines: list[dict], ids: list[int], rc: int | None, kill_at=(20, 40)) -> dict:
+def kill_check(lines: list[dict], ids: list[int], rc: int | None, kill_at=(20, 40),
+               score_diff: dict | None = None, spread: dict | None = None) -> dict:
     rows = image_rows(lines)
     seen = [r["id"] for r in rows]
     failures = [r for r in lines if r.get("kind") == "step" and r["step"] == "child_failure"]
@@ -130,6 +131,10 @@ def kill_check(lines: list[dict], ids: list[int], rc: int | None, kill_at=(20, 4
     }
     out["pass"] = bool(rc == 0 and out["each_id_once"] and out["failures_at"] == list(kill_at)
                        and out["children_started"] == len(kill_at) + 1)
+    if score_diff is not None and spread is not None:
+        # Not part of "pass": TF Hub scores move between processes, so this is reported, not gated.
+        out["score_max_vs_inproc"] = {m: score_diff[m]["max"] for m in MUSIQ}
+        out["inproc_spread_max"] = {m: spread[m]["max"] for m in MUSIQ}
     return out
 
 
@@ -163,7 +168,8 @@ def summarize(runs: Path, log_text: str, ids: list[int]) -> dict:
     out["kill"] = {}
     for n in ("spawn-kill", "http-kill"):
         if n in data:
-            out["kill"][n] = kill_check(data[n], ids, rc.get(f"--arm {n.split('-')[0]} --kill"))
+            out["kill"][n] = kill_check(data[n], ids, rc.get(f"--arm {n.split('-')[0]} --kill"),
+                                        score_diff=cmp.get(f"{n}_vs_inproc_r1"), spread=cmp.get("inproc_r1_vs_r2"))
     for n in ("spawn", "http"):
         if n in data and "inproc-r1" in out["runs"]:
             st = out["runs"][n]["steps"]
@@ -174,6 +180,7 @@ def summarize(runs: Path, log_text: str, ids: list[int]) -> dict:
             out["runs"][n]["startup_total_s"] = round(start, 2)
             out["runs"][n]["rtt_minus_inproc_ms"] = round(extra * 1000, 2)
             out["runs"][n]["amortized_s_per_image"] = amortized(start, extra)
+            out["runs"][n]["startup_s_per_image"] = amortized(start, 0.0)
     out["exit_codes"] = rc
     return out
 

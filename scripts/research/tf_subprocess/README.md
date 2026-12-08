@@ -20,3 +20,5 @@ done
 python scripts/research/tf_subprocess/summarize.py --runs .agent/scratch/tf_subprocess/runs \
   --log .agent/scratch/tf_subprocess/run.log --out docs/reports/tf-subprocess-split-2026-12-07/summary.json
 ```
+
+`run.log` holds the exit codes `summarize.py` checks for the kill test. `*.log` is git-ignored, so the committed copy is `runs/run_log.txt`; to rebuild the committed summary, pass `--runs docs/reports/tf-subprocess-split-2026-12-07/runs --log docs/reports/tf-subprocess-split-2026-12-07/runs/run_log.txt`.

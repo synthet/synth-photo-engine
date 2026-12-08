@@ -19,8 +19,8 @@ Epic [#904](https://github.com/synthet/image-scoring-pipeline/issues/904), task 
 - **The parent survives a killed child and resumes.** In both arms, SIGKILL between two images and in the middle of a request left the parent running. It started a new child (32–41 s), retried the one interrupted image, scored every image exactly once and exited 0.
 - **IPC is cheap for a pipe and noticeable for HTTP.** A spawn worker adds **0.28 ms** per image. The GPU-runner app adds **about 47 ms** per image on top of the model time it reports, and the 18.4 MB culling batch takes **161–173 ms** against 85–102 ms in-process.
 - **Per image, the split arms were not slower.** In the split runs, the TF models and the torch scorers were each faster than in the single process: the sum of medians was **159 ms (spawn)** and **189 ms (HTTP)** against **198–206 ms**. This was measured, but why it happens was not; see Limits.
-- **Start-up is the real cost: 37–43 s per child** (load plus first request). Spread over a batch, that is about 0.2 s per image for 200 images and 0.04–0.05 s for 1,000. A new child per small batch does not pay; one child per phase or per run does.
-- **Scores do not change.** Child scores differ from the in-process scores no more than two in-process runs differ from each other. TF Hub SPAQ is not bit-stable across processes (up to 0.03 points of 100); torch scores are identical.
+- **Start-up is the real cost: 37–43 s per child** (load plus first request). Spread over a batch, that is about 0.2 s per image for 200 images and about 0.04 s for 1,000. A new child per small batch does not pay; one child per phase or per run does.
+- **Scores barely move.** TF Hub SPAQ is not bit-stable across processes: two in-process runs differ by up to 0.030 points of 100 (median 0.005). The spawn child differs from in-process by up to 0.034–0.035 (median 0.005), the same order; AVA by under 0.001 in every arm. Torch scores are identical.
 
 ## Setup
 
@@ -85,7 +85,7 @@ Medians over images 4–200 (the first three are warm-up), in ms. *TF model time
 | http, kill test | 107.31 | 60 | 45.93 / 52.45 | 73.25 | 181 | 160.78 |
 
 - **Pipe IPC is negligible** (0.28 ms per image). **HTTP IPC is about 47 ms** per image, plus about 70 ms for an 18.4 MB culling batch.
-- **Both frameworks ran faster in the split runs**: TF 71–79 ms against 94–99 ms, and torch 73–80 ms against 104–107 ms. This was measured and repeated across four split runs and two single-process runs, but not explained. The likely cause is TF and torch competing for CPU threads and GPU streams inside one process, but nothing here tested that.
+- **Both frameworks ran faster in the split runs**: the spawn child's TF round trip was 71–79 ms against 94–99 ms in-process (the HTTP runner reports 60–62 ms of model time), and torch 73–80 ms against 104–107 ms. This was measured and repeated across four split runs and two single-process runs, but not explained. The likely cause is TF and torch competing for CPU threads and GPU streams inside one process, but nothing here tested that.
 - The culling batch has 5 warm repeats per run, so its medians are rough; the 243 ms in the spawn kill test is one slow run.
 
 ## Start-up
@@ -98,12 +98,12 @@ Medians over images 4–200 (the first three are warm-up), in ms. *TF model time
 
 The runner answers `/healthz` in 1.5 s but loads its models on the first scoring request, so "ready" is not "warm". The first MobileNetV2 call takes another 14–22 s in every arm (in-process too).
 
-Start-up spread over a batch, in seconds per image (start-up ÷ batch size, plus the HTTP arm's extra round trip over in-process, +13 ms; the spawn arm's round trip was faster than in-process, so its column is start-up only):
+Start-up spread over a batch, in seconds per image (start-up ÷ batch size, `startup_s_per_image` in the summary). The HTTP arm also adds about 13 ms per image to the round trip; the spawn arm's round trip was faster than in-process.
 
 | Batch size | 1 | 10 | 50 | 200 | 1,000 |
 |---|---|---|---|---|---|
-| spawn | 42.8 | 4.3 | 0.86 | 0.21 | 0.04 |
-| http | 36.806 | 3.692 | 0.749 | 0.197 | 0.05 |
+| spawn | 42.815 | 4.281 | 0.856 | 0.214 | 0.043 |
+| http | 36.793 | 3.679 | 0.736 | 0.184 | 0.037 |
 
 A child per batch only pays for batches of several thousand images. A child that lives for a whole phase (or a whole run) pays the 37–43 s once.
 
@@ -112,12 +112,12 @@ A child per batch only pays for batches of several thousand images. A child that
 | Check | spawn | http |
 |---|---|---|
 | Parent exit code | 0 | 0 |
-| Error the parent saw, kill between images | `BrokenPipeError` | `RemoteGpuUnavailable` (connection refused) |
+| Error the parent saw, kill between images | `BrokenPipeError` | `RemoteGpuUnavailable` ("unreachable") |
 | Error the parent saw, kill mid-request | `EOFError` | `RemoteGpuAmbiguous` (connection reset) |
 | Children started (first + respawns) | 3 | 3 |
 | Images retried | 2 (one per kill) | 2 (one per kill) |
 | Every image scored exactly once | yes (200 rows) | yes (200 rows) |
-| Scores within the in-process spread | yes | yes |
+| Max SPAQ / AVA difference from inproc r1 (between two in-process runs: 0.030418 / 0.001007) | 0.035069 / 0.000845 | 0.04 / 0.01 (rounded to 2 places) |
 | **Pass** | **yes** | **yes** |
 
 The parent kept its torch models and its place in the list. It started a new child, retried only the image that was in flight, and carried on. One design point: the shipped client treats a connection reset mid-request as `RemoteGpuAmbiguous` ("may still be running; never replay"), which is right for a runner on another machine. For a local child that is known to be dead, replaying the image is safe, because scoring writes nothing in the child (`write_metadata=False`). A local-child design needs that rule of its own.
@@ -131,7 +131,7 @@ The parent kept its torch models and its place in the list. It started a new chi
 | spawn kill test vs inproc r1 | 0.035069 / 0.004898 | 0.000845 / 0.000186 | 0 |
 | http vs inproc r1 rounded to 2 places | 0.04 / 0.01 | 0.01 / 0 | 0 |
 
-TF Hub SPAQ differs by up to 0.03 points (of 100) between two processes on the same inputs; AVA by 0.001. The split arms stay inside that spread (the HTTP figure adds one rounding step of 0.01). T-2's run of the same photos differs from inproc r1 by up to 0.039 (SPAQ), the same order. T-2's finding that both engines are deterministic holds within one process; across processes TF Hub has this small spread, which is two orders of magnitude below the 1.02-point TF/torch difference T-2 measured.
+TF Hub SPAQ differs by up to 0.03 points (of 100) between two processes on the same inputs; AVA by 0.001. The spawn arms differ from inproc r1 by slightly more at the maximum (0.034–0.035) and the same at the median (0.005), which is the same order of variation, not a shift. The HTTP figures add the runner's rounding to 2 places (steps of 0.01). T-2's run of the same photos differs from inproc r1 by up to 0.039 (SPAQ), the same order. T-2's finding that both engines are deterministic holds within one process; across processes TF Hub has this small spread, which is two orders of magnitude below the 1.02-point TF/torch difference T-2 measured.
 
 ## Limits
 
@@ -149,4 +149,4 @@ TF Hub SPAQ differs by up to 0.03 points (of 100) between two processes on the s
 
 ## Reproduce
 
-Scripts: [`scripts/research/tf_subprocess/`](../../scripts/research/tf_subprocess/README.md). Data: [summary.json](tf-subprocess-split-2026-12-07/summary.json) and the raw step, image and per-second rows in [runs/](tf-subprocess-split-2026-12-07/runs/) (ids and numbers only). `summarize.py` rebuilds `summary.json` from `runs/`.
+Scripts: [`scripts/research/tf_subprocess/`](../../scripts/research/tf_subprocess/README.md). Data: [summary.json](tf-subprocess-split-2026-12-07/summary.json) and the raw step, image and per-second rows in [runs/](tf-subprocess-split-2026-12-07/runs/) (ids and numbers only), with the driver's log as `runs/run_log.txt` (exit codes and idle-gate times). Rebuild the summary with `python scripts/research/tf_subprocess/summarize.py --runs docs/reports/tf-subprocess-split-2026-12-07/runs --log docs/reports/tf-subprocess-split-2026-12-07/runs/run_log.txt --out <file>`.

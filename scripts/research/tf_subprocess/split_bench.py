@@ -17,7 +17,8 @@ Run each arm as its own process in image-scoring-gpu-shell while nothing else us
     python scripts/research/tf_subprocess/split_bench.py --arm spawn --kill --out <dir>
 
 Inputs are T-2's production 512 px renditions (--renditions) and T-2's TF Hub scores as the
-reference (--ref); every child score must equal the reference exactly. The kill test SIGKILLs
+reference (--ref); each image row records its absolute difference from the reference (TF Hub
+MUSIQ is not bit-stable across processes, so summarize.py compares arms with that spread). The kill test SIGKILLs
 the child itself (between two images and in the middle of a request) as a stand-in for the
 kernel OOM killer, which sends the same signal; no real out-of-memory condition is provoked.
 
