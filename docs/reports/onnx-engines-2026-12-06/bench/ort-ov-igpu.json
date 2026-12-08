@@ -1,0 +1,198 @@
+{
+ "tag": "ort-ov-igpu",
+ "env": {
+  "python": "3.12.13",
+  "engine": "ort",
+  "pillow": "11.3.0",
+  "onnxruntime": "1.24.1",
+  "ep": "ov-igpu",
+  "cpu_mem_arena": true,
+  "available_providers": [
+   "OpenVINOExecutionProvider",
+   "CPUExecutionProvider"
+  ]
+ },
+ "steps": [
+  {
+   "step": "python_start",
+   "s": 0.0,
+   "wset_mb": 33,
+   "private_mb": 536,
+   "peak_wset_mb": 33,
+   "gpu_mb": 228
+  },
+  {
+   "step": "import_ort",
+   "status": "ok",
+   "s": 0.752,
+   "wset_mb": 53,
+   "private_mb": 547,
+   "peak_wset_mb": 53,
+   "gpu_mb": 228,
+   "d_wset_mb": 20,
+   "d_private_mb": 11,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "topiq_session",
+   "status": "ok",
+   "s": 15.29,
+   "wset_mb": 965,
+   "private_mb": 1417,
+   "peak_wset_mb": 1342,
+   "gpu_mb": 228,
+   "d_wset_mb": 912,
+   "d_private_mb": 870,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "topiq_first_run",
+   "status": "ok",
+   "s": 0.256,
+   "wset_mb": 987,
+   "private_mb": 1431,
+   "peak_wset_mb": 1342,
+   "gpu_mb": 228,
+   "d_wset_mb": 22,
+   "d_private_mb": 14,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "topiq_cohort",
+   "status": "ok",
+   "s": 35.608,
+   "wset_mb": 929,
+   "private_mb": 1372,
+   "peak_wset_mb": 1342,
+   "gpu_mb": 228,
+   "d_wset_mb": -58,
+   "d_private_mb": -59,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "arniqa_session",
+   "status": "Fail: [ONNXRuntimeError] : 1 : FAIL : Exception during initialization: C:\\dev\\packaging\\ort-rel-1.24.1\\onnxruntime\\core\\providers\\openvino\\backends\\basic_backend.cc:136 __cdecl onnxruntime::openvino_ep::BasicBackend::BasicBackend(class std::unique_ptr<struct onnx::ModelProto,struct std::default_delete<str",
+   "s": 10.927,
+   "wset_mb": 1264,
+   "private_mb": 1722,
+   "peak_wset_mb": 1477,
+   "gpu_mb": 228,
+   "d_wset_mb": 335,
+   "d_private_mb": 350,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "liqe_session",
+   "status": "ok",
+   "s": 5.44,
+   "wset_mb": 1825,
+   "private_mb": 2270,
+   "peak_wset_mb": 2801,
+   "gpu_mb": 228,
+   "d_wset_mb": 561,
+   "d_private_mb": 548,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "liqe_first_run",
+   "status": "ok",
+   "s": 0.463,
+   "wset_mb": 1874,
+   "private_mb": 2321,
+   "peak_wset_mb": 2801,
+   "gpu_mb": 228,
+   "d_wset_mb": 49,
+   "d_private_mb": 51,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "liqe_cohort",
+   "status": "ok",
+   "s": 74.821,
+   "wset_mb": 1502,
+   "private_mb": 1949,
+   "peak_wset_mb": 2801,
+   "gpu_mb": 228,
+   "d_wset_mb": -372,
+   "d_private_mb": -372,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "mnv2_session",
+   "status": "ok",
+   "s": 4.22,
+   "wset_mb": 1535,
+   "private_mb": 1987,
+   "peak_wset_mb": 2801,
+   "gpu_mb": 228,
+   "d_wset_mb": 33,
+   "d_private_mb": 38,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "mnv2_first_run",
+   "status": "ok",
+   "s": 13.192,
+   "wset_mb": 1600,
+   "private_mb": 2052,
+   "peak_wset_mb": 2801,
+   "gpu_mb": 228,
+   "d_wset_mb": 65,
+   "d_private_mb": 65,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "mnv2_cohort",
+   "status": "ok",
+   "s": 4.978,
+   "wset_mb": 1732,
+   "private_mb": 2069,
+   "peak_wset_mb": 2801,
+   "gpu_mb": 228,
+   "d_wset_mb": 132,
+   "d_private_mb": 17,
+   "d_gpu_mb": 0
+  }
+ ],
+ "models": {
+  "topiq": {
+   "selected_provider": "OpenVINOExecutionProvider",
+   "provider_options": {
+    "OpenVINOExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 167.42,
+   "warm_p90_ms": 183.67
+  },
+  "arniqa": {
+   "load_status": "Fail: [ONNXRuntimeError] : 1 : FAIL : Exception during initialization: C:\\dev\\packaging\\ort-rel-1.24.1\\onnxruntime\\core\\providers\\openvino\\backends\\basic_backend.cc:136 __cdecl onnxruntime::openvino_ep::BasicBackend::BasicBackend(class std::unique_ptr<struct onnx::ModelProto,struct std::default_delete<str"
+  },
+  "liqe": {
+   "selected_provider": "OpenVINOExecutionProvider",
+   "provider_options": {
+    "OpenVINOExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 367.86,
+   "warm_p90_ms": 391.15
+  },
+  "mnv2": {
+   "selected_provider": "OpenVINOExecutionProvider",
+   "provider_options": {
+    "OpenVINOExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 7.28,
+   "warm_p90_ms": 11.12
+  }
+ }
+}

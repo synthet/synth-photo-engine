@@ -1,0 +1,117 @@
+{
+ "tag": "ort-cuda-liqe-ts",
+ "env": {
+  "python": "3.12.13",
+  "engine": "ort",
+  "pillow": "11.3.0",
+  "onnxruntime": "1.32.0",
+  "ep": "cuda",
+  "cpu_mem_arena": true,
+  "dml_device": 0,
+  "cuda_arena": "default",
+  "available_providers": [
+   "TensorrtExecutionProvider",
+   "CUDAExecutionProvider",
+   "CPUExecutionProvider"
+  ]
+ },
+ "steps": [
+  {
+   "step": "python_start",
+   "s": 0.0,
+   "wset_mb": 33,
+   "private_mb": 504,
+   "peak_wset_mb": 33,
+   "gpu_mb": 228
+  },
+  {
+   "step": "import_ort",
+   "status": "ok",
+   "s": 0.216,
+   "wset_mb": 55,
+   "private_mb": 518,
+   "peak_wset_mb": 55,
+   "gpu_mb": 228,
+   "d_wset_mb": 22,
+   "d_private_mb": 14,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "liqe_session",
+   "status": "ok",
+   "s": 1.006,
+   "wset_mb": 448,
+   "private_mb": 1815,
+   "peak_wset_mb": 767,
+   "gpu_mb": 835,
+   "d_wset_mb": 393,
+   "d_private_mb": 1297,
+   "d_gpu_mb": 607
+  },
+  {
+   "step": "liqe_first_run",
+   "status": "ok",
+   "s": 0.26,
+   "wset_mb": 741,
+   "private_mb": 2110,
+   "peak_wset_mb": 767,
+   "gpu_mb": 845,
+   "d_wset_mb": 293,
+   "d_private_mb": 295,
+   "d_gpu_mb": 10
+  },
+  {
+   "step": "liqe_cohort",
+   "status": "ok",
+   "s": 6.477,
+   "wset_mb": 742,
+   "private_mb": 2113,
+   "peak_wset_mb": 767,
+   "gpu_mb": 845,
+   "d_wset_mb": 1,
+   "d_private_mb": 3,
+   "d_gpu_mb": 0
+  }
+ ],
+ "models": {
+  "liqe": {
+   "selected_provider": "CUDAExecutionProvider",
+   "provider_options": {
+    "CUDAExecutionProvider": {
+     "device_id": "0",
+     "has_user_compute_stream": "0",
+     "cudnn_conv1d_pad_to_nc1d": "0",
+     "user_compute_stream": "0",
+     "gpu_external_alloc": "0",
+     "gpu_mem_limit": "18446744073709551615",
+     "enable_cuda_graph": "0",
+     "gpu_external_free": "0",
+     "gpu_external_empty_cache": "0",
+     "arena_extend_strategy": "kNextPowerOfTwo",
+     "cudnn_conv_algo_search": "EXHAUSTIVE",
+     "do_copy_in_default_stream": "1",
+     "enable_cudnn": "1",
+     "cudnn_conv_use_max_workspace": "1",
+     "external_data_loader_chunk_bytes": "2097152",
+     "min_num_runs_before_cuda_graph_capture": "2",
+     "tunable_op_enable": "0",
+     "tunable_op_tuning_enable": "0",
+     "tunable_op_max_tuning_duration_ms": "0",
+     "prefer_nhwc": "0",
+     "use_ep_level_unified_stream": "0",
+     "use_tf32": "0",
+     "sdpa_kernel": "0",
+     "fuse_conv_bias": "0",
+     "external_data_loader_reading_threads": "4",
+     "external_data_loader_pinned_memory_bytes": "33554432"
+    }
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 26.45,
+   "warm_p90_ms": 29.07
+  }
+ }
+}
