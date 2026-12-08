@@ -18,7 +18,7 @@ Epic [#904](https://github.com/synthet/image-scoring-pipeline/issues/904), task 
 - **Rank agreement passes the proposed gate** (Spearman ≥ 0.98): on the 1,000 random photos SPAQ is 0.989 (95% CI 0.987–0.991) and AVA 0.993 (0.991–0.994).
 - **Star ratings fail the proposed gate** (≤ 1% changed): **28 of 1,000 (2.8%, 95% CI 1.9–4.0%)** move, every one by a single star (11 up, 17 down). Colour labels change on 3.9%. The `general` composite moves by 0.0066 on average and at most 0.044.
 - **Re-anchoring does not help.** A least-squares line per model (fitted on half the photos) is close to identity, and on the other half it changes 1.8% of ratings against 2.0% for the plain swap. The difference is per-image scatter, not a scale shift, so a new mapping cannot remove it; only re-scoring the library (accepting the moves once) can.
-- **Both engines are deterministic** (a second pass over 170 photos reproduced every score exactly), so the gap is model difference, not run-to-run noise.
+- **Both engines are deterministic within one process** (a second pass over 170 photos reproduced every score exactly). Across processes TF Hub SPAQ moves by up to 0.03 points of 100 (T-3, [PR #918](https://github.com/synthet/image-scoring-pipeline/pull/918)), far below the gap here, so the gap is model difference, not run-to-run noise.
 - **A torch-only scoring stack is 1.9 GB RSS** with all five scorers loaded (LIQE, TOPIQ, ARNIQA, pyiqa SPAQ and AVA), against 8.5 GB for today's mixed TF + torch process ([T-1](memory-profile-2026-11-29.md)). pyiqa MUSIQ adds about 90 MB RSS and 450 MB of VRAM to the torch scorers.
 - **MobileNetV2 can stay in its space on torch.** The production Keras weights converted to a torch module reproduce the TF embeddings (minimum cosine 0.999987 on 200 photos), so the default space, its thresholds and its readers need not change.
 
@@ -75,7 +75,7 @@ On the evaluation half, ratings change for 9 of 512 photos with the line (1.8%, 
 
 ## Noise floor and stored-value control
 
-- **Run-to-run:** a second pass over the 170 timing photos gave identical scores for both engines (max |Δ| 0), so every difference above is between the models.
+- **Run-to-run:** a second pass over the 170 timing photos, in the same process, gave identical scores for both engines (max |Δ| 0), so every difference above is between the models. Between two processes TF Hub SPAQ differs by up to 0.03 points and AVA by 0.001, while the torch scorers stay identical (T-3, [PR #918](https://github.com/synthet/image-scoring-pipeline/pull/918)); that is two orders of magnitude below the 1.02-point MAE between the engines.
 - **Stored scores vs today's TF Hub recompute** (control, by `model_version`):
 
 | Stored rows | n | SPAQ median |Δ| | SPAQ Spearman | AVA median |Δ| | AVA Spearman |
