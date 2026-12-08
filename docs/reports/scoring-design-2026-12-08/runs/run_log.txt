@@ -1,0 +1,81 @@
+2026-12-08T06:10:22Z aborted: library-dedupe container started again
+2026-12-08T18:07:33Z relaunch after owner go-ahead; peer paused 18:00Z
+2026-12-08T18:24:33Z gate ok gpu=228 avail_kb=11388468 checks=20
+2026-12-08T18:24:33Z start --design image --name image-r1
+2026-12-08T18:25:52Z end --design image --name image-r1 rc=0
+2026-12-08T18:26:32Z gate ok gpu=228 avail_kb=11396424 checks=2
+2026-12-08T18:26:32Z start --design micro --k 8 --name micro8-r1
+2026-12-08T18:27:44Z end --design micro --k 8 --name micro8-r1 rc=0
+2026-12-08T18:28:25Z gate ok gpu=228 avail_kb=11386800 checks=2
+2026-12-08T18:28:25Z start --design micro --k 32 --name micro32-r1
+2026-12-08T18:29:36Z end --design micro --k 32 --name micro32-r1 rc=0
+2026-12-08T18:30:16Z gate ok gpu=228 avail_kb=11385748 checks=2
+2026-12-08T18:30:16Z start --design model --name model-r1
+2026-12-08T18:31:24Z end --design model --name model-r1 rc=0
+2026-12-08T18:32:04Z gate ok gpu=228 avail_kb=11391252 checks=2
+2026-12-08T18:32:04Z start --design model-unload --name model-unload-r1
+2026-12-08T18:33:17Z end --design model-unload --name model-unload-r1 rc=0
+2026-12-08T18:33:58Z gate ok gpu=228 avail_kb=11392776 checks=2
+2026-12-08T18:33:58Z start --design image --name image-r2
+2026-12-08T18:35:07Z end --design image --name image-r2 rc=0
+2026-12-08T18:35:47Z gate ok gpu=228 avail_kb=11396264 checks=2
+2026-12-08T18:35:47Z start --design micro --k 8 --name micro8-r2
+2026-12-08T18:36:57Z end --design micro --k 8 --name micro8-r2 rc=0
+2026-12-08T18:37:37Z gate ok gpu=228 avail_kb=11387596 checks=2
+2026-12-08T18:37:37Z start --design micro --k 32 --name micro32-r2
+2026-12-08T18:38:46Z end --design micro --k 32 --name micro32-r2 rc=0
+2026-12-08T18:39:26Z gate ok gpu=228 avail_kb=11395832 checks=2
+2026-12-08T18:39:26Z start --design model --name model-r2
+2026-12-08T18:40:35Z end --design model --name model-r2 rc=0
+2026-12-08T18:41:15Z gate ok gpu=228 avail_kb=11383584 checks=2
+2026-12-08T18:41:15Z start --design model-unload --name model-unload-r2
+2026-12-08T18:42:25Z end --design model-unload --name model-unload-r2 rc=0
+2026-12-08T18:43:05Z gate ok gpu=228 avail_kb=11388428 checks=2
+2026-12-08T18:43:05Z start --design image --name image-r3
+2026-12-08T18:44:13Z end --design image --name image-r3 rc=0
+2026-12-08T18:44:54Z gate ok gpu=228 avail_kb=11390824 checks=2
+2026-12-08T18:44:54Z start --design micro --k 8 --name micro8-r3
+2026-12-08T18:46:04Z end --design micro --k 8 --name micro8-r3 rc=0
+2026-12-08T18:46:44Z gate ok gpu=228 avail_kb=11396096 checks=2
+2026-12-08T18:46:44Z start --design micro --k 32 --name micro32-r3
+2026-12-08T18:47:53Z end --design micro --k 32 --name micro32-r3 rc=0
+2026-12-08T18:48:33Z gate ok gpu=228 avail_kb=11399356 checks=2
+2026-12-08T18:48:33Z start --design model --name model-r3
+2026-12-08T18:49:40Z end --design model --name model-r3 rc=0
+2026-12-08T18:50:21Z gate ok gpu=228 avail_kb=11400368 checks=2
+2026-12-08T18:50:21Z start --design model-unload --name model-unload-r3
+2026-12-08T18:51:30Z end --design model-unload --name model-unload-r3 rc=0
+2026-12-08T18:52:10Z gate ok gpu=228 avail_kb=11389724 checks=2
+2026-12-08T18:52:10Z start --design image --name image-kill --kill-after 500
+2026-12-08T18:53:03Z end --design image --name image-kill --kill-after 500 rc=137
+2026-12-08T18:53:43Z gate ok gpu=228 avail_kb=11388528 checks=2
+2026-12-08T18:53:43Z start --design image --name image-resume --ledger image-kill --resume
+2026-12-08T18:54:39Z end --design image --name image-resume --ledger image-kill --resume rc=0
+2026-12-08T18:55:19Z gate ok gpu=228 avail_kb=11397588 checks=2
+2026-12-08T18:55:19Z start --design micro --k 8 --name micro8-kill --kill-after 500
+2026-12-08T18:56:11Z end --design micro --k 8 --name micro8-kill --kill-after 500 rc=137
+2026-12-08T18:56:51Z gate ok gpu=228 avail_kb=11397860 checks=2
+2026-12-08T18:56:51Z start --design micro --k 8 --name micro8-resume --ledger micro8-kill --resume
+2026-12-08T18:57:45Z end --design micro --k 8 --name micro8-resume --ledger micro8-kill --resume rc=0
+2026-12-08T18:58:25Z gate ok gpu=228 avail_kb=11397476 checks=2
+2026-12-08T18:58:25Z start --design model --name model-kill --kill-after 500
+2026-12-08T18:59:02Z end --design model --name model-kill --kill-after 500 rc=137
+2026-12-08T18:59:42Z gate ok gpu=228 avail_kb=11399764 checks=2
+2026-12-08T18:59:42Z start --design model --name model-resume --ledger model-kill --resume
+2026-12-08T19:00:54Z end --design model --name model-resume --ledger model-kill --resume rc=0
+2026-12-08T19:01:34Z gate ok gpu=228 avail_kb=11394148 checks=2
+2026-12-08T19:01:34Z start --design model-unload --name model-unload-kill --kill-after 500
+2026-12-08T19:01:59Z end --design model-unload --name model-unload-kill --kill-after 500 rc=137
+2026-12-08T19:02:39Z gate ok gpu=228 avail_kb=11399228 checks=2
+2026-12-08T19:02:39Z start --design model-unload --name model-unload-resume --ledger model-unload-kill --resume
+2026-12-08T19:03:44Z end --design model-unload --name model-unload-resume --ledger model-unload-kill --resume rc=0
+2026-12-08T19:04:24Z gate ok gpu=228 avail_kb=11398700 checks=2
+2026-12-08T19:04:24Z start --phases --name phases-resident
+2026-12-08T19:07:37Z end --phases --name phases-resident rc=0
+2026-12-08T19:08:17Z gate ok gpu=228 avail_kb=11420332 checks=2
+2026-12-08T19:08:17Z start --phases --release --name phases-release
+2026-12-08T19:11:36Z end --phases --release --name phases-release rc=0
+2026-12-08T19:12:16Z gate ok gpu=228 avail_kb=11433508 checks=2
+2026-12-08T19:12:16Z start --overlap --name overlap
+2026-12-08T19:16:24Z end --overlap --name overlap rc=0
+DONE

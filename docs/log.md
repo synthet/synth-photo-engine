@@ -1190,3 +1190,7 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 ## [2026-12-08] added | TensorFlow models in a separate process (#904 T-3)
 
 - 2026-12-08: added - `reports/tf-subprocess-split-2026-12-07.md` and its data folder (per-process memory, two CUDA contexts, IPC and start-up cost, SIGKILL survival and resume; af-oytce). Updated - `reports/INDEX.md`.
+
+## [2026-12-08] added | Scoring loop order, model residency and overlapping phases (#904 T-5)
+
+- 2026-12-08: added - `reports/scoring-design-2026-12-08.md` and its data folder (throughput and memory per loop order, unloading per model and between phases, scoring and keywords overlap, kill-and-resume per order against production's completeness and finalize rules; af-ubdby). Updated - `reports/INDEX.md`.
