@@ -1,0 +1,231 @@
+{
+ "tag": "ort-cpu",
+ "env": {
+  "python": "3.12.13",
+  "engine": "ort",
+  "pillow": "11.3.0",
+  "onnxruntime": "1.32.0",
+  "ep": "cpu",
+  "cpu_mem_arena": true,
+  "available_providers": [
+   "AzureExecutionProvider",
+   "CPUExecutionProvider"
+  ]
+ },
+ "steps": [
+  {
+   "step": "python_start",
+   "s": 0.0,
+   "wset_mb": 33,
+   "private_mb": 504,
+   "peak_wset_mb": 33,
+   "gpu_mb": 228
+  },
+  {
+   "step": "import_ort",
+   "status": "ok",
+   "s": 0.269,
+   "wset_mb": 55,
+   "private_mb": 518,
+   "peak_wset_mb": 55,
+   "gpu_mb": 228,
+   "d_wset_mb": 22,
+   "d_private_mb": 14,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "topiq_session",
+   "status": "ok",
+   "s": 0.715,
+   "wset_mb": 243,
+   "private_mb": 704,
+   "peak_wset_mb": 461,
+   "gpu_mb": 228,
+   "d_wset_mb": 188,
+   "d_private_mb": 186,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "topiq_first_run",
+   "status": "ok",
+   "s": 0.236,
+   "wset_mb": 385,
+   "private_mb": 848,
+   "peak_wset_mb": 461,
+   "gpu_mb": 228,
+   "d_wset_mb": 142,
+   "d_private_mb": 144,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "topiq_cohort",
+   "status": "ok",
+   "s": 36.815,
+   "wset_mb": 512,
+   "private_mb": 980,
+   "peak_wset_mb": 521,
+   "gpu_mb": 228,
+   "d_wset_mb": 127,
+   "d_private_mb": 132,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "arniqa_session",
+   "status": "ok",
+   "s": 0.407,
+   "wset_mb": 605,
+   "private_mb": 1073,
+   "peak_wset_mb": 720,
+   "gpu_mb": 228,
+   "d_wset_mb": 93,
+   "d_private_mb": 93,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "arniqa_first_run",
+   "status": "ok",
+   "s": 0.167,
+   "wset_mb": 647,
+   "private_mb": 1139,
+   "peak_wset_mb": 720,
+   "gpu_mb": 228,
+   "d_wset_mb": 42,
+   "d_private_mb": 66,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "arniqa_cohort",
+   "status": "ok",
+   "s": 20.265,
+   "wset_mb": 687,
+   "private_mb": 1206,
+   "peak_wset_mb": 720,
+   "gpu_mb": 228,
+   "d_wset_mb": 40,
+   "d_private_mb": 67,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "liqe_session",
+   "status": "ok",
+   "s": 0.942,
+   "wset_mb": 1027,
+   "private_mb": 1545,
+   "peak_wset_mb": 1062,
+   "gpu_mb": 228,
+   "d_wset_mb": 340,
+   "d_private_mb": 339,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "liqe_first_run",
+   "status": "ok",
+   "s": 0.428,
+   "wset_mb": 1182,
+   "private_mb": 1720,
+   "peak_wset_mb": 1182,
+   "gpu_mb": 228,
+   "d_wset_mb": 155,
+   "d_private_mb": 175,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "liqe_cohort",
+   "status": "ok",
+   "s": 74.099,
+   "wset_mb": 1338,
+   "private_mb": 1986,
+   "peak_wset_mb": 1347,
+   "gpu_mb": 228,
+   "d_wset_mb": 156,
+   "d_private_mb": 266,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "mnv2_session",
+   "status": "ok",
+   "s": 0.171,
+   "wset_mb": 1349,
+   "private_mb": 1997,
+   "peak_wset_mb": 1364,
+   "gpu_mb": 228,
+   "d_wset_mb": 11,
+   "d_private_mb": 11,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "mnv2_first_run",
+   "status": "ok",
+   "s": 0.113,
+   "wset_mb": 1356,
+   "private_mb": 2009,
+   "peak_wset_mb": 1364,
+   "gpu_mb": 228,
+   "d_wset_mb": 7,
+   "d_private_mb": 12,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "mnv2_cohort",
+   "status": "ok",
+   "s": 0.625,
+   "wset_mb": 1482,
+   "private_mb": 2020,
+   "peak_wset_mb": 1482,
+   "gpu_mb": 228,
+   "d_wset_mb": 126,
+   "d_private_mb": 11,
+   "d_gpu_mb": 0
+  }
+ ],
+ "models": {
+  "topiq": {
+   "selected_provider": "CPUExecutionProvider",
+   "provider_options": {
+    "CPUExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 173.18,
+   "warm_p90_ms": 184.13
+  },
+  "arniqa": {
+   "selected_provider": "CPUExecutionProvider",
+   "provider_options": {
+    "CPUExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 95.64,
+   "warm_p90_ms": 99.46
+  },
+  "liqe": {
+   "selected_provider": "CPUExecutionProvider",
+   "provider_options": {
+    "CPUExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 361.19,
+   "warm_p90_ms": 376.57
+  },
+  "mnv2": {
+   "selected_provider": "CPUExecutionProvider",
+   "provider_options": {
+    "CPUExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 2.11,
+   "warm_p90_ms": 4.03
+  }
+ }
+}

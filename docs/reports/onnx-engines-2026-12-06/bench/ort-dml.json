@@ -1,0 +1,198 @@
+{
+ "tag": "ort-dml",
+ "env": {
+  "python": "3.12.13",
+  "engine": "ort",
+  "pillow": "11.3.0",
+  "onnxruntime": "1.24.4",
+  "ep": "dml",
+  "cpu_mem_arena": true,
+  "available_providers": [
+   "DmlExecutionProvider",
+   "CPUExecutionProvider"
+  ]
+ },
+ "steps": [
+  {
+   "step": "python_start",
+   "s": 0.0,
+   "wset_mb": 37,
+   "private_mb": 508,
+   "peak_wset_mb": 42,
+   "gpu_mb": 228
+  },
+  {
+   "step": "import_ort",
+   "status": "ok",
+   "s": 0.289,
+   "wset_mb": 58,
+   "private_mb": 521,
+   "peak_wset_mb": 58,
+   "gpu_mb": 228,
+   "d_wset_mb": 21,
+   "d_private_mb": 13,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "topiq_session",
+   "status": "ok",
+   "s": 19.426,
+   "wset_mb": 623,
+   "private_mb": 1037,
+   "peak_wset_mb": 623,
+   "gpu_mb": 228,
+   "d_wset_mb": 565,
+   "d_private_mb": 516,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "topiq_first_run",
+   "status": "ok",
+   "s": 0.224,
+   "wset_mb": 893,
+   "private_mb": 1307,
+   "peak_wset_mb": 893,
+   "gpu_mb": 228,
+   "d_wset_mb": 270,
+   "d_private_mb": 270,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "topiq_cohort",
+   "status": "ok",
+   "s": 31.448,
+   "wset_mb": 893,
+   "private_mb": 1307,
+   "peak_wset_mb": 902,
+   "gpu_mb": 228,
+   "d_wset_mb": 0,
+   "d_private_mb": 0,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "arniqa_session",
+   "status": "ok",
+   "s": 9.467,
+   "wset_mb": 1101,
+   "private_mb": 1529,
+   "peak_wset_mb": 1102,
+   "gpu_mb": 228,
+   "d_wset_mb": 208,
+   "d_private_mb": 222,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "arniqa_first_run",
+   "status": "ok",
+   "s": 0.481,
+   "wset_mb": 1213,
+   "private_mb": 1640,
+   "peak_wset_mb": 1214,
+   "gpu_mb": 228,
+   "d_wset_mb": 112,
+   "d_private_mb": 111,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "arniqa_cohort",
+   "status": "ok",
+   "s": 27.628,
+   "wset_mb": 1165,
+   "private_mb": 1592,
+   "peak_wset_mb": 1222,
+   "gpu_mb": 228,
+   "d_wset_mb": -48,
+   "d_private_mb": -48,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "liqe_session",
+   "status": "RuntimeException: [ONNXRuntimeError] : 6 : RUNTIME_EXCEPTION : Exception during initialization: E:\\_work\\1\\s\\onnxruntime\\core\\providers\\dml\\DmlExecutionProvider\\src\\MLOperatorAuthorImpl.cpp(2853)\\onnxruntime_pybind11_state.pyd!00007FFA438E09AC: (caller: 00007FFA439003C1) Exception(1) tid(aab8) 80070057 ???????? ?????",
+   "s": 0.371,
+   "wset_mb": 1166,
+   "private_mb": 1593,
+   "peak_wset_mb": 1509,
+   "gpu_mb": 228,
+   "d_wset_mb": 1,
+   "d_private_mb": 1,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "mnv2_session",
+   "status": "ok",
+   "s": 0.111,
+   "wset_mb": 1194,
+   "private_mb": 1621,
+   "peak_wset_mb": 1509,
+   "gpu_mb": 228,
+   "d_wset_mb": 28,
+   "d_private_mb": 28,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "mnv2_first_run",
+   "status": "ok",
+   "s": 8.562,
+   "wset_mb": 1240,
+   "private_mb": 1667,
+   "peak_wset_mb": 1509,
+   "gpu_mb": 228,
+   "d_wset_mb": 46,
+   "d_private_mb": 46,
+   "d_gpu_mb": 0
+  },
+  {
+   "step": "mnv2_cohort",
+   "status": "ok",
+   "s": 1.565,
+   "wset_mb": 1361,
+   "private_mb": 1674,
+   "peak_wset_mb": 1509,
+   "gpu_mb": 228,
+   "d_wset_mb": 121,
+   "d_private_mb": 7,
+   "d_gpu_mb": 0
+  }
+ ],
+ "models": {
+  "topiq": {
+   "selected_provider": "DmlExecutionProvider",
+   "provider_options": {
+    "DmlExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 153.1,
+   "warm_p90_ms": 156.29
+  },
+  "arniqa": {
+   "selected_provider": "DmlExecutionProvider",
+   "provider_options": {
+    "DmlExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 133.78,
+   "warm_p90_ms": 137.17
+  },
+  "liqe": {
+   "load_status": "RuntimeException: [ONNXRuntimeError] : 6 : RUNTIME_EXCEPTION : Exception during initialization: E:\\_work\\1\\s\\onnxruntime\\core\\providers\\dml\\DmlExecutionProvider\\src\\MLOperatorAuthorImpl.cpp(2853)\\onnxruntime_pybind11_state.pyd!00007FFA438E09AC: (caller: 00007FFA439003C1) Exception(1) tid(aab8) 80070057 ???????? ?????"
+  },
+  "mnv2": {
+   "selected_provider": "DmlExecutionProvider",
+   "provider_options": {
+    "DmlExecutionProvider": {}
+   },
+   "load_status": "ok",
+   "first_run_status": "ok",
+   "cohort_status": "ok",
+   "n": 200,
+   "warm_p50_ms": 7.3,
+   "warm_p90_ms": 8.62
+  }
+ }
+}
