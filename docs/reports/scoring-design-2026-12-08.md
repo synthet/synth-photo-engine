@@ -14,7 +14,7 @@ Epic [#904](https://github.com/synthet/image-scoring-pipeline/issues/904), task 
 
 ## TL;DR
 
-- **Loop order hardly matters for speed or memory.** All five designs scored 200 images at **4.39–4.59 images/s** of model time and peaked at **8.66–8.84 GB RSS** with every model loaded. Model-major is about 4% faster than image-major (43.6 s against 45.6 s of model time, sd 0.5–0.6 s).
+- **Loop order hardly matters for speed or memory.** All five designs scored 200 images at **4.39–4.59 images/s** of model time. The four that keep every model loaded peaked at **8.66–8.84 GB RSS**; model-unload peaked at 8.38 GB. Model-major is about 4% faster than image-major (43.6 s against 45.6 s of model time, sd 0.5–0.6 s).
 - **"Micro-batch" here only reorders the loop.** Every design calls `predict(path)` one image at a time; batched inference was not measured. So the finding is that reordering the loop does not change throughput or memory, not that batching does not help.
 - **Unloading each model after its pass (model-major) lowers peak VRAM by about 1 GB (1,935 against 2,953 MB) and peak RSS by about 0.4 GB.** torch gives its VRAM back on unload. TensorFlow gives back neither VRAM nor host RAM, which matches [T-1](memory-profile-2026-11-29.md).
 - **Releasing models between phases does not lower the peak**, which is set during scoring, before any release. It frees **1.07 GB of VRAM** at the release step and **23 MB of RSS**. By the end of the keywords phase the released run has **633 MB more free memory** and **876 MB less VRAM** than the resident run (one run each).
@@ -104,6 +104,7 @@ Consequences:
 ## Limits
 
 - 200 photos, one machine (8 GB laptop GPU, 11.7 GB VM), one image per `predict` call. Batched inference, which micro-batching would enable, was not measured.
+- Within each repeat the designs ran in the same order (image first), so run position may account for part of the 4% model-time gap between image-major and model-major.
 - The phases and overlap results are one run each. The RSS drop during culling is unexplained.
 - Overlap ran as two threads in one process, which production does not do.
 - The kill came at one fixed point (half-way). The ledger stands in for the database: it records each (image, model) score as it is produced, which production does not do for image-major.
