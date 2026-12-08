@@ -1186,3 +1186,7 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 ## [2026-12-07] added | pyiqa MUSIQ vs TF Hub MUSIQ parity and torch-only stack (#904 T-2)
 
 - 2026-12-07: added - `reports/torch-engine-parity-2026-12-07.md` and its data folder (per-model parity, composite and star-rating deltas, re-anchoring, torch-only stack memory, MobileNetV2 options; af-ihsm8). Updated - `reports/INDEX.md`.
+
+## [2026-12-08] added | TensorFlow models in a separate process (#904 T-3)
+
+- 2026-12-08: added - `reports/tf-subprocess-split-2026-12-07.md` and its data folder (per-process memory, two CUDA contexts, IPC and start-up cost, SIGKILL survival and resume; af-oytce). Updated - `reports/INDEX.md`.

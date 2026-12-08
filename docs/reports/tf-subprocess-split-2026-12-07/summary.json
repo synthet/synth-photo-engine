@@ -1,0 +1,1551 @@
+{
+ "runs": {
+  "http": {
+   "steps": {
+    "baseline": {
+     "parent_rss_mb": 17,
+     "parent_pss_mb": 16,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 16,
+     "vm_avail_mb": 11133,
+     "gpu_used_mb": 228,
+     "parent_libs": {},
+     "child_libs": null
+    },
+    "python_start": {
+     "parent_rss_mb": 499,
+     "parent_pss_mb": 498,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 498,
+     "vm_avail_mb": 10875,
+     "gpu_used_mb": 228,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 1,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "parent_torch_loaded": {
+     "parent_rss_mb": 1817,
+     "parent_pss_mb": 1818,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1818,
+     "vm_avail_mb": 9800,
+     "gpu_used_mb": 1413,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "child_ready": {
+     "parent_rss_mb": 1736,
+     "parent_pss_mb": 1638,
+     "parent_swap_mb": 0,
+     "child_rss_mb": 7752,
+     "child_pss_mb": 7655,
+     "child_swap_mb": 0,
+     "total_pss_mb": 9293,
+     "vm_avail_mb": 2642,
+     "gpu_used_mb": 3033,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libcufft": 1
+     },
+     "startup_seconds": 1.543,
+     "first_request_seconds": 35.25,
+     "child_ready": {
+      "healthz_seconds": 1.455
+     }
+    },
+    "steady_50": {
+     "parent_rss_mb": 1738,
+     "parent_pss_mb": 1640,
+     "parent_swap_mb": 0,
+     "child_rss_mb": 7758,
+     "child_pss_mb": 7661,
+     "child_swap_mb": 0,
+     "total_pss_mb": 9301,
+     "vm_avail_mb": 2633,
+     "gpu_used_mb": 3095,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libcufft": 1
+     }
+    },
+    "steady_200": {
+     "parent_rss_mb": 1738,
+     "parent_pss_mb": 1640,
+     "parent_swap_mb": 0,
+     "child_rss_mb": 7757,
+     "child_pss_mb": 7660,
+     "child_swap_mb": 0,
+     "total_pss_mb": 9300,
+     "vm_avail_mb": 2636,
+     "gpu_used_mb": 3095,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libcufft": 1
+     }
+    },
+    "both_alive_end": {
+     "parent_rss_mb": 1882,
+     "parent_pss_mb": 1782,
+     "parent_swap_mb": 0,
+     "child_rss_mb": 6882,
+     "child_pss_mb": 6782,
+     "child_swap_mb": 0,
+     "total_pss_mb": 8564,
+     "vm_avail_mb": 3424,
+     "gpu_used_mb": 3095,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libnvrtc": 2,
+      "libcufft": 1
+     }
+    },
+    "child_exited": {
+     "parent_rss_mb": 1883,
+     "parent_pss_mb": 1883,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1883,
+     "vm_avail_mb": 9658,
+     "gpu_used_mb": 1473,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "parent_cpu_backend": {
+     "parent_rss_mb": 1759,
+     "parent_pss_mb": 1759,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1759,
+     "vm_avail_mb": 9785,
+     "gpu_used_mb": 1473,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    }
+   },
+   "timing": {
+    "n": 197,
+    "tf_rtt_p50_ms": 111.99,
+    "tf_rtt_p90_ms": 155.22,
+    "tf_inference_p50_ms": 62.0,
+    "ipc_p50_ms": 47.45,
+    "ipc_p90_ms": 54.26,
+    "torch_p50_ms": 76.56,
+    "embed_first_s": 22.407,
+    "embed_warm_p50_ms": 172.74,
+    "embed_batch_mb": 18.4
+   },
+   "contention": {
+    "baseline_gpu_mb": 228,
+    "baseline_vm_avail_mb": 11133,
+    "min_vm_avail_mb": 2502,
+    "max_swap_mb": 0,
+    "clean": true
+   },
+   "peak_total_pss_mb": 9456,
+   "startup_total_s": 36.79,
+   "rtt_minus_inproc_ms": 13.03,
+   "amortized_s_per_image": {
+    "1": 36.806,
+    "10": 3.692,
+    "50": 0.749,
+    "200": 0.197,
+    "1000": 0.05
+   },
+   "startup_s_per_image": {
+    "1": 36.793,
+    "10": 3.679,
+    "50": 0.736,
+    "200": 0.184,
+    "1000": 0.037
+   }
+  },
+  "http-kill": {
+   "steps": {
+    "baseline": {
+     "parent_rss_mb": 17,
+     "parent_pss_mb": 16,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 16,
+     "vm_avail_mb": 11134,
+     "gpu_used_mb": 228,
+     "parent_libs": {},
+     "child_libs": null
+    },
+    "python_start": {
+     "parent_rss_mb": 503,
+     "parent_pss_mb": 502,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 502,
+     "vm_avail_mb": 10876,
+     "gpu_used_mb": 228,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 1,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "parent_torch_loaded": {
+     "parent_rss_mb": 1758,
+     "parent_pss_mb": 1759,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1759,
+     "vm_avail_mb": 9867,
+     "gpu_used_mb": 1413,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "child_ready": {
+     "parent_rss_mb": 1612,
+     "parent_pss_mb": 1519,
+     "parent_swap_mb": 119,
+     "child_rss_mb": 7839,
+     "child_pss_mb": 7745,
+     "child_swap_mb": 0,
+     "total_pss_mb": 9264,
+     "vm_avail_mb": 2676,
+     "gpu_used_mb": 3093,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libcufft": 1
+     },
+     "startup_seconds": 1.487,
+     "first_request_seconds": 31.314,
+     "child_ready": {
+      "healthz_seconds": 1.441
+     }
+    },
+    "killed_between": {
+     "parent_rss_mb": 1739,
+     "parent_pss_mb": 1739,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1739,
+     "vm_avail_mb": 9860,
+     "gpu_used_mb": 1473,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {},
+     "image_index": 20
+    },
+    "child_failure": {
+     "parent_rss_mb": 1612,
+     "parent_pss_mb": 1613,
+     "parent_swap_mb": 119,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1613,
+     "vm_avail_mb": 9905,
+     "gpu_used_mb": 1473,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {},
+     "image_index": 40,
+     "error": "RuntimeError: child killed mid-request"
+    },
+    "steady_50": {
+     "parent_rss_mb": 1612,
+     "parent_pss_mb": 1519,
+     "parent_swap_mb": 119,
+     "child_rss_mb": 7843,
+     "child_pss_mb": 7749,
+     "child_swap_mb": 0,
+     "total_pss_mb": 9268,
+     "vm_avail_mb": 2672,
+     "gpu_used_mb": 3095,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libcufft": 1
+     }
+    },
+    "steady_200": {
+     "parent_rss_mb": 1613,
+     "parent_pss_mb": 1519,
+     "parent_swap_mb": 118,
+     "child_rss_mb": 7844,
+     "child_pss_mb": 7751,
+     "child_swap_mb": 0,
+     "total_pss_mb": 9270,
+     "vm_avail_mb": 2668,
+     "gpu_used_mb": 3095,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libcufft": 1
+     }
+    },
+    "both_alive_end": {
+     "parent_rss_mb": 1698,
+     "parent_pss_mb": 1602,
+     "parent_swap_mb": 175,
+     "child_rss_mb": 6884,
+     "child_pss_mb": 6788,
+     "child_swap_mb": 0,
+     "total_pss_mb": 8390,
+     "vm_avail_mb": 3639,
+     "gpu_used_mb": 3095,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libnvrtc": 2,
+      "libcufft": 1
+     }
+    },
+    "child_exited": {
+     "parent_rss_mb": 1698,
+     "parent_pss_mb": 1698,
+     "parent_swap_mb": 175,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1698,
+     "vm_avail_mb": 9855,
+     "gpu_used_mb": 1473,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "parent_cpu_backend": {
+     "parent_rss_mb": 1574,
+     "parent_pss_mb": 1575,
+     "parent_swap_mb": 173,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1575,
+     "vm_avail_mb": 9980,
+     "gpu_used_mb": 1473,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    }
+   },
+   "timing": {
+    "n": 197,
+    "tf_rtt_p50_ms": 107.31,
+    "tf_rtt_p90_ms": 151.48,
+    "tf_inference_p50_ms": 60.0,
+    "ipc_p50_ms": 45.93,
+    "ipc_p90_ms": 52.45,
+    "torch_p50_ms": 73.25,
+    "embed_first_s": 21.408,
+    "embed_warm_p50_ms": 160.78,
+    "embed_batch_mb": 18.4
+   },
+   "contention": {
+    "baseline_gpu_mb": 228,
+    "baseline_vm_avail_mb": 11134,
+    "min_vm_avail_mb": 2622,
+    "max_swap_mb": 175,
+    "clean": false
+   },
+   "peak_total_pss_mb": 9395
+  },
+  "inproc-r1": {
+   "steps": {
+    "baseline": {
+     "parent_rss_mb": 17,
+     "parent_pss_mb": 14,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 14,
+     "vm_avail_mb": 10852,
+     "gpu_used_mb": 228,
+     "parent_libs": {},
+     "child_libs": null
+    },
+    "python_start": {
+     "parent_rss_mb": 17,
+     "parent_pss_mb": 14,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 14,
+     "vm_avail_mb": 10851,
+     "gpu_used_mb": 228,
+     "parent_libs": {},
+     "child_libs": null
+    },
+    "tf_loaded": {
+     "parent_rss_mb": 5414,
+     "parent_pss_mb": 5402,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 5402,
+     "vm_avail_mb": 6056,
+     "gpu_used_mb": 353,
+     "parent_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 2,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libcufft": 1
+     },
+     "child_libs": null,
+     "load_seconds": 41.007,
+     "memory_growth": [
+      true
+     ],
+     "torch_imported": false
+    },
+    "all_loaded": {
+     "parent_rss_mb": 8862,
+     "parent_pss_mb": 8850,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 8850,
+     "vm_avail_mb": 2965,
+     "gpu_used_mb": 2941,
+     "parent_libs": {
+      "libtensorflow": 2,
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "steady_50": {
+     "parent_rss_mb": 8866,
+     "parent_pss_mb": 8854,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 8854,
+     "vm_avail_mb": 2741,
+     "gpu_used_mb": 3003,
+     "parent_libs": {
+      "libtensorflow": 2,
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "steady_200": {
+     "parent_rss_mb": 8866,
+     "parent_pss_mb": 8854,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 8854,
+     "vm_avail_mb": 2948,
+     "gpu_used_mb": 3003,
+     "parent_libs": {
+      "libtensorflow": 2,
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "end": {
+     "parent_rss_mb": 7811,
+     "parent_pss_mb": 7799,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 7799,
+     "vm_avail_mb": 4038,
+     "gpu_used_mb": 3003,
+     "parent_libs": {
+      "libtensorflow": 2,
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    }
+   },
+   "timing": {
+    "n": 197,
+    "tf_rtt_p50_ms": 98.96,
+    "tf_rtt_p90_ms": 110.9,
+    "tf_inference_p50_ms": 98.96,
+    "ipc_p50_ms": 0.0,
+    "ipc_p90_ms": 0.0,
+    "torch_p50_ms": 106.74,
+    "embed_first_s": 16.219,
+    "embed_warm_p50_ms": 84.78,
+    "embed_batch_mb": 18.4
+   },
+   "contention": {
+    "baseline_gpu_mb": 228,
+    "baseline_vm_avail_mb": 10852,
+    "min_vm_avail_mb": 2752,
+    "max_swap_mb": 0,
+    "clean": true
+   },
+   "peak_total_pss_mb": 8854
+  },
+  "inproc-r2": {
+   "steps": {
+    "baseline": {
+     "parent_rss_mb": 17,
+     "parent_pss_mb": 14,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 14,
+     "vm_avail_mb": 10915,
+     "gpu_used_mb": 228,
+     "parent_libs": {},
+     "child_libs": null
+    },
+    "python_start": {
+     "parent_rss_mb": 17,
+     "parent_pss_mb": 14,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 14,
+     "vm_avail_mb": 10917,
+     "gpu_used_mb": 228,
+     "parent_libs": {},
+     "child_libs": null
+    },
+    "tf_loaded": {
+     "parent_rss_mb": 5412,
+     "parent_pss_mb": 5401,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 5401,
+     "vm_avail_mb": 6067,
+     "gpu_used_mb": 353,
+     "parent_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 2,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libcufft": 1
+     },
+     "child_libs": null,
+     "load_seconds": 24.218,
+     "memory_growth": [
+      true
+     ],
+     "torch_imported": false
+    },
+    "all_loaded": {
+     "parent_rss_mb": 8747,
+     "parent_pss_mb": 8735,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 8735,
+     "vm_avail_mb": 3038,
+     "gpu_used_mb": 2941,
+     "parent_libs": {
+      "libtensorflow": 2,
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "steady_50": {
+     "parent_rss_mb": 8753,
+     "parent_pss_mb": 8741,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 8741,
+     "vm_avail_mb": 3027,
+     "gpu_used_mb": 3003,
+     "parent_libs": {
+      "libtensorflow": 2,
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "steady_200": {
+     "parent_rss_mb": 8753,
+     "parent_pss_mb": 8741,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 8741,
+     "vm_avail_mb": 3021,
+     "gpu_used_mb": 3003,
+     "parent_libs": {
+      "libtensorflow": 2,
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "end": {
+     "parent_rss_mb": 7764,
+     "parent_pss_mb": 7752,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 7752,
+     "vm_avail_mb": 4041,
+     "gpu_used_mb": 3003,
+     "parent_libs": {
+      "libtensorflow": 2,
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    }
+   },
+   "timing": {
+    "n": 197,
+    "tf_rtt_p50_ms": 93.98,
+    "tf_rtt_p90_ms": 104.12,
+    "tf_inference_p50_ms": 93.98,
+    "ipc_p50_ms": 0.0,
+    "ipc_p90_ms": 0.0,
+    "torch_p50_ms": 104.06,
+    "embed_first_s": 14.102,
+    "embed_warm_p50_ms": 101.53,
+    "embed_batch_mb": 18.4
+   },
+   "contention": {
+    "baseline_gpu_mb": 228,
+    "baseline_vm_avail_mb": 10915,
+    "min_vm_avail_mb": 2872,
+    "max_swap_mb": 0,
+    "clean": true
+   },
+   "peak_total_pss_mb": 8742
+  },
+  "spawn": {
+   "steps": {
+    "baseline": {
+     "parent_rss_mb": 17,
+     "parent_pss_mb": 16,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 16,
+     "vm_avail_mb": 11129,
+     "gpu_used_mb": 228,
+     "parent_libs": {},
+     "child_libs": null
+    },
+    "python_start": {
+     "parent_rss_mb": 502,
+     "parent_pss_mb": 501,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 501,
+     "vm_avail_mb": 10865,
+     "gpu_used_mb": 228,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 1,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "parent_torch_loaded": {
+     "parent_rss_mb": 1828,
+     "parent_pss_mb": 1828,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1828,
+     "vm_avail_mb": 9793,
+     "gpu_used_mb": 1413,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "child_ready": {
+     "parent_rss_mb": 1796,
+     "parent_pss_mb": 1705,
+     "parent_swap_mb": 0,
+     "child_rss_mb": 7627,
+     "child_pss_mb": 7537,
+     "child_swap_mb": 0,
+     "total_pss_mb": 9242,
+     "vm_avail_mb": 2615,
+     "gpu_used_mb": 3033,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libcufft": 1
+     },
+     "startup_seconds": 26.152,
+     "first_request_seconds": 16.663,
+     "child_ready": {
+      "ready": true,
+      "load_seconds": 25.692,
+      "tf_gpus": 1,
+      "memory_growth": [
+       true
+      ],
+      "torch_imported": false
+     }
+    },
+    "steady_50": {
+     "parent_rss_mb": 1796,
+     "parent_pss_mb": 1705,
+     "parent_swap_mb": 0,
+     "child_rss_mb": 7633,
+     "child_pss_mb": 7544,
+     "child_swap_mb": 0,
+     "total_pss_mb": 9249,
+     "vm_avail_mb": 2600,
+     "gpu_used_mb": 3095,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libcufft": 1
+     }
+    },
+    "steady_200": {
+     "parent_rss_mb": 1796,
+     "parent_pss_mb": 1705,
+     "parent_swap_mb": 0,
+     "child_rss_mb": 7633,
+     "child_pss_mb": 7544,
+     "child_swap_mb": 0,
+     "total_pss_mb": 9249,
+     "vm_avail_mb": 2595,
+     "gpu_used_mb": 3095,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libcufft": 1
+     }
+    },
+    "both_alive_end": {
+     "parent_rss_mb": 1815,
+     "parent_pss_mb": 1722,
+     "parent_swap_mb": 0,
+     "child_rss_mb": 6768,
+     "child_pss_mb": 6676,
+     "child_swap_mb": 0,
+     "total_pss_mb": 8398,
+     "vm_avail_mb": 3496,
+     "gpu_used_mb": 3095,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libnvrtc": 2,
+      "libcufft": 1
+     }
+    },
+    "child_exited": {
+     "parent_rss_mb": 1815,
+     "parent_pss_mb": 1811,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1811,
+     "vm_avail_mb": 9770,
+     "gpu_used_mb": 1473,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "parent_cpu_backend": {
+     "parent_rss_mb": 1816,
+     "parent_pss_mb": 1813,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1813,
+     "vm_avail_mb": 9768,
+     "gpu_used_mb": 1473,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    }
+   },
+   "timing": {
+    "n": 197,
+    "tf_rtt_p50_ms": 78.83,
+    "tf_rtt_p90_ms": 120.94,
+    "tf_inference_p50_ms": 78.57,
+    "ipc_p50_ms": 0.28,
+    "ipc_p90_ms": 0.36,
+    "torch_p50_ms": 80.18,
+    "embed_first_s": 15.303,
+    "embed_warm_p50_ms": 97.14,
+    "embed_batch_mb": 18.4
+   },
+   "contention": {
+    "baseline_gpu_mb": 228,
+    "baseline_vm_avail_mb": 11129,
+    "min_vm_avail_mb": 2594,
+    "max_swap_mb": 0,
+    "clean": true
+   },
+   "peak_total_pss_mb": 9249,
+   "startup_total_s": 42.81,
+   "rtt_minus_inproc_ms": -20.13,
+   "amortized_s_per_image": {
+    "1": 42.795,
+    "10": 4.261,
+    "50": 0.836,
+    "200": 0.194,
+    "1000": 0.023
+   },
+   "startup_s_per_image": {
+    "1": 42.815,
+    "10": 4.281,
+    "50": 0.856,
+    "200": 0.214,
+    "1000": 0.043
+   }
+  },
+  "spawn-kill": {
+   "steps": {
+    "baseline": {
+     "parent_rss_mb": 16,
+     "parent_pss_mb": 16,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 16,
+     "vm_avail_mb": 11138,
+     "gpu_used_mb": 228,
+     "parent_libs": {},
+     "child_libs": null
+    },
+    "python_start": {
+     "parent_rss_mb": 501,
+     "parent_pss_mb": 501,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 501,
+     "vm_avail_mb": 10884,
+     "gpu_used_mb": 228,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 1,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "parent_torch_loaded": {
+     "parent_rss_mb": 1759,
+     "parent_pss_mb": 1759,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1759,
+     "vm_avail_mb": 9865,
+     "gpu_used_mb": 1413,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "child_ready": {
+     "parent_rss_mb": 1722,
+     "parent_pss_mb": 1619,
+     "parent_swap_mb": 0,
+     "child_rss_mb": 7809,
+     "child_pss_mb": 7705,
+     "child_swap_mb": 0,
+     "total_pss_mb": 9324,
+     "vm_avail_mb": 2671,
+     "gpu_used_mb": 3093,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libcufft": 1
+     },
+     "startup_seconds": 21.673,
+     "first_request_seconds": 17.405,
+     "child_ready": {
+      "ready": true,
+      "load_seconds": 21.275,
+      "tf_gpus": 1,
+      "memory_growth": [
+       true
+      ],
+      "torch_imported": false
+     }
+    },
+    "killed_between": {
+     "parent_rss_mb": 1722,
+     "parent_pss_mb": 1720,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1720,
+     "vm_avail_mb": 9860,
+     "gpu_used_mb": 1473,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {},
+     "image_index": 20
+    },
+    "child_failure": {
+     "parent_rss_mb": 1722,
+     "parent_pss_mb": 1720,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1720,
+     "vm_avail_mb": 9855,
+     "gpu_used_mb": 1473,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {},
+     "image_index": 40,
+     "error": "RuntimeError: child killed mid-request"
+    },
+    "steady_50": {
+     "parent_rss_mb": 1722,
+     "parent_pss_mb": 1619,
+     "parent_swap_mb": 0,
+     "child_rss_mb": 7812,
+     "child_pss_mb": 7709,
+     "child_swap_mb": 0,
+     "total_pss_mb": 9328,
+     "vm_avail_mb": 2665,
+     "gpu_used_mb": 3095,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libcufft": 1
+     }
+    },
+    "steady_200": {
+     "parent_rss_mb": 1722,
+     "parent_pss_mb": 1619,
+     "parent_swap_mb": 0,
+     "child_rss_mb": 7814,
+     "child_pss_mb": 7711,
+     "child_swap_mb": 0,
+     "total_pss_mb": 9330,
+     "vm_avail_mb": 2661,
+     "gpu_used_mb": 3095,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libcufft": 1
+     }
+    },
+    "both_alive_end": {
+     "parent_rss_mb": 1741,
+     "parent_pss_mb": 1636,
+     "parent_swap_mb": 0,
+     "child_rss_mb": 6954,
+     "child_pss_mb": 6849,
+     "child_swap_mb": 0,
+     "total_pss_mb": 8485,
+     "vm_avail_mb": 3543,
+     "gpu_used_mb": 3095,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": {
+      "libtensorflow": 2,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 1,
+      "libnvrtc": 2,
+      "libcufft": 1
+     }
+    },
+    "child_exited": {
+     "parent_rss_mb": 1741,
+     "parent_pss_mb": 1739,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1739,
+     "vm_avail_mb": 9835,
+     "gpu_used_mb": 1473,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    },
+    "parent_cpu_backend": {
+     "parent_rss_mb": 1742,
+     "parent_pss_mb": 1740,
+     "parent_swap_mb": 0,
+     "child_rss_mb": null,
+     "child_pss_mb": null,
+     "child_swap_mb": null,
+     "total_pss_mb": 1740,
+     "vm_avail_mb": 9833,
+     "gpu_used_mb": 1473,
+     "parent_libs": {
+      "libtorch_cuda": 1,
+      "libcudnn": 6,
+      "libcublas": 2,
+      "libcudart": 2,
+      "libnvrtc": 2,
+      "libcufft": 1
+     },
+     "child_libs": null
+    }
+   },
+   "timing": {
+    "n": 197,
+    "tf_rtt_p50_ms": 71.02,
+    "tf_rtt_p90_ms": 114.44,
+    "tf_inference_p50_ms": 70.75,
+    "ipc_p50_ms": 0.28,
+    "ipc_p90_ms": 0.37,
+    "torch_p50_ms": 75.46,
+    "embed_first_s": 15.354,
+    "embed_warm_p50_ms": 242.77,
+    "embed_batch_mb": 18.4
+   },
+   "contention": {
+    "baseline_gpu_mb": 228,
+    "baseline_vm_avail_mb": 11138,
+    "min_vm_avail_mb": 2548,
+    "max_swap_mb": 0,
+    "clean": true
+   },
+   "peak_total_pss_mb": 9425
+  }
+ },
+ "score_comparisons": {
+  "inproc_r1_vs_r2": {
+   "spaq": {
+    "n": 200,
+    "max": 0.030418,
+    "median": 0.005478
+   },
+   "ava": {
+    "n": 200,
+    "max": 0.001007,
+    "median": 0.000188
+   },
+   "liqe": {
+    "n": 200,
+    "max": 0.0,
+    "median": 0.0
+   },
+   "topiq": {
+    "n": 200,
+    "max": 0.0,
+    "median": 0.0
+   },
+   "arniqa": {
+    "n": 200,
+    "max": 0.0,
+    "median": 0.0
+   }
+  },
+  "http_vs_inproc_r1": {
+   "spaq": {
+    "n": 200,
+    "max": 0.04,
+    "median": 0.01
+   },
+   "ava": {
+    "n": 200,
+    "max": 0.01,
+    "median": 0.0
+   },
+   "liqe": {
+    "n": 200,
+    "max": 0.0,
+    "median": 0.0
+   },
+   "topiq": {
+    "n": 200,
+    "max": 0.0,
+    "median": 0.0
+   },
+   "arniqa": {
+    "n": 200,
+    "max": 0.0,
+    "median": 0.0
+   }
+  },
+  "http-kill_vs_inproc_r1": {
+   "spaq": {
+    "n": 200,
+    "max": 0.04,
+    "median": 0.01
+   },
+   "ava": {
+    "n": 200,
+    "max": 0.01,
+    "median": 0.0
+   },
+   "liqe": {
+    "n": 200,
+    "max": 0.0,
+    "median": 0.0
+   },
+   "topiq": {
+    "n": 200,
+    "max": 0.0,
+    "median": 0.0
+   },
+   "arniqa": {
+    "n": 200,
+    "max": 0.0,
+    "median": 0.0
+   }
+  },
+  "spawn_vs_inproc_r1": {
+   "spaq": {
+    "n": 200,
+    "max": 0.034019,
+    "median": 0.005157
+   },
+   "ava": {
+    "n": 200,
+    "max": 0.000845,
+    "median": 0.000184
+   },
+   "liqe": {
+    "n": 200,
+    "max": 0.0,
+    "median": 0.0
+   },
+   "topiq": {
+    "n": 200,
+    "max": 0.0,
+    "median": 0.0
+   },
+   "arniqa": {
+    "n": 200,
+    "max": 0.0,
+    "median": 0.0
+   }
+  },
+  "spawn-kill_vs_inproc_r1": {
+   "spaq": {
+    "n": 200,
+    "max": 0.035069,
+    "median": 0.004898
+   },
+   "ava": {
+    "n": 200,
+    "max": 0.000845,
+    "median": 0.000186
+   },
+   "liqe": {
+    "n": 200,
+    "max": 0.0,
+    "median": 0.0
+   },
+   "topiq": {
+    "n": 200,
+    "max": 0.0,
+    "median": 0.0
+   },
+   "arniqa": {
+    "n": 200,
+    "max": 0.0,
+    "median": 0.0
+   }
+  }
+ },
+ "kill": {
+  "spawn-kill": {
+   "parent_reached_end": true,
+   "image_rows": 200,
+   "each_id_once": true,
+   "failures_at": [
+    20,
+    40
+   ],
+   "failure_errors": [
+    "BrokenPipeError: [Errno 32] Broken pipe",
+    "RuntimeError: child killed mid-request"
+   ],
+   "children_started": 3,
+   "respawn_seconds": [
+    40.7,
+    39.1
+   ],
+   "pass": true,
+   "score_max_vs_inproc": {
+    "spaq": 0.035069,
+    "ava": 0.000845
+   },
+   "inproc_spread_max": {
+    "spaq": 0.030418,
+    "ava": 0.001007
+   }
+  },
+  "http-kill": {
+   "parent_reached_end": true,
+   "image_rows": 200,
+   "each_id_once": true,
+   "failures_at": [
+    20,
+    40
+   ],
+   "failure_errors": [
+    "RemoteGpuUnavailable: GPU runner unreachable or at capacity at http://127.0.0.1:",
+    "RuntimeError: child killed mid-request"
+   ],
+   "children_started": 3,
+   "respawn_seconds": [
+    32.2,
+    32.8
+   ],
+   "pass": true,
+   "score_max_vs_inproc": {
+    "spaq": 0.04,
+    "ava": 0.01
+   },
+   "inproc_spread_max": {
+    "spaq": 0.030418,
+    "ava": 0.001007
+   }
+  }
+ }
+}

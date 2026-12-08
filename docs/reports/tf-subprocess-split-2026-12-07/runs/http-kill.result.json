@@ -1,0 +1,25 @@
+{
+ "respawns": [
+  {
+   "image_index": 20,
+   "error": "RemoteGpuUnavailable",
+   "respawn_seconds": 32.29
+  },
+  {
+   "image_index": 40,
+   "error": "RuntimeError",
+   "respawn_seconds": 32.937
+  }
+ ],
+ "retried_images": {
+  "24238": 2,
+  "248826": 2
+ },
+ "mid_request": [
+  {
+   "image_index": 40,
+   "request_failed": true,
+   "error": "RemoteGpuAmbiguous: GPU runner request to /v1/scoring/run_all_models failed: [Errno 104] Connection reset by peer"
+  }
+ ]
+}
