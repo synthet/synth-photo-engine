@@ -356,6 +356,7 @@ def no_decoders(monkeypatch):
     from modules import thumbnails
 
     monkeypatch.setattr(thumbnails, "extract_embedded_jpeg", lambda *a, **k: None)
+    monkeypatch.setattr(thumbnails, "extract_embedded_jpeg_with_route", lambda *a, **k: (None, None))
     monkeypatch.setattr(thumbnails.shutil, "which", lambda name: None)
 
     import rawpy
@@ -377,7 +378,8 @@ def test_raster_file_reports_direct(tmp_path):
 
 def test_raw_embedded_preview_route(tmp_path, no_decoders, monkeypatch):
     preview = Image.new("RGB", (1200, 800))
-    monkeypatch.setattr(no_decoders, "extract_embedded_jpeg", lambda *a, **k: preview)
+    monkeypatch.setattr(no_decoders, "extract_embedded_jpeg_with_route",
+                        lambda *a, **k: (preview, DecodeRoute.RAW_EMBEDDED_PREVIEW))
     img, route = no_decoders.open_rendition_for_ml(_raw_path(tmp_path))
     assert route is DecodeRoute.RAW_EMBEDDED_PREVIEW
     assert img is preview
@@ -418,6 +420,46 @@ def test_raw_imagemagick_route_as_last_resort(tmp_path, no_decoders, monkeypatch
     assert img.size == (64, 48)
 
 
+def _exiftool_only(monkeypatch, thumbnails, *, jpgfromraw_times_out):
+    """exiftool is the only decoder; JpgFromRaw (200x150) and PreviewImage (80x60) differ."""
+    import io
+    import subprocess
+    import types
+
+    def _jpeg(size):
+        buf = io.BytesIO()
+        Image.effect_noise(size, 64).convert("RGB").save(buf, "JPEG", quality=95)
+        return buf.getvalue()
+
+    payload = {"-JpgFromRaw": _jpeg((200, 150)), "-PreviewImage": _jpeg((80, 60))}
+
+    def _run(cmd, **kw):
+        tag = cmd[2]
+        if tag == "-JpgFromRaw" and jpgfromraw_times_out:
+            raise subprocess.TimeoutExpired(cmd, kw.get("timeout"))
+        return types.SimpleNamespace(returncode=0, stdout=payload[tag])
+
+    monkeypatch.setattr(thumbnails.shutil, "which", lambda name: "/usr/bin/exiftool" if name == "exiftool" else None)
+    monkeypatch.setattr(thumbnails.subprocess, "run", _run)
+
+
+def test_jpgfromraw_timeout_is_a_different_recorded_route(tmp_path, monkeypatch):
+    """#870: a JpgFromRaw timeout falls back to the smaller PreviewImage, and the route says so."""
+    from modules import thumbnails
+
+    path = _raw_path(tmp_path)
+    _exiftool_only(monkeypatch, thumbnails, jpgfromraw_times_out=False)
+    img, route = thumbnails.open_rendition_for_ml(path)
+    assert route is DecodeRoute.RAW_JPG_FROM_RAW
+    assert img.size == (200, 150)
+
+    _exiftool_only(monkeypatch, thumbnails, jpgfromraw_times_out=True)
+    img, route = thumbnails.open_rendition_for_ml(path)
+    assert route is DecodeRoute.RAW_EMBEDDED_PREVIEW
+    assert img.size == (80, 60)
+    assert thumbnails.extract_embedded_jpeg(path, min_size=1000).size == (80, 60)
+
+
 def test_raw_with_every_route_failing_still_raises(tmp_path, no_decoders):
     from PIL import UnidentifiedImageError
 
@@ -428,7 +470,8 @@ def test_raw_with_every_route_failing_still_raises(tmp_path, no_decoders):
 def test_open_image_for_ml_is_unchanged_for_callers(tmp_path, no_decoders, monkeypatch):
     """Eleven callers across seven modules depend on the bare-Image return type."""
     preview = Image.new("RGB", (1200, 800))
-    monkeypatch.setattr(no_decoders, "extract_embedded_jpeg", lambda *a, **k: preview)
+    monkeypatch.setattr(no_decoders, "extract_embedded_jpeg_with_route",
+                        lambda *a, **k: (preview, DecodeRoute.RAW_EMBEDDED_PREVIEW))
     monkeypatch.setattr(no_decoders, "read_orientation", lambda p: 1)
     out = no_decoders.open_image_for_ml(_raw_path(tmp_path))
     assert isinstance(out, Image.Image)
@@ -496,7 +539,8 @@ def test_open_oriented_for_ml_does_not_rotate_rawpy_output_twice(tmp_path, no_de
 
 def test_open_oriented_for_ml_bakes_the_embedded_preview(tmp_path, no_decoders, monkeypatch):
     preview = Image.new("RGB", (40, 30))  # sensor-oriented landscape
-    monkeypatch.setattr(no_decoders, "extract_embedded_jpeg", lambda *a, **k: preview)
+    monkeypatch.setattr(no_decoders, "extract_embedded_jpeg_with_route",
+                        lambda *a, **k: (preview, DecodeRoute.RAW_EMBEDDED_PREVIEW))
     monkeypatch.setattr(no_decoders, "read_orientation", lambda p: 8)
     assert no_decoders.open_oriented_for_ml(_raw_path(tmp_path)).size == (30, 40)
 

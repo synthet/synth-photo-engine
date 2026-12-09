@@ -376,6 +376,18 @@ def test_bird_species_proxy_reports_abstention_vs_failure(runner, tmp_path):
     assert remote.last_error
 
 
+def test_bird_species_proxy_records_decode_route(runner, tmp_path):
+    """#870: the host records which rendition it decoded, as a local classify does."""
+    from modules.remote_gpu.proxies import RemoteBioCLIPClassifier
+
+    _provider, client, _http = runner
+    remote = RemoteBioCLIPClassifier(client)
+    remote.classify(_image(tmp_path / "bird.jpg", size=(64, 40)), ["Robin"])
+    assert remote.last_decode_route == "direct"
+    assert remote.classify(str(tmp_path / "missing.jpg"), ["Robin"]) == []
+    assert remote.last_decode_route is None
+
+
 def test_bird_species_proxy_reports_input_mode(runner, tmp_path):
     """#641: the host knows which input the runner embedded, so the vector lands in the right space."""
     from modules.remote_gpu.proxies import RemoteBioCLIPClassifier
