@@ -551,15 +551,19 @@ class JobDispatcher:
                 rows = db.get_job_phases(job_id) or []
             except Exception:
                 rows = []
+            states = [(r.get("state") or "").strip().lower() for r in rows]
             active = next(
                 (
                     (r.get("phase_code") or "").strip().lower()
-                    for r in rows
-                    if (r.get("state") or "").strip().lower() in ("queued", "running")
+                    for r, state in zip(rows, states)
+                    if state in ("queued", "running")
                 ),
                 "",
             )
-            if active in runner_map and runner_map[active][0] != runner_map.get(phase, (None,))[0]:
+            # Only a run with a finished phase is a resume. A fresh run keeps its
+            # job_type routing (e.g. clustering jobs carry a culling phase row).
+            resumed = any(state in ("completed", "skipped") for state in states)
+            if resumed and active in runner_map and runner_map[active][0] != runner_map.get(phase, (None,))[0]:
                 logger.info(
                     "[DISPATCHER] job %s: job_type=%s but phase %s is next; routing to %s",
                     job_id, phase, active, runner_map[active][0],

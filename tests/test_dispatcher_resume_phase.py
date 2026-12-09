@@ -74,3 +74,11 @@ def test_job_without_phase_rows_uses_job_type(monkeypatch, dispatched):
     _phases(monkeypatch, [])
     _dispatcher()._start_job({"id": 3, "job_type": "scoring", "input_path": "/x"}, {})
     assert dispatched == [("scoring", "scoring")]
+
+
+def test_fresh_clustering_job_with_culling_row_keeps_clustering_runner(monkeypatch, dispatched):
+    _phases(monkeypatch, [{"phase_code": "culling", "state": "queued"}])
+    d = _dispatcher()
+    d.clustering_runner = _Runner("clustering")
+    d._start_job({"id": 4, "job_type": "clustering", "input_path": "/x"}, {})
+    assert dispatched == [("clustering", "clustering")]
