@@ -1,7 +1,7 @@
 ---
 type: Report
 title: One CUDA stack per process — decision record (2026-12-08)
-description: "#904 T-6: synthesis of T-1 to T-5. TensorFlow leaves the process (pyiqa MUSIQ on torch, MobileNetV2 as a torch port of the production weights), scoring stays image-major with one GPU runner at a time, and library ratings change only after a dry-run count. Records the owner's gate decisions and drafts the follow-up implementation epic (not imported)."
+description: "#904 T-6: synthesis of T-1 to T-5. Records the owner's gate decisions (accept pyiqa MUSIQ, MobileNetV2 as a torch port in the same space, a dry-run count before any XMP rewrite) and recommends TensorFlow out of the process, image-major scoring with one GPU runner at a time, a migration order and a draft implementation epic (not imported)."
 resource: planning/single-cuda-stack-decision.md
 tags: [planning, decision-register, memory, scoring, tensorflow, torch, onnx, research]
 timestamp: 2026-12-08T23:59:00Z
