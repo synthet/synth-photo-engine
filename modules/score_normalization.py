@@ -113,7 +113,7 @@ def get_composite_weights() -> dict:
     return DEFAULT_COMPOSITE_WEIGHTS
 
 
-_SAFE_MODEL_NAME = re.compile(r"^[a-z0-9_]+$")
+_SAFE_MODEL_NAME = re.compile(r"[a-z0-9_]+")
 
 
 def get_required_scoring_models() -> tuple[str, ...]:
@@ -141,7 +141,7 @@ def get_required_scoring_models() -> tuple[str, ...]:
         entry = entry if isinstance(entry, dict) else {}
         if entry.get("enabled", True) is False or entry.get("shadow", False):
             continue
-        if not _SAFE_MODEL_NAME.match(name):
+        if not _SAFE_MODEL_NAME.fullmatch(name):
             logger.warning("Ignoring fusion model with unsafe name %r for scoring completeness", name)
             continue
         required.append(name)

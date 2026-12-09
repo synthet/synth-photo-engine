@@ -8612,8 +8612,9 @@ def get_incomplete_records(limit: int | None = None):
     """
     Retrieves records that fail :func:`_incomplete_images_where_sql` (scoring completeness).
 
-    Criteria match :func:`is_image_scoring_complete`: at least one model score
-    among spaq/ava/liqe/paq2piq/koniq must be positive. The aggregated
+    Criteria match :func:`is_image_scoring_complete`: every required model
+    needs a positive score (any one of spaq/ava/liqe/paq2piq/koniq when none
+    are configured). The aggregated
     ``score_general`` is not consulted (issue #162 — it can legitimately be
     ``0`` for a successfully-scored image). Rating/label are intentionally
     excluded.

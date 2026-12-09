@@ -79,3 +79,8 @@ def test_no_required_models_keeps_the_any_of_rule(monkeypatch, pg):
     monkeypatch.setattr(db_legacy, "get_connector", lambda: conn)
     assert db_legacy.is_image_scoring_complete(7) is True
     assert "LIMIT 1" in conn.calls[0][0]
+
+
+def test_unsafe_name_with_trailing_newline_is_rejected(cfg):
+    cfg["cfg"] = {"scoring": {"fusion": {"general": {"liqe": 1.0, "spaq\n": 1.0}}}}
+    assert snorm.get_required_scoring_models() == ("liqe",)
