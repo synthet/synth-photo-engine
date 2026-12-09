@@ -1,6 +1,7 @@
 {
   "name": "@synthet/synth-photo-engine-contract-tools",
   "private": true,
+  "homepage": "https://synthet.github.io",
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
