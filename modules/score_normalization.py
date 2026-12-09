@@ -12,6 +12,7 @@ Composite scores use empirical percentile rescaling for better discrimination.
 """
 
 import logging
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -110,6 +111,41 @@ def get_composite_weights() -> dict:
     if isinstance(legacy, dict) and legacy:
         return legacy
     return DEFAULT_COMPOSITE_WEIGHTS
+
+
+_SAFE_MODEL_NAME = re.compile(r"^[a-z0-9_]+$")
+
+
+def get_required_scoring_models() -> tuple[str, ...]:
+    """Models an image needs a success row for before scoring counts as complete.
+
+    Every model with a positive weight in any composite category, minus those
+    ``scoring.models`` marks disabled or shadow (the registry's production rule).
+    A composite computed without one of them is not the composite the weights
+    describe. Names are validated because callers inline them into SQL.
+    """
+    models_cfg = ((_load_config().get("scoring") or {}).get("models")) or {}
+    names: set[str] = set()
+    for category in get_composite_weights().values():
+        if not isinstance(category, dict):
+            continue
+        for name, weight in category.items():
+            try:
+                if float(weight) > 0:
+                    names.add(str(name))
+            except (TypeError, ValueError):
+                continue
+    required = []
+    for name in sorted(names):
+        entry = models_cfg.get(name)
+        entry = entry if isinstance(entry, dict) else {}
+        if entry.get("enabled", True) is False or entry.get("shadow", False):
+            continue
+        if not _SAFE_MODEL_NAME.match(name):
+            logger.warning("Ignoring fusion model with unsafe name %r for scoring completeness", name)
+            continue
+        required.append(name)
+    return tuple(required)
 
 
 def get_rating_thresholds() -> dict:

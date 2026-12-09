@@ -48,7 +48,7 @@ def _find_candidates(
     image_ids: Sequence[int] | None,
     limit: int,
 ) -> list[dict[str, Any]]:
-    """Images that are scoring-*complete* (per-model rows present) but not finalized:
+    """Images that are scoring-*complete* (a row for every required model) but not finalized:
     either ``score_general IS NULL`` or the scoring phase row is not ``done``/``skipped``."""
     incomplete_sql = db.get_phase_incomplete_sql("scoring", "i")
     if image_ids:

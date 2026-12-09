@@ -7491,9 +7491,14 @@ def _incomplete_images_where_sql(table_alias: str = "") -> str:
     so including them here would mark every freshly-scored-but-unrated image
     incomplete forever and trap heal in a re-target loop.
 
-    Semantics: an image is scored when ``image_model_scores`` has at least one
-    production (non-shadow) row with ``status='success'`` and a positive value
-    for one of the five canonical models (``spaq/ava/liqe/paq2piq/koniq``).
+    Semantics: an image is scored when ``image_model_scores`` has a production
+    (non-shadow) row with ``status='success'`` and a positive value for every
+    required model (the fused production models,
+    :func:`modules.score_normalization.get_required_scoring_models`). An image with
+    only some of them is incomplete, so a rerun scores it and
+    ``finalize_phantom_scores`` does not build a composite from partial rows. With no
+    required models configured, one success row for any of the five legacy models
+    (``spaq/ava/liqe/paq2piq/koniq``) still counts.
     The aggregated ``score_general`` is a derived weighted value that can
     legitimately be ``0`` for a successfully-scored image and is intentionally
     not consulted (issue #162). The legacy typed ``images.score_*`` columns are
@@ -7509,6 +7514,17 @@ def _incomplete_images_where_sql(table_alias: str = "") -> str:
             for m in ("spaq", "ava", "liqe", "paq2piq", "koniq")
         )
         return f"(NOT ({models_any_positive}))"
+    required = _required_scoring_models()
+    if required:
+        return (
+            "((SELECT COUNT(DISTINCT ims.model_name) FROM image_model_scores ims WHERE "
+            f"ims.image_id = {image_ref} "
+            f"AND ims.model_name IN ({_sql_name_list(required)}) "
+            "AND ims.status = 'success' "
+            "AND ims.is_shadow = FALSE "
+            "AND COALESCE(ims.normalized, ims.raw_score) > 0"
+            f") < {len(required)})"
+        )
     return (
         "(NOT EXISTS ("
         "SELECT 1 FROM image_model_scores ims WHERE "
@@ -7519,6 +7535,18 @@ def _incomplete_images_where_sql(table_alias: str = "") -> str:
         "AND COALESCE(ims.normalized, ims.raw_score) > 0"
         "))"
     )
+
+
+def _required_scoring_models() -> tuple[str, ...]:
+    """Fused production models every scored image needs (see score_normalization)."""
+    from modules import score_normalization as snorm
+
+    return snorm.get_required_scoring_models()
+
+
+def _sql_name_list(names) -> str:
+    """Inline SQL list of model names; names are pre-validated as [a-z0-9_]+."""
+    return ", ".join(f"'{n}'" for n in names)
 
 
 def culling_cohesion_folders_aggregate_sql() -> str:
@@ -8111,8 +8139,8 @@ def is_image_scoring_complete(image_id: int) -> bool:
     Used by phases_policy to verify 'DONE' status.
 
     Aligned with :func:`_incomplete_images_where_sql`: completeness is decided
-    solely by the presence of at least one positive per-model score in
-    ``image_model_scores`` for the canonical legacy models. The aggregated
+    solely by a positive per-model score in ``image_model_scores`` for every
+    required model (any one of the legacy five when none are configured). The aggregated
     ``score_general`` is intentionally not consulted because a derived weighted
     score of exactly ``0`` is a legitimate scorer output and must not flip a
     successfully-scored image back to incomplete (issue #162).
@@ -8130,6 +8158,19 @@ def is_image_scoring_complete(image_id: int) -> bool:
             if val is not None and val > 0:
                 return True
         return False
+
+    required = _required_scoring_models()
+    if required:
+        row = get_connector().query_one(
+            "SELECT COUNT(DISTINCT model_name) AS n FROM image_model_scores "
+            "WHERE image_id = ? "
+            f"AND model_name IN ({_sql_name_list(required)}) "
+            "AND status = 'success' "
+            "AND is_shadow = FALSE "
+            "AND COALESCE(normalized, raw_score) > 0",
+            (image_id,),
+        )
+        return bool(row) and int(row.get("n") or 0) >= len(required)
 
     row = get_connector().query_one(
         "SELECT 1 AS hit FROM image_model_scores "
