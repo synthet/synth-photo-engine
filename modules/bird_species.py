@@ -282,6 +282,21 @@ def scan_bird_bbox_only(row: dict, detector) -> dict:
         return bbox_scan_failed(f"detect_error: {exc}")
 
 
+def _decode_for_species(image_path: str):
+    """Upright pixels for ``classify``, plus the decode route's value (#870).
+
+    The route can differ between calls on one RAW when exiftool times out, and the box and crop
+    then sit on another rendition than a different call's, so a fallback route is logged.
+    """
+    from modules.rendition import DecodeRoute
+    from modules.thumbnails import open_oriented_rendition_for_ml
+
+    img, route = open_oriented_rendition_for_ml(image_path)
+    if route not in (DecodeRoute.DIRECT, DecodeRoute.RAW_JPG_FROM_RAW):
+        logger.info("bird_species: %s decoded via fallback route %s", image_path, route.value)
+    return img, route.value
+
+
 class BioCLIPClassifier:
     """
     Zero-shot bird species classifier using BioCLIP 2 via OpenCLIP.
@@ -323,6 +338,8 @@ class BioCLIPClassifier:
         self.detector = None
         self._detector_state: str | None = None
         self.last_bbox: dict | None = None
+        #: ``DecodeRoute`` value of the last ``classify`` decode; ``None`` if it failed (#870).
+        self.last_decode_route: str | None = None
         # Crop-only helper for region mode; never loads a model.
         self._region_cropper = None
 
@@ -419,18 +436,17 @@ class BioCLIPClassifier:
         """
         import torch
 
-        from modules.thumbnails import open_oriented_for_ml
-
         self.load_model()
         self.last_image_embedding = None
         self.last_input_mode = None
         self.last_bbox = None
+        self.last_decode_route = None
         #: ``None`` after a successful forward pass; the error text when ``[]`` means failure, not abstention.
         self.last_error = None
         try:
             # Display orientation, so detection, the crop, and the persisted bbox
             # coordinates all share it.
-            img = open_oriented_for_ml(image_path)
+            img, self.last_decode_route = _decode_for_species(image_path)
 
             # Localize the bird and crop to its box before classifying. Falls back
             # to the whole image when the detector is unavailable or finds no bird.

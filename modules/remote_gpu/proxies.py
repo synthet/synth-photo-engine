@@ -351,7 +351,7 @@ class RemoteSceneClassifier(SceneClassifier):
 class RemoteBioCLIPClassifier(BioCLIPClassifier):
     """``BioCLIPClassifier`` whose classify runs on the runner.
 
-    The host decodes the image (``open_oriented_for_ml``, as ``classify`` does) and
+    The host decodes the image (``_decode_for_species``, as ``classify`` does) and
     sends the upright pixels losslessly, so RAW files never cross the network and
     ``last_bbox`` is in the same display space as a local run.
     """
@@ -388,14 +388,15 @@ class RemoteBioCLIPClassifier(BioCLIPClassifier):
         region: tuple[float, float, float, float] | None = None,
         use_detector: bool = True,
     ) -> list[tuple[str, float]]:
-        from modules.thumbnails import open_oriented_for_ml
+        from modules.bird_species import _decode_for_species
 
         self.last_image_embedding = None
         self.last_input_mode = None
         self.last_bbox = None
+        self.last_decode_route = None
         self.last_error = None  # as in a local run: set only when ``[]`` means failure, not abstention
         try:
-            img = open_oriented_for_ml(image_path)
+            img, self.last_decode_route = _decode_for_species(image_path)
         except Exception as exc:  # noqa: BLE001 — same outcome as a local decode failure
             logger.error("BioCLIP classify error for %s: %s", image_path, exc)
             self.last_error = str(exc)[:200]

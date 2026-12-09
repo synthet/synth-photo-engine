@@ -458,16 +458,31 @@ def extract_embedded_jpeg(image_path: str, min_size: int = 100) -> Image.Image |
     Returns:
         PIL Image if successful, None otherwise
     """
+    return extract_embedded_jpeg_with_route(image_path, min_size)[0]
+
+
+def extract_embedded_jpeg_with_route(image_path: str, min_size: int = 100):
+    """:func:`extract_embedded_jpeg` plus the :class:`~modules.rendition.DecodeRoute` it took.
+
+    ``RAW_JPG_FROM_RAW`` for the full-size JpgFromRaw, ``RAW_EMBEDDED_PREVIEW`` for the
+    PreviewImage or ``dcraw -e`` fallback. A JpgFromRaw timeout falls through to PreviewImage,
+    so two calls on the same file can return different renditions (#870).
+
+    Returns ``(image, route)``, or ``(None, None)`` when extraction fails.
+    """
+    from modules.rendition import DecodeRoute
+
     image_path_str = str(image_path)
     
     # Try ExifTool first (most robust for modern Nikon formats)
     if shutil.which("exiftool"):
         # -JpgFromRaw (full-size embedded JPEG) first, then -PreviewImage. Each tag gets its own
         # attempt so a timeout on one does not skip the other.
-        for tag in ("-JpgFromRaw", "-PreviewImage"):
+        for tag, route in (("-JpgFromRaw", DecodeRoute.RAW_JPG_FROM_RAW),
+                           ("-PreviewImage", DecodeRoute.RAW_EMBEDDED_PREVIEW)):
             img = _exiftool_embedded_jpeg(image_path_str, tag, min_size)
             if img is not None:
-                return img
+                return img, route
 
     # Fallback to dcraw -e (fast embedded thumbnail extraction)
     if shutil.which("dcraw"):
@@ -479,13 +494,13 @@ def extract_embedded_jpeg(image_path: str, min_size: int = 100) -> Image.Image |
                     try:
                         img = Image.open(io.BytesIO(res.stdout))
                         img.load()  # Verify validity
-                        return img
+                        return img, DecodeRoute.RAW_EMBEDDED_PREVIEW
                     except Exception:
                         pass
         except (subprocess.TimeoutExpired, FileNotFoundError, Exception):
             pass
     
-    return None
+    return None, None
 
 
 # Extensions treated as camera RAW for ML inference (same set as generate_thumbnail).
@@ -525,8 +540,7 @@ def open_rendition_for_ml(read_path: str):
     if ext not in _RAW_EXT_ML:
         return Image.open(read_path), DecodeRoute.DIRECT
 
-    route = DecodeRoute.RAW_EMBEDDED_PREVIEW
-    img = extract_embedded_jpeg(read_path, min_size=1000)
+    img, route = extract_embedded_jpeg_with_route(read_path, min_size=1000)
     if img is None:
         try:
             import rawpy
@@ -566,17 +580,26 @@ def open_oriented_for_ml(read_path: str) -> Image.Image:
     that route would rotate a portrait RAW a second time. Every other route is baked.
     Orientation is best-effort: a failure logs and returns the unrotated pixels.
     """
+    return open_oriented_rendition_for_ml(read_path)[0]
+
+
+def open_oriented_rendition_for_ml(read_path: str):
+    """:func:`open_oriented_for_ml` plus the :class:`~modules.rendition.DecodeRoute` taken.
+
+    Returns ``(image, route)``. A caller that places boxes on these pixels can record the
+    route, because a timeout can send one call on a file to another rendition (#870).
+    """
     from modules.rendition import DecodeRoute
 
     img, route = open_rendition_for_ml(read_path)
     img = img.convert("RGB")
     if route is DecodeRoute.RAW_RAWPY:
-        return img
+        return img, route
     try:
-        return bake_orientation(img, read_path)
+        return bake_orientation(img, read_path), route
     except Exception as orient_err:  # noqa: BLE001 — orientation is best-effort
         logger.debug("bake_orientation failed for %s: %s", read_path, orient_err)
-        return img
+        return img, route
 
 
 def _thumb_hash(image_path):

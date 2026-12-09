@@ -615,13 +615,14 @@ def test_classify_sets_detector_unavailable_when_ensure_returns_none(monkeypatch
 
     import modules.bird_species as bs
     from modules.bird_detection import bbox_scan_failed
+    from modules.rendition import DecodeRoute
 
     clf = bs.BioCLIPClassifier(device="cpu")
     monkeypatch.setattr(clf, "_ensure_detector", lambda: None)
     monkeypatch.setattr(clf, "load_model", lambda: None)
     monkeypatch.setattr(
-        "modules.thumbnails.open_oriented_for_ml",
-        lambda path: Image.new("RGB", (64, 64)),
+        "modules.thumbnails.open_oriented_rendition_for_ml",
+        lambda path: (Image.new("RGB", (64, 64)), DecodeRoute.DIRECT),
     )
 
     class _Feat:
@@ -946,3 +947,24 @@ def test_bbox_only_pass_without_detector_writes_nothing(monkeypatch):
     )
 
     assert writes["bbox"] == [], "an unavailable detector must leave the row queued"
+
+
+def test_decode_for_species_records_and_logs_a_fallback_route(monkeypatch, caplog):
+    """#870: classify records which rendition it decoded, and logs a fallback."""
+    import logging
+
+    from PIL import Image
+
+    import modules.bird_species as bs
+    from modules.rendition import DecodeRoute
+
+    routes = iter([DecodeRoute.RAW_JPG_FROM_RAW, DecodeRoute.RAW_EMBEDDED_PREVIEW])
+    monkeypatch.setattr(
+        "modules.thumbnails.open_oriented_rendition_for_ml",
+        lambda path: (Image.new("RGB", (4, 4)), next(routes)),
+    )
+    with caplog.at_level(logging.INFO, logger="modules.bird_species"):
+        assert bs._decode_for_species("a.nef")[1] == "raw_jpgfromraw"
+        assert not [r for r in caplog.records if "fallback" in r.getMessage()]
+        assert bs._decode_for_species("a.nef")[1] == "raw_preview"
+    assert [r for r in caplog.records if "fallback route raw_preview" in r.getMessage()]

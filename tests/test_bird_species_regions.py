@@ -5,6 +5,7 @@ import pytest
 
 import modules.bird_species as bs
 from modules.bird_species import BirdSpeciesRunner, species_input_for_image
+from modules.rendition import DecodeRoute
 
 
 @pytest.fixture(autouse=True)
@@ -155,8 +156,10 @@ def test_classify_abstains_at_exactly_the_threshold(monkeypatch):
     # Two identical text features -> softmax gives exactly 0.5 each.
     clf._get_text_features = lambda names: torch.tensor([[1.0, 0.0], [1.0, 0.0]])
     clf.load_model = lambda: None
-    monkeypatch.setattr("modules.thumbnails.open_oriented_for_ml", lambda path: Image.new("RGB", (4, 4)))
+    monkeypatch.setattr("modules.thumbnails.open_oriented_rendition_for_ml",
+                        lambda path: (Image.new("RGB", (4, 4)), DecodeRoute.DIRECT))
     assert clf.classify("x.jpg", ["A", "B"], threshold=0.5, top_k=2, use_detector=False) == []
+    assert clf.last_decode_route == "direct"
     assert len(clf.classify("x.jpg", ["A", "B"], threshold=0.49, top_k=2, use_detector=False)) == 2
 
 
