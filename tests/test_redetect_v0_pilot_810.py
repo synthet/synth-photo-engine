@@ -1,4 +1,8 @@
 """Unit tests for the #810 pilot re-detection script's pure helpers (no DB, no GPU)."""
+import json
+import types
+from collections import Counter
+
 import pytest
 
 from scripts.maintenance import redetect_v0_pilot_810 as p
@@ -106,3 +110,62 @@ def test_draw_all_works_where_a_stratified_draw_cannot():
     with pytest.raises(ValueError):
         p.draw_stratified(pool, seed=1, size=60)
     assert len(p.draw_all(pool)) == 60
+
+
+def _stub_apply(monkeypatch, tmp_path, frames, localize):
+    """``apply`` with the DB, detector and runner stubbed. ``state`` maps image_id to its current run."""
+    from modules import db, localization, localization_runner
+
+    state = {f["image_id"]: {"run_id": f["v0"]["run_id"], "status": "detected",
+                             "detector_version": p.V0_VERSION, "region_id": 1} for f in frames}
+
+    class _Conn:
+        def query_one(self, sql, params):
+            row = state.get(params[0])
+            return dict(row) if row else None
+
+    ctx = types.SimpleNamespace(enabled=True, load_error=None, version=p.V1_VERSION,
+                                detector=types.SimpleNamespace(_resolve_weights_path=lambda: "w.pt"))
+    monkeypatch.setattr(localization, "localization_config", lambda: {})
+    monkeypatch.setattr(localization, "load_detector_context", lambda cfg: ctx)
+    monkeypatch.setattr(localization, "weights_sha256", lambda path: p.V1_SHA256)
+    monkeypatch.setattr(localization, "max_regions_per_class", lambda cfg: 10)
+    monkeypatch.setattr(localization_runner, "scene_router_or_none", lambda: None)
+    monkeypatch.setattr(localization_runner, "localize_routed",
+                        lambda router, image_id, path, ctx, max_regions: localize(state, image_id))
+    monkeypatch.setattr(db, "get_connector", lambda: _Conn())
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"schema": p.SCHEMA, "frames": frames}), encoding="utf-8")
+    return state, manifest
+
+
+def test_a_batch_interrupted_by_a_suspend_completes_on_relaunch(monkeypatch, tmp_path):
+    """af-ko8lx AC-2, simulated: the PC sleeps while frame 2 decodes. Its run is written as a
+    retryable ``source_unavailable`` and the process dies before the results line. The relaunched
+    ``apply`` re-detects frame 2 and the batch completes, with no manual DB edit. A real suspend's
+    mount behaviour (the folder failing ``isdir``) is assumed here, not reproduced."""
+    frames = [{"image_id": i, "file_path": f"/photos/{i}.nef", "v0": {"run_id": 100 + i}} for i in (1, 2, 3)]
+    run_ids = iter(range(200, 300))
+    asleep = {"on": True}
+
+    def localize(state, image_id):
+        if image_id == 2 and asleep["on"]:
+            state[2] = {"run_id": next(run_ids), "status": "retryable_error", "detector_version": p.V1_VERSION,
+                        "error_code": "source_unavailable", "region_id": None}
+            raise KeyboardInterrupt("suspended mid-batch")
+        state[image_id] = {"run_id": next(run_ids), "status": "detected", "detector_version": p.V1_VERSION,
+                           "region_id": 7, "x1": 0.1, "y1": 0.2, "x2": 0.3, "y2": 0.4, "confidence": 0.9,
+                           "display_width": 10, "display_height": 8}
+
+    state, manifest = _stub_apply(monkeypatch, tmp_path, frames, localize)
+    results = tmp_path / "results.jsonl"
+    with pytest.raises(KeyboardInterrupt):
+        p.apply(manifest, results, limit=0)
+    assert [r["image_id"] for r in p._load_results(results)] == [1]
+    assert state[2]["status"] == "retryable_error"
+
+    asleep["on"] = False
+    assert p.apply(manifest, results, limit=0) == Counter({"detected": 2})
+    assert sorted(r["image_id"] for r in p._load_results(results)) == [1, 2, 3]
+    assert all(state[i]["status"] == "detected" and state[i]["detector_version"] == p.V1_VERSION
+               for i in (1, 2, 3))
