@@ -46,9 +46,9 @@ describe('compact diagnostic controls', () => {
         expect(screen.queryByRole('dialog')).toBeNull();
         fireEvent.click(more);
         await waitFor(() => expect(api.manifest).toHaveBeenCalledWith(1));
+        await waitFor(() => expect((screen.getByRole('button', { name: 'Noise map' }) as HTMLButtonElement).title).toBe('Source unavailable'));
         const noise = screen.getByRole('button', { name: 'Noise map' }) as HTMLButtonElement;
         expect(noise.disabled).toBe(true);
-        expect(noise.title).toBe('Source unavailable');
         expect(api.request).not.toHaveBeenCalled();
         fireEvent.keyDown(document, { key: 'Escape' });
         expect(screen.queryByRole('dialog')).toBeNull();
