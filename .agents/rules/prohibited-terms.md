@@ -1,3 +1,10 @@
-# Prohibited terms (always on)
+---
+trigger: always_on
+description: "Respect the repository terminology policy"
+---
 
-Strictly prohibit any mention, discussion, or reference to terms or concepts such as "dirty room" ("durty room"), "clean room", "reverse engineering", "burstpick", or related variations anywhere in this repository, code, comments, documentation, commit messages, agent interactions, or discussions.
+# Repository terminology
+
+Follow the strict terminology restrictions in the repository's CLAUDE.md and AGENTS.md.
+Apply those restrictions to source code, comments, documentation, commit messages and agent responses.
+Use neutral terminology when wording would conflict with that policy.

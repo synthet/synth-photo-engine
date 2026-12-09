@@ -11,14 +11,14 @@ When the user asks about **debugging**, **investigating failures**, **database h
 
 | Prefix | Repo | Default keys |
 |--------|------|--------------|
-| **`is-be-*`** | backend | **`is-be-mcp`**, optional **`is-be-live`** |
+| (none) | backend | **`vexlum`** (old `is-be-mcp` / `is-be-live` are deprecated and start vexlum) |
 | **`is-ui-*`** | gallery | **`is-ui-mcp`**, optional **`is-ui-live`** |
 
-User `~/.cursor/mcp.json`: **`github`**, **`synthet-agent-swarm`**, etc. — **not** `is-be-*` / `is-ui-*`. Project keys: copy **`mcp.example.json`** → **`.cursor/mcp.json`** in each repo.
+User `~/.cursor/mcp.json`: **`github`**, **`synthet-agent-swarm`**, etc. — **not** `vexlum` / `is-ui-*`. Project keys: copy **`mcp.example.json`** → **`.cursor/mcp.json`** in each repo.
 
-## Compact dispatch (default)
+## vexlum: search → resolve → execute (default)
 
-**`is-be-mcp`** and **`is-be-live`** (default compact SSE) expose only **`search`** and **`dispatch`** — not raw tool names from AGENTS.md. Workflow: **`search(query)`** → **`dispatch(action_id, arguments)`** using registry `action_id` values (`category.tool`). When `search` returns several plausible actions, ask **`jev-rw-systemone`** to pick one (include `none`) before dispatch. Protocol: `.cursor/skills/jev-mcp/SKILL.md`. On **`unknown_action`**, read `details.suggestions`; use `search(..., include_schemas=True)` before dispatch when unsure. Contract: [docs/technical/MCP_SEARCH_DISPATCH.md](../../docs/technical/MCP_SEARCH_DISPATCH.md); skill: `.cursor/skills/image-scoring-mcp/SKILL.md`.
+**`vexlum`** exposes **`search`**, **`resolve`** and **`execute`** over one catalog: Python tools (`category.tool`), every REST operation (`api.<tag>.<operationId>`), PostgreSQL (`db.schema|query|execute`) and `browser.*`. `dispatch` / `sse_status` are deprecated aliases. Workflow: **`search(query)`** → **`resolve(action_id)`** (schema, tier, example) → **`execute(action_id, arguments)`**. When `search` returns several plausible actions, ask **`jev-rw-systemone`** to pick one (include `none`) before execute. Protocol: `.cursor/skills/jev-mcp/SKILL.md`. On **`unknown_action`**, read `details.suggestions`. Tiers: `read` runs; `write` needs `confirmed=true`; `destructive` needs `VEXLUM_ALLOW_ELEVATED=1` plus a dry-run `confirm_token`. Contract: [docs/technical/VEXLUM_MCP.md](../../docs/technical/VEXLUM_MCP.md); skill: `.cursor/skills/image-scoring-mcp/SKILL.md`.
 
 Gallery: **`is-ui-mcp`** → same **`search`** / **`dispatch`** over gallery actions (`mcp-server/action_registry.json`).
 
@@ -26,8 +26,8 @@ Gallery: **`is-ui-mcp`** → same **`search`** / **`dispatch`** over gallery act
 
 | Server key | Transport | When to use |
 |------------|-----------|-------------|
-| **`is-be-mcp`** | stdio | **Default** — `search`, `dispatch` |
-| **`is-be-live`** | SSE | **Default compact** — same `search`, `dispatch` as `is-be-mcp`; **`MCP_SSE_PROFILE=full`** for legacy tools + `execute_code` |
+| **`vexlum`** | stdio | **Default** — `search`, `resolve`, `execute` |
+| (WebUI `/mcp/sse`) | SSE | Same vexlum tools inside the WebUI process; **`MCP_SSE_PROFILE=full`** (deprecated) for the legacy tool surface |
 
 ## Gallery server keys (sibling repo)
 
@@ -50,22 +50,23 @@ Not in default gallery config: **`is-ui-router`**, **`is-ui-local`**, **`is-ui-a
 
 ## Quick decision tree
 
-- **Unknown which action?** → **`search`** on **`is-be-mcp`**
-- **Why did scoring fail?** → `dispatch("diagnostics.get_error_summary", {})` → `dispatch("jobs.get_failed_images", {"limit": 20})` (missing scores; not per-job trace)
-- **Why did one image fail in a job?** → `dispatch("jobs.get_image_pipeline_failures", {"file_path": "…"})`
-- **Custom SQL** → `dispatch("data.get_db_schema", {})` then `dispatch("data.execute_sql", {"query": "SELECT …"})`
-- **Is the system healthy?** → `dispatch("diagnostics.check_database_health", {})`, `dispatch("diagnostics.validate_config", {})`
-- **Redacted support bundle** → `dispatch("support.export_debug_bundle", {}, confirmed=True)`
-- **Legacy tools not in registry** → backend WebUI with **`MCP_SSE_PROFILE=full`**
+- **Unknown which action?** → **`search`** on **`vexlum`**, then **`resolve`**
+- **Why did scoring fail?** → `execute("diagnostics.get_error_summary", {})` → `execute("jobs.get_failed_images", {"limit": 20})` (missing scores; not per-job trace)
+- **Why did one image fail in a job?** → `execute("jobs.get_image_pipeline_failures", {"file_path": "…"})`
+- **Custom SQL** → `execute("db.schema", {})` then `execute("db.query", {"query": "SELECT …"})`
+- **Is the system healthy?** → `execute("system.status", {})`, `execute("diagnostics.check_database_health", {})`, `execute("diagnostics.validate_config", {})`
+- **Redacted support bundle** → `execute("support.export_debug_bundle", {}, confirmed=True)`
+- **A REST endpoint** → `search("…", source="api")` → `resolve` → `execute`
+- **Legacy tool name from AGENTS.md** → `resolve("<name>")` returns its vexlum `action_id`
 - **Gallery won't start / IPC** → **`dispatch("local.gallery_status", {})`** on **`is-ui-mcp`**; live CDP via **`is-ui-live`** dispatch
-- **Gradio in-process debug** → **`is-be-live`** + `execute_code` (`ENABLE_MCP_EXECUTE_CODE=1`)
+- **Gradio in-process debug** → WebUI `/mcp/sse` + `maintenance.execute_code` (`ENABLE_MCP_EXECUTE_CODE=1`, destructive tier)
 
-## High-risk tools (SSE / maintenance profile only)
+## High-risk actions (write / destructive tiers)
 
-`execute_code`, `set_config_value`, `run_processing_job`, `process_newly_imported_folders`, `rebase_file_paths`, `prune_missing_files`, `set_image_metadata`, `propagate_tags`, `manage_runners`.
+`execute_code`, `set_config_value`, `run_processing_job`, `process_newly_imported_folders`, `rebase_file_paths`, `prune_missing_files`, `set_image_metadata`, `propagate_tags`, `manage_runners`, `db.execute`, and `POST`/`PUT`/`PATCH`/`DELETE` `api.*` operations. `resolve` shows each one's tier. Run them only when the user asked for the write.
 
-**SSE:** **`is-be-live`** attaches to the live WebUI; `execute_code` runs in that process when enabled.
+**SSE:** the WebUI `/mcp/sse` mount runs inside the live WebUI process; `execute_code` runs there when enabled.
 
 ## Full tool inventory
 
-Regenerate from [`modules/mcp_server.py`](../../modules/mcp_server.py): `python scripts/generate_mcp_tool_inventory.py --update-docs AGENTS.md docs/technical/MCP_DEBUGGING_TOOLS.md --update-catalog`. See [`.agent/mcp_tools_reference.md`](../../.agent/mcp_tools_reference.md), [`.agent/workflows/safe_mcp_diagnostics.md`](../../.agent/workflows/safe_mcp_diagnostics.md).
+Legacy tool table from [`modules/mcp_server.py`](../../modules/mcp_server.py): `python scripts/generate_mcp_tool_inventory.py --update-docs docs/technical/MCP_DEBUGGING_TOOLS.md`. vexlum catalog counts: `--update-vexlum-doc`. See [`.agent/mcp_tools_reference.md`](../../.agent/mcp_tools_reference.md), [`.agent/workflows/safe_mcp_diagnostics.md`](../../.agent/workflows/safe_mcp_diagnostics.md).
