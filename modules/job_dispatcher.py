@@ -542,6 +542,30 @@ class JobDispatcher:
             "maintenance": ("maintenance_runner", self.maintenance_runner),
         }
 
+        # Single-phase-typed runs (gallery runs store phases[0] as ``job_type``) keep that
+        # type on resume, while ``resume_job_phases`` queues the first unfinished phase.
+        # Route by that row when it belongs to another runner, so a run interrupted in
+        # scoring resumes scoring instead of re-running indexing (af-3fi7g).
+        if phase_override is None and phase not in ("pipeline", "ui_pipeline"):
+            try:
+                rows = db.get_job_phases(job_id) or []
+            except Exception:
+                rows = []
+            active = next(
+                (
+                    (r.get("phase_code") or "").strip().lower()
+                    for r in rows
+                    if (r.get("state") or "").strip().lower() in ("queued", "running")
+                ),
+                "",
+            )
+            if active in runner_map and runner_map[active][0] != runner_map.get(phase, (None,))[0]:
+                logger.info(
+                    "[DISPATCHER] job %s: job_type=%s but phase %s is next; routing to %s",
+                    job_id, phase, active, runner_map[active][0],
+                )
+                phase = active
+
         # AC-4 (#387): a config-gated phase that is switched off is rejected here too, not
         # only at submit time -- a queued or continuing multi-phase job can reach it after
         # the flag was turned off.
