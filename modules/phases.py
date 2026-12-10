@@ -221,6 +221,12 @@ def phase_for_job_type(job_type: "PhaseCode | str | None", default: str = "scori
 
 SCORING_EXECUTOR_VERSION = "5.2.0"  # upright-v1 plus independent model-input routing
 
+# Scoring skip written when one required model keeps failing for an image (see
+# ResultWorker in modules/pipeline.py). The skip is terminal until it expires, then
+# phases_policy lets scoring run again and the re-targeting selectors pick it up.
+REQUIRED_MODEL_FAILED_SKIP_PREFIX = "required_model_failed:"
+REQUIRED_MODEL_FAILED_SKIP_TTL_DAYS = 30
+
 
 def missing_prerequisites(
     requested: Iterable[str],

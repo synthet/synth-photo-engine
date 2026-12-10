@@ -7,10 +7,20 @@ versions.
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta
 from typing import Any
 
 from modules import db
-from modules.phases import PhaseRegistry, PhaseStatus
+from modules.phases import (
+    REQUIRED_MODEL_FAILED_SKIP_PREFIX,
+    REQUIRED_MODEL_FAILED_SKIP_TTL_DAYS,
+    PhaseRegistry,
+    PhaseStatus,
+)
+
+# Decision reason for a required-model skip that has not expired. The scoring prep
+# leaves the stored row alone for it, so the skip reason and its expiry clock survive.
+REQUIRED_MODEL_FAILED_SKIP_ACTIVE = "required_model_failed_skip_active"
 
 
 def get_phase_executor_version(phase_code, current_executor_version=None) -> str | None:
@@ -23,6 +33,21 @@ def get_phase_executor_version(phase_code, current_executor_version=None) -> str
     if executor and executor.executor_version:
         return str(executor.executor_version)
     return None
+
+
+def _required_model_failed_skip_expired(stored: dict[str, Any]) -> bool | None:
+    """None unless the row is a required-model skip; else whether it has expired.
+
+    Measured from ``updated_at`` (the status dicts do not carry ``finished_at``).
+    A missing or unparsed timestamp counts as not expired.
+    """
+    if not str(stored.get("skip_reason") or "").startswith(REQUIRED_MODEL_FAILED_SKIP_PREFIX):
+        return None
+    updated = stored.get("updated_at")
+    if not isinstance(updated, datetime):
+        return False
+    now = datetime.now(updated.tzinfo) if updated.tzinfo else datetime.now()
+    return now - updated >= timedelta(days=REQUIRED_MODEL_FAILED_SKIP_TTL_DAYS)
 
 
 def _phase_data_complete(image_id: int, code: str) -> bool | None:
@@ -124,8 +149,15 @@ def explain_phase_run_decision(
         if active_version and stored_version and stored_version != active_version:
             decision["reason"] = "executor_version_changed"
             return decision
+        # A required model kept failing for this image; try again once the skip expires.
+        expired = _required_model_failed_skip_expired(stored)
+        if expired:
+            decision["reason"] = "required_model_failed_expired"
+            return decision
         decision["should_run"] = False
-        decision["reason"] = "already_skipped_current_executor"
+        decision["reason"] = (
+            REQUIRED_MODEL_FAILED_SKIP_ACTIVE if expired is False else "already_skipped_current_executor"
+        )
         return decision
 
     # status == done (or unknown terminal): compare versions when both are known.

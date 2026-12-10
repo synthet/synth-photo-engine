@@ -3227,8 +3227,10 @@ def check_and_update_folder_status(folder_path):
     if not folder_id: return False
 
     incomplete_sql = _incomplete_images_where_sql()  # no alias needed
+    # A required-model skip is terminal: it must not keep the folder unscored and re-queued.
+    not_skipped_sql = _required_model_failed_skip_exclusion_sql()
     rows = list(get_connector().query(
-        f"SELECT file_name, CASE WHEN {incomplete_sql} THEN 0 ELSE 1 END AS is_complete "
+        f"SELECT file_name, CASE WHEN {incomplete_sql} AND {not_skipped_sql} THEN 0 ELSE 1 END AS is_complete "
         f"FROM images WHERE folder_id = ?",
         (folder_id,)
     ))
@@ -7544,6 +7546,59 @@ def _required_scoring_models() -> tuple[str, ...]:
     return snorm.get_required_scoring_models()
 
 
+def _required_model_failed_skip_exclusion_sql(table_alias: str = "") -> str:
+    """SQL fragment: the image's scoring row is not an unexpired ``required_model_failed:`` skip.
+
+    Status-blind scoring selectors AND this in so an image whose required model keeps
+    failing is not re-targeted. :func:`_incomplete_images_where_sql` itself stays
+    unchanged because ``finalize_phantom_scores`` relies on its negation. The skip
+    expires after the same TTL ``phases_policy`` applies (measured from ``updated_at``).
+    """
+    from modules.phases import REQUIRED_MODEL_FAILED_SKIP_PREFIX, REQUIRED_MODEL_FAILED_SKIP_TTL_DAYS
+
+    ialias = (table_alias or "").strip()
+    image_ref = f"{ialias}.id" if ialias else "images.id"
+    cutoff = datetime.datetime.now() - datetime.timedelta(days=REQUIRED_MODEL_FAILED_SKIP_TTL_DAYS)
+    return (
+        "(NOT EXISTS (SELECT 1 FROM image_phase_status ips_rmf "
+        "JOIN pipeline_phases pp_rmf ON pp_rmf.id = ips_rmf.phase_id "
+        f"WHERE ips_rmf.image_id = {image_ref} "
+        "AND LOWER(TRIM(pp_rmf.code)) = 'scoring' "
+        "AND LOWER(TRIM(ips_rmf.status)) = 'skipped' "
+        f"AND ips_rmf.skip_reason LIKE '{REQUIRED_MODEL_FAILED_SKIP_PREFIX}%' "
+        f"AND ips_rmf.updated_at >= TIMESTAMP '{cutoff:%Y-%m-%d %H:%M:%S}'))"
+    )
+
+
+def required_models_succeeded_elsewhere(image_id: int, model_names) -> bool:
+    """True when every model has a ``success`` row on another image scored after this one's row.
+
+    This image's own ``image_model_scores.scored_at`` for the model marks its previous
+    attempt; the ``image_phase_status`` timestamps are already reset by the current
+    attempt's RUNNING write. A success elsewhere since then means the failure is specific
+    to this image rather than a model outage. Postgres only (the table does not exist on
+    Firebird); call it before this attempt's rows are written.
+    """
+    if not model_names or _get_db_engine() != "postgres":
+        return False
+    conn = get_connector()
+    for name in model_names:
+        row = conn.query_one(
+            "SELECT 1 AS hit FROM image_model_scores own "
+            "JOIN image_model_scores other ON other.model_name = own.model_name "
+            "WHERE own.image_id = ? AND own.model_name = ? "
+            "AND other.image_id <> own.image_id "
+            "AND other.status = 'success' "
+            "AND other.is_shadow = FALSE "
+            "AND other.scored_at > own.scored_at "
+            "LIMIT 1",
+            (image_id, name),
+        )
+        if not row:
+            return False
+    return True
+
+
 def _sql_name_list(names) -> str:
     """Inline SQL list of model names; names are pre-validated as [a-z0-9_]+."""
     return ", ".join(f"'{n}'" for n in names)
@@ -8620,9 +8675,10 @@ def get_incomplete_records(limit: int | None = None):
     excluded.
     """
     inc = _incomplete_images_where_sql("")
+    not_skipped = _required_model_failed_skip_exclusion_sql("")
     query = f"""
         SELECT * FROM images
-        WHERE {inc}
+        WHERE {inc} AND {not_skipped}
         ORDER BY created_at DESC NULLS LAST
     """
     if limit is not None and limit > 0:
@@ -8634,7 +8690,8 @@ def get_incomplete_records(limit: int | None = None):
 def count_incomplete_records() -> int:
     """Return COUNT(*) for the same predicate as :func:`get_incomplete_records`."""
     inc = _incomplete_images_where_sql("")
-    row = get_connector().query_one(f"SELECT COUNT(*) AS c FROM images WHERE {inc}")
+    not_skipped = _required_model_failed_skip_exclusion_sql("")
+    row = get_connector().query_one(f"SELECT COUNT(*) AS c FROM images WHERE {inc} AND {not_skipped}")
     if not row:
         return 0
     v = row.get("c")
@@ -8701,12 +8758,14 @@ def get_incomplete_image_ids_under_folder(folder_path: str, limit: int | None = 
     path_like_win = target_path + "\\%"
 
     inc = _incomplete_images_where_sql("i")
+    not_skipped = _required_model_failed_skip_exclusion_sql("i")
     query = f"""
         SELECT i.id
         FROM images i
         JOIN folders f ON f.id = i.folder_id
         WHERE (f.path = ? OR f.path LIKE ? OR f.path LIKE ?)
         AND {inc}
+        AND {not_skipped}
         ORDER BY i.id
     """
     if limit is not None and limit > 0:
