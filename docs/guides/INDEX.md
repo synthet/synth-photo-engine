@@ -23,6 +23,7 @@ Operator and environment documentation.
 | [UI_E2E_TEST_CATALOG.md](UI_E2E_TEST_CATALOG.md) | Every UI E2E and contract test: what it asserts, its status, and the defects it tracks. |
 | [BIRD_CROP_LABELLING.md](BIRD_CROP_LABELLING.md) | Fill the 236-row within-burst verdict set — the bird-crop study's only non-circular ground truth |
 | [CULLING_EMBEDDING_BACKFILL.md](CULLING_EMBEDDING_BACKFILL.md) | Backfill culling embeddings (OpenCLIP L/14) and verify coverage |
+| [ISOLATED_WEBUI.md](ISOLATED_WEBUI.md) | Run a git ref's WebUI against the e2e database on port 7861 for live checks (interrupt, restart, resume), with a guard that refuses the live database |
 | [REMOTE_GPU_RUNNER.md](REMOTE_GPU_RUNNER.md) | Run phase inference remotely with local-service and embedded fallback, bounded uploads, and config checks; host keeps DB/XMP writes |
 
 **See also:** [Main docs index](../INDEX.md) · [Technical reference](../technical/INDEX.md)

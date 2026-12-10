@@ -17,6 +17,7 @@
 #
 # --cpu hides the GPU (CUDA_VISIBLE_DEVICES=-1), e.g. to check the launcher while another job
 # holds the GPU. Exports live in the gpu_shell_home volume under /root/isolated-webui/<sha>.
+# Guide: docs/guides/ISOLATED_WEBUI.md
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 
