@@ -1199,3 +1199,7 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 
 - 2026-12-08: added - `planning/single-cuda-stack-decision.md` (engine layout per model, loop/residency/concurrency policy, migration order, owner gate decisions, draft implementation epic; af-3lgoq). Updated - `planning/INDEX.md`.
 - 2026-12-09: added - `specs/single-cuda-stack-impl/spec.md` and `specs/single-cuda-stack-impl/tasks.md` (implementation epic af-gtiww from the #904 decision record, T-1 to T-6). Updated - `specs/INDEX.md`.
+
+## [2026-12-10] added | Isolated WebUI for live checks
+
+- 2026-12-10: added - `guides/ISOLATED_WEBUI.md` (run a git ref's WebUI against the e2e database on port 7861, with a guard that refuses the live database; af-1opom). Updated - `guides/INDEX.md`.
