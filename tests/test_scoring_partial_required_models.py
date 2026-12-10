@@ -297,13 +297,48 @@ def test_incomplete_predicate_itself_is_unchanged(pg_conn):
     assert "required_model_failed" not in db_legacy._incomplete_images_where_sql("i")
 
 
-@pytest.mark.parametrize("row, expected", [({"hit": 1}, True), (None, False)])
+@pytest.mark.parametrize(
+    "row, expected",
+    [({"ok": 40, "bad": 1}, True), ({"ok": 3, "bad": 9}, False), ({"ok": 0, "bad": 0}, False), (None, False)],
+)
 def test_evidence_query(pg_conn, row, expected):
     pg_conn.one = row
     assert db_legacy.required_models_succeeded_elsewhere(5, ["spaq", "topiq"]) is expected
     sql, params = pg_conn.sql[0]
-    assert "other.scored_at > own.scored_at" in sql and "other.image_id <> own.image_id" in sql
-    assert params == (5, "spaq")
+    assert "image_id <> ?" in sql and "is_shadow = FALSE" in sql
+    assert params[:2] == ("spaq", 5)
+    age = datetime.datetime.now() - params[2]
+    assert datetime.timedelta(days=REQUIRED_MODEL_FAILED_SKIP_TTL_DAYS - 1) < age
+    assert age <= datetime.timedelta(days=REQUIRED_MODEL_FAILED_SKIP_TTL_DAYS, seconds=5)
+
+
+def test_exclusion_respects_executor_version(pg_conn):
+    from modules.phases import SCORING_EXECUTOR_VERSION
+
+    sql = db_legacy._required_model_failed_skip_exclusion_sql("i")
+    assert f"ips_rmf.executor_version = '{SCORING_EXECUTOR_VERSION}'" in sql
+
+
+def test_repeated_heal_only_passes_end_in_a_skip(env, pg_conn, monkeypatch):
+    """Passes that score only the stuck image (no other scoring in between) still stop.
+
+    The evidence comes from other images' existing rows, which do not change between
+    passes, so the third consecutive partial attempt skips.
+    """
+    worker, collector, events, state = env
+    pg_conn.one = {"ok": 120, "bad": 2}  # static: nothing else is scored between passes
+    monkeypatch.setattr(
+        pipeline.db, "required_models_succeeded_elsewhere", db_legacy.required_models_succeeded_elsewhere,
+    )
+    outcomes = []
+    for _ in range(3):
+        events.clear()
+        worker.process(_job(spaq="failed"))
+        [(_, _, status, kw)] = _status_events(events)
+        outcomes.append(status)
+        state["last_error"] = kw["error"]
+    assert outcomes == [PhaseStatus.FAILED, PhaseStatus.FAILED, PhaseStatus.SKIPPED]
+    assert collector.skips == [(5, "required_model_failed:spaq")]
 
 
 def test_evidence_is_false_off_postgres(monkeypatch):

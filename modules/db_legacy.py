@@ -7552,9 +7552,14 @@ def _required_model_failed_skip_exclusion_sql(table_alias: str = "") -> str:
     Status-blind scoring selectors AND this in so an image whose required model keeps
     failing is not re-targeted. :func:`_incomplete_images_where_sql` itself stays
     unchanged because ``finalize_phantom_scores`` relies on its negation. The skip
-    expires after the same TTL ``phases_policy`` applies (measured from ``updated_at``).
+    expires as ``phases_policy`` expires it: after the TTL (measured from ``updated_at``)
+    or when the stored executor version differs from the current one.
     """
-    from modules.phases import REQUIRED_MODEL_FAILED_SKIP_PREFIX, REQUIRED_MODEL_FAILED_SKIP_TTL_DAYS
+    from modules.phases import (
+        REQUIRED_MODEL_FAILED_SKIP_PREFIX,
+        REQUIRED_MODEL_FAILED_SKIP_TTL_DAYS,
+        SCORING_EXECUTOR_VERSION,
+    )
 
     ialias = (table_alias or "").strip()
     image_ref = f"{ialias}.id" if ialias else "images.id"
@@ -7566,35 +7571,35 @@ def _required_model_failed_skip_exclusion_sql(table_alias: str = "") -> str:
         "AND LOWER(TRIM(pp_rmf.code)) = 'scoring' "
         "AND LOWER(TRIM(ips_rmf.status)) = 'skipped' "
         f"AND ips_rmf.skip_reason LIKE '{REQUIRED_MODEL_FAILED_SKIP_PREFIX}%' "
+        f"AND (ips_rmf.executor_version IS NULL OR ips_rmf.executor_version = '{SCORING_EXECUTOR_VERSION}') "
         f"AND ips_rmf.updated_at >= TIMESTAMP '{cutoff:%Y-%m-%d %H:%M:%S}'))"
     )
 
 
 def required_models_succeeded_elsewhere(image_id: int, model_names) -> bool:
-    """True when every model has a ``success`` row on another image scored after this one's row.
+    """True when each model works on other images: within the skip TTL, more other images
+    hold a ``success`` row for it than a ``failed`` one (and at least one succeeded).
 
-    This image's own ``image_model_scores.scored_at`` for the model marks its previous
-    attempt; the ``image_phase_status`` timestamps are already reset by the current
-    attempt's RUNNING write. A success elsewhere since then means the failure is specific
-    to this image rather than a model outage. Postgres only (the table does not exist on
-    Firebird); call it before this attempt's rows are written.
+    It does not depend on this image's own timestamps, so passes that re-score only the
+    stuck images still reach the skip. A model outage leaves most recent rows failed,
+    so it does not count as evidence. Postgres only (the table does not exist on Firebird).
     """
     if not model_names or _get_db_engine() != "postgres":
         return False
+    from modules.phases import REQUIRED_MODEL_FAILED_SKIP_TTL_DAYS
+
+    cutoff = datetime.datetime.now() - datetime.timedelta(days=REQUIRED_MODEL_FAILED_SKIP_TTL_DAYS)
     conn = get_connector()
     for name in model_names:
         row = conn.query_one(
-            "SELECT 1 AS hit FROM image_model_scores own "
-            "JOIN image_model_scores other ON other.model_name = own.model_name "
-            "WHERE own.image_id = ? AND own.model_name = ? "
-            "AND other.image_id <> own.image_id "
-            "AND other.status = 'success' "
-            "AND other.is_shadow = FALSE "
-            "AND other.scored_at > own.scored_at "
-            "LIMIT 1",
-            (image_id, name),
+            "SELECT COALESCE(SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END), 0) AS ok, "
+            "COALESCE(SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END), 0) AS bad "
+            "FROM image_model_scores "
+            "WHERE model_name = ? AND image_id <> ? AND is_shadow = FALSE AND scored_at >= ?",
+            (name, image_id, cutoff),
         )
-        if not row:
+        ok, bad = (int(row.get("ok") or 0), int(row.get("bad") or 0)) if row else (0, 0)
+        if ok == 0 or ok <= bad:
             return False
     return True
 
