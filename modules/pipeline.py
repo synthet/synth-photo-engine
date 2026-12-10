@@ -14,7 +14,12 @@ from modules import config as app_config
 # Local imports
 from modules import db, thumbnails, xmp
 from modules import score_normalization as snorm
-from modules.phases import SCORING_EXECUTOR_VERSION, PhaseCode, PhaseStatus
+from modules.phases import (
+    REQUIRED_MODEL_FAILED_SKIP_PREFIX,
+    SCORING_EXECUTOR_VERSION,
+    PhaseCode,
+    PhaseStatus,
+)
 from modules.pipeline_diagnostics import get_stall_detector, phase_timer
 from modules.run_log import attach_image_log_suffix, emit_run_log
 from modules.scoring_inputs import describe_input, input_resolution, source_identity, upright_dimensions
@@ -30,6 +35,12 @@ logging.basicConfig(
     datefmt='%Y-%m-%d %H:%M:%S'
 )
 logger = logging.getLogger(__name__)
+
+# ``last_error`` counter for consecutive scoring attempts where a required model failed:
+# "partial_required_models:<n>:<models>". At SKIP_AFTER attempts, with evidence that the
+# model works on other images, scoring is skipped instead of failed.
+PARTIAL_REQUIRED_MODELS_PREFIX = "partial_required_models:"
+PARTIAL_REQUIRED_MODELS_SKIP_AFTER = 3
 
 @dataclass
 class ImageJob:
@@ -248,7 +259,7 @@ class PrepWorker(PipelineWorker):
             job.thumbnail_path = thumb
 
         if job.image_id:
-            from modules.phases_policy import explain_phase_run_decision
+            from modules.phases_policy import REQUIRED_MODEL_FAILED_SKIP_ACTIVE, explain_phase_run_decision
             decision = explain_phase_run_decision(
                 job.image_id,
                 PhaseCode.SCORING,
@@ -259,16 +270,18 @@ class PrepWorker(PipelineWorker):
                 skip_reason = decision.get("reason", "scoring_policy_skip")
                 job.status = "skipped"
                 job.skip_reason = skip_reason
-                db.set_image_phase_status(
-                    job.image_id,
-                    PhaseCode.SCORING,
-                    PhaseStatus.SKIPPED,
-                    app_version=APP_VERSION,
-                    executor_version=SCORING_EXECUTOR_VERSION,
-                    job_id=job.job_id,
-                    skip_reason=skip_reason,
-                    skipped_by="scoring_pipeline",
-                )
+                # Rewriting a required-model skip would replace its reason and restart its expiry.
+                if skip_reason != REQUIRED_MODEL_FAILED_SKIP_ACTIVE:
+                    db.set_image_phase_status(
+                        job.image_id,
+                        PhaseCode.SCORING,
+                        PhaseStatus.SKIPPED,
+                        app_version=APP_VERSION,
+                        executor_version=SCORING_EXECUTOR_VERSION,
+                        job_id=job.job_id,
+                        skip_reason=skip_reason,
+                        skipped_by="scoring_pipeline",
+                    )
                 if job.job_id:
                     emit_run_log(
                         job.job_id,
@@ -734,7 +747,102 @@ class ResultWorker(PipelineWorker):
             if collector:
                 collector.record_failure(job.image_id, job.error or "unknown")
 
+    @staticmethod
+    def _failed_required_models(job: ImageJob) -> list[str]:
+        """Required models whose result is ``failed``; ``not_loaded`` and missing do not count."""
+        models = job.result.get("models") or {}
+        return sorted(
+            name for name in snorm.get_required_scoring_models()
+            if isinstance(models.get(name), dict) and models[name].get("status") == "failed"
+        )
+
+    def _handle_partial_job(self, job: ImageJob, collector, failed_models: list[str]) -> None:
+        """Store the per-model rows only and count consecutive partial attempts.
+
+        ``upsert_image`` is not called: a result carrying ``models``/``summary`` passes its
+        ``_scores_provided`` guard, so it would write a composite, rating and label built
+        from partial rows. No XMP is written for the same reason.
+        """
+        if not job.image_id:
+            try:
+                img_rec = db.get_image_details(job.image_path)
+                if img_rec:
+                    job.image_id = img_rec['id']
+            except Exception:
+                pass
+        models_csv = ",".join(failed_models)
+        self._progress(
+            f"PARTIAL: {job.image_path} - required model failed: {models_csv}",
+            "WARNING",
+            image_id=job.image_id,
+        )
+        if not job.image_id:
+            return
+        try:
+            previous = db.get_image_phase_status(job.image_id, PhaseCode.SCORING) or {}
+            last_error = str(previous.get("last_error") or "")
+            attempts = 1
+            if last_error.startswith(PARTIAL_REQUIRED_MODELS_PREFIX):
+                try:
+                    attempts = int(last_error[len(PARTIAL_REQUIRED_MODELS_PREFIX):].split(":", 1)[0]) + 1
+                except ValueError:
+                    attempts = 1
+            counter = f"{PARTIAL_REQUIRED_MODELS_PREFIX}{attempts}:{models_csv}"
+            # Ask before writing the rows: the write bumps this image's own scored_at,
+            # which marks the previous attempt for the evidence query.
+            evidence = (
+                attempts >= PARTIAL_REQUIRED_MODELS_SKIP_AFTER
+                and db.required_models_succeeded_elsewhere(job.image_id, failed_models)
+            )
+            if "version" in job.result:
+                model_version = job.result["version"]
+            else:
+                model_version = (job.result.get("full_results") or {}).get("version", "0.0.0")
+            db._write_image_model_scores(job.image_id, job.result, model_version)
+            if evidence:
+                skip_reason = f"{REQUIRED_MODEL_FAILED_SKIP_PREFIX}{models_csv}"
+                db.set_image_phase_status(
+                    job.image_id,
+                    PhaseCode.SCORING,
+                    PhaseStatus.SKIPPED,
+                    app_version=APP_VERSION,
+                    executor_version=SCORING_EXECUTOR_VERSION,
+                    job_id=job.job_id,
+                    error=counter,
+                    skip_reason=skip_reason,
+                    skipped_by="scoring_pipeline",
+                )
+                if collector:
+                    collector.record_skip(job.image_id, skip_reason)
+            else:
+                db.set_image_phase_status(
+                    job.image_id,
+                    PhaseCode.SCORING,
+                    PhaseStatus.FAILED,
+                    app_version=APP_VERSION,
+                    executor_version=SCORING_EXECUTOR_VERSION,
+                    job_id=job.job_id,
+                    error=counter,
+                )
+                if collector:
+                    collector.record_failure(job.image_id, counter)
+        except Exception as e:
+            db.set_image_phase_status(
+                job.image_id,
+                PhaseCode.SCORING,
+                PhaseStatus.FAILED,
+                job_id=job.job_id,
+                error=str(e),
+            )
+            if collector:
+                collector.record_failure(job.image_id, str(e))
+            self._progress(f"DB Error: {e}", "ERROR", image_id=job.image_id)
+
     def _handle_success_job(self, job: ImageJob, collector) -> None:
+        failed_required = self._failed_required_models(job)
+        if failed_required:
+            self._handle_partial_job(job, collector, failed_required)
+            return
         if self.scorer and "weighted_scores" in job.result["summary"]:
             try:
                 normalized_scores_dict = {}
