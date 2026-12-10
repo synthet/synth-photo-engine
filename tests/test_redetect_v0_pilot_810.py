@@ -234,6 +234,27 @@ def test_a_batch_interrupted_by_a_suspend_completes_on_relaunch(monkeypatch, tmp
                and state[i]["region_id"] is not None for i in (1, 2, 3))
 
 
+def test_a_retryable_results_line_is_retried_on_relaunch(monkeypatch, tmp_path):
+    """af-410s4: the mount drops for frame 2 while the process keeps running, so frame 2 gets a
+    retryable ``source_unavailable`` run and a results line. The relaunch re-detects it anyway."""
+    root, frames = _photos(tmp_path, (1, 2, 3))
+    mount = _mount(monkeypatch, root)
+
+    def on_write(run):
+        mount["up"] = run["image_id"] != 1  # down for frame 2 only, back for frame 3
+
+    state, runs, manifest = _stub_apply(monkeypatch, tmp_path, frames, on_write)
+    results = tmp_path / "results.jsonl"
+    assert p.apply(manifest, results, limit=0) == Counter({"detected": 2, "retryable_error": 1})
+    assert runs[1]["image_id"] == 2 and runs[1]["error_code"] == "source_unavailable"
+
+    mount["up"] = True
+    assert p.apply(manifest, results, limit=0) == Counter({"detected": 1})
+    assert [(r["image_id"], r["status"]) for r in runs[3:]] == [(2, "detected")]
+    assert state[2]["status"] == "detected" and state[2]["detector_version"] == p.V1_VERSION
+    assert p.apply(manifest, results, limit=0) == Counter()  # nothing left on a third launch
+
+
 def test_a_file_missing_from_a_reachable_folder_is_terminal_and_not_readmitted(monkeypatch, tmp_path):
     """The contrast to the suspend: the folder is there, only the file is gone, so the real
     ``localize_image`` writes a terminal ``file_missing`` run that a relaunch leaves alone."""

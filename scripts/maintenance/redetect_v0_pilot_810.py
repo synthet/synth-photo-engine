@@ -278,7 +278,10 @@ def apply(manifest_path: Path, results_path: Path, *, limit: int) -> Counter:
     if actual != V1_SHA256:
         raise RuntimeError(f"v1 weights hash mismatch: {actual}")
 
-    done = {int(r["image_id"]) for r in _load_results(results_path)}
+    latest = {int(r["image_id"]): r for r in _load_results(results_path)}
+    # A frame whose last line is a retryable v1 attempt (the mount dropped while this process kept
+    # running) goes back to should_redetect, which re-runs it while that attempt is current (af-410s4).
+    done = {i for i, r in latest.items() if (r.get("v1") or {}).get("status") != "retryable_error"}
     conn = db.get_connector()
     router = scene_router_or_none()
     max_regions = max_regions_per_class(cfg)
