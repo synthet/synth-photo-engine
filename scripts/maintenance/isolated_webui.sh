@@ -24,7 +24,9 @@ NAME=image-scoring-isolated-webui
 PORT=7861
 BASE=/root/isolated-webui
 HELPER=image-scoring-gpu-shell
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# pwd -W gives Git Bash a Windows path, which native git.exe needs once MSYS path conversion is off.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && { pwd -W 2>/dev/null || pwd; })"
+TOP="$(git -C "$HERE" rev-parse --show-toplevel)"  # archive the whole tree, not this subfolder
 # Compose needs the main checkout: its .env names the project and its volumes.
 MAIN="$(dirname "$(git -C "$HERE" rev-parse --path-format=absolute --git-common-dir)")"
 compose() { (cd "$MAIN" && docker compose --profile gpu-shell --profile e2e-inference "$@"); }
@@ -44,7 +46,7 @@ export_ref() {  # $1 = full sha; host git, so it works from any worktree
   local dir="$BASE/$1"
   docker exec "$HELPER" test -f "$dir/webui.py" 2>/dev/null && return 0
   docker exec "$HELPER" mkdir -p "$dir.tmp"
-  git -C "$HERE" archive --format=tar "$1" | docker exec -i "$HELPER" tar -x -C "$dir.tmp"
+  git -C "$TOP" archive --format=tar "$1" | docker exec -i "$HELPER" tar -x -C "$dir.tmp"
   docker exec "$HELPER" sh -c "rm -rf '$dir' && mv '$dir.tmp' '$dir'"
 }
 
