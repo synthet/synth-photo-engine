@@ -5,9 +5,9 @@ Runs inside the isolated container, with the same environment the WebUI gets, ri
 (``modules.db_postgres.get_pg_config``) and refuses anything but the e2e database, so a
 start that lost its overrides cannot attach a second dispatcher to the live library.
 
-It then turns off ``gpu_runner`` in the working copy of ``config.json``, so scoring stays on
+It then turns off ``gpu_runner`` in the working copies of ``config.json`` and ``environment.json``, so scoring stays on
 this PC instead of going to other PCs' runners; ``ISOLATED_WEBUI_REMOTE_GPU=1`` (the launcher's
-``--remote-gpu``) keeps the copy unchanged.
+``--remote-gpu``) keeps both copies unchanged.
 
 Exit codes: 0 = isolated target, 2 = refused.
 """
@@ -65,16 +65,19 @@ def main() -> int:
         sys.stderr.write(f"isolated-webui guard: resolved target {target}\n")
         return 2
     sys.stdout.write(f"isolated-webui guard: ok, target {target}, port {os.environ.get('WEBUI_PORT')}\n")
-    if os.path.isfile("config.json"):
-        with open("config.json", encoding="utf-8") as f:
+    remote_gpu = os.environ.get("ISOLATED_WEBUI_REMOTE_GPU") == "1"
+    # environment.json is merged over config.json (modules/config.py), so both copies need it.
+    for name in ("config.json", "environment.json"):
+        if not os.path.isfile(name):
+            continue
+        with open(name, encoding="utf-8") as f:
             config = json.load(f)
-        remote_gpu = os.environ.get("ISOLATED_WEBUI_REMOTE_GPU") == "1"
         new_config, note = local_gpu_config(config, remote_gpu)
         if new_config is not config:
-            with open("config.json", "w", encoding="utf-8") as f:
+            with open(name, "w", encoding="utf-8") as f:
                 json.dump(new_config, f, indent=2)
         if note:
-            sys.stdout.write(f"isolated-webui guard: {note}\n")
+            sys.stdout.write(f"isolated-webui guard: {name}: {note}\n")
     return 0
 
 

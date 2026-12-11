@@ -16,7 +16,7 @@
 #   scripts/maintenance/isolated_webui.sh status
 #
 # --cpu hides the GPU (CUDA_VISIBLE_DEVICES=-1), e.g. to check the launcher while another job
-# holds the GPU. The guard turns off gpu_runner in the container's config.json copy, so scoring
+# holds the GPU. The guard turns off gpu_runner in the container's config.json and environment.json copies, so scoring
 # stays on this PC; --remote-gpu keeps the checkout's runner settings (other PCs' GPUs).
 # Exports live in the gpu_shell_home volume under /root/isolated-webui/<sha>.
 # Guide: docs/guides/ISOLATED_WEBUI.md

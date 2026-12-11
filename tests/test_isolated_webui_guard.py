@@ -149,6 +149,39 @@ def test_main_with_remote_gpu_leaves_the_file(monkeypatch, tmp_path, capsys):
     assert "--remote-gpu" in capsys.readouterr().out
 
 
+def test_main_disables_a_runner_turned_on_in_environment_json(monkeypatch, tmp_path):
+    import json
+
+    from modules.config import _deep_merge_dict
+
+    _e2e_env(monkeypatch)
+    monkeypatch.delenv("ISOLATED_WEBUI_REMOTE_GPU", raising=False)
+    (tmp_path / "config.json").write_text(json.dumps({"gpu_runner": {"enabled": False}}), encoding="utf-8")
+    (tmp_path / "environment.json").write_text(json.dumps(REMOTE), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+    assert guard.main() == 0
+    merged = _deep_merge_dict(
+        json.loads((tmp_path / "config.json").read_text(encoding="utf-8")),
+        json.loads((tmp_path / "environment.json").read_text(encoding="utf-8")),
+    )
+    assert merged["gpu_runner"]["enabled"] is False
+
+
+def test_main_with_remote_gpu_leaves_both_files(monkeypatch, tmp_path):
+    import json
+
+    _e2e_env(monkeypatch)
+    monkeypatch.setenv("ISOLATED_WEBUI_REMOTE_GPU", "1")
+    (tmp_path / "config.json").write_text(json.dumps(REMOTE), encoding="utf-8")
+    (tmp_path / "environment.json").write_text(json.dumps(REMOTE), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+    assert guard.main() == 0
+    assert json.loads((tmp_path / "config.json").read_text(encoding="utf-8")) == REMOTE
+    assert json.loads((tmp_path / "environment.json").read_text(encoding="utf-8")) == REMOTE
+
+
 def test_refused_start_does_not_touch_the_config(monkeypatch, tmp_path):
     import json
     from modules import db_postgres
