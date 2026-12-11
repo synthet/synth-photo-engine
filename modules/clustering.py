@@ -680,7 +680,8 @@ class ClusteringEngine(IClusteringEngine):
             by_folder = {}
             for row in images_rows:
                 p = row['file_path']
-                if not p: continue
+                if not p:
+                    continue
                 folder = os.path.normpath(os.path.dirname(p))
                 if folder not in by_folder:
                     by_folder[folder] = []
@@ -898,7 +899,8 @@ class ClusteringEngine(IClusteringEngine):
             
             # Split by Time Gap
             time_batches = []
-            if not rows_with_time: continue
+            if not rows_with_time:
+                continue
             
             current_batch = [rows_with_time[0]]
             
