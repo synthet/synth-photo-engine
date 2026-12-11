@@ -90,6 +90,25 @@ def test_indexing_with_planned_work_and_new_files_scans_the_folder(jit_env):
     assert jit_env["running"] == [(92, "indexing", [5, 6])]
 
 
+@pytest.mark.parametrize(
+    "scope, root",
+    [
+        ("D:\\Photos\\2026\\", "D:/Photos/2026"),  # separators and a trailing slash
+        ("d:/Photos/2026", "D:/Photos/2026"),  # drive-letter case
+        ("/mnt/d/Photos/2026", "D:\\Photos\\2026"),  # WSL and Windows forms of one folder
+    ],
+)
+def test_one_folder_written_two_ways_still_scans_the_folder(jit_env, scope, root):
+    """af-7747u: the one-folder check compares canonical paths, not raw strings."""
+    jit_env["planned"] = [5, 6]
+    jit_env["unregistered"] = True
+    payload = {"input_path": root, "scope_paths": [scope]}
+
+    _payload, scoped, skip_phase = JobDispatcher()._jit_replan_phase(92, payload, "indexing", root)
+
+    assert (scoped, skip_phase) == (None, False)
+
+
 def test_several_scope_folders_keep_the_planned_ids(jit_env):
     """A folder scan covers input_path only, so with several scope folders the IDs stay."""
     jit_env["planned"] = [5, 6]
