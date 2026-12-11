@@ -98,6 +98,7 @@ Queue sizes and job behavior.
 |-----|--------|
 | `prep_queue_size`, `scoring_queue_size`, `result_queue_size` | `engine.py`, clustering |
 | `clustering_batch_size` | `clustering.py` |
+| `mobilenet_engine` | `clustering.py`: `"tensorflow"` (default) runs the culling MobileNetV2 in Keras; `"torch"` runs the same Keras ImageNet weights on torch (`modules/engines/mobilenet_v2_torch.py`), same `mobilenet_v2_imagenet_gap` space, no TensorFlow import. Read when the model first loads, so a change needs a restart. The remote GPU runner reads its own config. |
 | `strict_job_completion_verify` | `db_legacy.py` |
 | `post_run_data_quality_audit`, `post_run_audit_fail_job_on_issues` | Post-run audit |
 | `job_action_log_retention_days` | `scripts/maintenance/cleanup_stale_logs.py` |

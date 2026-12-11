@@ -229,9 +229,19 @@ class ClusteringEngine(IClusteringEngine):
                 logging.info("Clustering embeddings run on the GPU runner.")
                 return
 
+            from modules import config
+
+            if config.get_config_section('processing').get('mobilenet_engine', 'tensorflow') == 'torch':
+                # Same Keras weights on torch: same embedding space, no TensorFlow import (af-gtiww T-1).
+                from modules.engines.mobilenet_v2_torch import TorchMobileNetV2Embedder
+
+                self.model = TorchMobileNetV2Embedder()
+                logging.info("Clustering Model (MobileNetV2, torch port) loaded on %s.", self.model.device)
+                return
+
             # Deferred import
             from tensorflow.keras.applications import MobileNetV2
-            
+
             # Load MobileNetV2, exclude top layer, use global average pooling
             self.model = MobileNetV2(weights='imagenet', include_top=False, pooling='avg', input_shape=(224, 224, 3))
             logging.info("Clustering Model (MobileNetV2) loaded.")
@@ -306,10 +316,8 @@ class ClusteringEngine(IClusteringEngine):
             for idx, path in zip(uncached_indices, uncached_paths):
                 try:
                     # Load image, resize to 224x224
-                    from tensorflow.keras.applications.mobilenet_v2 import (
-                        preprocess_input,
-                    )
-
+                    # Keras' MobileNetV2 preprocess_input, without importing TensorFlow.
+                    from modules.engines.mobilenet_v2_torch import preprocess_input
                     from modules.thumbnails import open_image_for_ml
 
                     img = open_image_for_ml(path)
