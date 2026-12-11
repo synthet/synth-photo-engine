@@ -75,3 +75,102 @@ def test_every_start_runs_the_guard_before_webui():
         branch = text[text.index(cmd):]
         branch = branch[:branch.index(";;")]
         assert "start_container" in branch
+
+
+# --- GPU runner stays local unless --remote-gpu (af-8qoel) ---------------------------------
+
+REMOTE = {
+    "gpu_runner": {
+        "enabled": True,
+        "url": "http://peer-a:7870",
+        "phases": {"scoring": "remote"},
+        "fallback": {"enabled": True, "local_url": "http://peer-b:7870"},
+    },
+    "other": 1,
+}
+
+
+def test_gpu_runner_is_disabled_by_default():
+    config, note = guard.local_gpu_config(REMOTE, remote_gpu=False)
+    assert config["gpu_runner"]["enabled"] is False
+    assert config["gpu_runner"]["url"] == "http://peer-a:7870"  # only the switch changes
+    assert config["other"] == 1
+    assert REMOTE["gpu_runner"]["enabled"] is True  # input not mutated
+    assert "disabled" in note
+
+
+def test_remote_gpu_keeps_the_config():
+    config, note = guard.local_gpu_config(REMOTE, remote_gpu=True)
+    assert config == REMOTE
+    assert "--remote-gpu" in note
+
+
+@pytest.mark.parametrize("cfg", [{}, {"gpu_runner": {"enabled": False}}, {"gpu_runner": None}])
+def test_no_enabled_runner_is_left_alone(cfg):
+    config, note = guard.local_gpu_config(cfg, remote_gpu=False)
+    assert config == cfg
+    assert note is None
+
+
+def _e2e_env(monkeypatch):
+    from modules import db_postgres
+
+    monkeypatch.setattr(db_postgres, "_pytest_active", lambda: False)
+    monkeypatch.setenv("POSTGRES_HOST", "db-e2e")
+    monkeypatch.setenv("POSTGRES_DB", "image_scoring_test")
+    for k, v in ENV.items():
+        monkeypatch.setenv(k, v)
+
+
+def test_main_disables_the_runner_in_the_working_copy(monkeypatch, tmp_path, capsys):
+    import json
+
+    _e2e_env(monkeypatch)
+    monkeypatch.delenv("ISOLATED_WEBUI_REMOTE_GPU", raising=False)
+    (tmp_path / "config.json").write_text(json.dumps(REMOTE), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+    assert guard.main() == 0
+    written = json.loads((tmp_path / "config.json").read_text(encoding="utf-8"))
+    assert written["gpu_runner"]["enabled"] is False
+    assert "gpu_runner disabled" in capsys.readouterr().out
+
+
+def test_main_with_remote_gpu_leaves_the_file(monkeypatch, tmp_path, capsys):
+    import json
+
+    _e2e_env(monkeypatch)
+    monkeypatch.setenv("ISOLATED_WEBUI_REMOTE_GPU", "1")
+    (tmp_path / "config.json").write_text(json.dumps(REMOTE), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+    assert guard.main() == 0
+    assert json.loads((tmp_path / "config.json").read_text(encoding="utf-8")) == REMOTE
+    assert "--remote-gpu" in capsys.readouterr().out
+
+
+def test_refused_start_does_not_touch_the_config(monkeypatch, tmp_path):
+    import json
+    from modules import db_postgres
+
+    monkeypatch.setattr(db_postgres, "_pytest_active", lambda: False)
+    monkeypatch.setenv("POSTGRES_HOST", "db")
+    monkeypatch.setenv("POSTGRES_DB", "image_scoring")
+    for k, v in ENV.items():
+        monkeypatch.setenv(k, v)
+    (tmp_path / "config.json").write_text(json.dumps(REMOTE), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+    assert guard.main() == 2
+    assert json.loads((tmp_path / "config.json").read_text(encoding="utf-8")) == REMOTE
+
+
+def test_launcher_passes_remote_gpu_and_restart_keeps_it():
+    text = LAUNCHER.read_text(encoding="utf-8")
+    body = text[text.index("start_container() {"):text.index("remove_container()")]
+    assert "ISOLATED_WEBUI_REMOTE_GPU=" in body
+    assert "isolated-webui.remote-gpu=" in body
+    start = text[text.index("  start)"):]
+    assert "--remote-gpu" in start[:start.index(";;")]
+    restart = text[text.index("  restart)"):]
+    assert "isolated-webui.remote-gpu" in restart[:restart.index(";;")]

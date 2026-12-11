@@ -5,10 +5,16 @@ Runs inside the isolated container, with the same environment the WebUI gets, ri
 (``modules.db_postgres.get_pg_config``) and refuses anything but the e2e database, so a
 start that lost its overrides cannot attach a second dispatcher to the live library.
 
+It then turns off ``gpu_runner`` in the working copy of ``config.json``, so scoring stays on
+this PC instead of going to other PCs' runners; ``ISOLATED_WEBUI_REMOTE_GPU=1`` (the launcher's
+``--remote-gpu``) keeps the copy unchanged.
+
 Exit codes: 0 = isolated target, 2 = refused.
 """
 from __future__ import annotations
 
+import copy
+import json
 import os
 import sys
 
@@ -35,6 +41,18 @@ def problems(pg: dict, env: dict) -> list[str]:
     return found
 
 
+def local_gpu_config(config: dict, remote_gpu: bool) -> tuple[dict, str | None]:
+    """Return the config to run with and a note for the log (None when there is no runner)."""
+    runner = config.get("gpu_runner")
+    if not isinstance(runner, dict) or not runner.get("enabled"):
+        return config, None
+    if remote_gpu:
+        return config, f"gpu_runner kept (--remote-gpu): scoring may use {runner.get('url')}"
+    config = copy.deepcopy(config)
+    config["gpu_runner"]["enabled"] = False
+    return config, "gpu_runner disabled: scoring stays on this PC (--remote-gpu keeps it)"
+
+
 def main() -> int:
     from modules.db_postgres import get_pg_config
 
@@ -47,6 +65,16 @@ def main() -> int:
         sys.stderr.write(f"isolated-webui guard: resolved target {target}\n")
         return 2
     sys.stdout.write(f"isolated-webui guard: ok, target {target}, port {os.environ.get('WEBUI_PORT')}\n")
+    if os.path.isfile("config.json"):
+        with open("config.json", encoding="utf-8") as f:
+            config = json.load(f)
+        remote_gpu = os.environ.get("ISOLATED_WEBUI_REMOTE_GPU") == "1"
+        new_config, note = local_gpu_config(config, remote_gpu)
+        if new_config is not config:
+            with open("config.json", "w", encoding="utf-8") as f:
+                json.dump(new_config, f, indent=2)
+        if note:
+            sys.stdout.write(f"isolated-webui guard: {note}\n")
     return 0
 
 
