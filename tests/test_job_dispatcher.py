@@ -24,6 +24,7 @@ def _stub_jit_replan_without_db(monkeypatch):
 
     monkeypatch.setattr(JobDispatcher, "_jit_replan_phase", _stub)
     monkeypatch.setattr("modules.job_dispatcher.db.update_job_payload", lambda *a, **k: None)
+    monkeypatch.setattr("modules.job_dispatcher.db.reconcile_delegated_jobs", lambda: None)
     # Unit tests mock dequeue_next_job; do not reload queue_payload from a live DB row.
     monkeypatch.setattr("modules.job_dispatcher.db.get_job_by_id", lambda job_id: None)
     monkeypatch.setattr(
