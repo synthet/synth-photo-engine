@@ -386,6 +386,10 @@ def validate_config() -> dict:
     if cb is not None and (not isinstance(cb, int) or cb <= 0):
         issues.append(f"processing.clustering_batch_size must be a positive integer (got {cb!r})")
 
+    me = proc.get("mobilenet_engine")
+    if me is not None and me not in ("tensorflow", "torch"):
+        issues.append(f"processing.mobilenet_engine must be 'tensorflow' or 'torch' (got {me!r})")
+
     sjv = proc.get("strict_job_completion_verify")
     if sjv is not None and not isinstance(sjv, bool):
         issues.append(f"processing.strict_job_completion_verify must be a boolean when set (got {sjv!r})")

@@ -77,6 +77,7 @@
     "scoring_queue_size": 10,
     "result_queue_size": 50,
     "clustering_batch_size": 32,
+    "mobilenet_engine": "tensorflow",
     "post_run_data_quality_audit": false,
     "post_run_audit_fail_job_on_issues": false,
     "job_action_log_retention_days": 30
