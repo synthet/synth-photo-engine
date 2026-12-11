@@ -102,6 +102,10 @@ def test_dispatcher_sees_real_selection_runner_busy(monkeypatch):
         hold.wait()
 
     monkeypatch.setattr(SelectionRunner, "_run_internal", fake_run_internal)
+    # safe_runner_thread reads job state around the run; with no reachable DB the
+    # connect can hang past the join below, leaving is_running True.
+    monkeypatch.setattr("modules.pipeline.db.get_job_phases", lambda job_id: [])
+    monkeypatch.setattr("modules.pipeline.db.get_job", lambda job_id: {"status": "completed"})
 
     selection_runner = SelectionRunner()
     dispatcher = JobDispatcher(selection_runner=selection_runner)
