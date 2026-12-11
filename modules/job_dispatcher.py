@@ -1,11 +1,10 @@
 import json
 import logging
-import os
 import threading
 import time
 from typing import Any
 
-from modules import db
+from modules import db, paths
 from modules.audit import audit_context
 from modules.run_modes import (
     CANONICAL_RUN_MODE,
@@ -345,7 +344,7 @@ class JobDispatcher:
             # input_path, so with several scope folders the planned IDs must stay.
             root = payload.get("input_path") or input_path
             one_folder = len(scope_paths) == 1 and bool(root) and (
-                os.path.normpath(scope_paths[0]) == os.path.normpath(str(root))
+                paths.db_form(scope_paths[0]) == paths.db_form(str(root))
             )
             if fresh_files and (not scoped or one_folder):
                 logger.info(
