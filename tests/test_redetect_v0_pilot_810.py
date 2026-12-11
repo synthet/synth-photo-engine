@@ -1,6 +1,12 @@
 """Unit tests for the #810 pilot re-detection script's pure helpers (no DB, no GPU)."""
-import pytest
+import json
+import os
+from collections import Counter
 
+import pytest
+from PIL import Image
+
+from modules.bird_detection import rank_boxes
 from scripts.maintenance import redetect_v0_pilot_810 as p
 
 
@@ -106,3 +112,156 @@ def test_draw_all_works_where_a_stratified_draw_cannot():
     with pytest.raises(ValueError):
         p.draw_stratified(pool, seed=1, size=60)
     assert len(p.draw_all(pool)) == 60
+
+
+class _OneBirdDetector:
+    """Finds one bird; ``_resolve_weights_path`` lets ``apply`` hash the (stubbed) weights."""
+
+    def _resolve_weights_path(self):
+        return "w.pt"
+
+    def detect_boxes(self, image):
+        return rank_boxes([{"xyxy": (10, 20, 110, 120), "conf": 0.9}], *image.size, max_det=10)
+
+
+def _photos(tmp_path, ids, *, create=True):
+    """Frames whose files sit in a real folder under ``tmp_path/Photos``, the mount root."""
+    folder = tmp_path / "Photos" / "2026-04-08"
+    folder.mkdir(parents=True)
+    frames = []
+    for i in ids:
+        path = folder / f"DSC_{i}.jpg"
+        if create:
+            Image.new("RGB", (400, 300), (10, 20, 30)).save(path)
+        frames.append({"image_id": i, "file_path": str(path), "v0": {"run_id": 100 + i}})
+    return tmp_path / "Photos", frames
+
+
+def _mount(monkeypatch, root):
+    """While ``mount["up"]`` is off, paths under ``root`` fail ``os.path.exists`` and ``isdir``, as a
+    bind mount does when it drops out during a suspend. Every other path is left alone."""
+    mount = {"up": True}
+    prefix = os.path.normcase(os.path.abspath(root)) + os.sep
+    real_exists, real_isdir = os.path.exists, os.path.isdir
+
+    def visible(path):
+        try:
+            return mount["up"] or not os.path.normcase(os.path.abspath(os.fspath(path))).startswith(prefix)
+        except TypeError:
+            return True
+
+    monkeypatch.setattr(os.path, "exists", lambda path: real_exists(path) and visible(path))
+    monkeypatch.setattr(os.path, "isdir", lambda path: real_isdir(path) and visible(path))
+    return mount
+
+
+def _stub_apply(monkeypatch, tmp_path, frames, on_write=lambda run: None):
+    """``apply`` with only the DB and the detector stubbed: the real ``localize_image`` decodes,
+    classifies and builds every run. ``state`` maps image_id to its current bird run in
+    ``_CURRENT_SQL`` shape; ``runs`` keeps each run production code wrote, in order."""
+    from modules import db, localization, localization_runner
+
+    state = {f["image_id"]: {"run_id": f["v0"]["run_id"], "status": "detected",
+                             "detector_version": p.V0_VERSION, "region_id": 1} for f in frames}
+    runs = []
+    run_ids = iter(range(200, 300))
+
+    def write_run(run, regions, *, publish=True):
+        run_id = next(run_ids)
+        runs.append(dict(run))
+        top = regions[0] if regions else None
+        x1, y1, x2, y2 = top["region"] if top else (None,) * 4
+        state[run["image_id"]] = {
+            "run_id": run_id, "status": run["status"], "detector_version": run["detector_version"],
+            "error_code": run.get("error_code"), "error_detail": run.get("error_detail"),
+            "display_width": run.get("display_width"), "display_height": run.get("display_height"),
+            "region_id": run_id if top else None, "x1": x1, "y1": y1, "x2": x2, "y2": y2,
+            "confidence": top["conf"] if top else None,
+        }
+        on_write(run)
+        return run_id
+
+    class _Conn:
+        def query_one(self, sql, params):
+            row = state.get(params[0])
+            return dict(row) if row else None
+
+    ctx = localization.DetectorContext(enabled=True, detector=_OneBirdDetector(), version=p.V1_VERSION,
+                                       config_hash="h")
+    monkeypatch.setattr(localization, "localization_config", lambda: {})
+    monkeypatch.setattr(localization, "load_detector_context", lambda cfg: ctx)
+    monkeypatch.setattr(localization, "weights_sha256", lambda path: p.V1_SHA256)
+    monkeypatch.setattr(localization, "max_regions_per_class", lambda cfg: 10)
+    monkeypatch.setattr(localization, "write_run", write_run)
+    monkeypatch.setattr(localization, "get_current_run", lambda image_id: state.get(image_id))
+    monkeypatch.setattr(localization_runner, "scene_router_or_none", lambda: None)
+    monkeypatch.setattr(db, "get_connector", lambda: _Conn())
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"schema": p.SCHEMA, "frames": frames}), encoding="utf-8")
+    return state, runs, manifest
+
+
+def test_a_batch_interrupted_by_a_suspend_completes_on_relaunch(monkeypatch, tmp_path):
+    """af-ko8lx AC-2, simulated: the PC sleeps after frame 1, so the photo mount drops out (file and
+    folder gone). The real ``localize_image`` writes frame 2 as a retryable ``source_unavailable`` run
+    and the process dies before its results line. The relaunched ``apply`` re-detects frame 2 and the
+    batch completes, with no manual DB edit. Only the DB, the detector and the mount are faked."""
+    root, frames = _photos(tmp_path, (1, 2, 3))
+    mount = _mount(monkeypatch, root)
+
+    def on_write(run):
+        if run["image_id"] == 1:
+            mount["up"] = False  # the PC sleeps after frame 1
+        elif not mount["up"]:
+            raise KeyboardInterrupt("suspended mid-batch")  # dies after the DB write, before the results line
+
+    state, runs, manifest = _stub_apply(monkeypatch, tmp_path, frames, on_write)
+    results = tmp_path / "results.jsonl"
+    with pytest.raises(KeyboardInterrupt):
+        p.apply(manifest, results, limit=0)
+    assert [r["image_id"] for r in p._load_results(results)] == [1]
+    assert [(r["image_id"], r["status"]) for r in runs] == [(1, "detected"), (2, "retryable_error")]
+    frame2 = runs[1]
+    assert frame2["is_retryable"] is True and frame2["error_code"] == "source_unavailable"
+    assert frame2["detector_version"] == p.V1_VERSION
+    assert state[3]["run_id"] == 103  # frame 3 never started
+
+    mount["up"] = True
+    assert p.apply(manifest, results, limit=0) == Counter({"detected": 2})
+    assert sorted(r["image_id"] for r in p._load_results(results)) == [1, 2, 3]
+    assert [(r["image_id"], r["status"]) for r in runs[2:]] == [(2, "detected"), (3, "detected")]
+    assert all(state[i]["status"] == "detected" and state[i]["detector_version"] == p.V1_VERSION
+               and state[i]["region_id"] is not None for i in (1, 2, 3))
+
+
+def test_a_retryable_results_line_is_retried_on_relaunch(monkeypatch, tmp_path):
+    """af-410s4: the mount drops for frame 2 while the process keeps running, so frame 2 gets a
+    retryable ``source_unavailable`` run and a results line. The relaunch re-detects it anyway."""
+    root, frames = _photos(tmp_path, (1, 2, 3))
+    mount = _mount(monkeypatch, root)
+
+    def on_write(run):
+        mount["up"] = run["image_id"] != 1  # down for frame 2 only, back for frame 3
+
+    state, runs, manifest = _stub_apply(monkeypatch, tmp_path, frames, on_write)
+    results = tmp_path / "results.jsonl"
+    assert p.apply(manifest, results, limit=0) == Counter({"detected": 2, "retryable_error": 1})
+    assert runs[1]["image_id"] == 2 and runs[1]["error_code"] == "source_unavailable"
+
+    mount["up"] = True
+    assert p.apply(manifest, results, limit=0) == Counter({"detected": 1})
+    assert [(r["image_id"], r["status"]) for r in runs[3:]] == [(2, "detected")]
+    assert state[2]["status"] == "detected" and state[2]["detector_version"] == p.V1_VERSION
+    assert p.apply(manifest, results, limit=0) == Counter()  # nothing left on a third launch
+
+
+def test_a_file_missing_from_a_reachable_folder_is_terminal_and_not_readmitted(monkeypatch, tmp_path):
+    """The contrast to the suspend: the folder is there, only the file is gone, so the real
+    ``localize_image`` writes a terminal ``file_missing`` run that a relaunch leaves alone."""
+    _root, frames = _photos(tmp_path, (9,), create=False)
+    state, runs, manifest = _stub_apply(monkeypatch, tmp_path, frames)
+    results = tmp_path / "results.jsonl"
+    assert p.apply(manifest, results, limit=0) == Counter({"terminal_error": 1})
+    assert runs[0]["error_code"] == "file_missing" and runs[0]["is_retryable"] is False
+    assert p._load_results(results)[0]["v1"]["skip_reason"] == "file_missing"
+    assert p.should_redetect(state[9], 109) is False
