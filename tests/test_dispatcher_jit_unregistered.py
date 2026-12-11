@@ -35,7 +35,11 @@ def jit_env(monkeypatch):
         "modules.phase_work_claims.claim_image_phases",
         lambda job_id, queue_key, ids: {"claimed": list(ids)},
     )
-    monkeypatch.setattr("modules.phase_work_claims.mark_claims_running", lambda *a, **k: None)
+    env["running"] = []
+    monkeypatch.setattr(
+        "modules.phase_work_claims.mark_claims_running",
+        lambda job_id, queue_key, ids=None: env["running"].append((job_id, queue_key, list(ids or []))),
+    )
     return env
 
 
@@ -63,14 +67,38 @@ def test_indexing_with_every_file_registered_still_skips(jit_env):
     assert scoped == []
 
 
-def test_indexing_with_planned_work_keeps_the_planned_ids(jit_env):
+def test_indexing_with_planned_work_and_no_new_files_keeps_the_planned_ids(jit_env):
+    jit_env["planned"] = [5, 6]
+    jit_env["unregistered"] = False
+
+    _payload, scoped, skip_phase = _replan()
+
+    assert (scoped, skip_phase) == ([5, 6], False)
+
+
+def test_indexing_with_planned_work_and_new_files_scans_the_folder(jit_env):
+    """af-lpczr: stale registered images plus new files are one folder scan, not the IDs only."""
     jit_env["planned"] = [5, 6]
     jit_env["unregistered"] = True
 
     _payload, scoped, skip_phase = _replan()
 
+    assert (scoped, skip_phase) == (None, False)
+    assert jit_env["scope_checks"] == [[SCOPE]]
+    # The planned images stay claimed by this job while the folder scan runs; the job's end
+    # releases them (release_claims_for_job), as for a run with an ID list.
+    assert jit_env["running"] == [(92, "indexing", [5, 6])]
+
+
+def test_several_scope_folders_keep_the_planned_ids(jit_env):
+    """A folder scan covers input_path only, so with several scope folders the IDs stay."""
+    jit_env["planned"] = [5, 6]
+    jit_env["unregistered"] = True
+    payload = {"input_path": SCOPE, "scope_paths": [SCOPE, "/other/folder"]}
+
+    _payload, scoped, skip_phase = JobDispatcher()._jit_replan_phase(92, payload, "indexing", SCOPE)
+
     assert (scoped, skip_phase) == ([5, 6], False)
-    assert jit_env["scope_checks"] == []
 
 
 def test_other_phases_do_not_look_for_unregistered_files(jit_env):

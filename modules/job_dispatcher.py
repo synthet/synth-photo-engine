@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 import threading
 import time
 from typing import Any
@@ -333,20 +334,34 @@ class JobDispatcher:
         if scoped:
             mark_claims_running(job_id, queue_key, scoped)
         payload = self._persist_stage_queue(job_id, payload, queue_key, scoped)
-        if not scoped and queue_key == "indexing":
+        if queue_key == "indexing":
             # Planning only sees registered images: new files on disk are indexing work (#712).
             try:
                 fresh_files = scope_has_unregistered_files(scope_paths)
             except Exception:
                 logger.warning("Unregistered-file check failed for job %s", job_id, exc_info=True)
                 fresh_files = False
-            if fresh_files:
+            # A folder scan (None) also re-indexes the planned stale images, but it only covers
+            # input_path, so with several scope folders the planned IDs must stay.
+            root = payload.get("input_path") or input_path
+            one_folder = len(scope_paths) == 1 and bool(root) and (
+                os.path.normpath(scope_paths[0]) == os.path.normpath(str(root))
+            )
+            if fresh_files and (not scoped or one_folder):
                 logger.info(
                     "[DISPATCHER] job %s: unregistered files under %s; indexing scans the folder",
                     job_id,
                     scope_paths,
                 )
                 return payload, None, False
+            if fresh_files:
+                logger.info(
+                    "[DISPATCHER] job %s: unregistered files wait for a later run; "
+                    "indexing the %d planned images across %d scope folders",
+                    job_id,
+                    len(scoped),
+                    len(scope_paths),
+                )
         skip_phase = len(scoped) == 0
         return payload, scoped, skip_phase
 
