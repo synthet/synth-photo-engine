@@ -1,7 +1,8 @@
 {
     "name": "@synthet/synth-photo-engine-mcp",
     "version": "3.0.0",
-    "description": "vexlum: single search/resolve/execute MCP server + CLI for Vexlum Scoring (Python core in gpu-shell, Playwright host)",
+    "description": "Single search/resolve/execute MCP server + CLI for Synth Photo Engine (Python core in gpu-shell, Playwright host)",
+    "homepage": "https://synthet.github.io",
     "main": "dist/vexlum.js",
     "bin": {
         "vexlum": "dist/vexlum.js"
