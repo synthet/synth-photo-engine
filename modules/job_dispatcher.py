@@ -317,7 +317,7 @@ class JobDispatcher:
     ) -> tuple[dict[str, Any], list[int] | None, bool]:
         """Recompute phase queue from DB truth. Returns (payload, ids, skip_phase)."""
         from modules.phase_work_claims import claim_image_phases, mark_claims_running
-        from modules.run_phase_planner import plan_phase
+        from modules.run_phase_planner import plan_phase, scope_has_unregistered_files
 
         payload = self._fresh_payload(job_id, payload)
         scope_paths = payload.get("scope_paths")
@@ -333,6 +333,20 @@ class JobDispatcher:
         if scoped:
             mark_claims_running(job_id, queue_key, scoped)
         payload = self._persist_stage_queue(job_id, payload, queue_key, scoped)
+        if not scoped and queue_key == "indexing":
+            # Planning only sees registered images: new files on disk are indexing work (#712).
+            try:
+                fresh_files = scope_has_unregistered_files(scope_paths)
+            except Exception:
+                logger.warning("Unregistered-file check failed for job %s", job_id, exc_info=True)
+                fresh_files = False
+            if fresh_files:
+                logger.info(
+                    "[DISPATCHER] job %s: unregistered files under %s; indexing scans the folder",
+                    job_id,
+                    scope_paths,
+                )
+                return payload, None, False
         skip_phase = len(scoped) == 0
         return payload, scoped, skip_phase
 
