@@ -19,6 +19,9 @@ import numpy as np
 # Stub heavy / unavailable dependencies before importing clustering
 # ---------------------------------------------------------------------------
 
+_STUBBED = {}
+
+
 def _stub(name, **attrs):
     """Create and register a stub module unless it already exists.
 
@@ -38,6 +41,7 @@ def _stub(name, **attrs):
         if parent and parent in sys.modules:
             setattr(sys.modules[parent], name.rsplit(".", 1)[1], mod)
         created = True
+        _STUBBED[name] = mod
     return sys.modules[name], created
 
 
@@ -50,9 +54,13 @@ except ImportError:
     _stub("sklearn")
     _stub("sklearn.cluster", AgglomerativeClustering=MagicMock())
 
-# PIL stubs (only when not already imported)
-_stub("PIL")
-_stub("PIL.Image")
+# PIL stubs only when Pillow is not installed — a fake ``PIL.Image`` left in
+# ``sys.modules`` breaks later tests that resize images.
+try:
+    import PIL.Image  # noqa: F401
+except ImportError:
+    _stub("PIL")
+    _stub("PIL.Image")
 
 
 # pydantic stub (needed by modules.events when pydantic itself is missing).
@@ -97,6 +105,17 @@ _stub("modules.version", APP_VERSION="test")
 
 # Now safe to import
 from modules.clustering import ClusteringEngine  # noqa: E402
+
+# modules.clustering keeps its own references to the stubs above. Unregister the
+# project stubs this file created, so later test files import the real modules
+# (a leftover modules.config stub has no get_database_engine for db_legacy).
+for _name in ("modules.events", "modules.db", "modules.utils", "modules.config",
+              "modules.phases", "modules.phases_policy", "modules.version"):
+    if _name in _STUBBED:
+        sys.modules.pop(_name, None)
+        _pkg = sys.modules.get("modules")
+        if _pkg is not None and getattr(_pkg, _name.rsplit(".", 1)[1], None) is _STUBBED[_name]:
+            delattr(_pkg, _name.rsplit(".", 1)[1])
 
 
 # ---------------------------------------------------------------------------
