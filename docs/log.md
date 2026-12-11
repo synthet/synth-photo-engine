@@ -1206,3 +1206,4 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 - 2026-12-11: updated - `guides/ISOLATED_WEBUI.md` (the isolated WebUI turns off `gpu_runner` by default; `--remote-gpu` keeps it; af-8qoel).
 - 2026-12-11: updated - `guides/ISOLATED_WEBUI.md` (the guard also turns off `gpu_runner` in `environment.json`, which overrides `config.json`; af-rrkj3).
 - 2026-12-11: updated - `technical/CONFIG.md` (`processing.mobilenet_engine`: culling MobileNetV2 on the Keras weights in torch, off by default; af-gtiww T-1).
+- 2026-12-11: updated - `specs/single-cuda-stack-impl/spec.md` (AC-1 parity reference is TensorFlow on CPU, 0.9999 kept; owner decision, af-vbhl9).
