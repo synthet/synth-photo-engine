@@ -1203,3 +1203,4 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 ## [2026-12-10] added | Isolated WebUI for live checks
 
 - 2026-12-10: added - `guides/ISOLATED_WEBUI.md` (run a git ref's WebUI against the e2e database on port 7861, with a guard that refuses the live database; af-1opom). Updated - `guides/INDEX.md`.
+- 2026-12-11: updated - `guides/ISOLATED_WEBUI.md` (the isolated WebUI turns off `gpu_runner` by default; `--remote-gpu` keeps it; af-8qoel).
