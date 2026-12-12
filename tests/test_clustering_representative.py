@@ -19,9 +19,6 @@ import numpy as np
 # Stub heavy / unavailable dependencies before importing clustering
 # ---------------------------------------------------------------------------
 
-_STUBBED = {}
-
-
 def _stub(name, **attrs):
     """Create and register a stub module unless it already exists.
 
@@ -41,7 +38,6 @@ def _stub(name, **attrs):
         if parent and parent in sys.modules:
             setattr(sys.modules[parent], name.rsplit(".", 1)[1], mod)
         created = True
-        _STUBBED[name] = mod
     return sys.modules[name], created
 
 
@@ -63,10 +59,15 @@ except ImportError:
     _stub("PIL.Image")
 
 
-# pydantic stub (needed by modules.events when pydantic itself is missing).
+# pydantic stub, only when pydantic is not installed (needed by modules.events).
 # Only inject the placeholder BaseModel/Field when we actually created the
 # stub module — never mutate the real pydantic that another test imported.
-_pydantic, _pydantic_was_stubbed = _stub("pydantic")
+try:
+    import pydantic  # noqa: F401
+except ImportError:
+    _pydantic, _pydantic_was_stubbed = _stub("pydantic")
+else:
+    _pydantic_was_stubbed = False
 if _pydantic_was_stubbed:
     class _Field:
         def __call__(self, *a, **kw):
@@ -74,6 +75,8 @@ if _pydantic_was_stubbed:
 
     _pydantic.BaseModel = object
     _pydantic.Field = _Field()
+
+_MODULES_BEFORE = set(sys.modules)
 
 # Heavy project-internal stubs (avoid DB / TF / fdb imports)
 _stub("modules.events", event_manager=MagicMock())
@@ -106,16 +109,18 @@ _stub("modules.version", APP_VERSION="test")
 # Now safe to import
 from modules.clustering import ClusteringEngine  # noqa: E402
 
-# modules.clustering keeps its own references to the stubs above. Unregister the
-# project stubs this file created, so later test files import the real modules
-# (a leftover modules.config stub has no get_database_engine for db_legacy).
-for _name in ("modules.events", "modules.db", "modules.utils", "modules.config",
-              "modules.phases", "modules.phases_policy", "modules.version"):
-    if _name in _STUBBED:
-        sys.modules.pop(_name, None)
-        _pkg = sys.modules.get("modules")
-        if _pkg is not None and getattr(_pkg, _name.rsplit(".", 1)[1], None) is _STUBBED[_name]:
-            delattr(_pkg, _name.rsplit(".", 1)[1])
+_clustering = sys.modules["modules.clustering"]
+
+# modules.clustering, and any project module imported with it, is bound to the
+# stubs above. Unregister every project module this file added, so later test
+# files import real ones; the tests here reach the stub-bound module through
+# ``_clustering`` and ``ClusteringEngine``.
+for _name in set(sys.modules) - _MODULES_BEFORE:
+    if _name.startswith("modules."):
+        _mod = sys.modules.pop(_name)
+        _parent, _, _attr = _name.rpartition(".")
+        if getattr(sys.modules.get(_parent), _attr, None) is _mod:
+            delattr(sys.modules[_parent], _attr)
 
 
 # ---------------------------------------------------------------------------
@@ -140,9 +145,8 @@ def make_engine():
 
 
 def cfg_patch(strategy="score", alpha=0.65):
-    """Patch modules.clustering.config.get_config_section for clustering config."""
-    return patch(
-        "modules.clustering.config.get_config_section",
+    """Patch the clustering module's config.get_config_section for clustering config."""
+    return patch.object(_clustering.config, "get_config_section",
         return_value={
             "best_image_strategy": strategy,
             "best_image_alpha": alpha,
@@ -216,7 +220,7 @@ class TestSelectBestImageScore:
         }
         with cfg_patch("score"):
             assert engine._select_best_image(img_ids, id_to_score, id_to_exif=id_to_exif) == 10
-        with patch("modules.clustering.config.get_config_section",
+        with patch.object(_clustering.config, "get_config_section",
                    return_value={"best_image_strategy": "score", "tie_tolerance": 0.005}):
             # 0.503 vs 0.500 is a tie (lower ISO wins); 0.40 is outside the tolerance.
             assert engine._select_best_image(img_ids, id_to_score, id_to_exif=id_to_exif) == 20
@@ -237,8 +241,7 @@ class TestSelectBestImageCentroid:
             2: np.array([0.577, 0.577, 0.577], dtype=np.float32),
             3: np.array([0.0, 0.0, 1.0], dtype=np.float32),
         }
-        with patch(
-            "modules.clustering.config.get_config_section",
+        with patch.object(_clustering.config, "get_config_section",
             return_value={
                 "stack_representative_strategy": "centroid",
                 "best_image_strategy": "score",
@@ -337,8 +340,7 @@ class TestSelectBestImageBalanced:
             1: np.array([1.0, 0.0], dtype=np.float32),
             2: np.array([0.0, 1.0], dtype=np.float32),
         }
-        with patch(
-            "modules.clustering.config.get_config_section",
+        with patch.object(_clustering.config, "get_config_section",
             return_value={"best_image_strategy": "balanced"},  # no alpha key
         ):
             result = engine._select_best_image(img_ids, id_to_score, id_to_feature)
