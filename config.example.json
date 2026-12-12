@@ -17,6 +17,7 @@
     "default_sort_by": "score_general",
     "default_sort_order": "desc",
     "profile": "default",
+    "musiq_engine": "tensorflow",
     "_comment_profile": "\"high_throughput\" skips arniqa (~16% less model inference time measured on an RTX 4060 Laptop; RAW decode/IO unchanged). Profiles: engines/registry.py DEFAULT_SCORING_PROFILES, extend via scoring.profiles.",
     "fusion": {
       "general":   { "liqe": 0.35, "spaq": 0.30, "topiq": 0.13, "arniqa": 0.10, "ava": 0.12 },

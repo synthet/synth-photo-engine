@@ -390,6 +390,10 @@ def validate_config() -> dict:
     if me is not None and me not in ("tensorflow", "torch"):
         issues.append(f"processing.mobilenet_engine must be 'tensorflow' or 'torch' (got {me!r})")
 
+    mq = (data.get("scoring") or {}).get("musiq_engine")
+    if mq is not None and mq not in ("tensorflow", "pyiqa"):
+        issues.append(f"scoring.musiq_engine must be 'tensorflow' or 'pyiqa' (got {mq!r})")
+
     sjv = proc.get("strict_job_completion_verify")
     if sjv is not None and not isinstance(sjv, bool):
         issues.append(f"processing.strict_job_completion_verify must be a boolean when set (got {sjv!r})")
