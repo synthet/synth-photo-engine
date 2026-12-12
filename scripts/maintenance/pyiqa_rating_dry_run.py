@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -154,6 +155,9 @@ def score_images(rows: list[dict]) -> dict[int, dict]:
                 results[row["id"]] = {"skip": reason}
                 continue
             src = convert_path_to_local(row["file_path"])
+            if not os.path.exists(src):
+                results[row["id"]] = {"skip": "file_missing"}
+                continue
             work = tmp / str(row["id"])
             try:
                 rend = renderer.preprocess_image(src, output_dir=str(work), resolution_override=512)
