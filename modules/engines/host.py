@@ -71,9 +71,14 @@ class MultiModelHost(IScoringEngine):
         )
 
     def load_enabled_and_shadow(self) -> dict[str, bool]:
-        """Load every model the registry says is active. Returns {name: ok}."""
+        """Load every model the registry says is active. Returns {name: ok}.
+
+        LIQE loads first: its load briefly holds about 1.2 GB of host RAM on top of
+        whatever is already loaded. Last, it put the torch-only host's peak at 2.57 GB;
+        first, 2.08 GB with the same five scorers (af-gtiww T-2).
+        """
         results: dict[str, bool] = {}
-        for model in self._registry.all_active():
+        for model in sorted(self._registry.all_active(), key=lambda m: m.name != "liqe"):
             try:
                 ok = bool(model.load())
             except Exception as exc:

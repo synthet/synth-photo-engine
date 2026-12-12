@@ -1207,3 +1207,4 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 - 2026-12-11: updated - `guides/ISOLATED_WEBUI.md` (the guard also turns off `gpu_runner` in `environment.json`, which overrides `config.json`; af-rrkj3).
 - 2026-12-11: updated - `technical/CONFIG.md` (`processing.mobilenet_engine`: culling MobileNetV2 on the Keras weights in torch, off by default; af-gtiww T-1).
 - 2026-12-11: updated - `specs/single-cuda-stack-impl/spec.md` (AC-1 parity reference is TensorFlow on CPU, 0.9999 kept; owner decision, af-vbhl9).
+- 2026-12-12: updated - `technical/CONFIG.md` (`scoring.musiq_engine`: SPAQ and AVA from pyiqa MUSIQ on torch, `model_version` `5.2.0-pyiqa`, off by default; af-gtiww T-2).

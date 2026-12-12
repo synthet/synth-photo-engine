@@ -80,6 +80,7 @@ Quality analysis defaults, model membership, fusion weights, per-model options.
 | `models` | `engines/registry.py`, `GET /api/config` | All models enabled in code paths |
 | `profile` | `engines/registry.py` — named model-set profile applied on top of `models` (switches listed models off for both production and shadow runs). Built-in: `default` (no change), `high_throughput` (skips `arniqa`: ~16% less model inference time measured on an RTX 4060 Laptop, less end to end — #494; composites renormalize over the remaining models). Unknown name → warning, no change. `GET /api/config` still reports raw `models`. | unset (= `default`) |
 | `profiles` | `engines/registry.py` — `{name: {"disable": [model, ...]}}`; merged over the built-ins | Built-ins only |
+| `musiq_engine` | `MultiModelMUSIQ` (`scripts/python/run_all_musiq_models.py`): `"tensorflow"` runs SPAQ and AVA from TF Hub; `"pyiqa"` runs pyiqa `musiq-spaq` / `musiq-ava` on torch (`modules/engines/musiq_pyiqa.py`), picks the GPU through torch (LIQE included) and never imports TensorFlow. Same score scales, but about 3% of star ratings move by one star ([parity report](../reports/torch-engine-parity-2026-12-07.md)), so scores written with `"pyiqa"` carry `model_version` `5.2.0-pyiqa` instead of `5.2.0`. Read when the scoring host is built, so a change needs a restart. The remote GPU runner reads its own config. | `"tensorflow"` |
 | `arniqa`, `qpt_v2`, `cursor`, `claude` | Respective scorer modules | Module defaults |
 
 ### `percentile_anchors`

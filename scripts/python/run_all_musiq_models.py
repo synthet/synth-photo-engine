@@ -57,6 +57,10 @@ class MultiModelMUSIQ:
     
     # Version identifier for this implementation
     VERSION = "5.2.0"  # Upright inputs and model routing; weights/resize policy unchanged.
+    # Same inputs with SPAQ / AVA from pyiqa MUSIQ on torch (scoring.musiq_engine = "pyiqa").
+    PYIQA_MUSIQ_VERSION = "5.2.0-pyiqa"
+    MUSIQ_ENGINES = ("tensorflow", "pyiqa")
+    musiq_engine = "tensorflow"  # set per instance in __init__
     PREPROCESSING_POLICY = "upright-v1"
     
     # RAW file extensions to detect (case insensitive)
@@ -808,8 +812,16 @@ class MultiModelMUSIQ:
             print(f"Pillow conversion failed: {e}")
             return False, None
     
-    def __init__(self, skip_gpu: bool = False):
+    def __init__(self, skip_gpu: bool = False, musiq_engine: Optional[str] = None):
         self.device = None
+        # "tensorflow" (TF Hub, default) or "pyiqa" (torch; TensorFlow is never imported).
+        if musiq_engine is None:
+            musiq_engine = (_merged_app_config().get("scoring") or {}).get("musiq_engine") or "tensorflow"
+        if musiq_engine not in self.MUSIQ_ENGINES:
+            raise ValueError(f"musiq_engine must be one of {self.MUSIQ_ENGINES}, got {musiq_engine!r}")
+        self.musiq_engine = musiq_engine
+        if musiq_engine == "pyiqa":
+            self.VERSION = self.PYIQA_MUSIQ_VERSION
 
         # Configure persistent TF Hub cache
         try:
@@ -896,6 +908,11 @@ class MultiModelMUSIQ:
             "vila": (0.0, 1.0)         # VILA aesthetic score: 0-1 (official range)
         }
         
+        if self.musiq_engine == "pyiqa":
+            for name in ("spaq", "ava"):
+                self.model_sources[name] = {"type": "pyiqa"}
+                self.model_types[name] = "pyiqa"
+
         # Initialize GPU support
         if not skip_gpu:
             self._setup_gpu()
@@ -924,6 +941,18 @@ class MultiModelMUSIQ:
     
     def _setup_gpu(self):
         """Setup GPU configuration."""
+        if self.musiq_engine == "pyiqa":
+            # Every model is torch: pick the device from torch, never import TensorFlow.
+            try:
+                import torch
+
+                self.gpu_available = torch.cuda.is_available()
+            except ImportError:
+                self.gpu_available = False
+            self.device = '/GPU:0' if self.gpu_available else '/CPU:0'
+            logging.getLogger(__name__).info(f"MUSIQ engine pyiqa; using device: {self.device}")
+            return
+
         import tensorflow as tf
 
         gpus = tf.config.experimental.list_physical_devices('GPU')
@@ -971,13 +1000,20 @@ class MultiModelMUSIQ:
         local_path = sources.get("local")
         model_type = sources.get("type", "tfhub")
 
-        # Special handling for LIQE
+        # Special handling for LIQE and pyiqa MUSIQ
         if model_name == "liqe" or model_type == "pyiqa":
             try:
-                if LiqeScorer is None:
-                    return False
-                logging.getLogger(__name__).info(f"Loading {model_name.upper()} model via pyiqa...")
-                self.models[model_name] = LiqeScorer(device=self.device.replace('/GPU:0', 'cuda').replace('/CPU:0', 'cpu'))
+                torch_device = self.device.replace('/GPU:0', 'cuda').replace('/CPU:0', 'cpu')
+                if model_name == "liqe":
+                    if LiqeScorer is None:
+                        return False
+                    logging.getLogger(__name__).info(f"Loading {model_name.upper()} model via pyiqa...")
+                    self.models[model_name] = LiqeScorer(device=torch_device)
+                else:
+                    from modules.engines.musiq_pyiqa import PyiqaMusiqScorer
+
+                    logging.getLogger(__name__).info(f"Loading {model_name.upper()} model via pyiqa MUSIQ...")
+                    self.models[model_name] = PyiqaMusiqScorer(model_name, device=torch_device)
                 if self.models[model_name].available:
                     logging.getLogger(__name__).info(f"✓ {model_name.upper()} model loaded successfully")
                     return True
@@ -1090,10 +1126,18 @@ class MultiModelMUSIQ:
         model_type = self.model_types.get(model_name, "musiq")
         
         try:
+            if model_type == "pyiqa":
+                # LIQE / pyiqa MUSIQ read the file themselves; no TensorFlow involved.
+                result = model.predict(image_path)
+                if result and result.get("status") == "success":
+                    return float(result.get("score", 0.0))
+                logging.getLogger(__name__).warning(f"{model_name.upper()} prediction failed: {result.get('error')}")
+                return None
+
             # Read image bytes
             with open(image_path, 'rb') as f:
                 image_bytes = f.read()
-            
+
             import tensorflow as tf
 
             # Ensure tensor is on correct device
@@ -1105,15 +1149,6 @@ class MultiModelMUSIQ:
                 # VILA models use 'image_bytes', MUSIQ models use 'image_bytes_tensor'
                 if model_type == "vila":
                     predictions = model.signatures['serving_default'](image_bytes=image_bytes_tensor)
-                elif model_type == "pyiqa":
-                    # LIQE / pyiqa prediction
-                    # image_path is passed directly
-                    result = model.predict(image_path)
-                    if result and result.get("status") == "success":
-                         return float(result.get("score", 0.0))
-                    else:
-                         logging.getLogger(__name__).warning(f"{model_name.upper()} prediction failed: {result.get('error')}")
-                         return None
                 else:
                     predictions = model.signatures['serving_default'](image_bytes_tensor=image_bytes_tensor)
             
