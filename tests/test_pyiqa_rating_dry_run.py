@@ -113,3 +113,43 @@ def test_markdown_has_one_line_per_folder():
                                   "skipped": {}}}}
     table = dry.markdown(summary)
     assert table.splitlines()[2].startswith("| /p | 2 | 2 | 1 (50.0%) | 1 | 0 | 0 | 0 | 0 |")
+
+
+def test_score_images_skips_a_missing_source_file_without_rendering(tmp_path):
+    import sys
+    import types
+
+    present = tmp_path / "present.nef"
+    present.write_bytes(b"x")
+    rendered = []
+
+    class _Renderer:
+        def __init__(self, musiq_engine=None):
+            assert musiq_engine == "pyiqa"
+
+        def preprocess_image(self, src, output_dir=None, resolution_override=None):
+            rendered.append(src)
+            return src
+
+    class _Scorer:
+        def __init__(self, model_name):
+            self.available = True
+
+        def predict(self, path):
+            return {"status": "success", "score": 50.0}
+
+    fakes = {
+        "modules.engines.musiq_pyiqa": types.SimpleNamespace(PyiqaMusiqScorer=_Scorer),
+        "scripts.python.run_all_musiq_models": types.SimpleNamespace(MultiModelMUSIQ=_Renderer),
+    }
+    rows = [dict(_row(1, 3, "Green"), file_path=str(present)),
+            dict(_row(2, 3, "Green"), file_path=str(tmp_path / "gone.nef"))]
+    with patch.dict(sys.modules, fakes), \
+            patch("modules.utils.convert_path_to_local", lambda p: p), \
+            patch.object(dry, "musiq_normalizers", lambda: {"spaq": lambda r: r / 100, "ava": lambda r: r / 100}), \
+            patch.object(dry, "project", lambda row, raw, norm: {"rating": 3, "label": "Green", "general": 0.6}):
+        results = dry.score_images(rows)
+
+    assert results[2] == {"skip": "file_missing"}
+    assert "new" in results[1]
+    assert rendered == [str(present)]
