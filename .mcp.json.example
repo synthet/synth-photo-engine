@@ -13,14 +13,14 @@
       ]
     },
     "driftara": {
-      "_comment": "Gallery search/resolve/execute entry point (image-scoring-gallery docs/technical/DRIFTARA_MCP.md). Build first: cd image-scoring-gallery/mcp-server && npm ci && npm run build.",
+      "_comment": "Gallery search/resolve/execute entry point (synth-photo-gallery docs/technical/DRIFTARA_MCP.md). Build first: cd synth-photo-gallery/mcp-server && npm ci && npm run build.",
       "side_effects": "write-capable",
       "approval_required": true,
       "approval_note": "execute can run gallery actions; write tiers need confirmation, and elevated ones also need DRIFTARA_ALLOW_ELEVATED=1 in the gallery app's environment.",
       "type": "stdio",
       "command": "node",
       "args": [
-        "${IMAGE_SCORING_GALLERY_DIR:-../image-scoring-gallery}/mcp-server/dist/driftara.js"
+        "${IMAGE_SCORING_GALLERY_DIR:-../synth-photo-gallery}/mcp-server/dist/driftara.js"
       ]
     }
   }
