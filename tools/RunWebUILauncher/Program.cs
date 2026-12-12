@@ -221,7 +221,7 @@ internal static class Program
         sb.AppendLine();
         sb.AppendLine("After start (default: open in browser):");
         sb.AppendLine("  --browser          Open http://127.0.0.1:<port>/ui/ in the default browser (default)");
-        sb.AppendLine("  --electron         Open the WebUI in an Electron window (sibling image-scoring-gallery)");
+        sb.AppendLine("  --electron         Open the WebUI in an Electron window (sibling synth-photo-gallery)");
         sb.AppendLine("  --no-open          Do not open a window automatically");
         sb.AppendLine();
         sb.AppendLine("  -h, --help         Show this help");

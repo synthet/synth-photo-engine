@@ -5,8 +5,8 @@
 			"path": "."
 		},
 		{
-			"name": "image-scoring-gallery",
-			"path": "../image-scoring-gallery"
+			"name": "synth-photo-gallery",
+			"path": "../synth-photo-gallery"
 		},
 		{
 			"name": "image-scoring-ui",

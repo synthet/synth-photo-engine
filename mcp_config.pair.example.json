@@ -9,7 +9,7 @@
     "is-ui-mcp": {
       "command": "node",
       "args": ["mcp-server/dist/compactIndex.js"],
-      "cwd": "../image-scoring-gallery"
+      "cwd": "../synth-photo-gallery"
     }
   }
 }
