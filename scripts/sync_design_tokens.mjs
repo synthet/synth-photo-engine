@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * Copy Gradio design tokens from sibling image-scoring-ui into the backend UI bundle.
+ * Copy Gradio design tokens from the sibling design checkout into the backend UI bundle.
  *
- * Source: ../image-scoring-ui/dist/gradio-snippet.css
+ * Source: ../synth-photo-design/dist/gradio-snippet.css, or ../image-scoring-ui (the folder's former name)
  * Target: modules/ui/gradio_design_tokens.css
  */
+import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -12,7 +13,11 @@ import { fileURLToPath } from 'node:url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
 
-const SOURCE = path.resolve(ROOT, '..', 'image-scoring-ui', 'dist', 'gradio-snippet.css')
+// The design checkout's current folder name first, then its former name.
+const SOURCE_CANDIDATES = ['synth-photo-design', 'image-scoring-ui'].map((name) =>
+  path.resolve(ROOT, '..', name, 'dist', 'gradio-snippet.css'),
+)
+const SOURCE = SOURCE_CANDIDATES.find((p) => existsSync(p)) ?? SOURCE_CANDIDATES[0]
 const TARGET = path.join(ROOT, 'modules', 'ui', 'gradio_design_tokens.css')
 
 async function syncDesignTokens() {
@@ -20,7 +25,7 @@ async function syncDesignTokens() {
     await fs.access(SOURCE)
   } catch {
     console.error(`Source not found: ${SOURCE}`)
-    console.error('Build image-scoring-ui first: cd ../image-scoring-ui && npm run build')
+    console.error('Build the design package first: cd ../synth-photo-design && npm run build')
     process.exit(1)
   }
 
