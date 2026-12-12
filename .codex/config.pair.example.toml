@@ -11,6 +11,6 @@ enabled_tools = ["search", "dispatch", "sse_status"]
 [mcp_servers.is-ui-mcp]
 command = "node"
 args = ["mcp-server/dist/compactIndex.js"]
-cwd = "../image-scoring-gallery"
+cwd = "../synth-photo-gallery"
 enabled = true
 enabled_tools = ["search", "dispatch", "sse_status"]
