@@ -265,3 +265,52 @@ def test_a_file_missing_from_a_reachable_folder_is_terminal_and_not_readmitted(m
     assert runs[0]["error_code"] == "file_missing" and runs[0]["is_retryable"] is False
     assert p._load_results(results)[0]["v1"]["skip_reason"] == "file_missing"
     assert p.should_redetect(state[9], 109) is False
+
+
+def _line(image_id, status):
+    return {"image_id": image_id, "v1": {"status": status}, "seconds": 0.1}
+
+
+def test_batch_status_uses_the_last_line_per_frame():
+    """af-bew9l AC-1: a retried frame has two lines (retryable, then detected). Completeness and the
+    status counts take the last line per frame, so 2 frames are 2 finished, not 3 lines."""
+    manifest = {"frames": [{"image_id": 1}, {"image_id": 2}]}
+    results = [_line(1, "retryable_error"), _line(2, "detected"), _line(1, "detected")]
+    assert p.batch_status(manifest, results) == {
+        "frames": 2, "finished": 2, "counts": {"detected": 2}, "retryable": [], "missing": [],
+    }
+
+
+def test_batch_status_reports_a_frame_left_retryable_or_missing():
+    manifest = {"frames": [{"image_id": 1}, {"image_id": 2}, {"image_id": 3}]}
+    results = [_line(1, "detected"), _line(2, "detected"), _line(2, "retryable_error")]
+    assert p.batch_status(manifest, results) == {
+        "frames": 3, "finished": 1, "counts": {"detected": 1, "retryable_error": 1},
+        "retryable": [2], "missing": [3],
+    }
+
+
+def test_a_frame_left_retryable_at_batch_end_is_reported(monkeypatch, tmp_path, caplog, capsys):
+    """af-bew9l AC-2: the mount drops for frame 2 and stays down, so ``apply`` ends with frame 2
+    retryable. ``apply`` names it in a warning, and the ``status`` mode prints it and exits 1."""
+    root, frames = _photos(tmp_path, (1, 2, 3))
+    mount = _mount(monkeypatch, root)
+
+    def on_write(run):
+        mount["up"] = run["image_id"] != 1  # down for frame 2 only
+
+    _, _, manifest = _stub_apply(monkeypatch, tmp_path, frames, on_write)
+    results = tmp_path / "results.jsonl"
+    with caplog.at_level("WARNING"):
+        assert p.apply(manifest, results, limit=0) == Counter({"detected": 2, "retryable_error": 1})
+    assert any("retryable" in r.getMessage() and "[2]" in r.getMessage() for r in caplog.records)
+
+    monkeypatch.setattr("sys.argv", ["x", "status", "--manifest", str(manifest), "--results", str(results)])
+    assert p.main() == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["retryable"] == [2] and report["finished"] == 2 and report["frames"] == 3
+
+    mount["up"] = True
+    p.apply(manifest, results, limit=0)
+    assert p.main() == 0
+    assert json.loads(capsys.readouterr().out)["finished"] == 3

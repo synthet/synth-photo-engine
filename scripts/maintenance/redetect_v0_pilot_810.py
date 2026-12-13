@@ -12,7 +12,12 @@ Three modes, run in gpu-shell from /app:
   python scripts/maintenance/redetect_v0_pilot_810.py apply \
       --manifest .agent/scratch/pilot-810/manifest.json --results .agent/scratch/pilot-810/results.jsonl --limit 10
 
-  # 3. Print rollback SQL (no DB writes): make each frame's v0 run current again.
+  # 3. Batch status (read-only, no DB): counts use the last results line per frame. Exits 1 while
+  #    a frame is unfinished or its last line is retryable; use it in place of a line count.
+  python scripts/maintenance/redetect_v0_pilot_810.py status \
+      --manifest .agent/scratch/pilot-810/manifest.json --results .agent/scratch/pilot-810/results.jsonl
+
+  # 4. Print rollback SQL (no DB writes): make each frame's v0 run current again.
   python scripts/maintenance/redetect_v0_pilot_810.py rollback-sql \
       --manifest .agent/scratch/pilot-810/manifest.json --results .agent/scratch/pilot-810/results.jsonl
 
@@ -161,6 +166,30 @@ def should_redetect(current: dict | None, v0_run_id: int) -> bool:
     return current.get("detector_version") == V1_VERSION and current.get("status") == "retryable_error"
 
 
+def latest_by_frame(results: list[dict]) -> dict[int, dict]:
+    """The last results line per frame: a retried frame's later line supersedes its retryable one."""
+    return {int(r["image_id"]): r for r in results}
+
+
+def _status(record: dict) -> str | None:
+    return (record.get("v1") or {}).get("status")
+
+
+def batch_status(manifest: dict, results: list[dict]) -> dict:
+    """Completeness of a batch from the last line per frame (af-bew9l): a frame is finished when its
+    last line is not ``retryable_error``; retryable and missing frames are listed by id."""
+    latest = latest_by_frame(results)
+    ids = [int(f["image_id"]) for f in manifest["frames"]]
+    retryable = [i for i in ids if i in latest and _status(latest[i]) == "retryable_error"]
+    return {
+        "frames": len(ids),
+        "finished": sum(1 for i in ids if i in latest) - len(retryable),
+        "counts": dict(Counter(_status(latest[i]) for i in ids if i in latest)),
+        "retryable": retryable,
+        "missing": [i for i in ids if i not in latest],
+    }
+
+
 def rollback_statements(manifest: dict, results: list[dict]) -> list[str]:
     """SQL that makes each frame's frozen v0 run current again (new run demoted, not deleted)."""
     v0_by_image = {int(f["image_id"]): int(f["v0"]["run_id"]) for f in manifest["frames"]}
@@ -278,10 +307,10 @@ def apply(manifest_path: Path, results_path: Path, *, limit: int) -> Counter:
     if actual != V1_SHA256:
         raise RuntimeError(f"v1 weights hash mismatch: {actual}")
 
-    latest = {int(r["image_id"]): r for r in _load_results(results_path)}
+    latest = latest_by_frame(_load_results(results_path))
     # A frame whose last line is a retryable v1 attempt (the mount dropped while this process kept
     # running) goes back to should_redetect, which re-runs it while that attempt is current (af-410s4).
-    done = {i for i, r in latest.items() if (r.get("v1") or {}).get("status") != "retryable_error"}
+    done = {i for i, r in latest.items() if _status(r) != "retryable_error"}
     conn = db.get_connector()
     router = scene_router_or_none()
     max_regions = max_regions_per_class(cfg)
@@ -307,6 +336,9 @@ def apply(manifest_path: Path, results_path: Path, *, limit: int) -> Counter:
             counts[record["v1"]["status"]] += 1
             if n % 10 == 0 or n == len(todo):
                 log.info("%d/%d %s", n, len(todo), dict(counts))
+    left = batch_status(manifest, _load_results(results_path))["retryable"]
+    if left:
+        log.warning("%d frame(s) end this batch retryable; relaunch apply to retry them: %s", len(left), left)
     return counts
 
 
@@ -323,6 +355,9 @@ def main() -> int:
     a.add_argument("--manifest", type=Path, required=True)
     a.add_argument("--results", type=Path, required=True)
     a.add_argument("--limit", type=int, default=0, help="process the next N unfinished frames (0 = all)")
+    st = sub.add_parser("status", help="batch completeness from the last line per frame (no DB)")
+    st.add_argument("--manifest", type=Path, required=True)
+    st.add_argument("--results", type=Path, required=True)
     r = sub.add_parser("rollback-sql", help="print SQL restoring the v0 runs (no DB writes)")
     r.add_argument("--manifest", type=Path, required=True)
     r.add_argument("--results", type=Path, required=True)
@@ -335,6 +370,11 @@ def main() -> int:
         if args.limit < 0:
             parser.error("--limit must be nonnegative")
         log.info("Re-detect: %s", dict(apply(args.manifest, args.results, limit=args.limit)))
+    elif args.mode == "status":
+        manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+        report = batch_status(manifest, _load_results(args.results))
+        print(json.dumps(report))
+        return 1 if report["retryable"] or report["missing"] else 0
     else:
         manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
         print("BEGIN;")
