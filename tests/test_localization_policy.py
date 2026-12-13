@@ -188,6 +188,24 @@ def test_detector_outage_never_counts():
     assert policy.repair_state([_run(age=400), outage, outage, _run()]).attempts == 2
 
 
+def _unavailable(age=0.0):
+    # The mount is down: the source can't be hashed, so the run has no source identity.
+    return _run(error_code="source_unavailable", age=age, ident=("cfg-a", None, None))
+
+
+def test_source_unavailable_backs_off_but_never_exhausts():
+    """A mount down longer than the repair backoff must not strand the image (af-321xx)."""
+    long_down = [_unavailable(age=10)] * 10
+    state = policy.repair_state(long_down)
+    assert not state.exhausted
+    assert state.wait_seconds == pytest.approx(290)  # the longest backoff, repeated
+    assert not policy.repair_state([_unavailable(age=301)] * 10).blocked
+
+
+def test_source_unavailable_first_waits_like_any_failure():
+    assert policy.repair_state([_unavailable(age=10)]).wait_seconds == pytest.approx(50)
+
+
 # ---------------------------------------------------------------------------
 # Runner: deferral and dispatcher flag
 # ---------------------------------------------------------------------------
