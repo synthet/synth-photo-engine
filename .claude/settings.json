@@ -38,7 +38,7 @@
       "Bash(git config extensions.worktreeConfig:*)"
     ],
     "additionalDirectories": [
-      "../image-scoring-gallery"
+      "../synth-photo-gallery"
     ]
   },
   "hooks": {
