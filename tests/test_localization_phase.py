@@ -386,6 +386,43 @@ def test_missing_folder_means_source_unavailable_and_is_retryable(tmp_path, writ
     assert run["error_code"] == "source_unavailable" and run["is_retryable"] is True
 
 
+def test_mount_dropping_during_decode_is_source_unavailable(tmp_path, writes, monkeypatch):
+    # The folder passed the pre-decode check, then the bind mount went away mid-read (af-urlos).
+    folder = tmp_path / "mounted"
+    folder.mkdir()
+    path = folder / "DSC_6264.jpg"
+    path.write_bytes(b"jpeg")
+
+    def drop_mount(_p):
+        path.unlink()
+        folder.rmdir()
+        raise loc.DecodeError("decode_error: [Errno 2] No such file or directory")
+
+    monkeypatch.setattr(loc, "decode_for_localization", drop_mount)
+    out = loc.localize_image(1, str(path), _ctx(_FakeDetector()), max_regions=10)
+    run = writes[0][0]
+    assert out.status == run["status"] == "retryable_error"
+    assert run["error_code"] == "source_unavailable" and run["is_retryable"] is True
+
+
+def test_io_error_during_decode_is_source_unavailable(tmp_path, writes, monkeypatch):
+    # A dropping mount can fail the read with EIO while the path still resolves.
+    path = tmp_path / "DSC_6265.jpg"
+    path.write_bytes(b"jpeg")
+
+    def eio(_p):
+        try:
+            raise OSError(5, "Input/output error")
+        except OSError as exc:
+            raise loc.DecodeError(f"decode_error: {exc}") from exc
+
+    monkeypatch.setattr(loc, "decode_for_localization", eio)
+    out = loc.localize_image(1, str(path), _ctx(_FakeDetector()), max_regions=10)
+    run = writes[0][0]
+    assert out.status == run["status"] == "retryable_error"
+    assert run["error_code"] == "source_unavailable" and run["is_retryable"] is True
+
+
 def test_ac9_inference_error_is_retryable(jpeg, writes):
     out = loc.localize_image(1, jpeg, _ctx(_FakeDetector(error=RuntimeError("CUDA OOM"))), max_regions=10)
     run = writes[0][0]

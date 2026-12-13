@@ -25,6 +25,7 @@ Three decisions from #387 shape the code:
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import io
 import logging
@@ -526,6 +527,29 @@ def _finish(run: dict[str, Any], regions: list[dict[str, Any]]) -> None:
     write_run(run, regions)
 
 
+#: ``errno`` values of a read that failed because the volume went away, not the file's content.
+_SOURCE_LOST_ERRNOS = frozenset(
+    getattr(errno, name) for name in ("EIO", "ENOENT", "ESTALE", "ENODEV", "ENXIO", "EHOSTDOWN", "ENOTCONN")
+    if hasattr(errno, name)
+)
+
+
+def _source_lost(file_path: str | None, exc: BaseException) -> bool:
+    """True when a decode failed because the source became unreachable mid-read (af-urlos).
+
+    The pre-decode check passed, so either the file is gone now (a bind mount dropped during a
+    suspend) or the read failed with an I/O-level ``OSError`` somewhere in the cause chain.
+    """
+    if file_path and not os.path.exists(file_path):
+        return True
+    cause: BaseException | None = exc
+    while cause is not None:
+        if isinstance(cause, OSError) and cause.errno in _SOURCE_LOST_ERRNOS:
+            return True
+        cause = cause.__cause__ or cause.__context__
+    return False
+
+
 def localize_image(
     image_id: int,
     file_path: str,
@@ -598,6 +622,13 @@ def localize_image(
                             decode_seconds=time.perf_counter() - t0)
     except DecodeError as exc:
         detail = redact_error_detail(str(exc))
+        if _source_lost(file_path, exc):
+            # Not the file's content: the volume went away mid-read. Retryable, like a missing folder.
+            run.update(status=STATUS_RETRYABLE, is_retryable=True, error_code="source_unavailable",
+                       error_detail="source_unavailable")
+            _finish(run, [])
+            return ImageOutcome(status=STATUS_RETRYABLE, error_detail="source_unavailable",
+                                decode_seconds=time.perf_counter() - t0)
         # The source hash lets the next run skip this file while it is unchanged (S4-3).
         run.update(status=STATUS_TERMINAL, error_code="decode_error", error_detail=detail,
                    source_hash=source_hash, source_hash_version=source_hash_version)
