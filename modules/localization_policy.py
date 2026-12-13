@@ -27,6 +27,10 @@ REPAIR_BACKOFF_SECONDS = (60, 300)
 #: A detector outage is a lane problem, not an image problem: it never counts as an attempt.
 OUTAGE_ERROR_CODE = "detector_unavailable"
 
+#: An unreachable photo volume (a mount drop) is not the image's fault either: it backs off like
+#: any failure, but never exhausts the image, so it is retried once the source is back (af-321xx).
+SOURCE_UNAVAILABLE_ERROR_CODE = "source_unavailable"
+
 #: Run history read per image; more than the attempt limit so outage rows can be skipped.
 _HISTORY_DEPTH = 20
 
@@ -145,9 +149,11 @@ def repair_state(history: list[dict[str, Any]], identity: tuple | None = None) -
     ``(detector_config_hash, source_hash, source_hash_version)`` share an artifact identity.
     Outage runs are skipped. Any other status ends the streak. ``identity`` is the identity
     the next attempt would have: when it differs from the streak's, the count starts over.
+    ``source_unavailable`` runs set the backoff but are not attempts, so they never exhaust.
     Each row needs ``age_seconds`` (time since ``attempted_at``, measured by the database).
     """
     attempts = 0
+    failures = 0
     streak: tuple | None = None
     newest_age = 0.0
     for row in history:
@@ -160,12 +166,14 @@ def repair_state(history: list[dict[str, Any]], identity: tuple | None = None) -
             newest_age = float(row.get("age_seconds") or 0.0)
         elif _identity(row) != streak:
             break
-        attempts += 1
-    if attempts == 0 or (identity is not None and identity != streak):
+        failures += 1
+        if row.get("error_code") != SOURCE_UNAVAILABLE_ERROR_CODE:
+            attempts += 1
+    if failures == 0 or (identity is not None and identity != streak):
         return RepairState()
     if attempts >= REPAIR_MAX_ATTEMPTS:
         return RepairState(attempts=attempts)
-    wait = REPAIR_BACKOFF_SECONDS[attempts - 1] - newest_age
+    wait = REPAIR_BACKOFF_SECONDS[min(failures, len(REPAIR_BACKOFF_SECONDS)) - 1] - newest_age
     return RepairState(attempts=attempts, wait_seconds=max(0.0, wait))
 
 
