@@ -901,13 +901,9 @@ def generate_preview(image_path):
                 # postprocess gives full size numpy array
                 rgb = raw.postprocess(use_camera_wb=True, bright=1.0, user_sat=None)
                 img = Image.fromarray(rgb)
+                # rawpy's postprocess already rotates; copying the RAW's Orientation would rotate it twice.
                 img.save(preview_path, "JPEG", quality=90)
-                
-                # Copy EXIF orientation from original
-                if shutil.which("exiftool"):
-                    cmd = ["exiftool", "-TagsFromFile", str(image_path), "-Orientation", "-overwrite_original", preview_path]
-                    subprocess.run(cmd, capture_output=True, timeout=10)
-                
+
                 return preview_path
         except ImportError:
             print("rawpy not available for full decode")
