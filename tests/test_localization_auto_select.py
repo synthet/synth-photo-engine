@@ -60,8 +60,8 @@ def test_rule_sha_changes_with_the_threshold():
 # ---------------------------------------------------------------------------
 
 class _Tx:
-    def __init__(self, active=None, region=None):
-        self.active, self.region, self.sql = active, region, []
+    def __init__(self, active=None, region=None, scene=None):
+        self.active, self.region, self.scene, self.sql = active, region, scene, []
 
     def query_one(self, sql, params=None):
         self.sql.append(sql)
@@ -69,6 +69,8 @@ class _Tx:
             return self.active
         if "image_regions" in sql:
             return self.region
+        if "image_scene_labels" in sql:
+            return self.scene
         return None
 
     def execute(self, sql, params=None):
@@ -98,6 +100,20 @@ def test_apply_selects_the_rank0_region_with_evidence(calls):
     assert (image_id, region_id) == (7, 55) and selected_by == auto.selected_by(None)
     assert evidence["run_id"] == 900 and evidence["confidence"] == 0.91 and evidence["detector_version"] == V1
     assert _decisions(tx) == []
+
+
+def test_apply_evidence_holds_the_scene_label(calls):
+    scene = {"scene_version": "scene_v2", "top_label": "wildlife_bird", "top_prob": 0.83}
+    tx = _Tx(region=_region(conf=0.91, rid=55), scene=scene)
+    assert auto.apply(tx, _run(), 900, min_confidence=None) == "selected"
+    evidence = calls["select"][0][3]
+    assert evidence["scene"] == {"version": "scene_v2", "label": "wildlife_bird", "prob": 0.83}
+
+
+def test_apply_evidence_records_a_missing_scene_label_as_none(calls):
+    tx = _Tx(region=_region(conf=0.91, rid=55))
+    assert auto.apply(tx, _run(), 900, min_confidence=None) == "selected"
+    assert calls["select"][0][3]["scene"] is None
 
 
 def test_apply_never_replaces_another_selector(calls):

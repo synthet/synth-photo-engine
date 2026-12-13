@@ -34,6 +34,11 @@ _RANK0_SQL = (
     "SELECT id, confidence, x1, y1, x2, y2 FROM image_regions "
     "WHERE localization_run_id = ? AND rank = 0"
 )
+#: The image's latest scene answer (spec 09 step 8 evidence); the router writes one row per scene version.
+_SCENE_SQL = (
+    "SELECT scene_version, top_label, top_prob FROM image_scene_labels "
+    "WHERE image_id = ? ORDER BY updated_at DESC LIMIT 1"
+)
 _DECISION_SQL = (
     "INSERT INTO image_localization_selection_decisions (localization_run_id, image_id, rule_sha, reason) "
     "VALUES (?, ?, ?, ?) ON CONFLICT (localization_run_id, rule_sha) DO NOTHING"
@@ -103,6 +108,15 @@ def evaluate(run: dict, rank0: dict | None, active: dict | None, *,
     return "select", None
 
 
+def _scene(tx, image_id: int) -> dict | None:
+    row = tx.query_one(_SCENE_SQL, (image_id,))
+    if not row:
+        return None
+    prob = row.get("top_prob")
+    return {"version": row.get("scene_version"), "label": row.get("top_label"),
+            "prob": float(prob) if prob is not None else None}
+
+
 def apply(tx, run: dict, run_id: int, *, min_confidence: float | None) -> str:
     """Run the rule for one just-written run inside ``tx``. Returns the outcome label."""
     if _is_skip(run):
@@ -122,7 +136,8 @@ def apply(tx, run: dict, run_id: int, *, min_confidence: float | None) -> str:
         evidence = {"rule": RULE_ID, "rule_sha": sha, "run_id": int(run_id),
                     "detector_version": run.get("detector_version"),
                     "detector_config_hash": run.get("detector_config_hash"),
-                    "confidence": float(rank0["confidence"]), "area": round(_area(rank0), 6)}
+                    "confidence": float(rank0["confidence"]), "area": round(_area(rank0), 6),
+                    "scene": _scene(tx, image_id)}
         result = select_region(image_id, int(rank0["id"]), selected_by(min_confidence), evidence,
                                detector_key=DETECTOR_KEY, transaction=tx)
         if result.get("status") == "selected":
