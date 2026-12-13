@@ -39,6 +39,24 @@ def test_thumbnail_pair_needs_repair_docker_and_incomplete():
     )
 
 
+def test_thumbnail_pair_needs_repair_renamed_backend_folder():
+    assert thumbnails.thumbnail_pair_needs_repair(
+        "../synth-photo-engine/thumbnails/ab/file.jpg",
+        r"D:\Projects\synth-photo-engine\thumbnails\ab\file.jpg",
+    )
+
+
+def test_resolve_strips_renamed_backend_prefix(monkeypatch, tmp_path):
+    thumb_root = tmp_path / "thumbnails"
+    (thumb_root / "ab").mkdir(parents=True)
+    target = thumb_root / "ab" / "file.jpg"
+    target.write_bytes(b"x")
+    monkeypatch.setattr(thumbnails, "THUMB_DIR", str(thumb_root))
+    found = thumbnails._resolve_thumbnail_filesystem_path("../synth-photo-engine/thumbnails/ab/file.jpg", None)
+    assert found is not None
+    assert os.path.normcase(found) == os.path.normcase(str(target))
+
+
 def test_normalize_stored_thumbnail_pair_collapses_without_file():
     tp, tw = thumbnails.normalize_stored_thumbnail_pair(
         "../image-scoring-pipeline/thumbnails/app/thumbnails/zz/notfound.jpg",

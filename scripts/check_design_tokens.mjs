@@ -3,6 +3,7 @@
  * Verify @synthet/synth-photo-design is installed and synced Gradio CSS matches the package.
  */
 import crypto from 'node:crypto'
+import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -19,7 +20,11 @@ const PACKAGE_GRADIO = path.join(
   'dist',
   'gradio-snippet.css',
 )
-const SIBLING_GRADIO = path.resolve(ROOT, '..', 'image-scoring-ui', 'dist', 'gradio-snippet.css')
+// The design checkout's current folder name first, then its former name.
+const SIBLING_CANDIDATES = ['synth-photo-design', 'image-scoring-ui'].map((name) =>
+  path.resolve(ROOT, '..', name, 'dist', 'gradio-snippet.css'),
+)
+const SIBLING_GRADIO = SIBLING_CANDIDATES.find((p) => existsSync(p)) ?? SIBLING_CANDIDATES[0]
 const SYNCED_GRADIO = path.join(ROOT, 'modules', 'ui', 'gradio_design_tokens.css')
 
 async function sha256(filePath) {
@@ -40,7 +45,7 @@ async function resolvePackageGradio() {
       return SIBLING_GRADIO
     } catch {
       console.error(
-        'Missing @synthet/synth-photo-design: run npm install in frontend/ and ensure image-scoring-ui is built.',
+        'Missing @synthet/synth-photo-design: run npm install in frontend/ and ensure the sibling synth-photo-design (or image-scoring-ui) checkout is built.',
       )
       process.exit(1)
     }

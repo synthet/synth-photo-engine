@@ -196,6 +196,9 @@ def _resolve_thumbnail_filesystem_path(
     for c in candidates:
         rel = c.replace("\\", "/").strip("/")
         for pref in (
+            "../synth-photo-engine/thumbnails/",
+            "../../synth-photo-engine/thumbnails/",
+            "synth-photo-engine/thumbnails/",
             "../image-scoring-pipeline/thumbnails/",
             "../../image-scoring-pipeline/thumbnails/",
             "image-scoring-pipeline/thumbnails/",
@@ -348,9 +351,12 @@ def thumbnail_pair_needs_repair(
         return True
     tp_n = tp.replace("\\", "/").lower()
     tw_n = tw.replace("\\", "/").lower()
-    if "../image-scoring-pipeline/thumbnails" in tp_n or "../image-scoring/thumbnails" in tp_n:
-        return True
-    if "../image-scoring-pipeline/thumbnails" in tw_n or "../image-scoring/thumbnails" in tw_n:
+    repo_relative = (
+        "../synth-photo-engine/thumbnails",
+        "../image-scoring-pipeline/thumbnails",
+        "../image-scoring/thumbnails",
+    )
+    if any(m in tp_n for m in repo_relative) or any(m in tw_n for m in repo_relative):
         return True
 
     for p in (tp, tw):
