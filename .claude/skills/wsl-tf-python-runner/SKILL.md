@@ -37,6 +37,18 @@ Inside the container:
 docker exec -i -w /app -e PYTHONPATH=/app image-scoring-gpu-shell python scripts/doctor.py --no-gpu
 ```
 
+**Testing another ref** (a PR branch you are reviewing, or `origin/master`): use a worktree under
+`.agent/scratch/` (gitignored). The repo is mounted at `/app`, so gpu-shell already sees it:
+
+```bash
+git worktree add --detach .agent/scratch/wt-<name> <ref>
+MSYS_NO_PATHCONV=1 docker exec -i -w /app/.agent/scratch/wt-<name> -e PYTHONPATH=/app/.agent/scratch/wt-<name> image-scoring-gpu-shell python -m pytest tests/<file>.py -q --tb=short
+git worktree remove .agent/scratch/wt-<name>
+```
+
+Don't `docker cp` a checkout into the container's temp folder: the agent-flow hook blocks the recursive cleanup as
+outside the worktree, and the copies stay behind.
+
 **Official `wsl` pytest suite** (Ubuntu required — do not claim green without this when `-m wsl` matters):
 
 ```powershell
