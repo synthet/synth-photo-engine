@@ -24,7 +24,7 @@ Result files and the script are in [gpu-studies-2026-12-14/](gpu-studies-2026-12
 - **fp16 autocast alone does nothing, except on LIQE.** At batch 1 the stack takes 82.7 ms (fp32 85.7 ms in the same repeats). LIQE drops from 18.0 to 11.3 ms; TOPIQ-NR and both MUSIQ get 0.5–2 ms slower.
 - **fp16 autocast plus batching compounds: 35.7 ms per photo at batch 8, 2.34x faster than today.** The cost is small score drift: Spearman against fp32 at batch 1 is at least 0.99985 on every model. The largest absolute shift is MUSIQ-SPAQ (up to 0.053 at batch 1, plus up to 0.063 from batching, on a 49–78 scale).
 - **bf16 is not worth it:** no faster than fp32 on the stack (86.9 ms) and about 9–20x the fp16 drift (MUSIQ-SPAQ up to 0.47).
-- **VRAM is not the limit at batch 8:** the largest single-model peak is 1,427 MiB (TOPIQ-NR, fp32). At batch 32, TOPIQ-NR peaks at 4,605 MiB.
+- **VRAM is not the limit at batch 8:** the largest single-model peak is 1,480 MiB (LIQE, fp16); in fp32 it is 1,427 MiB (TOPIQ-NR). At batch 32, TOPIQ-NR peaks at 4,605 MiB.
 
 ## Sample and method
 
