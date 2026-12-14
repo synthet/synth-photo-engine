@@ -1,0 +1,362 @@
+[
+  {
+    "id": "s001.jpg",
+    "kind": "camera",
+    "orient": "square",
+    "orig_mp": 3.1
+  },
+  {
+    "id": "s002.jpg",
+    "kind": "camera",
+    "orient": "square",
+    "orig_mp": 2.1
+  },
+  {
+    "id": "s003.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 24.3
+  },
+  {
+    "id": "s004.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 24.3
+  },
+  {
+    "id": "s005.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 24.3
+  },
+  {
+    "id": "s006.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 24.3
+  },
+  {
+    "id": "s007.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 24.3
+  },
+  {
+    "id": "s008.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s009.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s010.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s011.jpg",
+    "kind": "camera",
+    "orient": "portrait",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s012.jpg",
+    "kind": "camera",
+    "orient": "portrait",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s013.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s014.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s015.jpg",
+    "kind": "camera",
+    "orient": "portrait",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s016.jpg",
+    "kind": "camera",
+    "orient": "portrait",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s017.jpg",
+    "kind": "camera",
+    "orient": "portrait",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s018.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s019.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s020.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s021.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s022.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s023.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s024.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s025.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s026.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s027.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s028.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s029.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s030.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s031.jpg",
+    "kind": "camera",
+    "orient": "portrait",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s032.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s033.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s034.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s035.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s036.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s037.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s038.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s039.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s040.jpg",
+    "kind": "camera",
+    "orient": "landscape",
+    "orig_mp": 45.4
+  },
+  {
+    "id": "s041.jpg",
+    "kind": "drone",
+    "orient": "landscape",
+    "orig_mp": 8.3
+  },
+  {
+    "id": "s042.jpg",
+    "kind": "drone",
+    "orient": "portrait",
+    "orig_mp": 5.3
+  },
+  {
+    "id": "s043.jpg",
+    "kind": "drone",
+    "orient": "portrait",
+    "orig_mp": 5.3
+  },
+  {
+    "id": "s044.jpg",
+    "kind": "drone",
+    "orient": "landscape",
+    "orig_mp": 8.3
+  },
+  {
+    "id": "s045.jpg",
+    "kind": "drone",
+    "orient": "landscape",
+    "orig_mp": 8.3
+  },
+  {
+    "id": "s046.jpg",
+    "kind": "drone",
+    "orient": "portrait",
+    "orig_mp": 5.3
+  },
+  {
+    "id": "s047.jpg",
+    "kind": "drone",
+    "orient": "portrait",
+    "orig_mp": 5.3
+  },
+  {
+    "id": "s048.jpg",
+    "kind": "drone",
+    "orient": "landscape",
+    "orig_mp": 8.3
+  },
+  {
+    "id": "s049.jpg",
+    "kind": "drone",
+    "orient": "portrait",
+    "orig_mp": 5.3
+  },
+  {
+    "id": "s050.jpg",
+    "kind": "drone",
+    "orient": "portrait",
+    "orig_mp": 5.3
+  },
+  {
+    "id": "s051.jpg",
+    "kind": "drone",
+    "orient": "portrait",
+    "orig_mp": 5.3
+  },
+  {
+    "id": "s052.jpg",
+    "kind": "drone",
+    "orient": "portrait",
+    "orig_mp": 5.3
+  },
+  {
+    "id": "s053.jpg",
+    "kind": "drone",
+    "orient": "portrait",
+    "orig_mp": 5.3
+  },
+  {
+    "id": "s054.jpg",
+    "kind": "drone",
+    "orient": "portrait",
+    "orig_mp": 5.3
+  },
+  {
+    "id": "s055.jpg",
+    "kind": "drone",
+    "orient": "landscape",
+    "orig_mp": 8.3
+  },
+  {
+    "id": "s056.jpg",
+    "kind": "drone",
+    "orient": "landscape",
+    "orig_mp": 8.3
+  },
+  {
+    "id": "s057.jpg",
+    "kind": "drone",
+    "orient": "landscape",
+    "orig_mp": 8.3
+  },
+  {
+    "id": "s058.jpg",
+    "kind": "drone",
+    "orient": "portrait",
+    "orig_mp": 5.3
+  },
+  {
+    "id": "s059.jpg",
+    "kind": "drone",
+    "orient": "landscape",
+    "orig_mp": 8.3
+  },
+  {
+    "id": "s060.jpg",
+    "kind": "drone",
+    "orient": "portrait",
+    "orig_mp": 5.3
+  }
+]

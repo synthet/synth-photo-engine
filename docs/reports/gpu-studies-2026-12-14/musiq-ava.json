@@ -1,0 +1,127 @@
+{
+  "model": "musiq-ava",
+  "n_images": 60,
+  "load_s": 1.61,
+  "study_b": {
+    "fp32": {
+      "ms_per_img_median": 17.27,
+      "peak_alloc_mb": 397,
+      "repeat_max_abs": 0.0,
+      "nan_count": 0,
+      "score_mean": 5.283,
+      "score_range": [
+        4.3155,
+        5.9238
+      ]
+    },
+    "fp16": {
+      "ms_per_img_median": 19.2,
+      "peak_alloc_mb": 464,
+      "repeat_max_abs": 0.0,
+      "nan_count": 0,
+      "vs_fp32": {
+        "spearman": 1.0,
+        "kendall": 1.0,
+        "bias": -0.00029,
+        "mae": 0.00049,
+        "p95_abs": 0.00104,
+        "max_abs": 0.00108
+      }
+    },
+    "bf16": {
+      "ms_per_img_median": 20.81,
+      "peak_alloc_mb": 464,
+      "repeat_max_abs": 0.0,
+      "nan_count": 0,
+      "vs_fp32": {
+        "spearman": 0.99961,
+        "kendall": 0.99209,
+        "bias": 5e-05,
+        "mae": 0.00395,
+        "p95_abs": 0.01022,
+        "max_abs": 0.02212
+      }
+    }
+  },
+  "study_a": {
+    "fp32": {
+      "1": {
+        "ms_per_img": 17.62,
+        "img_per_s": 56.8,
+        "peak_alloc_mb": 397,
+        "max_abs_vs_bs1": 0.0
+      },
+      "2": {
+        "ms_per_img": 12.43,
+        "img_per_s": 80.5,
+        "peak_alloc_mb": 502,
+        "max_abs_vs_bs1": 1e-06
+      },
+      "4": {
+        "ms_per_img": 11.03,
+        "img_per_s": 90.6,
+        "peak_alloc_mb": 711,
+        "max_abs_vs_bs1": 2e-06
+      },
+      "8": {
+        "ms_per_img": 10.5,
+        "img_per_s": 95.3,
+        "peak_alloc_mb": 1129,
+        "max_abs_vs_bs1": 2e-06
+      },
+      "16": {
+        "ms_per_img": 10.11,
+        "img_per_s": 99.0,
+        "peak_alloc_mb": 1966,
+        "max_abs_vs_bs1": 2e-06
+      },
+      "32": {
+        "ms_per_img": 10.0,
+        "img_per_s": 100.0,
+        "peak_alloc_mb": 3636,
+        "max_abs_vs_bs1": 1e-06
+      }
+    },
+    "fp16": {
+      "1": {
+        "ms_per_img": 20.41,
+        "img_per_s": 49.0,
+        "peak_alloc_mb": 464,
+        "max_abs_vs_bs1": 0.0
+      },
+      "2": {
+        "ms_per_img": 12.17,
+        "img_per_s": 82.2,
+        "peak_alloc_mb": 581,
+        "max_abs_vs_bs1": 0.001372
+      },
+      "4": {
+        "ms_per_img": 9.44,
+        "img_per_s": 105.9,
+        "peak_alloc_mb": 818,
+        "max_abs_vs_bs1": 0.000925
+      },
+      "8": {
+        "ms_per_img": 8.95,
+        "img_per_s": 111.7,
+        "peak_alloc_mb": 1292,
+        "max_abs_vs_bs1": 0.001485
+      },
+      "16": {
+        "ms_per_img": 8.41,
+        "img_per_s": 119.0,
+        "peak_alloc_mb": 2243,
+        "max_abs_vs_bs1": 0.001485
+      },
+      "32": {
+        "ms_per_img": 8.21,
+        "img_per_s": 121.8,
+        "peak_alloc_mb": 4086,
+        "max_abs_vs_bs1": 0.001485
+      }
+    }
+  },
+  "torch": "2.10.0+cu128",
+  "pyiqa": "0.1.16",
+  "gpu": "NVIDIA GeForce RTX 3070"
+}
