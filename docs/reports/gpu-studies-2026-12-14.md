@@ -1,7 +1,7 @@
 ---
 type: Report
 title: GPU studies on the RTX 3070 host — batch size and half precision for the torch scoring stack (2026-12-14)
-description: "Study A: batching the 5-model torch scoring stack at 8 photos makes it 1.47x faster in fp32 with scores equal to batch 1 within 0.00035; fp16 autocast plus batch 8 makes it 2.34x faster. Study B: fp16 autocast alone gives no speed-up except on LIQE (1.6x) and keeps Spearman >= 0.9999 against fp32; bf16 is slower and drifts more."
+description: "Study A: batching the 5-model torch scoring stack at 8 photos makes it 1.47x faster in fp32 with scores equal to batch 1 within 0.00035; fp16 autocast plus batch 8 makes it 2.34x faster. Study B: fp16 autocast alone gives no speed-up except on LIQE (1.6x) and keeps Spearman >= 0.9998 against fp32; bf16 is slower and drifts more."
 resource: reports/gpu-studies-2026-12-14.md
 tags: [scoring, torch, vram, performance, gpu, batching, precision, research, report]
 timestamp: 2026-12-14T21:30:00Z
@@ -20,9 +20,9 @@ Result files and the script are in [gpu-studies-2026-12-14/](gpu-studies-2026-12
 
 ## TL;DR
 
-- **Batching is the safe win.** The 5-model stack (LIQE, TOPIQ-NR, ARNIQA, MUSIQ-SPAQ, MUSIQ-AVA) takes 83.4 ms per photo at batch 1 and 56.9 ms at batch 8 in fp32: **1.47x faster**. Batched scores equal batch-1 scores within 0.00035 on every model. Most of the gain is reached by batch 4; batch 32 adds 6% over batch 8 for 3.2x the VRAM.
+- **Batching is the safe win.** The 5-model stack (LIQE, TOPIQ-NR, ARNIQA, MUSIQ-SPAQ, MUSIQ-AVA) takes 83.4 ms per photo at batch 1 and 56.9 ms at batch 8 in fp32: **1.47x faster**. Batched scores equal batch-1 scores within 0.00035 on every model. Most of the gain is reached by batch 4; batch 32 adds 6% over batch 8 for up to 3.2x the VRAM.
 - **fp16 autocast alone does nothing, except on LIQE.** At batch 1 the stack takes 82.7 ms (fp32 85.7 ms in the same repeats). LIQE drops from 18.0 to 11.3 ms; TOPIQ-NR and both MUSIQ get 0.5–2 ms slower.
-- **fp16 autocast plus batching compounds: 35.7 ms per photo at batch 8, 2.34x faster than today.** The cost is small score drift: Spearman against fp32 is at least 0.9999 on every model. The largest absolute shift is MUSIQ-SPAQ (up to 0.053 at batch 1, plus up to 0.063 from batching, on a 49–78 scale).
+- **fp16 autocast plus batching compounds: 35.7 ms per photo at batch 8, 2.34x faster than today.** The cost is small score drift: Spearman against fp32 at batch 1 is at least 0.99985 on every model. The largest absolute shift is MUSIQ-SPAQ (up to 0.053 at batch 1, plus up to 0.063 from batching, on a 49–78 scale).
 - **bf16 is not worth it:** no faster than fp32 on the stack (86.9 ms) and about 9–20x the fp16 drift (MUSIQ-SPAQ up to 0.47).
 - **VRAM is not the limit at batch 8:** the largest single-model peak is 1,427 MiB (TOPIQ-NR, fp32). At batch 32, TOPIQ-NR peaks at 4,605 MiB.
 
@@ -84,7 +84,7 @@ Each precision gave identical scores across its three repeats (max difference 0.
 
 - **GPU time only.** Photos were decoded once ahead of time, and the tensors already sat on the GPU. In the pipeline, decoding and the per-photo path-to-tensor step add time that batching does not remove. So the end-to-end speed-up will be smaller than these ratios.
 - **Batching needs equal-size inputs.** The square 512 px input allows it today. The inside-fit input that #570 compared would need padding or grouping by size.
-- **fp16 batched against fp32 batch 1 was not measured directly.** Its drift is at most the sum of the two measured drifts, for example at most 0.116 for MUSIQ-SPAQ.
+- **fp16 batched against fp32 batch 1 was not measured directly.** Its drift is at most the sum of the two measured drifts, for example at most 0.115 for MUSIQ-SPAQ.
 - **Agreement is measured on scores, not decisions.** Spearman and absolute differences were measured; whether any keep/cull or rating threshold flips was not checked, because this host's database is empty.
 - **One GPU, 60 photos, one pass per batch size.** The RTX 3070 has fp16 tensor cores; other GPUs will give other ratios. Study A timings come from a single pass; Study B's median of three shows the repeat spread is small (A's batch-1 numbers are within 1.2 ms of B's).
 
