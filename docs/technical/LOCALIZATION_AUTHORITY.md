@@ -14,6 +14,21 @@ independent `localization.selection_freshness.enabled` control persisted as
 `localization_authority_control.selection_freshness_enabled`, default false.
 Installing code or schema grants no policy approval and enables no processing.
 
+## Not the only automated path: automatic selection (spec 09)
+
+Since 2026-12-10 production selections also come from the standalone rule
+`auto_select_rule/1` ([spec 09](../specs/pipeline-streamlining/09-automatic-selection.md),
+#867), enabled by `localization.auto_selection.enabled`. It runs inside `write_run`, in the
+run's transaction (`modules/localization.py:462-463`), and calls `select_region` directly
+(`modules/localization_auto_select.py:120-148`). It needs no policy approval, no `active`
+mode and no freshness control, and it writes no `localization_selection_lineage` row.
+Its selections therefore behave like curated selections in this document:
+`revoke-policy`, `cleanup-invalid` and freshness do not withdraw them. Their rollback is
+`scripts/maintenance/auto_select_selections.py revoke [--below-confidence X] --confirmed`,
+which restores `bird_bbox` only where the column still holds the selection's box
+(`revoked_bbox_kept` otherwise). Decline reasons are recorded in
+`image_localization_selection_decisions` (migration 0050).
+
 ## Modes and readers
 
 `off` stops new applications and preserves valid selections. `shadow` records

@@ -10,7 +10,7 @@ okf_version: 0.2
 
 # Localization rollout diagrams
 
-Epic #345, schema through migration 0048. Live figures are from read-only queries at 2026-11-05 03:10 UTC and will drift.
+Epic #345, schema through migration 0048, plus 0050 (selection decisions, spec 09; noted here on 2026-12-14). Live figures are from read-only queries at 2026-11-05 03:10 UTC and will drift; they predate automatic selection (enabled 2026-12-10, 42,263 selections) and the #810 v0 → v1 re-detection.
 
 These are the views the rollout docs don't draw:
 
@@ -33,6 +33,7 @@ erDiagram
     image_keypoint_runs ||--o{ image_region_keypoints : "points"
     images ||--o{ image_localization_selections : "decisions"
     image_localization_runs ||--o{ image_localization_selections : "chosen run"
+    image_localization_runs ||--o{ image_localization_selection_decisions : "auto-select decline reason"
     image_regions ||--o{ image_localization_selections : "chosen box"
     image_localization_selections ||--o| localization_selection_lineage : "made by policy"
     localization_authority_policies ||--o{ localization_selection_lineage : ""
@@ -84,12 +85,12 @@ erDiagram
 
 - Unique indexes enforce one current run per `(image_id, detector_key)` and one active selection per `(image_id, detector_key)`. `bird_agreement` runs are written with `is_current` false (spec 08 AC-13), so they never take the current slot.
 - 802 images have more than one current detected run. Each has a `subject_cascade` run plus either a `bird` run (787) or a `coco` run (15). The index allows that because the detector keys differ, and readers that don't filter on `detector_key` see two runs.
-- The view `image_bird_bbox_compat` (0043) reads the active selection's projected box first, then the imported legacy payload, then `images.bird_bbox`. Nothing reads it by default while `read_normalized_first` is unset.
+- The view `image_bird_bbox_compat` (0043) reads the active selection's projected box first, then the imported legacy payload, then `images.bird_bbox`. Nothing reads it by default while `read_normalized_first` is unset and selection freshness is off; with freshness on, readers query it regardless of the flag (0046).
 - Not drawn: `localization_authority_control` (one row holding the mode and scan cursor), reservations, journal, discovery evidence, recovery attempts, species outputs.
 
 ## From a detector box to what consumers read
 
-Selections so far came from the manifest script, plus 19 from the 2026-10-23 box review. The authority runtime is built, but it only evaluates. Downstream, BioCLIP crops the selected region when there is one, and otherwise falls back to its own embedded YOLO.
+Selections so far came from the manifest script, plus 19 from the 2026-10-23 box review. *(Since 2026-12-10 most selections come from automatic selection, spec 09: `write_run` evaluates each new current v1 run and either calls `select_region` or records a decline reason in `image_localization_selection_decisions`. It is drawn below as `auto`.)* The authority runtime is built, but it only evaluates. Downstream, BioCLIP crops the selected region when there is one, and otherwise falls back to its own embedded YOLO.
 
 **Key:** green is live, purple dashed is shadow, amber dashed is built but off.
 
@@ -107,6 +108,9 @@ flowchart LR
     eval -.-> prop["proposal<br/>6,504 accepts, none applied"]
     prop -. "needs active mode,<br/>approval, freshness" .-> sel
     manifest --> sel["select_region<br/>active selection"]
+    run --> auto["auto_select_rule/1<br/>in write_run (spec 09)<br/>since 2026-12-10"]
+    auto --> sel
+    auto --> dec["selection_decisions<br/>decline reasons"]
 
     sel --> bbox["images.bird_bbox<br/>projected box"]
     sel --> sp{"species_input_for_image"}
@@ -118,7 +122,7 @@ flowchart LR
     classDef live fill:#dff1e6,stroke:#1c6b3f,color:#17222b
     classDef shadow fill:#ebe5f8,stroke:#5a3fa0,color:#17222b,stroke-dasharray:4 3
     classDef off fill:#f8ecd0,stroke:#80570a,color:#17222b,stroke-dasharray:4 3
-    class meta,loc,run,kp,manifest,sel,bbox,sp,crop,yolo,gallery live
+    class meta,loc,run,kp,manifest,auto,dec,sel,bbox,sp,crop,yolo,gallery live
     class casc,agree,report,eval,prop shadow
     class compat off
 ```

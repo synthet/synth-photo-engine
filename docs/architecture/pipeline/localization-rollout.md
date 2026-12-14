@@ -127,7 +127,8 @@ Diagrams of the data model, box flow, authority lifecycle and stage gates are in
   `image_bird_bbox_compat` view (PR #652, `localization.read_normalized_first`
   still false), the masked focus-grid fix the evidence overlay needs (#649, PR #651),
   and #639 outage-hold visibility in drive status and diagnostics (PR #653). #639
-  stays open: an indefinite hold still needs a restart.
+  stays open: an indefinite hold still needs a restart. *(Later: #706 removed the indefinite
+  hold; see the as-built note under Stage 4.)*
 - **Deployed 2026-10-22 23:13 UTC (#661).** After a verified backup
   (`image_scoring_20261022_180151.dump`, full archive read), revision **0043** was
   applied. The installed `image_bird_bbox_compat` view matched the Python reader on
@@ -375,7 +376,7 @@ See the
 | 1. Control plane | **Done** (#346 and follow-ups). `localization` is a real phase after `metadata`. **#368 deployed and live-verified on 2026-10-07** (PR #575, revision 0040). | **#407** attempt-before edge and burst/picks split, not started. | Spec 02 adds **attempt-before** for `localization` → `scoring`. |
 | 2. Normalized persistence | **Done.** Legacy import 2026-09-27: 76,475 current runs. Reader exists; `localization.read_normalized_first` stays off, so `bird_bbox` is still the production read. | Mask artifacts and a second keypoint pass (#426). | Region-linked keypoints landed in shadow (migration 0036, eye-pose backfill, [spot check](../../reports/eye-keypoint-spot-check-2026-09-27.md)). |
 | 3. Rendition and crops | **Code complete** (#375). Detector benchmark done (#377). Default weights are `bird_detect_v1.pt` (#462), still `imgsz=640`. Upright ML inputs are deployed (#418); the 80-image re-embed check matched upright pixels. The portrait re-tag (job 6945) completed on 2026-10-17 and #418 is closed. | Shared decode-once for every phase (#406). Slice 1 cache/pruner landed (#446). | One ~2048 px inference rendition for every phase (spec 01), not only localization. |
-| 4. Shadow localization | **Slice 1 + M0 done** (#395, #414); lane code and registration boundary delivered (#527, #585). Live admission/completion observed October 9. Cascade persistence merged in #594; AC-17/AC-18 pass at fallback 0.60 without retry; AC-15 holds (zero cascade runs). | Production retry timing remains. Cascade **enabled 2026-10-15** (`localization.cascade.enabled: true`, `onnxruntime` in the image via #613). Live `subject_cascade` runs were observed on 2026-10-16 on all three paths, and #408 is closed. Cascade consumer-source adoption needs its own rule and gate. #639: an indefinite outage hold still needs a restart; its visibility merged in #653 but no running service has it yet. | `subject_cascade` stays a shadow provider; production YOLO remains `bird_detect_v1` at 640. Scene route can skip detection (#412). |
+| 4. Shadow localization | **Slice 1 + M0 done** (#395, #414); lane code and registration boundary delivered (#527, #585). Live admission/completion observed October 9. Cascade persistence merged in #594; AC-17/AC-18 pass at fallback 0.60 without retry; AC-15 holds (zero cascade runs). | Production retry timing remains. Cascade **enabled 2026-10-15** (`localization.cascade.enabled: true`, `onnxruntime` in the image via #613). Live `subject_cascade` runs were observed on 2026-10-16 on all three paths, and #408 is closed. Cascade consumer-source adoption needs its own rule and gate. #639: an indefinite outage hold still needs a restart; its visibility merged in #653 but no running service has it yet. *(Later: #706 removed the indefinite hold; recovery no longer needs a restart.)* | `subject_cascade` stays a shadow provider; production YOLO remains `bird_detect_v1` at 640. Scene route can skip detection (#412). |
 | 5. BioCLIP on regions | **Live 2026-10-15.** `use_regions` on, floor 0.5. All 4,401 large/medium selections were refreshed and verified (3,948 labels and 453 abstentions under the 369-name list, matching the frozen comparison; 4,029 and 372 after the 379-name relabel on 2026-10-16, #619). Small selections (< 0.005 area) are excluded from region species (#598). | Small-crop species stays failed (0.8123 < 0.85) and needs new pre-registered evidence. Other #422/#413/multi-region work remains. #641 full-frame vector repair complete 2026-10-23 (#660): 33,753 rebuilt; 3 zero-filled originals excluded. | Species reads active production selections, not current shadow runs. `read_normalized_first` stays off; `bird_bbox` projections preserve compatibility. |
 | 6. Crop / fusion | **Moved to research epic #645; not started.** | #409 (crop score storage + fusion), #423 (evidence JSONL), #415 (~300 labelled bursts), gallery #176. | Region IQA is scoring design, gated on those bursts, not a global crop switch. Captions, accessibility, and Jev stay shadow. Stage 8 close-out is tracked separately from this research. |
 | 7. Repair and backfill | **Split.** Legacy import is done (stage 2). v1 rescan of 35,209 legacy misses is done and stays shadow unless a selection says otherwise. Bounded repair and the dispatcher-idle repair lane are merged as stage 4 work (#559, #561). Live lane cycles were observed on 2026-10-09. | Production retry timing remains unobserved. Crop-score backfill waits on #409. `scripts/backfill_bird_bbox.py` is rerouted to queue localization jobs and no longer writes the JSON column (#664). | No unbenchmarked full-library rescan. The v1 rescan was an explicit, resumable job, not an automatic scan of every new image. |
@@ -632,6 +633,8 @@ Use flags with explicit defaults so each stage is independently deployable:
 | `localization.new_images_only` | `true` | Prevent automatic legacy-library scanning. |
 | `localization.detectors.bird.enabled` | `false` | Enable the initial detector provider. |
 | `localization.read_normalized_first` | `false` | Prefer normalized regions over `bird_bbox`. |
+| `localization.auto_selection.enabled` | `false` | Spec 09 (#867): select the rank-0 region of each new current v1 bird run inside `write_run`, or record a decline reason. Enabled in production 2026-12-10. |
+| `localization.auto_selection.min_confidence` | unset | Spec 09 threshold T (D3); set once at #638 planning. A different value is a different rule version. |
 | `localization.repair.enabled` | `false` | Enable bounded retry and the independent repair lane. |
 | `bird_species.use_regions` | `false` | Remove detection ownership from BioCLIP. |
 | `bird_species.embedded_detector` | `true` | `false` retires BioCLIP's embedded detector (#638): unselected images crop to the stored compatibility box (or the full frame), the bbox-only pass is off, and bird-species completion no longer waits on `bird_bbox`. |
@@ -649,7 +652,7 @@ and `scene_route.enabled` **on**. `bird_species.use_regions` stays off. `localiz
 is enforced on folder-scoped localization work against the `localization_enablement` boundary
 (migration 0039, #527). The bounded-repair limit is in the runner and is derived from run
 history (no attempt column); it applies to jobs submitted by the auto repair lane.
-`localization.repair.enabled` has no effect until that lane lands (last #527 slice).
+The repair lane landed with #527 (closed 2026-10-05); `localization.repair.enabled` turns on bounded retry and that lane (`modules/localization.py:119-120`).
 
 Flags are configuration controls, not provenance. Detector/model/config and crop-policy versions
 must still be persisted with artifacts. Calibration-sensitive Jev experiments pin a versioned model
@@ -1015,10 +1018,18 @@ successful localization.
 - Reuse the image×phase claim across normal and repair submissions. Admit at most one repair job
   while core work is idle so repair cannot starve ingestion.
 
-**As built (#527):** a detector outage (`detector_unavailable`) holds the whole lane instead of
-spending per-image attempts: 1 min after the first outage job, 5 min after the second, then until
-the process restarts (`modules/localization_lane.py`). The permanent hold is not yet visible in
-diagnostics (#639).
+**As built (#527, #706):** a detector outage (`detector_unavailable`) holds the whole lane instead
+of spending per-image attempts: 1 min after the first outage job, then 5 min after each later one.
+While the outage streak lasts, each admitted lane job is a one-image canary; the first clean canary
+clears the streak and full batches resume. There is no indefinite hold, so recovery never needs a
+process restart (`modules/localization_lane.py:18-22`; `restart_required` in drive status stays
+false). *(Before #706 the hold became permanent after the second outage, until the process
+restarted.)*
+
+**As built (#954, #955):** a `source_unavailable` failure (the source file or its mount is gone,
+including a mount that drops during decode, `modules/localization.py`) backs off on the same
+1 min / 5 min schedule but never counts as an attempt, so it never exhausts the identity
+(`modules/localization_policy.py`, `repair_state`). The image is retried once the source is back.
 
 ### Exit gate
 

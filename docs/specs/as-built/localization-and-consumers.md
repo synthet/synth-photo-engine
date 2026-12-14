@@ -14,6 +14,13 @@ Observed source revision `321d3a15f5ebf5f2de62cc212eb087eccf548f2e`, plus the da
 sources. Canonical overview: [pipeline localization](../../architecture/pipeline/INDEX.md).
 Detection artifacts, production selection and downstream consumption are three independent decisions.
 
+> **Since 2026-12-10 (after the observed revision above):** with `localization.auto_selection.enabled`
+> on, selection is no longer a separate step for new v1 bird runs. `write_run` runs the spec 09 rule
+> `auto_select_rule/1` in the run's transaction and either calls `select_region` or records a decline
+> reason in `image_localization_selection_decisions` (`modules/localization.py:462-463`,
+> `modules/localization_auto_select.py`). See
+> [spec 09](../pipeline-streamlining/09-automatic-selection.md).
+
 ## Rendition and provider flow
 
 [decode_for_localization](../../../modules/localization.py) obtains display-oriented RGB and a

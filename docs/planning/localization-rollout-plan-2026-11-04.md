@@ -13,6 +13,13 @@ status: proposed
 
 > **Reassessed 2026-11-12:** see [localization-reassessment-2026-11-12.md](localization-reassessment-2026-11-12.md) (#856). It restores the goal and requirements and lists the owner's open decisions (D1–D6), which include whether Phase A should keep gating. Read it before acting on Phase A.
 
+> **Superseded in part (2026-12-14):** Phase A's route (selections through authority `active` mode after
+> calibrating R2) and the §7 stop "any `select_region` outside the authority path" no longer apply. #694
+> closed on 2026-11-12, and production selections now come from automatic selection
+> ([spec 09](../specs/pipeline-streamlining/09-automatic-selection.md), enabled 2026-12-10). The #810
+> v0 → v1 re-detection finished on 2026-11-23. No-detection recovery (B3) runs only under active
+> authority (`modules/localization_lane.py:23-26`), which has never been on.
+
 Epic #345. Figures were checked against the schema, code and read-only queries on 2026-11-05 and will drift. Diagrams: [localization-diagrams.md](../architecture/pipeline/localization-diagrams.md). Design and history: [localization-rollout.md](../architecture/pipeline/localization-rollout.md).
 
 ## 1. North star and the production rule
