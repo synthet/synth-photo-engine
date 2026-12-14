@@ -281,3 +281,16 @@ def test_write_run_is_the_only_writer_of_localization_runs():
     # The legacy importer writes only ``legacy_unversioned`` runs copied from images.bird_bbox,
     # which the rule would always decline as ``not_v1``; every detector lane uses write_run.
     assert sorted(writers) == ["modules/localization.py", "modules/localization_legacy.py"]
+
+
+def test_min_area_is_the_small_band_boundary():
+    """af-cr9jo: the rule's area floor equals the small/medium band boundary that #610's small-crop
+    species exclusion uses, so automatic selection never creates a small-band selection."""
+    from modules.bird_species import MIN_REGION_AREA, region_species_eligible
+
+    assert auto.MIN_AREA == MIN_REGION_AREA == 0.005
+    at = (0.0, 0.0, 0.1, 0.05)       # area 0.005: medium, species-eligible
+    below = (0.0, 0.0, 0.1, 0.049)   # area 0.0049: small
+    assert auto.evaluate(_run(), _region(box=at), None, min_confidence=None) == ("select", None)
+    assert auto.evaluate(_run(), _region(box=below), None, min_confidence=None) == ("decline", "below_min_area")
+    assert region_species_eligible(at) and not region_species_eligible(below)

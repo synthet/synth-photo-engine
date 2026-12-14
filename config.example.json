@@ -290,6 +290,10 @@
     "agreement": {
       "enabled": false
     },
+    "auto_selection": {
+      "enabled": false,
+      "min_confidence": null
+    },
     "keypoints": {
       "bird_head": {
         "enabled": false,

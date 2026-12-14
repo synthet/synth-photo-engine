@@ -9,13 +9,19 @@ okf_version: 0.2
 ---
 # Localization authority shadow execution
 
+> **Superseded for migration 0046 and later** by [LOCALIZATION_AUTHORITY.md](LOCALIZATION_AUTHORITY.md).
+> This page describes the 0045 shadow-only state. Since 0046 the database accepts `active`
+> and the CLI has `approve-policy`, `activate`, `revoke-policy`, `set-freshness`,
+> `cleanup-invalid` and `register-runtime-policy`. Production selections also come from
+> automatic selection (spec 09), outside the authority.
+
 The authority worker evaluates existing localization artifacts and persists proposed
 actions. It starts with `JobDispatcher` on a separate CPU thread, so busy ingestion
 or GPU runners do not stop observation. Its durable mode defaults to `off`.
 
 `shadow` writes only the metadata tables below. It cannot publish selections,
-`bird_bbox`, keywords, embeddings, eligibility changes or GPU work. `active` is
-rejected by both the database constraint and maintenance CLI. Policy registration
+`bird_bbox`, keywords, embeddings, eligibility changes or GPU work. Under 0045, `active` was
+rejected by both the database constraint and maintenance CLI (0046 allows it). Policy registration
 is an observation scope, not approval or evidence that #694 passes qualification.
 
 ## Persistence and identities
@@ -90,7 +96,7 @@ python -m scripts.maintenance.localization_authority --expect-database image_sco
 python -m scripts.maintenance.localization_authority --expect-database image_scoring_test set-mode off
 ```
 
-The CLI exposes no approval, reservation release or active-mode operation. Turning
+Under 0045 the CLI exposed no approval, reservation release or active-mode operation (see the banner above for 0046). Turning
 observation off preserves all existing production selections and outputs.
 
 ## Diagnostics and verification

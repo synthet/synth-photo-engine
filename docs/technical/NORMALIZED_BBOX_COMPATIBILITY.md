@@ -9,7 +9,9 @@ okf_version: 0.2
 ---
 # Normalized bird bbox compatibility contract
 
-Status: **local implementation; deployment and flag activation pending**. This
+Status: **deployed** (migration 0043 applied 2026-10-22; reader shipped; gallery consumer merged).
+`localization.read_normalized_first` is still off. *(Status line updated 2026-12-14; the decision
+record below is the original proposal.)* This
 contract supports the compatibility period required by Stage 8; it does not
 complete that stage, retire a producer, or remove `images.bird_bbox`.
 
@@ -48,7 +50,11 @@ the selected run; current image dimensions do not replace them.
 ## Consumer coverage and switches
 
 Backend `localization.read_normalized_first` defaults to `false`. Flag off leaves
-serialized rows unchanged and performs no normalized lookup. Flag on batches
+serialized rows unchanged and performs no normalized lookup, **unless selection freshness
+is enabled**: since 0046, with `localization_authority_control.selection_freshness_enabled`
+true, both readers read `image_bird_bbox_compat` regardless of the flag
+(`modules/localization_legacy.py:488-491, 576-591`), and the 0046 view returns NULL for a
+stale selection instead of falling back to the legacy column. Flag on batches
 up to 500 distinct image IDs per query. Lookup errors are logged and retain the
 supplied legacy values. Visual evidence uses this same authority for its region
 box and mask. The renderer field and REST schema remain unchanged.

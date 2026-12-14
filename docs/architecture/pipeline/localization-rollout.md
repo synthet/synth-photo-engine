@@ -127,7 +127,8 @@ Diagrams of the data model, box flow, authority lifecycle and stage gates are in
   `image_bird_bbox_compat` view (PR #652, `localization.read_normalized_first`
   still false), the masked focus-grid fix the evidence overlay needs (#649, PR #651),
   and #639 outage-hold visibility in drive status and diagnostics (PR #653). #639
-  stays open: an indefinite hold still needs a restart.
+  stays open: an indefinite hold still needs a restart. *(Later: #706 removed the indefinite
+  hold; see the as-built note under Stage 4.)*
 - **Deployed 2026-10-22 23:13 UTC (#661).** After a verified backup
   (`image_scoring_20261022_180151.dump`, full archive read), revision **0043** was
   applied. The installed `image_bird_bbox_compat` view matched the Python reader on
@@ -632,6 +633,8 @@ Use flags with explicit defaults so each stage is independently deployable:
 | `localization.new_images_only` | `true` | Prevent automatic legacy-library scanning. |
 | `localization.detectors.bird.enabled` | `false` | Enable the initial detector provider. |
 | `localization.read_normalized_first` | `false` | Prefer normalized regions over `bird_bbox`. |
+| `localization.auto_selection.enabled` | `false` | Spec 09 (#867): select the rank-0 region of each new current v1 bird run inside `write_run`, or record a decline reason. Enabled in production 2026-12-10. |
+| `localization.auto_selection.min_confidence` | unset | Spec 09 threshold T (D3); set once at #638 planning. A different value is a different rule version. |
 | `localization.repair.enabled` | `false` | Enable bounded retry and the independent repair lane. |
 | `bird_species.use_regions` | `false` | Remove detection ownership from BioCLIP. |
 | `bird_species.embedded_detector` | `true` | `false` retires BioCLIP's embedded detector (#638): unselected images crop to the stored compatibility box (or the full frame), the bbox-only pass is off, and bird-species completion no longer waits on `bird_bbox`. |
@@ -649,7 +652,7 @@ and `scene_route.enabled` **on**. `bird_species.use_regions` stays off. `localiz
 is enforced on folder-scoped localization work against the `localization_enablement` boundary
 (migration 0039, #527). The bounded-repair limit is in the runner and is derived from run
 history (no attempt column); it applies to jobs submitted by the auto repair lane.
-`localization.repair.enabled` has no effect until that lane lands (last #527 slice).
+The repair lane landed with #527 (closed 2026-10-05); `localization.repair.enabled` turns on bounded retry and that lane (`modules/localization.py:119-120`).
 
 Flags are configuration controls, not provenance. Detector/model/config and crop-policy versions
 must still be persisted with artifacts. Calibration-sensitive Jev experiments pin a versioned model
@@ -1015,10 +1018,18 @@ successful localization.
 - Reuse the image×phase claim across normal and repair submissions. Admit at most one repair job
   while core work is idle so repair cannot starve ingestion.
 
-**As built (#527):** a detector outage (`detector_unavailable`) holds the whole lane instead of
-spending per-image attempts: 1 min after the first outage job, 5 min after the second, then until
-the process restarts (`modules/localization_lane.py`). The permanent hold is not yet visible in
-diagnostics (#639).
+**As built (#527, #706):** a detector outage (`detector_unavailable`) holds the whole lane instead
+of spending per-image attempts: 1 min after the first outage job, then 5 min after each later one.
+While the outage streak lasts, each admitted lane job is a one-image canary; the first clean canary
+clears the streak and full batches resume. There is no indefinite hold, so recovery never needs a
+process restart (`modules/localization_lane.py:18-22`; `restart_required` in drive status stays
+false). *(Before #706 the hold became permanent after the second outage, until the process
+restarted.)*
+
+**As built (#954, #955):** a `source_unavailable` failure (the source file or its mount is gone,
+including a mount that drops during decode, `modules/localization.py`) backs off on the same
+1 min / 5 min schedule but never counts as an attempt, so it never exhausts the identity
+(`modules/localization_policy.py`, `repair_state`). The image is retried once the source is back.
 
 ### Exit gate
 

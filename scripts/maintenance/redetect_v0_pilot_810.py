@@ -23,7 +23,9 @@ Three modes, run in gpu-shell from /app:
 
 What ``apply`` writes: ``localize_routed`` adds a new current ``bird`` run and its regions,
 demotes the v0 run (kept, ``is_current = false``) and may upsert a scene label. It writes no
-selection, species, ``bird_bbox`` or phase status. A scene-route skip writes a current
+species or phase status. With ``localization.auto_selection.enabled`` on (spec 09), ``write_run``
+may also select the new run's rank-0 region and project ``bird_bbox``; ``rollback-sql`` does not
+revoke those selections (use ``scripts/maintenance/auto_select_selections.py revoke``). A scene-route skip writes a current
 ``disabled`` run; it is recorded as ``status = disabled`` and counted as "v1 skipped".
 File formats: ``pilot-810/1`` on GitHub issue #810.
 """

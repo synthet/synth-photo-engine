@@ -6,14 +6,16 @@ resource: docs/specs/pipeline-streamlining/09-automatic-selection.md
 tags: [specs, localization, selection, species, automation]
 timestamp: 2026-11-20T00:00:00Z
 okf_version: 0.2
-status: draft
+status: implemented
 ---
 
 # Spec 09: automatic selection for new bird runs
 
 **Issue:** #867 · **Hub:** [INDEX.md](INDEX.md) · **Epic:** #345 · **Depends on:** #810 (v0 re-detection), #858, #869
 
-**Status:** implemented, off by default (`modules/localization_auto_select.py`, the `write_run` hook, migration 0050, `scripts/maintenance/auto_select_selections.py`). #810 has finished (D6). Turning `localization.auto_selection.enabled` on, and the backfill write (D5), are the owner's go. D1–D6 are decided (see [§ Decisions](#decisions)).
+**Status:** implemented (`modules/localization_auto_select.py`, the `write_run` hook, migration 0050, `scripts/maintenance/auto_select_selections.py`); the code default is off. D1–D6 are decided (see [§ Decisions](#decisions)).
+
+**Enabled in production on 2026-12-10** (af-gd4fm), after #810 finished (D6), the AC-8 dry run and the owner's go for the backfill (D5): 42,263 selections were written and `localization.auto_selection.enabled` was turned on. The owner chose every current v1 bird run as the scope, not only bird-tagged images: 15,377 of the backfilled selections have no `birds` keyword. The counts in [§ Current state](#current-state-2026-11-20-local-database) predate #810 and the backfill; a recount is af-geuxy.
 
 ## Summary
 
@@ -21,14 +23,14 @@ This is acceptance criterion AC5 of the [localization reassessment](../../planni
 
 Today a selection exists only where a one-off promotion wrote it (#472, #694, the v1 re-gate rules). New images get a current `bird` run but no selection, so species keeps using the embedded detector for them, and #638 can't retire it.
 
-This spec adds one versioned standalone rule. It runs inside `write_run` (`modules/localization.py:417`), the one place every lane persists a run. For each new current v1 run, the rule either selects the rank-0 region through the existing `select_region` (`modules/localization_selection.py:109`) or records a reason code. No judge, Jev call or human label runs in production (R6).
+This spec adds one versioned standalone rule. It runs inside `write_run` (`modules/localization.py:418`), the one place every lane persists a run. For each new current v1 run, the rule either selects the rank-0 region through the existing `select_region` (`modules/localization_selection.py:109`) or records a reason code. No judge, Jev call or human label runs in production (R6).
 
 ## Consumer outcome and what stays blocked (#859)
 
 - **Consumer:** species. It is the only live reader of selections (#857, D1). `read_bird_bbox` returns the active selection first, then the legacy payload, then the column.
 - **Outcome protected:** the species stored outcome (top-1 label, or abstention). A framing or box-tightness standard is not the gate: no live reader is sensitive to it (#857, F2).
 - **When the outcome changes:** while the embedded detector is on, it runs the same `bird_detect_v1` at 0.25 and takes the highest-confidence box. So a selected or declined v1 frame gives species the same box. Species also does not re-run when a selection appears: stored species changes only on an overwrite run, or for images not yet classified (`modules/phases_policy.py`). The rule starts to matter for species output when #638 retires the embedded detector, because frames without a selection then abstain with `no_bird_box` (#869).
-- **If something goes wrong:** one command revokes every selection by its `selected_by` (AC-9). That restores the previous `bird_bbox`.
+- **If something goes wrong:** one command revokes the rule's selections (AC-9). It restores the previous `bird_bbox` only where the column still holds the box the selection wrote; elsewhere the selection is revoked and the column is left as it is (`revoked_bbox_kept`, `modules/localization_selection.py:160-181`).
 - **Iteration count:** species parity between a selection box and the embedded detector has already run seven times on this metric: the #858 pilot, then #810 batches 1–6. On 2026-11-15 the owner said parity is not the criterion. This spec adds no eighth round (D1).
 - **Policy owner:** the owner delegated D1–D6 to sub-agent research plus Jev on 2026-11-20 (receipt below).
 - **Resolution:** the existing evidence is reported with its interval and its limit in [§ Evidence](#evidence).
@@ -69,16 +71,16 @@ The counts move while #810 runs. Every bird-tagged image has a scene label (#809
 
 It runs inside `write_run`'s transaction, after the new run and its regions are written. It applies only to runs with `publish=True` and `detector_key = 'bird'`; `publish=False` artifact runs are excluded. If the rule raises, the run write still commits and the rule's failure is logged.
 
-1. If the image's active selection was written by `auto_select_rule` for an older run, revoke it (reason `superseded`) and continue. This keeps the rule's own selections on the current run; selection freshness is off, so nothing else does.
+1. If the image's active selection was written by `auto_select_rule` for an older run, revoke it (reason `superseded`) and continue. This keeps the rule's own selections on the current run; selection freshness is off, so nothing else does. As built, an error run or a `disabled` run that is not a scene-route skip returns before this step (`modules/localization_auto_select.py:77-82, 121-123`), so the rule's selection stays on the older run until a later run is evaluated.
 2. If the image has an active selection from any other selector, do nothing. Reason: `other_selection_active`.
 3. If the run is not a v1 run (`detector_version` ends in `bird_detect_v1.pt`), record `not_v1`. v0 boxes are never promoted as they are (owner, #858 review, 2026-11-15).
 4. If the run's status is `disabled` with `error_code = scene_route`, record `scene_route_skip`.
 5. If the run's status is `no_detection`, or it has no rank-0 region, record `no_detection`.
-6. If the rank-0 region's area fraction is below `species_min_area` (0.005, the existing runtime-rule value), record `below_min_area`.
+6. If the rank-0 region's area fraction is below `species_min_area` (0.005, the existing runtime-rule value), record `below_min_area`. 0.005 is also the small/medium band boundary (`modules/localization_evaluation.py:127`), so the rule never selects a small-band box, and #610's small-crop species exclusion is unaffected.
 7. If a threshold T has been recorded (`localization.auto_selection.min_confidence`, unset by default; see D3) and the rank-0 region's confidence is below it, record `below_confidence`.
-8. Otherwise call `select_region(..., selected_by="auto_select_rule/1:<rule sha>", evidence={…}, transaction=tx)`. The evidence holds the rule hash, run id, detector version and config hash, confidence, area and scene label. Any status other than `selected` is recorded as the reason.
+8. Otherwise call `select_region(..., selected_by="auto_select_rule/1:<rule sha>", evidence={…}, transaction=tx)`. The evidence holds the rule hash, run id, detector version and config hash, confidence, area and scene label. Any status other than `selected` is recorded as the reason (for example `missing_image`, `region_mismatch`, `no_dimensions`, `production_changed`). The scene label was added by #953 (2026-12-13); selections written before it, including the backfill, have none.
 
-Errors and retryable statuses (`terminal_error`, `detector_unavailable`) record nothing and leave the image for the next attempt.
+A run with status `retryable_error` or `terminal_error` (for example `error_code = detector_unavailable`), or `disabled` for a reason other than the scene route, records nothing and leaves the image for the next attempt.
 
 ## Acceptance criteria
 
@@ -90,7 +92,7 @@ Errors and retryable statuses (`terminal_error`, `detector_unavailable`) record 
 - **AC-6** While `localization.auto_selection.enabled` is off (the default), the system shall write neither selections nor decision rows.
 - **AC-7** These call sites shall reach the rule only through `write_run`, with no lane-specific call: the WebUI/pipeline runner (`modules/localization_runner.py`), the repair lane (`modules/localization_lane.py`, through the runner), the keypoint backfill (`scripts/backfill_region_keypoints.py`), and the maintenance scripts (`scripts/maintenance/redetect_v0_pilot_810.py`, `scripts/maintenance/shadow_rescan_bird_v1_misses.py`).
 - **AC-8** A dry-run command shall report, for current v1 runs without a selection, how many the rule would select and the count per reason code, without writing.
-- **AC-9** One command shall revoke every selection with a given `selected_by`, restoring the previous `bird_bbox`, with a dry-run mode that prints the count.
+- **AC-9** One command shall revoke every selection with a given `selected_by`, restoring the previous `bird_bbox`, with a dry-run mode that prints the count. *As built:* `auto_select_selections.py revoke [--below-confidence X] --confirmed` revokes by the prefix `auto_select_rule/1:%` (any rule hash); `bird_bbox` is restored only where unchanged (`revoked_bbox_kept`).
 - **AC-10** If the rule raises, `write_run` shall still commit the run, and the error shall be logged.
 - **AC-11** Tests shall cover each rule branch, AC-3 to AC-6, AC-10, AC-12, and the `write_run` hook used by every call site in AC-7. The decisions table comes with its DDL in `modules/db_schema/`, an Alembic migration in `migrations/versions/` and an entry in `POSTGRES_APP_TABLES`.
 - **AC-12** Before the embedded detector can be turned off (#638), a check shall fail while either is true: no threshold T has been recorded with its labels, or any active `auto_select_rule` selection has `evidence.confidence` below the recorded T. The fix is a revoke filtered by `selected_by LIKE 'auto_select_rule/1:%'`, because `revoke_selection` itself has no selector guard.
