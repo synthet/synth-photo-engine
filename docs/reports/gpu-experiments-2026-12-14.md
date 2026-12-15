@@ -1,7 +1,7 @@
 ---
 type: Report
 title: GPU experiments on two 8 GB hosts — empty_cache, VRAM release, per-model profiles, scoring input variants, taxon gate, detector calibration (2026-12-14)
-description: "Exp 1: dropping per-image torch.cuda.empty_cache() makes the 5-model torch scoring stack 12% faster with identical scores; unloading frees 1,286 MiB of VRAM but no host RAM, and malloc_trim returns 10 MB; load, latency, RAM and VRAM for 10 models. Exp 2 (#570): on 30 landscape photos, padding moves MUSIQ-SPAQ and ARNIQA more than JPEG q85 does. Exp 3 (#413): BioCLIP 2 common-name prompts separate birds from other animals with AUROC 0.968 on crops and 0.989 on full frames. Exp 4: the D1 field detector fires on fewer no-bird frames than bird_detect_v1 at similar recall; the student E2_s42 takes 27.4 ms per photo after a checkpoint-loading fix."
+description: "Exp 1: dropping per-image torch.cuda.empty_cache() makes the 5-model torch scoring stack 12% faster with identical scores; unloading frees 1,286 MiB of VRAM but no host RAM, and malloc_trim returns 10 MB; load, latency, RAM and VRAM for 10 models. Exp 2 (#570): on 30 landscape photos, padding moves MUSIQ-SPAQ and ARNIQA more than JPEG q85 does. Exp 3 (#413): BioCLIP 2 common-name prompts separate birds from other animals with AUROC 0.968 on crops and 0.989 on full frames. Exp 4: the D1 field detector fires on fewer no-bird frames than bird_detect_v1 at similar recall; the student E2_s42 takes 27.4 ms per photo after a checkpoint-loading fix. Re-run on the RTX 3070 with the merged scripts, Exps 3 and 4 give identical detections and counts; the detectors run 2.4–4.0x faster and the student takes 9.3 ms per photo."
 resource: reports/gpu-experiments-2026-12-14.md
 tags: [scoring, torch, vram, memory, performance, gpu, research, report]
 timestamp: 2026-12-14T15:00:00Z
@@ -10,13 +10,13 @@ okf_version: 0.2
 
 # GPU experiments on two 8 GB hosts (2026-12-14)
 
-Research only: nothing under `modules/`, config or the database changes. Tickets `af-hmt0e` (Exps 1 and 2) and `af-yx7of` (Exps 3 and 4).
+Research only: nothing under `modules/`, config or the database changes. Tickets `af-hmt0e` (Exps 1 and 2), `af-yx7of` (Exps 3 and 4) and `af-xpo1x` (the 3070 re-run of Exps 3 and 4).
 
 The runs used the `image-scoring-gpu-shell` container on an RTX 3070 (8 GB), with the GPU runner container idle beside it (about 0.85 GB of VRAM in use before the runs).
 
 Experiment 1 ran on 2026-12-14 at 04:49Z in a session that was paused before it wrote anything up. Its result file survived only in the container's `/tmp`, and is preserved here. On the same day this ticket re-ran the two Exp 1C profiles that had failed, and ran Exp 2.
 
-Exps 3 and 4 ran later that day on a second host, an RTX 4060 Laptop (8 GB), in the same container image (torch 2.10.0+cu128, transformers 5.3.0), with the scripts as merged at `f5dedc68`. Their inputs exist only on that host. That GPU also drove a display, so its latency numbers are noisier than the 3070's. The result files were written there and checked here.
+Exps 3 and 4 ran later that day on a second host, an RTX 4060 Laptop (8 GB), in the same container image (torch 2.10.0+cu128, transformers 5.3.0), with the scripts as merged at `f5dedc68`. Their inputs exist only on that host. The result files were written there and checked here. Ticket `af-xpo1x` then copied the same inputs here and re-ran both on the 3070 with the scripts as merged at `7f7c670c`; see [3070 re-run of Exps 3 and 4](#3070-re-run-of-exps-3-and-4).
 
 Result files and the scripts that produced them are in [gpu-experiments-2026-12-14/](gpu-experiments-2026-12-14/).
 
@@ -48,6 +48,10 @@ Result files and the scripts that produced them are in [gpu-experiments-2026-12-
   - On 134 calibration frames at 640 px and confidence 0.25, D1 fires on 30 of 78 no-bird frames and v1 on 65. D1 finds 49 of 68 birds, v1 51.
   - At 1280 px and 0.5: 29 against 43 no-bird frames, and 56 against 57 birds.
 - **Exp 4B: the merged script loaded no weights.** The checkpoint stores them under the key `model`; this is fixed here. With the weights loaded, the `E2_s42` student takes 27.4 ms per photo at batch 1 and 24.7 ms at batch 8 on the 4060, peaking at 668 MiB.
+- **3070 re-run of Exps 3 and 4: same results, 2.4–4.0x faster.**
+  - All 48 Exp 4A sweep cells and every Exp 3 count and AUROC are identical to the 4060 run.
+  - The detectors take 18.9–22.5 ms per frame at every image size, against 49.6–89.9 ms on the 4060. The student takes 9.3 ms per photo at batch 1, against 27.4 ms.
+  - Both scripts exited 0 here.
 
 ## Sample and method
 
@@ -144,12 +148,42 @@ On the 3070, the five torch scorers take 90.1 ms per photo at batch 1 in total (
 
 **The merged script loaded no weights.** `E2_s42/best.pt` stores its weights under the key `model`. The script looked for `model_state_dict`, then `state_dict`, then used the whole dict, and loaded it with `strict=False`. So 182 keys were missing and 5 were unexpected, and it timed a randomly initialised network. That first run is kept in the JSON as `exp_4b_as_merged_script_INVALID`; don't use it. The table above comes from a re-run with the key added. The same one-line fix is now in `exp4_d1_calib_and_student.py`, and the re-run loaded with 0 missing and 0 unexpected keys.
 
+## 3070 re-run of Exps 3 and 4
+
+Ticket `af-xpo1x` re-ran both experiments on the RTX 3070 in the same container image, with the scripts as merged at `7f7c670c` (so 4B ran from the committed fix, not a patched copy). The inputs were copied from the second host: the same calibration and test sets and the same three weight files, all 292 files checked by SHA-256. This GPU also drives the desktop display (845 MiB in use before the runs); no other compute job ran. Both scripts exited 0. The result files are `exp3_results_3070.json` and `exp4_results_3070.json`.
+
+**The results don't depend on the GPU.** All 48 Exp 4A sweep cells have the same found-bird, no-bird and other-animal counts as on the 4060. All 8 Exp 3 rows have the same AUROC and the same top-1 and p ≥ 0.7 counts. Peak memory per detector is the same too.
+
+**Exp 4A latency:**
+
+| Detector | Image size | 4060 median ms | 3070 median ms | 4060 ÷ 3070 | 3070 p95 ms | 3070 peak MiB |
+|---|---|---|---|---|---|---|
+| bird_detect_v1 | 640 | 50.01 | 20.91 | 2.39 | 33.53 | 58 |
+| bird_detect_v1 | 960 | 68.05 | 20.37 | 3.34 | 31.25 | 78 |
+| bird_detect_v1 | 1280 | 53.06 | 21.74 | 2.44 | 30.52 | 105 |
+| detect_bird_field_d1 | 640 | 63.19 | 18.92 | 3.34 | 27.04 | 68 |
+| detect_bird_field_d1 | 960 | 49.55 | 19.86 | 2.49 | 33.64 | 87 |
+| detect_bird_field_d1 | 1280 | 89.88 | 22.45 | 4.00 | 31.65 | 116 |
+
+On the 3070 the median barely changes with image size (18.92–22.45 ms), so the size-to-size differences on the 4060 are noise, not cost.
+
+**Exp 4B, student `E2_s42`:**
+
+| GPU | Load s | Batch 1 median ms | Batch 1 p95 ms | Batch 8 ms per photo | Peak allocated MiB | Peak reserved MiB |
+|---|---|---|---|---|---|---|
+| RTX 4060 Laptop | 12.0 | 27.4 | 36.8 | 24.7 | 668 | 940 |
+| RTX 3070 | 2.1 | 9.3 | 16.7 | 10.2 | 692 | 958 |
+
+It loaded with 0 missing and 0 unexpected keys. On the same GPU, the student's 9.3 ms per photo compares with 90.1 ms for the five torch scorers together (Exp 1C medians). Both take a 512 px input, but Exp 1C used different photos.
+
+**Exp 3 latency:** median 24.1 ms per crop and 35.1 ms per full frame, against 107.2 and 124.4 ms on the 4060. The 40.5 s load includes the model's first download into this container's cache.
+
 ## Limits of Exps 3 and 4
 
 - **Exp 3 used the test set.** `field_eye_v1` is the vision test set. No fitting happened, but choosing a prompt set or threshold from this table is tuning on it.
 - **Exp 4A has only 2 frames with non-bird animals only**, so the other-animal false-positive rates in the JSON mean nothing.
-- **Latency on the 4060 is noisy**, because that GPU also drove a display.
-- **The 4B re-run used a patched copy of the script.** The committed script now carries the same fix, but it was not re-run here.
+- **Latency on the 4060 is noisy.** Its medians jump between image sizes, while the 3070's stay within 18.9–22.5 ms. Both GPUs also drove a display.
+- **The 4060's 4B re-run used a patched copy of the script.** That copy differs from the committed script only in the checkpoint-key line. The 3070 run used the committed script itself.
 - **The `host` field was corrected by hand.** Both scripts hard-code "RTX 3070". The values corrected or added on the second host are listed under `provenance.edited_fields` in each JSON.
-- **Exit codes were not recorded.** The second host reports that both scripts exited 0; the result files don't record it.
+- **Exit codes on the 4060 were not recorded.** The second host reports that all three runs exited 0; its result files don't record it. On the 3070 both scripts exited 0, recorded in each file's `provenance.exit_code`.
 - **A third run was reported but not checked.** The second host compared 4A with a run on an RTX 5090 Laptop: 37 of 48 sweep cells matched exactly, and the rest differed by at most one detection. That file is not committed here and was not checked.
