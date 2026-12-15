@@ -108,6 +108,17 @@ def test_unreadable_and_empty_results_are_named_and_not_written(captioner, image
     assert "image_id=1" in caplog.text and "image_id=3" in caplog.text
 
 
+def test_a_failed_write_names_its_images(captioner, images, store, monkeypatch, caplog):
+    from modules import db
+
+    results = iter([0, 1])  # the helper logs a database error and returns 0 for that chunk
+    monkeypatch.setattr(db, "update_image_embeddings_batch_for_space", lambda space, rows: next(results))
+    rows = [_row(i, images(f"{i}.jpg", (10 + i, 8))) for i in (1, 2, 3)]
+
+    assert backfill.embed_rows(rows, captioner, chunk_size=2) == (1, [1, 2])
+    assert "image_ids=[1, 2]" in caplog.text
+
+
 @pytest.fixture
 def cli(monkeypatch, captioner):
     from modules import db, embedding_spaces, tagging
@@ -125,7 +136,7 @@ def cli(monkeypatch, captioner):
 
 def test_dry_run_counts_missing_rows_and_loads_no_model(cli):
     assert backfill.main(["--limit", "5", "--dry-run"]) == 0
-    cli.select.assert_called_once_with(SPACE, limit=5)
+    cli.select.assert_called_once_with(SPACE, limit=5, raise_on_error=True)
     cli.make.assert_not_called()
 
 
@@ -134,7 +145,9 @@ def test_folder_id_restricts_the_selection(cli, monkeypatch):
 
     monkeypatch.setattr(db_postgres, "execute_select_one", lambda sql, params: {"path": "/mnt/d/Photos/x"})
     assert backfill.main(["--folder-id", "9", "--dry-run"]) == 0
-    cli.select.assert_called_once_with(SPACE, limit=None, folder_path="/mnt/d/Photos/x")
+    cli.select.assert_called_once_with(
+        SPACE, limit=None, raise_on_error=True, folder_path="/mnt/d/Photos/x"
+    )
 
 
 def test_unknown_folder_id_is_refused(cli, monkeypatch):
@@ -166,3 +179,25 @@ def test_non_postgres_engine_is_refused(cli, monkeypatch):
     monkeypatch.setattr(db, "_get_db_engine", lambda: "api")
     assert backfill.main([]) == 2
     cli.select.assert_not_called()
+
+
+@pytest.mark.parametrize("raise_on_error", [True, False])
+def test_failed_selection_query_is_not_reported_as_complete(monkeypatch, raise_on_error):
+    """The real helper: it re-raises when asked, and keeps returning [] for its other callers."""
+    from modules import db, db_legacy, db_postgres, embedding_spaces
+
+    monkeypatch.setattr(db_legacy, "_get_db_engine", lambda: "postgres")
+    monkeypatch.setattr(embedding_spaces, "get_embedding_space_id", lambda code: 4)
+    monkeypatch.setattr(db_postgres, "execute_select", Mock(side_effect=RuntimeError("connection lost")))
+    if raise_on_error:
+        with pytest.raises(RuntimeError, match="connection lost"):
+            db.get_images_missing_embedding_for_space(SPACE, raise_on_error=True)
+    else:
+        assert db.get_images_missing_embedding_for_space(SPACE) == []
+
+
+def test_selection_error_stops_the_script(cli):
+    cli.select.side_effect = RuntimeError("connection lost")
+    with pytest.raises(RuntimeError, match="connection lost"):
+        backfill.main([])
+    cli.make.assert_not_called()

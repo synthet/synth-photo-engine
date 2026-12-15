@@ -33,7 +33,7 @@ LOAD_WORKERS = 8
 
 
 def embed_rows(rows: list, captioner, chunk_size: int = 128) -> tuple[int, list[int]]:
-    """Embed and store ``rows``. Returns ``(persisted, ids that got no vector)``."""
+    """Embed and store ``rows``. Returns ``(persisted, ids not stored)``."""
     from modules import db
     from modules.embeddings_extract import extract_blip_image_features
     from modules.tagging_image_processor import _inference_path, _processing_path
@@ -67,7 +67,12 @@ def embed_rows(rows: list, captioner, chunk_size: int = 128) -> tuple[int, list[
                     failed.append(int(row["id"]))
                 else:
                     vectors.append((int(row["id"]), vector, captioner.model_name))
-            persisted += db.update_image_embeddings_batch_for_space(BLIP_IMAGE_SPACE_CODE, vectors)
+            stored = db.update_image_embeddings_batch_for_space(BLIP_IMAGE_SPACE_CODE, vectors)
+            persisted += stored
+            if stored < len(vectors):  # one transaction per chunk: an error stores none of it
+                unsaved = [image_id for image_id, _, _ in vectors]
+                logger.warning("Database write failed for image_ids=%s", unsaved)
+                failed.extend(unsaved)
 
             done = start + len(chunk)
             now = time.time()
@@ -100,7 +105,8 @@ def main(argv: list[str] | None = None) -> int:
         logger.error("Space %s is not registered, or the database is unreachable.", BLIP_IMAGE_SPACE_CODE)
         return 2
 
-    selection = {"limit": args.limit}
+    # Without raise_on_error a failed query would look like "nothing missing" and exit 0.
+    selection = {"limit": args.limit, "raise_on_error": True}
     if args.folder_id is not None:
         folder = db_postgres.execute_select_one("SELECT path FROM folders WHERE id = %s", (args.folder_id,))
         if not folder:
@@ -116,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
     persisted, failed = embed_rows(rows, tagging.CaptionGenerator(device=args.device))
     logger.info("Persisted %d/%d embeddings for %s", persisted, len(rows), BLIP_IMAGE_SPACE_CODE)
     if failed:
-        logger.warning("No vector for %d image(s): %s", len(failed), failed)
+        logger.warning("Not stored: %d image(s): %s", len(failed), failed)
     return 0 if persisted == len(rows) else 1
 
 
