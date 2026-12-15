@@ -1,7 +1,7 @@
 ---
 type: Report
 title: GPU experiments on the RTX 3070 host — empty_cache, VRAM release, per-model profiles, scoring input variants (2026-12-14)
-description: "Exp 1: dropping per-image torch.cuda.empty_cache() makes the 5-model torch scoring stack 12% faster with identical scores; unloading frees 1,286 MiB of VRAM but no host RAM, and malloc_trim returns 10 MB; load, latency, RAM and VRAM for 10 models. Exp 2 (#570): on 30 landscape photos, padding moves MUSIQ-SPAQ and ARNIQA more than JPEG q85 does. Exp 3 and 4 not run."
+description: "Exp 1: dropping per-image torch.cuda.empty_cache() makes the 5-model torch scoring stack 12% faster with identical scores; unloading frees 1,286 MiB of VRAM but no host RAM, and malloc_trim returns 10 MB; load, latency, RAM and VRAM for 10 models. Exp 2 (#570): on 30 landscape photos, padding moves MUSIQ-SPAQ and ARNIQA more than JPEG q85 does. Exp 3 (#413): BioCLIP 2 bird gate AUROC 0.968 on crops, 0.989 on full frames. Exp 4A: D1 at 640 px halves no-bird false alarms. Exp 4B: E2_s42 about 27 ms per image; the merged script needs a checkpoint-key fix."
 resource: reports/gpu-experiments-2026-12-14.md
 tags: [scoring, torch, vram, memory, performance, gpu, research, report]
 timestamp: 2026-12-14T15:00:00Z
@@ -37,7 +37,7 @@ Result files and the scripts that produced them are in [gpu-experiments-2026-12-
   - For ARNIQA the same comparison gives Spearman 0.74.
   - LIQE and TOPIQ-NR barely move (Spearman ≥ 0.95 in every comparison).
   - This is a small, landscape-only sample. It does not meet #570's EV-AC-1 baseline.
-- **Exp 3 (#413 BioCLIP 2 taxon gate) and Exp 4 (D1 detector calibration, student `E2_s42` benchmark) were not run**: their inputs are not on this host (see the end of this report).
+- **Exp 3 (#413):** BioCLIP 2 separates birds from non-birds zero-shot with AUROC 0.968 on crops and 0.989 on full frames (`common_7` prompts, 152 subjects). **Exp 4A:** the D1 field detector at 640 px flags 37 of 78 no-bird frames against 68 for `bird_detect_v1`, at the same recall. **Exp 4B:** the `E2_s42` student runs at about 27 ms per image. The merged 4B script loads no weights, so it needs the fix described below. Exps 3 and 4 ran on an RTX 4060 Laptop.
 
 ## Sample and method
 
@@ -144,10 +144,21 @@ Birds matched / no-bird frames with a detection, at three confidence levels. ms 
 - **Cross-check with the 5090:** 37 of 48 sweep cells match exactly. The 11 that differ are off by one bird or one frame: 10 in `bird_detect_v1` (at all three sizes) and 1 in `detect_bird_field_d1` (imgsz 960, conf 0.05). That fits GPU numerics at the confidence and IoU boundaries; the inputs and weights are the same.
 - **Latency** is 50–90 ms per frame on the shared 4060 against about 20 ms on the 5090, and decode dominates. A 3070 run is still needed for latency that compares with Exp 1.
 
-## Not run
+## Exp 4B: student scorer E2_s42, latency and memory
 
-| Experiment | Purpose | Missing on this host |
-|---|---|---|
-| Exp 4B | Student scorer `E2_s42` latency and VRAM against the 5-model stack | The `E2_s42` checkpoint |
+Run on 2026-12-15 on the RTX 4060 Laptop. Result file: [exp4_results.json](gpu-experiments-2026-12-14/exp4_results.json), key `exp_4b_student_e2_benchmark`. The checkpoint is `E2_s42/best.pt` (ConvNeXt-Tiny, 106.21 MB) from the student-scorer runs under `artifacts/student_scorer/`. Its SHA-256 is in the JSON.
 
-The scripts are committed beside the results, so either experiment can run wherever those inputs live. Each takes an input folder and an output path.
+| Batch | Median ms per image | p95 ms | Peak allocated / reserved MiB | Load s |
+|---|---|---|---|---|
+| 1 | 27.37 | 36.84 | 668 / 940 | 11.963 |
+| 8 | 24.68 | — | same run | — |
+
+- **The script as merged doesn't load the checkpoint.** `E2_s42/best.pt` stores its weights under the key `model`, but `exp4_d1_calib_and_student.py` looks for `model_state_dict` or `state_dict` and otherwise falls back to the whole dict. With `strict=False` that loaded nothing: 182 keys missing and 5 unexpected. The run therefore timed a randomly initialised network. That invalid run is kept in the JSON as `exp_4b_as_merged_script_INVALID`. Don't use it.
+- **The numbers above come from a re-run** with a one-line fix in a scratch copy of the script (`ckpt.get("model")` first), with 0 missing and 0 unexpected keys. The committed script still has the bug.
+- **Reading:** on this GPU the student costs about 27 ms per image alone, close to one pyiqa scorer from Exp 1C. Batch 8 barely helps on the shared 4060. A 3070 run would compare directly with Exp 1.
+
+## Still open
+
+- **Checkpoint key in `exp4_d1_calib_and_student.py`:** fix the key lookup, and make the load strict so a mismatch fails instead of timing random weights.
+- **The `E2_s42` row in `docs/research/STUDENT_SCORER_RESULTS.md`:** not added here.
+- **Latency for Exp 4A and 4B on the RTX 3070**, so they compare with Exp 1: needs the calibration set and the checkpoint on that host.
