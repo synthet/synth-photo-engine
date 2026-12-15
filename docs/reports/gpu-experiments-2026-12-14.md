@@ -1,7 +1,7 @@
 ---
 type: Report
 title: GPU experiments on the RTX 3070 host — empty_cache, VRAM release, per-model profiles, scoring input variants (2026-12-14)
-description: "Exp 1: dropping per-image torch.cuda.empty_cache() makes the 5-model torch scoring stack 12% faster with identical scores; unloading frees 1,286 MiB of VRAM but no host RAM, and malloc_trim returns 10 MB; load, latency, RAM and VRAM for 10 models. Exp 2 (#570): on 30 landscape photos, padding moves MUSIQ-SPAQ and ARNIQA more than JPEG q85 does. Exp 3 (#413): BioCLIP 2 bird gate AUROC 0.968 on crops, 0.989 on full frames. Exp 4A: D1 at 640 px halves no-bird false alarms. Exp 4B: E2_s42 about 27 ms per image; the merged script needs a checkpoint-key fix."
+description: "Exp 1: dropping per-image torch.cuda.empty_cache() makes the 5-model torch scoring stack 12% faster with identical scores; unloading frees 1,286 MiB of VRAM but no host RAM, and malloc_trim returns 10 MB; load, latency, RAM and VRAM for 10 models. Exp 2 (#570): on 30 landscape photos, padding moves MUSIQ-SPAQ and ARNIQA more than JPEG q85 does. Exp 3 (#413): BioCLIP 2 bird gate AUROC 0.968 on crops, 0.989 on full frames. Exp 4A: D1 at 640 px flags 46% fewer no-bird frames than bird_detect_v1. Exp 4B: E2_s42 about 27 ms per image; the merged script needs a checkpoint-key fix."
 resource: reports/gpu-experiments-2026-12-14.md
 tags: [scoring, torch, vram, memory, performance, gpu, research, report]
 timestamp: 2026-12-14T15:00:00Z
