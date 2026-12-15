@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Offline preference evaluation**: `scripts/analysis/preference_pair_eval.py` tests a learned ranking on blind pairwise choices. Linked photos stay in one fold, a pass needs to beat both the current ranking and chance, and `--sample` picks pairs for blind review. It changes no score or pick.
 - **Tombstone capture key** (#821): `deleted_images.capture_key` records camera model, shutter count and capture second, so a deleted frame can be recognised at a new path. The import route checks it. A frame whose row was removed can no longer be imported at a different path until its tombstones are cleared.
 
 ### Fixed
