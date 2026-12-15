@@ -202,6 +202,8 @@ Model load failure or an unresolvable path fails the whole job. Pause reconciles
 
 `tagging.clip_model` · `tagging.captions_default` · `tagging.accessibility_default` ·
 `tagging.max_new_tokens` · `tagging.overwrite_default` · `tagging.write_keyword_relevance` ·
+`tagging.keyword_cosine_floor` and `tagging.keyword_cosine_floors` (experimental, unset by default; a numeric
+floor changes the tagger version, so it makes existing keyword results stale) ·
 `embeddings.persist_clip_image` · `embeddings.persist_blip_image` ·
 `embeddings.reuse_clip_image_for_keywords` · `embeddings.model_versions.*` ·
 `database.write_legacy_keywords_column`

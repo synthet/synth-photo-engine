@@ -83,15 +83,21 @@ class StudentScorerService:
         else:
             raise StudentScorerError(f"no weights.pt in {path}")
 
+        if weights.is_file():
+            # Bundles exported before bundle_kind existed have no field and still load.
+            if meta.get("bundle_kind", "trained") != "trained" or "mock_vector" in meta:
+                raise StudentScorerError("weights.pt must be a trained checkpoint")
+            candidate = self._load_torch_model(weights, meta, device)
+        else:
+            candidate = None
+
         with self._lock:
             self._bundle_dir = path
             self._meta = meta
             self._device = device
-            self._model = None
             self._cache_key = None
             self._cache_vector = None
-            if weights.is_file():
-                self._model = self._load_torch_model(weights, meta, device)
+            self._model = candidate
         return meta
 
     def _load_torch_model(self, weights: Path, meta: Mapping[str, Any], device: str) -> Any:
@@ -107,9 +113,12 @@ class StudentScorerService:
             input_size=int(arch.get("input_size", 512)),
         )
         model = build_image_student(cfg)
-        blob = torch.load(weights, map_location=device, weights_only=False)
-        state = blob["state_dict"] if isinstance(blob, dict) and "state_dict" in blob else blob
-        model.load_state_dict(state, strict=False)
+        blob = torch.load(weights, map_location=device, weights_only=True)
+        state = blob
+        if isinstance(blob, dict):
+            # The trainer saves "model", the exporter's reference bundle "state_dict".
+            state = blob.get("model", blob.get("state_dict", blob))
+        model.load_state_dict(state, strict=True)
         model.to(device)
         model.eval()
         return model

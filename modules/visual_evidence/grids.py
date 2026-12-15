@@ -89,3 +89,15 @@ def build_noise_grid(
                     continue
             values.append(_noise_sigma_cell(patch))
     return cells_x, cells_y, values, _normalize_values(values)
+
+
+def separation_metrics(grey: np.ndarray, mask: np.ndarray | None):
+    """Preview-only Laplacian variance inside and outside a subject rectangle."""
+    if mask is None or mask.shape != grey.shape:
+        return None, None, None
+    interior = mask[1:-1, 1:-1]
+    if not interior.any() or interior.all():
+        return None, None, None
+    subject = _laplacian_variance_cell(grey, mask)
+    background = _laplacian_variance_cell(grey, ~mask)
+    return subject, background, subject / background if background > 0 else None

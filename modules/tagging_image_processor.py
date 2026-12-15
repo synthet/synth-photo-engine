@@ -87,18 +87,25 @@ def _run_inference(
         reuse_embedding = (
             runner._reuse_clip_embedding(row["id"]) if persist_clip else None
         )
+        options = {}
+        floor = getattr(runner, "keyword_cosine_floor", None)
+        if isinstance(floor, (int, float)) and not isinstance(floor, bool):
+            options["cosine_floor"] = floor
+            options["keyword_floors"] = getattr(runner, "keyword_cosine_floors", None)
         if write_keyword_relevance:
             tags, confidence_map, relevance_map = runner.scorer.predict(
                 inference_path,
                 keywords=custom_keywords,
                 return_scores=True,
                 image_embedding=reuse_embedding,
+                **options,
             )
         else:
             tags = runner.scorer.predict(
                 inference_path,
                 keywords=custom_keywords,
                 image_embedding=reuse_embedding,
+                **options,
             )
         caption = (
             runner.captioner.generate(inference_path, extract_embedding=persist_blip)

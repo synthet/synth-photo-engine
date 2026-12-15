@@ -1,6 +1,6 @@
 {
   "evidence_schema_version": 1,
-  "extractor_version": "visual_evidence_extractors_v1",
+  "extractor_version": "visual_evidence_extractors_v2",
   "image_id": 0,
   "display_width": 64,
   "display_height": 48,

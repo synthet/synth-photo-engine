@@ -555,9 +555,11 @@ def set_image_metadata(file_path: str, rating: int | None = None, label: str | N
 
 @mcp.tool(annotations=_RW_DESTRUCTIVE)
 @_require_db
-def prune_missing_files(dry_run: bool = True) -> dict:
+def prune_missing_files(dry_run: bool = True, preview_token: str | None = None,
+                        expected_count: int | None = None) -> dict:
+    """Preview missing rows. Apply with the token and count from a reviewed preview within ten minutes."""
     from modules.mcp.tools import maintenance as _tool_mod
-    return _tool_mod.prune_missing_files(dry_run=dry_run)
+    return _tool_mod.prune_missing_files(dry_run, preview_token, expected_count)
 
 
 

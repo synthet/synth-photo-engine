@@ -11036,7 +11036,7 @@ def get_image_embeddings_batch(image_ids: list[int]) -> dict[int, bytes]:
         return {}
 
 
-def get_image_embeddings_batch_for_space(space_code: str, image_ids: list[int]) -> dict[int, bytes]:
+def get_image_embeddings_batch_for_space(space_code: str, image_ids: list[int], *, model_version: str | None = None) -> dict[int, bytes]:
     """Return image_id -> raw embedding bytes for a named embedding space (Postgres)."""
     if not image_ids or not space_code:
         return {}
@@ -11058,14 +11058,16 @@ def get_image_embeddings_batch_for_space(space_code: str, image_ids: list[int]) 
 
         table = _pg_embedding_read_table_for_dim(expected_dim)
         placeholders = ",".join(["%s"] * len(image_ids))
+        version_filter = "AND e.model_version = %s" if model_version else ""
+        versions = (model_version,) if model_version else ()
         rows = db_postgres.execute_select(
             f"""
             SELECT e.image_id AS id, e.embedding AS emb
             FROM {table} e
             WHERE e.embedding_space_id = %s
-              AND e.image_id IN ({placeholders})
+              AND e.image_id IN ({placeholders}) {version_filter}
             """,
-            (sid, *image_ids),
+            (sid, *image_ids, *versions),
         )
         return {
             r["id"]: _pg_vec_to_bytes(r["emb"])

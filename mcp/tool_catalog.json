@@ -849,7 +849,7 @@
         "remove db rows for missing files"
       ],
       "risk": "read_only",
-      "args_summary": "(dry_run: bool = True)"
+      "args_summary": "(dry_run: bool = True, preview_token: str | None = None, expected_count: int | None = None)"
     },
     {
       "name": "query_images",
