@@ -1,0 +1,678 @@
+{
+  "host": "RTX 4060 Laptop 8 GB, image-scoring-gpu-shell",
+  "timestamp": "2026-12-15T01:23:37Z",
+  "exp_4a_detector_calib_sweep": {
+    "n_frames": 134,
+    "models": {
+      "bird_detect_v1": {
+        "640": {
+          "ms_median": 50.01,
+          "ms_p95": 88.06,
+          "peak_alloc_mb": 58,
+          "sweep": [
+            {
+              "conf": 0.05,
+              "bird_recall": 0.7941,
+              "matched_birds": 54,
+              "total_birds": 68,
+              "neg_fp_rate": 0.8718,
+              "neg_fp_frames": 68,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 1,
+              "other_fp_frames": 2,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.1,
+              "bird_recall": 0.7794,
+              "matched_birds": 53,
+              "total_birds": 68,
+              "neg_fp_rate": 0.8718,
+              "neg_fp_frames": 68,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 1,
+              "other_fp_frames": 2,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.15,
+              "bird_recall": 0.7647,
+              "matched_birds": 52,
+              "total_birds": 68,
+              "neg_fp_rate": 0.8718,
+              "neg_fp_frames": 68,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 1,
+              "other_fp_frames": 2,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.2,
+              "bird_recall": 0.75,
+              "matched_birds": 51,
+              "total_birds": 68,
+              "neg_fp_rate": 0.8462,
+              "neg_fp_frames": 66,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 1,
+              "other_fp_frames": 2,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.25,
+              "bird_recall": 0.75,
+              "matched_birds": 51,
+              "total_birds": 68,
+              "neg_fp_rate": 0.8333,
+              "neg_fp_frames": 65,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 1,
+              "other_fp_frames": 2,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.35,
+              "bird_recall": 0.7353,
+              "matched_birds": 50,
+              "total_birds": 68,
+              "neg_fp_rate": 0.7308,
+              "neg_fp_frames": 57,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 1,
+              "other_fp_frames": 2,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.5,
+              "bird_recall": 0.7353,
+              "matched_birds": 50,
+              "total_birds": 68,
+              "neg_fp_rate": 0.6667,
+              "neg_fp_frames": 52,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.6,
+              "bird_recall": 0.6912,
+              "matched_birds": 47,
+              "total_birds": 68,
+              "neg_fp_rate": 0.6026,
+              "neg_fp_frames": 47,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            }
+          ]
+        },
+        "960": {
+          "ms_median": 68.05,
+          "ms_p95": 90.81,
+          "peak_alloc_mb": 78,
+          "sweep": [
+            {
+              "conf": 0.05,
+              "bird_recall": 0.8529,
+              "matched_birds": 58,
+              "total_birds": 68,
+              "neg_fp_rate": 0.8462,
+              "neg_fp_frames": 66,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 1,
+              "other_fp_frames": 2,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.1,
+              "bird_recall": 0.8529,
+              "matched_birds": 58,
+              "total_birds": 68,
+              "neg_fp_rate": 0.8205,
+              "neg_fp_frames": 64,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.15,
+              "bird_recall": 0.8529,
+              "matched_birds": 58,
+              "total_birds": 68,
+              "neg_fp_rate": 0.8205,
+              "neg_fp_frames": 64,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.2,
+              "bird_recall": 0.8235,
+              "matched_birds": 56,
+              "total_birds": 68,
+              "neg_fp_rate": 0.8205,
+              "neg_fp_frames": 64,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.25,
+              "bird_recall": 0.8235,
+              "matched_birds": 56,
+              "total_birds": 68,
+              "neg_fp_rate": 0.7949,
+              "neg_fp_frames": 62,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.35,
+              "bird_recall": 0.8235,
+              "matched_birds": 56,
+              "total_birds": 68,
+              "neg_fp_rate": 0.7564,
+              "neg_fp_frames": 59,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.5,
+              "bird_recall": 0.8235,
+              "matched_birds": 56,
+              "total_birds": 68,
+              "neg_fp_rate": 0.6667,
+              "neg_fp_frames": 52,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.6,
+              "bird_recall": 0.8088,
+              "matched_birds": 55,
+              "total_birds": 68,
+              "neg_fp_rate": 0.5641,
+              "neg_fp_frames": 44,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            }
+          ]
+        },
+        "1280": {
+          "ms_median": 53.06,
+          "ms_p95": 99.4,
+          "peak_alloc_mb": 105,
+          "sweep": [
+            {
+              "conf": 0.05,
+              "bird_recall": 0.8971,
+              "matched_birds": 61,
+              "total_birds": 68,
+              "neg_fp_rate": 0.8333,
+              "neg_fp_frames": 65,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 1,
+              "other_fp_frames": 2,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.1,
+              "bird_recall": 0.8824,
+              "matched_birds": 60,
+              "total_birds": 68,
+              "neg_fp_rate": 0.8077,
+              "neg_fp_frames": 63,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 1,
+              "other_fp_frames": 2,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.15,
+              "bird_recall": 0.8824,
+              "matched_birds": 60,
+              "total_birds": 68,
+              "neg_fp_rate": 0.7564,
+              "neg_fp_frames": 59,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.2,
+              "bird_recall": 0.8676,
+              "matched_birds": 59,
+              "total_birds": 68,
+              "neg_fp_rate": 0.7308,
+              "neg_fp_frames": 57,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.25,
+              "bird_recall": 0.8676,
+              "matched_birds": 59,
+              "total_birds": 68,
+              "neg_fp_rate": 0.7179,
+              "neg_fp_frames": 56,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.35,
+              "bird_recall": 0.8676,
+              "matched_birds": 59,
+              "total_birds": 68,
+              "neg_fp_rate": 0.6667,
+              "neg_fp_frames": 52,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.5,
+              "bird_recall": 0.8382,
+              "matched_birds": 57,
+              "total_birds": 68,
+              "neg_fp_rate": 0.5513,
+              "neg_fp_frames": 43,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.6,
+              "bird_recall": 0.8088,
+              "matched_birds": 55,
+              "total_birds": 68,
+              "neg_fp_rate": 0.5,
+              "neg_fp_frames": 39,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            }
+          ]
+        }
+      },
+      "detect_bird_field_d1": {
+        "640": {
+          "ms_median": 63.19,
+          "ms_p95": 94.03,
+          "peak_alloc_mb": 68,
+          "sweep": [
+            {
+              "conf": 0.05,
+              "bird_recall": 0.7941,
+              "matched_birds": 54,
+              "total_birds": 68,
+              "neg_fp_rate": 0.5128,
+              "neg_fp_frames": 40,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.1,
+              "bird_recall": 0.7941,
+              "matched_birds": 54,
+              "total_birds": 68,
+              "neg_fp_rate": 0.4744,
+              "neg_fp_frames": 37,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.15,
+              "bird_recall": 0.7794,
+              "matched_birds": 53,
+              "total_birds": 68,
+              "neg_fp_rate": 0.4487,
+              "neg_fp_frames": 35,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.2,
+              "bird_recall": 0.7353,
+              "matched_birds": 50,
+              "total_birds": 68,
+              "neg_fp_rate": 0.4231,
+              "neg_fp_frames": 33,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.25,
+              "bird_recall": 0.7206,
+              "matched_birds": 49,
+              "total_birds": 68,
+              "neg_fp_rate": 0.3846,
+              "neg_fp_frames": 30,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.35,
+              "bird_recall": 0.6618,
+              "matched_birds": 45,
+              "total_birds": 68,
+              "neg_fp_rate": 0.3462,
+              "neg_fp_frames": 27,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.5,
+              "bird_recall": 0.5441,
+              "matched_birds": 37,
+              "total_birds": 68,
+              "neg_fp_rate": 0.2179,
+              "neg_fp_frames": 17,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.6,
+              "bird_recall": 0.4853,
+              "matched_birds": 33,
+              "total_birds": 68,
+              "neg_fp_rate": 0.141,
+              "neg_fp_frames": 11,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            }
+          ]
+        },
+        "960": {
+          "ms_median": 49.55,
+          "ms_p95": 82.51,
+          "peak_alloc_mb": 87,
+          "sweep": [
+            {
+              "conf": 0.05,
+              "bird_recall": 0.8824,
+              "matched_birds": 60,
+              "total_birds": 68,
+              "neg_fp_rate": 0.7949,
+              "neg_fp_frames": 62,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.1,
+              "bird_recall": 0.8529,
+              "matched_birds": 58,
+              "total_birds": 68,
+              "neg_fp_rate": 0.6667,
+              "neg_fp_frames": 52,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.15,
+              "bird_recall": 0.8529,
+              "matched_birds": 58,
+              "total_birds": 68,
+              "neg_fp_rate": 0.6282,
+              "neg_fp_frames": 49,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.2,
+              "bird_recall": 0.8382,
+              "matched_birds": 57,
+              "total_birds": 68,
+              "neg_fp_rate": 0.6026,
+              "neg_fp_frames": 47,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.25,
+              "bird_recall": 0.8382,
+              "matched_birds": 57,
+              "total_birds": 68,
+              "neg_fp_rate": 0.5769,
+              "neg_fp_frames": 45,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.35,
+              "bird_recall": 0.8235,
+              "matched_birds": 56,
+              "total_birds": 68,
+              "neg_fp_rate": 0.5,
+              "neg_fp_frames": 39,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.5,
+              "bird_recall": 0.75,
+              "matched_birds": 51,
+              "total_birds": 68,
+              "neg_fp_rate": 0.4231,
+              "neg_fp_frames": 33,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.6,
+              "bird_recall": 0.6324,
+              "matched_birds": 43,
+              "total_birds": 68,
+              "neg_fp_rate": 0.2949,
+              "neg_fp_frames": 23,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            }
+          ]
+        },
+        "1280": {
+          "ms_median": 89.88,
+          "ms_p95": 124.14,
+          "peak_alloc_mb": 116,
+          "sweep": [
+            {
+              "conf": 0.05,
+              "bird_recall": 0.9265,
+              "matched_birds": 63,
+              "total_birds": 68,
+              "neg_fp_rate": 0.8205,
+              "neg_fp_frames": 64,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.1,
+              "bird_recall": 0.9118,
+              "matched_birds": 62,
+              "total_birds": 68,
+              "neg_fp_rate": 0.7564,
+              "neg_fp_frames": 59,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.15,
+              "bird_recall": 0.8824,
+              "matched_birds": 60,
+              "total_birds": 68,
+              "neg_fp_rate": 0.641,
+              "neg_fp_frames": 50,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.2,
+              "bird_recall": 0.8824,
+              "matched_birds": 60,
+              "total_birds": 68,
+              "neg_fp_rate": 0.6026,
+              "neg_fp_frames": 47,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0.5,
+              "other_fp_frames": 1,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.25,
+              "bird_recall": 0.8529,
+              "matched_birds": 58,
+              "total_birds": 68,
+              "neg_fp_rate": 0.5769,
+              "neg_fp_frames": 45,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.35,
+              "bird_recall": 0.8529,
+              "matched_birds": 58,
+              "total_birds": 68,
+              "neg_fp_rate": 0.4872,
+              "neg_fp_frames": 38,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.5,
+              "bird_recall": 0.8235,
+              "matched_birds": 56,
+              "total_birds": 68,
+              "neg_fp_rate": 0.3718,
+              "neg_fp_frames": 29,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            },
+            {
+              "conf": 0.6,
+              "bird_recall": 0.75,
+              "matched_birds": 51,
+              "total_birds": 68,
+              "neg_fp_rate": 0.2436,
+              "neg_fp_frames": 19,
+              "neg_frames": 78,
+              "other_animal_fp_rate": 0,
+              "other_fp_frames": 0,
+              "other_frames": 2
+            }
+          ]
+        }
+      }
+    },
+    "dataset": "field_eye_calib_v1 (134 frames)",
+    "weights_sha256": {
+      "bird_detect_v1": "6d09339fb3286c8d10395c29e3b0c14da92d86be5c9d4753c38d4a2ef2e447ba",
+      "detect_bird_field_d1": "9e028e44d2aa76ba8129d7e286b5997e73dd45515bea5e79ae5314c7f25542c1"
+    }
+  },
+  "exp_4b_student_e2_benchmark": {
+    "checkpoint": "artifacts/student_scorer/msm_8ef568a5db3d9f79/runs/E2_s42/best.pt",
+    "checkpoint_size_mb": 106.21,
+    "strict_missing_keys": 0,
+    "strict_unexpected_keys": 0,
+    "load_s": 11.963,
+    "bs1_ms_median": 27.37,
+    "bs1_ms_p95": 36.84,
+    "bs8_ms_per_img_median": 24.68,
+    "peak_alloc_mb": 668,
+    "peak_reserved_mb": 940,
+    "checkpoint_sha256": "1c4f57c1560c1369cab3a8c120f80e8404894da9872a52ac39b53846bcba2e03",
+    "note": "Re-run with one-line fix: the checkpoint stores weights under key \"model\"; the merged script looks only for model_state_dict/state_dict and falls back to the top-level dict, so it loaded nothing (182 missing, 5 unexpected) and timed a randomly initialised network. Fix: sd = ckpt.get(\"model\") or ckpt.get(\"model_state_dict\") or ..."
+  },
+  "exp_4b_as_merged_script_INVALID": {
+    "checkpoint": "artifacts/student_scorer/msm_8ef568a5db3d9f79/runs/E2_s42/best.pt",
+    "checkpoint_size_mb": 106.21,
+    "strict_missing_keys": 182,
+    "strict_unexpected_keys": 5,
+    "load_s": 26.762,
+    "bs1_ms_median": 48.89,
+    "bs1_ms_p95": 84.38,
+    "bs8_ms_per_img_median": 18.51,
+    "peak_alloc_mb": 692,
+    "peak_reserved_mb": 958,
+    "note": "Weights not loaded (see exp_4b_student_e2_benchmark.note). Kept for the record only; do not use."
+  },
+  "provenance": {
+    "scripts_commit": "f5dedc68 (docs/reports/gpu-experiments-2026-12-14/)",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 8 GB",
+    "torch": "2.10.0+cu128",
+    "transformers": "5.3.0",
+    "baseline_vram_used_mb": 228,
+    "gpu_shared_with": "a terminal app holding a display context (no compute apps); latency is noisier than on a dedicated GPU",
+    "edited_fields": [
+      "host (scripts hardcode the 3070 label)",
+      "exp_4a.dataset, exp_4a.weights_sha256 (added)",
+      "exp_4b replaced by key-fixed re-run; original kept as exp_4b_as_merged_script_INVALID",
+      "checkpoint paths made repo-relative",
+      "provenance (added)"
+    ]
+  }
+}

@@ -120,11 +120,34 @@ AUROC, bird against non-bird, by prompt set:
 - **By subject size** (`common_7` AUROC, crop / full frame): small (n 58) 0.949 / 0.999; medium (n 48) 0.952 / 0.968; large (n 46) 1.000 / 0.994.
 - **Reading:** `common_7` separates birds best, and the full frame beats the crop on every prompt set. The spec 06 five-taxa prompts are the weakest. On the crop, a threshold near 0.7 keeps recall at 0.90 with a non-bird false-positive rate of about 6%.
 
+## Exp 4A: detector confidence and size sweep on field_eye_calib_v1
+
+Run on 2026-12-15 on the RTX 4060 Laptop, with the detector-sweep part of `exp4_d1_calib_and_student.py` as merged in #962. Result file: [exp4_results.json](gpu-experiments-2026-12-14/exp4_results.json). The sweep was also run on 2026-12-15 on an RTX 5090 Laptop with the same script and image (ultralytics 8.4.215). That run is used here as a cross-check.
+
+- **Sample:** 134 calibration frames with 68 labelled birds and 78 frames with no bird. A frame with no bird counts as a false positive when the detector returns any box. A bird counts as matched at IoU 0.5.
+- **Models:** `bird_detect_v1` (the current detector) and `detect_bird_field_d1` (the D1 field candidate), each at imgsz 640, 960 and 1280 and confidence 0.05–0.6.
+
+Birds matched / no-bird frames with a detection, at three confidence levels. ms is the median per frame including JPEG decode, with the 5090 value in brackets. Memory is peak CUDA allocation in MiB.
+
+| Model | imgsz | conf 0.10 | conf 0.25 | conf 0.50 | ms (5090) | MiB |
+|---|---|---|---|---|---|---|
+| `bird_detect_v1` | 640 | 53/68 · 68/78 | 51/68 · 65/78 | 50/68 · 52/78 | 50.01 (19.57) | 58 |
+| `bird_detect_v1` | 960 | 58/68 · 64/78 | 56/68 · 62/78 | 56/68 · 52/78 | 68.05 (20.22) | 78 |
+| `bird_detect_v1` | 1280 | 60/68 · 63/78 | 59/68 · 56/78 | 57/68 · 43/78 | 53.06 (21.04) | 105 |
+| `detect_bird_field_d1` | 640 | 54/68 · 37/78 | 49/68 · 30/78 | 37/68 · 17/78 | 63.19 (19.69) | 68 |
+| `detect_bird_field_d1` | 960 | 58/68 · 52/78 | 57/68 · 45/78 | 51/68 · 33/78 | 49.55 (20.41) | 87 |
+| `detect_bird_field_d1` | 1280 | 62/68 · 59/78 | 58/68 · 45/78 | 56/68 · 29/78 | 89.88 (21.37) | 116 |
+
+- **D1 at 640 raises the fewest false alarms:** at conf 0.10 it flags 37 of 78 no-bird frames against 68 for `bird_detect_v1`, and finds 54 of 68 birds against 53.
+- **A larger imgsz raises recall for both models, but the false alarms come back.** D1 at 1280 and conf 0.10 finds 62 of 68 birds and flags 59 of 78 no-bird frames.
+- **Every setting flags at least 11 no-bird frames.** Before reading these as detector errors, check whether those frames really hold no bird or only no labelled one.
+- **Cross-check with the 5090:** 37 of 48 sweep cells match exactly. The 11 that differ are off by one bird or one frame: 10 in `bird_detect_v1` (at all three sizes) and 1 in `detect_bird_field_d1` (imgsz 960, conf 0.05). That fits GPU numerics at the confidence and IoU boundaries; the inputs and weights are the same.
+- **Latency** is 50–90 ms per frame on the shared 4060 against about 20 ms on the 5090, and decode dominates. A 3070 run is still needed for latency that compares with Exp 1.
+
 ## Not run
 
 | Experiment | Purpose | Missing on this host |
 |---|---|---|
-| Exp 4A | D1 field detector against `bird_detect_v1`: confidence and image-size sweep on the calibration split (134 frames) | `field_eye_calib_v1` and the D1 weights |
 | Exp 4B | Student scorer `E2_s42` latency and VRAM against the 5-model stack | The `E2_s42` checkpoint |
 
 The scripts are committed beside the results, so either experiment can run wherever those inputs live. Each takes an input folder and an output path.
