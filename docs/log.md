@@ -1209,3 +1209,4 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 - 2026-12-11: updated - `specs/single-cuda-stack-impl/spec.md` (AC-1 parity reference is TensorFlow on CPU, 0.9999 kept; owner decision, af-vbhl9).
 - 2026-12-12: updated - `technical/CONFIG.md` (`scoring.musiq_engine`: SPAQ and AVA from pyiqa MUSIQ on torch, `model_version` `5.2.0-pyiqa`, off by default; af-gtiww T-2).
 - 2026-12-14: added - `reports/gpu-experiments-2026-12-14.md` (+ result JSONs and scripts): empty_cache cost, VRAM/RSS release on unload, 10-model profile, #570 input variants; Exp 3/4 not run (af-hmt0e).
+- 2026-12-14: added - `reports/gpu-studies-2026-12-14.md` (+ result JSONs and script): batch-size and fp16/bf16 studies for the torch scoring stack (af-fdat7).
