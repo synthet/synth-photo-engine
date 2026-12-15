@@ -1212,3 +1212,4 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 - 2026-12-14: added - `reports/gpu-studies-2026-12-14.md` (+ result JSONs and script): batch-size and fp16/bf16 studies for the torch scoring stack (af-fdat7).
 - 2026-12-14: updated - `reports/gpu-experiments-2026-12-14.md` (+ exp3/exp4 result JSONs, Exp 4B checkpoint-key fix): Exp 3 BioCLIP 2 taxon gate, Exp 4A D1 vs v1 calibration sweep, Exp 4B student latency, run on a second 8 GB host (af-yx7of).
 - 2026-12-14: updated - `reports/gpu-experiments-2026-12-14.md` (+ exp3/exp4 3070 result JSONs): Exps 3 and 4 re-run on the RTX 3070 with the merged scripts; identical results, latency comparison, exit codes recorded (af-xpo1x).
+- 2026-12-14: created - `reports/florence2-caption-shadow-2026-12-14.md` (+ script, result JSON with every caption, table printer): Florence-2-base caption shadow trial against BLIP-base on field_eye_v1, spot-check table for the owner (af-mfw3y, #421).

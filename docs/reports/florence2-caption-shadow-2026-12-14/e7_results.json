@@ -1,0 +1,4268 @@
+{
+  "host": "RTX 3070 8 GB, image-scoring-gpu-shell",
+  "timestamp": "2026-12-15T03:16:03Z",
+  "models": {
+    "blip_base": "Salesforce/blip-image-captioning-base",
+    "florence2_base": "florence-community/Florence-2-base"
+  },
+  "load_s": {
+    "blip_base": 12.75,
+    "florence2_base": 22.79
+  },
+  "peak_alloc_mb": 2067,
+  "word_list_sha256": "f7c55e17b4e59171743e86dbf35a79024e13ae83a6626e4135ec8a1c08e44931",
+  "n_images": 147,
+  "summary": {
+    "blip_base": {
+      "bird_images_mentioning_bird": 60,
+      "bird_images": 63,
+      "non_bird_images_mentioning_bird": 8,
+      "non_bird_images": 84,
+      "bird_images_naming_a_type": 2,
+      "mean_words": 8.95,
+      "ms_median": 185.93,
+      "ms_p95": 229.53
+    },
+    "f2_caption": {
+      "bird_images_mentioning_bird": 61,
+      "bird_images": 63,
+      "non_bird_images_mentioning_bird": 3,
+      "non_bird_images": 84,
+      "bird_images_naming_a_type": 7,
+      "mean_words": 10.13,
+      "ms_median": 197.69,
+      "ms_p95": 233.25
+    },
+    "f2_detailed": {
+      "bird_images_mentioning_bird": 61,
+      "bird_images": 63,
+      "non_bird_images_mentioning_bird": 3,
+      "non_bird_images": 84,
+      "bird_images_naming_a_type": 40,
+      "mean_words": 27.42,
+      "ms_median": 376.76,
+      "ms_p95": 606.54
+    }
+  },
+  "images": [
+    {
+      "id": "b0001",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a small bird perched on a black wire",
+        "ms": 168.32,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A small bird sitting on top of a power line.",
+        "ms": 216.37,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a small bird perched atop a black wire, with a blurred background.",
+        "ms": 251.19,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 15
+      }
+    },
+    {
+      "id": "b0002",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a black cat laying on top of a bed",
+        "ms": 176.07,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A black cat laying on its back on a bed.",
+        "ms": 209.77,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a black cat laying on top of a blue blanket on a bed, with a cloth draped over it.",
+        "ms": 383.2,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 22
+      }
+    },
+    {
+      "id": "b0003",
+      "has_bird": true,
+      "n_subjects": 2,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a couple of birds standing next to each other birds",
+        "ms": 194.54,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A couple of birds sitting on top of a cactus.",
+        "ms": 241.68,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows two mourning doves perched atop a cactus in the foreground, with a blurred background.",
+        "ms": 282.56,
+        "mentions_bird": true,
+        "bird_types": [
+          "dove"
+        ],
+        "words": 17
+      }
+    },
+    {
+      "id": "b0004",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a toy of a dragon on a white surface",
+        "ms": 204.16,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A miniature of a purple dragon on a white surface.",
+        "ms": 199.69,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a black and purple dragon figurine sitting atop a white table. The dragon is intricately detailed with scales, wings, and a long tail. Its eyes are wide and alert, and its mouth is slightly open, giving it a fierce and powerful look.",
+        "ms": 581.12,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 45
+      }
+    },
+    {
+      "id": "b0005",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird sitting on top of a wire",
+        "ms": 178.42,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A bird perched on top of a power line.",
+        "ms": 200.81,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a red-tailed hawk perched atop a power line against a backdrop of a clear blue sky. The hawk has a distinctive red tail and a white chest, and its wings are spread out as if it is about to take flight.",
+        "ms": 607.65,
+        "mentions_bird": true,
+        "bird_types": [
+          "hawk"
+        ],
+        "words": 44
+      }
+    },
+    {
+      "id": "b0006",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 1620,
+      "h": 1080,
+      "blip_base": {
+        "text": "a couple of birds sitting on a tree branch",
+        "ms": 156.61,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A small bird perched on a tree branch.",
+        "ms": 180.03,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_detailed": {
+        "text": "The image shows a downy woodpecker perched on a tree branch with a few leaves scattered around it. The background is slightly blurred, giving the bird a clear focus.",
+        "ms": 396.07,
+        "mentions_bird": true,
+        "bird_types": [
+          "woodpecker"
+        ],
+        "words": 29
+      }
+    },
+    {
+      "id": "b0007",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a close up of a grasshopper on a wooden surface",
+        "ms": 192.85,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A grasshopper sitting on top of a wooden table.",
+        "ms": 200.69,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a green grasshopper sitting atop a wooden table, with a blurred background.",
+        "ms": 237.07,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 15
+      }
+    },
+    {
+      "id": "b0008",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a close up of a flower on a tree branch",
+        "ms": 188.42,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A close up of a small flower on a tree branch.",
+        "ms": 204.15,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a close up of a tree branch with a bunch of red berries on it. The berries are clustered together on the stem, and the background is slightly blurred, giving the image a soft focus.",
+        "ms": 436.46,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 38
+      }
+    },
+    {
+      "id": "b0009",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird is perched on a branch of a tree",
+        "ms": 210.5,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A small bird sitting on a tree branch.",
+        "ms": 180.05,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_detailed": {
+        "text": "The image shows a tufted titmouse perched atop a tree branch against a backdrop of a clear blue sky.",
+        "ms": 348.3,
+        "mentions_bird": true,
+        "bird_types": [
+          "titmouse"
+        ],
+        "words": 19
+      }
+    },
+    {
+      "id": "b0010",
+      "has_bird": true,
+      "n_subjects": 3,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a stream of water surrounded by rocks and leaves",
+        "ms": 173.29,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A group of birds sitting on rocks in a stream.",
+        "ms": 228.38,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a group of birds sitting on top of a rock in a stream surrounded by trees and leaves. The water is crystal clear and the birds are perched on the rocks, enjoying the peaceful atmosphere.",
+        "ms": 490.51,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 38
+      }
+    },
+    {
+      "id": "b0011",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird is perched on a branch of a tree",
+        "ms": 176.52,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A bird sitting on top of a tree branch.",
+        "ms": 180.79,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a cedar waxwing perched atop a tree branch against a backdrop of a clear blue sky. The bird is a mix of brown, black, and yellow feathers.",
+        "ms": 442.69,
+        "mentions_bird": true,
+        "bird_types": [
+          "waxwing"
+        ],
+        "words": 30
+      }
+    },
+    {
+      "id": "b0012",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a bird is sitting on a plant in the garden",
+        "ms": 207.56,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A small bird sitting on top of a plant in a garden.",
+        "ms": 199.45,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows a small bird perched atop a plant in a garden, surrounded by other plants with flowers and a pole in the background, which is slightly blurred.",
+        "ms": 354.35,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 29
+      }
+    },
+    {
+      "id": "b0013",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a deer is standing in the grass at night",
+        "ms": 160.74,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A couple of deer standing next to each other in the grass.",
+        "ms": 200.93,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows two fawns standing in the grass at night, surrounded by plants and trees in the background.",
+        "ms": 419.58,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 19
+      }
+    },
+    {
+      "id": "b0014",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a small bird perched on a branch of a tree",
+        "ms": 262.48,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A small bird perched on a tree branch.",
+        "ms": 181.45,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_detailed": {
+        "text": "The image shows a common kestrel (Falco sparverius) perched on a branch of a tree, with a blurred background.",
+        "ms": 483.53,
+        "mentions_bird": true,
+        "bird_types": [
+          "kestrel"
+        ],
+        "words": 19
+      }
+    },
+    {
+      "id": "b0015",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a close up of a cat ' s face",
+        "ms": 190.99,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A cat laying on the floor looking up at the camera.",
+        "ms": 219.81,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a cat laying on top of a table next to a person's hand, with a blurred background.",
+        "ms": 404.01,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 20
+      }
+    },
+    {
+      "id": "b0016",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a black and white butterfly sitting on a leaf",
+        "ms": 183.4,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A black and white butterfly sitting on top of a green plant.",
+        "ms": 207.05,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows a black and white swallowtail butterfly perched atop a green plant, with a wooden wall in the background.",
+        "ms": 297.18,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 21
+      }
+    },
+    {
+      "id": "b0017",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a butterfly sitting on top of a rock",
+        "ms": 173.87,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A butterfly sitting on top of a rock next to grass.",
+        "ms": 219.77,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a brown and black butterfly sitting on top of a rock next to some grass, with a blurred background.",
+        "ms": 268.5,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 22
+      }
+    },
+    {
+      "id": "b0018",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a small bird perched on a wooden fence",
+        "ms": 229.87,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A red bird sitting on top of a wooden fence.",
+        "ms": 228.99,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a red cardinal perched atop a wooden fence, with a wall in the background. On the left side of the image, there is an electronic device.",
+        "ms": 370.61,
+        "mentions_bird": true,
+        "bird_types": [
+          "cardinal"
+        ],
+        "words": 29
+      }
+    },
+    {
+      "id": "b0019",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 1620,
+      "h": 1080,
+      "blip_base": {
+        "text": "a bird standing on the ground in the grass",
+        "ms": 175.74,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A small bird standing on the ground in the grass.",
+        "ms": 179.06,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows an American Robin standing on top of a lush green field, its black, brown, orange and white feathers standing out against the blurred background.",
+        "ms": 342.15,
+        "mentions_bird": true,
+        "bird_types": [
+          "robin"
+        ],
+        "words": 27
+      }
+    },
+    {
+      "id": "b0020",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1536,
+      "blip_base": {
+        "text": "a black cat is walking on the sidewalk",
+        "ms": 155.7,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A black cat walking on a sidewalk next to a manhole cover.",
+        "ms": 211.32,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows a black cat walking down a sidewalk next to a manhole cover. The cat is on the road, and the manhole covers are visible in the background.",
+        "ms": 371.85,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 30
+      }
+    },
+    {
+      "id": "b0021",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a bird sitting on a power line against a blue sky",
+        "ms": 210.4,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_caption": {
+        "text": "A small bird sitting on top of a power line.",
+        "ms": 190.98,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a wren perched atop a power line against a backdrop of a clear blue sky.",
+        "ms": 256.17,
+        "mentions_bird": true,
+        "bird_types": [
+          "wren"
+        ],
+        "words": 18
+      }
+    },
+    {
+      "id": "b0022",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a person holding a small animal in their hands",
+        "ms": 206.9,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A baby opossum is held in a person's hand.",
+        "ms": 207.45,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a person holding a small black and white opossum in their hand.",
+        "ms": 430.88,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 15
+      }
+    },
+    {
+      "id": "b0023",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a large dinosaur skeleton hanging from the ceiling",
+        "ms": 218.21,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A large dinosaur skeleton hanging from the ceiling in a museum.",
+        "ms": 183.65,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a large dinosaur skeleton hanging from the ceiling in a museum, with a wall in the background.",
+        "ms": 617.34,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 20
+      }
+    },
+    {
+      "id": "b0024",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a small bird perched on a power line",
+        "ms": 193.24,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A small bird sitting on top of a power line.",
+        "ms": 221.35,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a hummingbird perched atop a power line, with a blurred background.",
+        "ms": 373.83,
+        "mentions_bird": true,
+        "bird_types": [
+          "hummingbird"
+        ],
+        "words": 14
+      }
+    },
+    {
+      "id": "b0025",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a small bird is standing in the grass",
+        "ms": 164.07,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A small bird standing in a field of tall grass.",
+        "ms": 246.06,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a Killdeer, a small bird, standing in the middle of a grassy field. Its feathers are a mix of white, black, and brown, and its head is slightly tilted to the side. Its beak is yellow and its eyes are dark. Its wings are spread out and its tail feathers are fanned out.",
+        "ms": 606.54,
+        "mentions_bird": true,
+        "bird_types": [
+          "killdeer"
+        ],
+        "words": 56
+      }
+    },
+    {
+      "id": "b0026",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird is perched on a telephone pole",
+        "ms": 147.24,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A red-bellied woodpecker perched on a telephone pole.",
+        "ms": 220.04,
+        "mentions_bird": true,
+        "bird_types": [
+          "woodpecker"
+        ],
+        "words": 8
+      },
+      "f2_detailed": {
+        "text": "The image shows a red-bellied woodpecker perched atop a wooden pole, surrounded by wires and a clear blue sky in the background.",
+        "ms": 336.43,
+        "mentions_bird": true,
+        "bird_types": [
+          "woodpecker"
+        ],
+        "words": 22
+      }
+    },
+    {
+      "id": "b0027",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a black bird is perched on a bird feeder",
+        "ms": 181.9,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A black bird sitting on top of a bird feeder.",
+        "ms": 198.72,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a black bird perched atop a bird feeder, with a blurred background.",
+        "ms": 319.77,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 15
+      }
+    },
+    {
+      "id": "b0028",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird is perched on a branch of a tree",
+        "ms": 182.77,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A small bird sitting on top of a tree branch.",
+        "ms": 179.79,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a small wren perched atop a tree branch against a backdrop of a clear blue sky.",
+        "ms": 264.67,
+        "mentions_bird": true,
+        "bird_types": [
+          "wren"
+        ],
+        "words": 19
+      }
+    },
+    {
+      "id": "b0029",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a small bird standing on the ground next to a large rock",
+        "ms": 200.9,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_caption": {
+        "text": "A seagull standing on a gravel road next to a large rock.",
+        "ms": 236.05,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows a seagull standing on top of a sandy beach next to some rocks, surrounded by grass.",
+        "ms": 343.35,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 19
+      }
+    },
+    {
+      "id": "b0030",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a spider that is flying in the air",
+        "ms": 162.78,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A spider is sitting in the middle of a web.",
+        "ms": 175.42,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a small brown spider sitting on top of a white surface.",
+        "ms": 482.87,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 14
+      }
+    },
+    {
+      "id": "b0031",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird is perched on a chain link fence",
+        "ms": 174.21,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A bird sitting on top of a chain link fence.",
+        "ms": 232.84,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a bird perched atop a chain link fence, surrounded by plants and trees in the background.",
+        "ms": 281.5,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 19
+      }
+    },
+    {
+      "id": "b0032",
+      "has_bird": false,
+      "n_subjects": 2,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a couple of cats standing next to each other cats",
+        "ms": 184.65,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "Two cats sitting next to each other in front of a wall.",
+        "ms": 192.5,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows two cats sitting on the ground next to each other in front of a wall with graffiti on it.",
+        "ms": 488.84,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 22
+      }
+    },
+    {
+      "id": "b0033",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a black cat is laying on the floor",
+        "ms": 177.4,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A black cat laying on the floor in a room.",
+        "ms": 181.16,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a black cat laying on the floor in front of a wooden door, with a wooden object on the right side of the image.",
+        "ms": 340.3,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 27
+      }
+    },
+    {
+      "id": "b0034",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a small bird perched on a branch of a tree",
+        "ms": 191.8,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A small bird perched on a tree branch.",
+        "ms": 170.91,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_detailed": {
+        "text": "The image shows a small bird perched atop a tree trunk, surrounded by lush green leaves. The background is slightly blurred, giving the bird a sense of focus and prominence.",
+        "ms": 326.2,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 30
+      }
+    },
+    {
+      "id": "b0035",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "the sky is blue and white",
+        "ms": 131.75,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 6
+      },
+      "f2_caption": {
+        "text": "A view of a row of buildings from a balcony.",
+        "ms": 227.83,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a view of a city street from the top of a building, with buildings featuring windows, air conditioners, and antennas. The sky in the background is filled with clouds.",
+        "ms": 430.1,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 32
+      }
+    },
+    {
+      "id": "b0036",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a green butterfly sitting on top of a leaf",
+        "ms": 213.84,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A small orange butterfly sitting on a green leaf.",
+        "ms": 191.37,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a small orange butterfly perched atop a green leaf in the grass, surrounded by other plants in the background.",
+        "ms": 270.26,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 22
+      }
+    },
+    {
+      "id": "b0037",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a squirrel eating on some food in the woods",
+        "ms": 168.89,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A squirrel sitting on the ground eating a nut.",
+        "ms": 186.83,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a red squirrel sitting on the ground in the woods, holding a nut in its paws. The background is slightly blurred, giving the image a dreamy feel.",
+        "ms": 381.07,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 30
+      }
+    },
+    {
+      "id": "b0038",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a small bird standing on a branch in the woods",
+        "ms": 187.21,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A small bird standing on a branch in the water.",
+        "ms": 185.41,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a black-crowned night heron (Nycticorax novaehollandiae) standing on a branch of a tree with a blurred background. The bird has a black crown and a white underbelly, and its wings are spread out as if it is about to take flight.",
+        "ms": 686.27,
+        "mentions_bird": true,
+        "bird_types": [
+          "heron"
+        ],
+        "words": 44
+      }
+    },
+    {
+      "id": "b0039",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a green plant hanging on a wooden fence",
+        "ms": 160.98,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A black and white butterfly sitting on top of a plant.",
+        "ms": 216.54,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a black and white butterfly perched atop a lush green ivy-covered trellis, with a wooden wall in the background.",
+        "ms": 400.66,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 22
+      }
+    },
+    {
+      "id": "b0040",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a black cat sitting in front of a tv",
+        "ms": 163.2,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A black cat sitting in front of a computer screen.",
+        "ms": 186.04,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a black cat sitting on top of a desk next to a computer, with a blurred background.",
+        "ms": 326.97,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 20
+      }
+    },
+    {
+      "id": "b0041",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a couple of framed pictures hanging on a wall",
+        "ms": 162.75,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A couple of framed pictures hanging on a wall.",
+        "ms": 194.26,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows two framed pictures hanging on a wall next to each other. The frames are made of wood and have a glossy finish. The pictures inside the frames are of various flowers and leaves, adding a touch of color and life to the room.",
+        "ms": 467.73,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 46
+      }
+    },
+    {
+      "id": "b0042",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a bird standing on the edge of a river",
+        "ms": 228.32,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A bird standing in the middle of a river.",
+        "ms": 193.1,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a bird standing in the middle of a river surrounded by rocks and trees.",
+        "ms": 389.43,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 17
+      }
+    },
+    {
+      "id": "b0043",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a small bird sitting on top of a wooden fence",
+        "ms": 215.64,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A small bird sitting on top of a wooden fence.",
+        "ms": 183.15,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a Carolina Wren perched atop a wooden fence, its brown, black and cream feathers standing out against the blurred background.",
+        "ms": 283.64,
+        "mentions_bird": true,
+        "bird_types": [
+          "wren"
+        ],
+        "words": 23
+      }
+    },
+    {
+      "id": "b0044",
+      "has_bird": true,
+      "n_subjects": 2,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "two white swans swimming in a body of water",
+        "ms": 168.85,
+        "mentions_bird": true,
+        "bird_types": [
+          "swan"
+        ],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A couple of swans floating on top of a lake.",
+        "ms": 188.99,
+        "mentions_bird": true,
+        "bird_types": [
+          "swan"
+        ],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows two trumpeter swans swimming in the water, their white feathers glistening in the sunlight.",
+        "ms": 274.79,
+        "mentions_bird": true,
+        "bird_types": [
+          "swan"
+        ],
+        "words": 17
+      }
+    },
+    {
+      "id": "b0045",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a toy dinosaur sitting on a window sie",
+        "ms": 212.43,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A toy dinosaur standing on a window sill.",
+        "ms": 179.46,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_detailed": {
+        "text": "The image shows a toy dinosaur sitting on top of a window sill, with a curtain on the right side and buildings and sky in the background.",
+        "ms": 411.44,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 27
+      }
+    },
+    {
+      "id": "b0046",
+      "has_bird": true,
+      "n_subjects": 2,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a couple of birds sitting on top of a bird feeder",
+        "ms": 204.33,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_caption": {
+        "text": "A couple of birds sitting on top of a bird feeder.",
+        "ms": 189.77,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows two black-capped chickadees perched on a bird feeder, with a camera attached to the left side of the feeder and a blurred background.",
+        "ms": 396.15,
+        "mentions_bird": true,
+        "bird_types": [
+          "chickadee"
+        ],
+        "words": 26
+      }
+    },
+    {
+      "id": "b0047",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "the sun is setting",
+        "ms": 95.09,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 4
+      },
+      "f2_caption": {
+        "text": "A group of people walking on a beach at sunset.",
+        "ms": 220.51,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a group of people walking on top of a sandy beach at sunset, with the sun setting in the background. The sky is a beautiful mix of oranges, pinks, and purples, and the water is a deep blue. On the left side of the image, there are a few buildings and trees silhouetted against the sky.",
+        "ms": 893.79,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 59
+      }
+    },
+    {
+      "id": "b0048",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a bird flying over a body of water",
+        "ms": 268.31,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A seagull flying over a body of water.",
+        "ms": 193.85,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_detailed": {
+        "text": "The image shows a seagull soaring over the ocean with its wings spread wide, its white and black feathers glistening in the sunlight. In the background, I can see the vast expanse of the ocean, with a few buildings and trees visible in the distance.",
+        "ms": 473.02,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 45
+      }
+    },
+    {
+      "id": "b0049",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a goat in a pen",
+        "ms": 173.45,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 5
+      },
+      "f2_caption": {
+        "text": "A brown and white goat standing next to a metal fence.",
+        "ms": 200.15,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a brown and white goat standing next to a metal fence in a barn, with a wall in the background.",
+        "ms": 363.92,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 23
+      }
+    },
+    {
+      "id": "b0050",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a deer standing in the grass next to a trash can",
+        "ms": 208.14,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_caption": {
+        "text": "A deer grazing in the grass in front of a house.",
+        "ms": 219.79,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a deer walking across a lush green field next to a house, surrounded by grass, plants, trees, and dustbins. In the background, there is a wall with windows and pipes, and steps leading up to the house.",
+        "ms": 519.44,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 40
+      }
+    },
+    {
+      "id": "b0051",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a bird is perched on a branch of a tree",
+        "ms": 218.4,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A bird perched on a tree branch with its wings spread.",
+        "ms": 191.09,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a red-tailed hawk perched atop a tree branch, its wings spread wide and its tail feathers fanned out behind it. The background is slightly blurred, giving the bird a sense of focus and prominence.",
+        "ms": 541.58,
+        "mentions_bird": true,
+        "bird_types": [
+          "hawk"
+        ],
+        "words": 37
+      }
+    },
+    {
+      "id": "b0052",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird is perched on a tree branch",
+        "ms": 188.48,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A small bird sitting on top of a tree branch.",
+        "ms": 177.52,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a yellow bird perched atop a tree branch against a backdrop of a clear blue sky.",
+        "ms": 457.99,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 19
+      }
+    },
+    {
+      "id": "b0053",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a yellow flower in the middle of some green grass",
+        "ms": 173.85,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A small yellow flower in the middle of some green grass.",
+        "ms": 208.97,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a small yellow marsh marigold flower in the grass, with its bright yellow petals and green leaves standing out against the lush green backdrop.",
+        "ms": 356.51,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 27
+      }
+    },
+    {
+      "id": "b0054",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a dolphin swims in the water near a mountain",
+        "ms": 199.02,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A humpback whale in the ocean with mountains in the background.",
+        "ms": 197.47,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a humpback whale swimming in the ocean with a mountain in the background, surrounded by trees and clouds in the sky.",
+        "ms": 289.27,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 24
+      }
+    },
+    {
+      "id": "b0055",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird sitting on top of a dead tree",
+        "ms": 169.23,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A small bird sitting on top of a tree branch.",
+        "ms": 184.18,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a small bird perched atop a tree branch against a backdrop of a clear blue sky.",
+        "ms": 433.5,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 19
+      }
+    },
+    {
+      "id": "b0056",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "the branches are bare",
+        "ms": 151.19,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 4
+      },
+      "f2_caption": {
+        "text": "A small bird sitting on top of a tree branch.",
+        "ms": 190.47,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a small yellow-rumped warbler perched atop a tree branch against a backdrop of a clear blue sky.",
+        "ms": 450.32,
+        "mentions_bird": true,
+        "bird_types": [
+          "warbler"
+        ],
+        "words": 20
+      }
+    },
+    {
+      "id": "b0057",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a black bird sitting on a window sie",
+        "ms": 169.53,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A pigeon sitting on a window sill looking out the window.",
+        "ms": 197.69,
+        "mentions_bird": true,
+        "bird_types": [
+          "pigeon"
+        ],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a pigeon perched atop a window sill, with a wall in the background.",
+        "ms": 341.89,
+        "mentions_bird": true,
+        "bird_types": [
+          "pigeon"
+        ],
+        "words": 16
+      }
+    },
+    {
+      "id": "b0058",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a rabbit sitting in the grass of a park",
+        "ms": 160.35,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A rabbit sitting in the middle of a lush green field.",
+        "ms": 183.05,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a brown rabbit sitting atop a lush green field, surrounded by plants in the background.",
+        "ms": 270.7,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 18
+      }
+    },
+    {
+      "id": "b0059",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a bird is perched on top of a feeder",
+        "ms": 176.28,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A bird sitting on top of a bird feeder.",
+        "ms": 191.96,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a black-capped chickadee perched atop a bird feeder, surrounded by a few other objects in the background. The background is slightly blurred, giving the image a dreamy feel.",
+        "ms": 414.61,
+        "mentions_bird": true,
+        "bird_types": [
+          "chickadee"
+        ],
+        "words": 31
+      }
+    },
+    {
+      "id": "b0060",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 1620,
+      "h": 1080,
+      "blip_base": {
+        "text": "a bird is perched on a branch of a tree",
+        "ms": 224.37,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A bird perched on top of a tree branch.",
+        "ms": 198.92,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a red-shouldered hawk perched atop a tree branch, its black, white and brown feathers standing out against the green leaves of the tree.",
+        "ms": 366.25,
+        "mentions_bird": true,
+        "bird_types": [
+          "hawk"
+        ],
+        "words": 26
+      }
+    },
+    {
+      "id": "b0061",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a bird is perched on a tree trunk",
+        "ms": 172.32,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A bee is sitting on the bark of a tree.",
+        "ms": 181.78,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a bumblebee perched on the bark of a birch tree, surrounded by lush green leaves.",
+        "ms": 376.76,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 18
+      }
+    },
+    {
+      "id": "b0062",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird is perched on a post at night",
+        "ms": 191.21,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A bird perched on top of a metal pole.",
+        "ms": 176.53,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a barred owl perched atop a metal pole in the foreground, with a bench on the right side, trees in the background, and a shed on the left side.",
+        "ms": 428.95,
+        "mentions_bird": true,
+        "bird_types": [
+          "owl"
+        ],
+        "words": 32
+      }
+    },
+    {
+      "id": "b0063",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a deer standing in a stream of water",
+        "ms": 209.7,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A deer standing in a stream in the woods.",
+        "ms": 183.66,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a deer standing in the middle of a stream surrounded by trees on either side. The deer is standing in shallow water, with the trees providing a lush backdrop.",
+        "ms": 335.65,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 32
+      }
+    },
+    {
+      "id": "b0064",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a small bird perched on a piece of wood",
+        "ms": 223.63,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A close up of a bunch of bamboo sticks on a wall.",
+        "ms": 214.53,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows a close up of a wall with a bunch of bamboo sticks sticking out of it. The sticks are arranged in a neat row and the wall is visible in the background.",
+        "ms": 431.27,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 35
+      }
+    },
+    {
+      "id": "b0065",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird sitting on top of a tree branch",
+        "ms": 172.11,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A bird sitting on top of a tree branch.",
+        "ms": 192.87,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a black bird perched atop a tree branch against a backdrop of a clear blue sky.",
+        "ms": 245.66,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 19
+      }
+    },
+    {
+      "id": "b0066",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a lizard that is sitting on the ground",
+        "ms": 147.92,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A small lizard sitting on a branch in the grass.",
+        "ms": 175.74,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a small side-blotched lizard sitting on top of a tree branch in the grass, surrounded by small plants and twigs.",
+        "ms": 309.13,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 23
+      }
+    },
+    {
+      "id": "b0067",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1536,
+      "blip_base": {
+        "text": "a pair of scissors laying on top of a piece of paper",
+        "ms": 221.43,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_caption": {
+        "text": "A beetle is sitting on top of a piece of paper.",
+        "ms": 215.67,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a beetle sitting on top of a piece of paper with text written on it. The beetle is black and brown in color.",
+        "ms": 332.52,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 26
+      }
+    },
+    {
+      "id": "b0068",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a small bird sitting on the grass of a field",
+        "ms": 202.05,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A small bird standing on top of a grass covered field.",
+        "ms": 225.94,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a small bird standing on top of a lush green field, surrounded by a fence and trees in the background.",
+        "ms": 300.85,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 23
+      }
+    },
+    {
+      "id": "b0069",
+      "has_bird": true,
+      "n_subjects": 4,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird sitting on the edge of a body of water",
+        "ms": 198.29,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_caption": {
+        "text": "A group of ducks swimming in a body of water.",
+        "ms": 258.48,
+        "mentions_bird": true,
+        "bird_types": [
+          "duck"
+        ],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a group of ducks swimming in a body of water surrounded by tall grass and a bridge in the background.",
+        "ms": 359.1,
+        "mentions_bird": true,
+        "bird_types": [
+          "duck"
+        ],
+        "words": 23
+      }
+    },
+    {
+      "id": "b0070",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a black cat laying inside of a cardboard box",
+        "ms": 185.2,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A black cat laying in a cardboard box on a couch.",
+        "ms": 192.05,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a black cat laying in a cardboard box on the floor, with a sofa in the background.",
+        "ms": 318.79,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 20
+      }
+    },
+    {
+      "id": "b0071",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a bird is perched on a branch of a tree",
+        "ms": 184.88,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A bird sitting on top of a tree branch.",
+        "ms": 199.79,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a mourning dove perched atop a tree branch against a backdrop of a clear blue sky.",
+        "ms": 290.02,
+        "mentions_bird": true,
+        "bird_types": [
+          "dove"
+        ],
+        "words": 19
+      }
+    },
+    {
+      "id": "b0072",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a turtle sitting on top of a log",
+        "ms": 189.9,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A turtle sitting on a log by the water.",
+        "ms": 193.9,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a red-eared slider turtle sitting on top of a log in the water, with a blurred background.",
+        "ms": 352.22,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 20
+      }
+    },
+    {
+      "id": "b0073",
+      "has_bird": true,
+      "n_subjects": 3,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a small bird is standing in the water",
+        "ms": 174.08,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A white bird standing on top of a body of water.",
+        "ms": 188.46,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a blue heron standing in the water near a group of ducks, surrounded by grass and dried stems.",
+        "ms": 293.47,
+        "mentions_bird": true,
+        "bird_types": [
+          "duck",
+          "heron"
+        ],
+        "words": 21
+      }
+    },
+    {
+      "id": "b0074",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a small yellow and black insect on a green surface",
+        "ms": 176.67,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A yellow and black hornet sitting on top of a green net.",
+        "ms": 202.2,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows a yellow and black hornet sitting on top of a green net. The hornet has a yellow body with black stripes and a black head. Its antennae are long and thin, and its legs are short and stubby. Its wings are folded against its body and its eyes are large and black.",
+        "ms": 644.13,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 55
+      }
+    },
+    {
+      "id": "b0075",
+      "has_bird": false,
+      "n_subjects": 2,
+      "w": 1620,
+      "h": 1080,
+      "blip_base": {
+        "text": "a bird sitting on top of a body of water",
+        "ms": 194.78,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A couple of turtles sitting on top of a log in the water.",
+        "ms": 197.72,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 13
+      },
+      "f2_detailed": {
+        "text": "The image shows two turtles sitting on top of a log in the water, surrounded by trees in the background. The water is still and clear, allowing us to see the turtles and the branches of the trees.",
+        "ms": 408.56,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 38
+      }
+    },
+    {
+      "id": "b0076",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a bird sitting on top of a metal pole",
+        "ms": 182.85,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A bird sitting on top of a power pole.",
+        "ms": 187.75,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a black hawk perched atop a metal pole against a backdrop of a clear blue sky.",
+        "ms": 260.52,
+        "mentions_bird": true,
+        "bird_types": [
+          "hawk"
+        ],
+        "words": 19
+      }
+    },
+    {
+      "id": "b0077",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird is perched on a branch of a tree",
+        "ms": 200.32,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A colorful bird sitting on a branch of a tree.",
+        "ms": 281.41,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a colorful bird perched atop a tree branch surrounded by lush green leaves. The background is slightly blurred, giving the bird the focus of the image.",
+        "ms": 424.07,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 29
+      }
+    },
+    {
+      "id": "b0078",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a small bird perched on a tree branch",
+        "ms": 185.03,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A small orange bird sitting on a tree branch.",
+        "ms": 182.74,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a small bird with a bright orange and yellow plumage perched atop a tree branch. The background is slightly blurred, giving the bird a clear focus.",
+        "ms": 419.06,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 29
+      }
+    },
+    {
+      "id": "b0079",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a small bird perched on a branch of a tree",
+        "ms": 180.5,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A small bird sitting on a tree branch.",
+        "ms": 183.27,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_detailed": {
+        "text": "The image shows a female cardinal perched atop a tree branch, its vibrant red beak standing out against the blurred background.",
+        "ms": 414.12,
+        "mentions_bird": true,
+        "bird_types": [
+          "cardinal"
+        ],
+        "words": 21
+      }
+    },
+    {
+      "id": "b0080",
+      "has_bird": true,
+      "n_subjects": 6,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "wires on the pole",
+        "ms": 98.75,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 4
+      },
+      "f2_caption": {
+        "text": "A bunch of birds sitting on top of a telephone pole.",
+        "ms": 192.95,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a group of pigeons perched atop a telephone pole, illuminated by a street light. The sky in the background is filled with white, fluffy clouds.",
+        "ms": 366.61,
+        "mentions_bird": true,
+        "bird_types": [
+          "pigeon"
+        ],
+        "words": 28
+      }
+    },
+    {
+      "id": "b0081",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a bird is sitting on a feeder outside",
+        "ms": 185.93,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A bird sitting on top of a bird feeder.",
+        "ms": 198.09,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a mourning dove perched atop a bird feeder, with a blurred background.",
+        "ms": 278.73,
+        "mentions_bird": true,
+        "bird_types": [
+          "dove"
+        ],
+        "words": 15
+      }
+    },
+    {
+      "id": "b0082",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird is perched on a branch of a tree",
+        "ms": 177.9,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A bird sitting on top of a tree branch.",
+        "ms": 205.78,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a bird perched atop a tree branch against a backdrop of a clear blue sky.",
+        "ms": 239.46,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 18
+      }
+    },
+    {
+      "id": "b0083",
+      "has_bird": true,
+      "n_subjects": 3,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a group of white swans swimming in a lake",
+        "ms": 176.58,
+        "mentions_bird": true,
+        "bird_types": [
+          "swan"
+        ],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A group of swans swimming in a body of water.",
+        "ms": 189.69,
+        "mentions_bird": true,
+        "bird_types": [
+          "swan"
+        ],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a group of white swans swimming in a body of water surrounded by trees, buildings, and a clear blue sky.",
+        "ms": 337.89,
+        "mentions_bird": true,
+        "bird_types": [
+          "swan"
+        ],
+        "words": 23
+      }
+    },
+    {
+      "id": "b0084",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a bird is perched on a branch of a tree",
+        "ms": 193.63,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A bird sitting on top of a tree branch.",
+        "ms": 194.31,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a song thrush perched atop a tree branch against a backdrop of a clear blue sky.",
+        "ms": 576.95,
+        "mentions_bird": true,
+        "bird_types": [
+          "thrush"
+        ],
+        "words": 19
+      }
+    },
+    {
+      "id": "b0085",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird perched on a branch of a tree",
+        "ms": 176.72,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A red headed woodpecker perched on a tree branch.",
+        "ms": 215.52,
+        "mentions_bird": true,
+        "bird_types": [
+          "woodpecker"
+        ],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a red-bellied woodpecker perched on a tree branch against a backdrop of a clear blue sky. The bird has a bright red head, white chest, and black wings.",
+        "ms": 386.52,
+        "mentions_bird": true,
+        "bird_types": [
+          "woodpecker"
+        ],
+        "words": 31
+      }
+    },
+    {
+      "id": "b0086",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a squirrel sitting on top of a wooden fence",
+        "ms": 160.97,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A squirrel sitting on top of a wooden fence.",
+        "ms": 186.16,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a squirrel perched atop a wooden fence, surrounded by lush green leaves.",
+        "ms": 227.05,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 15
+      }
+    },
+    {
+      "id": "b0087",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a pink bird perched on a branch of a tree",
+        "ms": 196.31,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A pink bird with a long beak standing in a tree.",
+        "ms": 203.21,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a roseate spoonbill perched on a tree branch surrounded by lush green leaves. The bird is a vibrant pink color with a long, curved beak and a white underside.",
+        "ms": 437.1,
+        "mentions_bird": true,
+        "bird_types": [
+          "spoonbill"
+        ],
+        "words": 32
+      }
+    },
+    {
+      "id": "b0088",
+      "has_bird": false,
+      "n_subjects": 2,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a baby deer and its mother by a pool",
+        "ms": 214.39,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A couple of deer standing next to a swimming pool.",
+        "ms": 176.17,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows two deer standing next to a swimming pool in front of a wooden fence, surrounded by plants and stones.",
+        "ms": 328.14,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 22
+      }
+    },
+    {
+      "id": "b0089",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird perched on a branch of a tree",
+        "ms": 211.64,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A bird sitting on a branch of a tree.",
+        "ms": 179.71,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a wood pigeon perched atop a tree branch surrounded by lush green leaves and a bright blue sky.",
+        "ms": 256.9,
+        "mentions_bird": true,
+        "bird_types": [
+          "pigeon"
+        ],
+        "words": 21
+      }
+    },
+    {
+      "id": "b0090",
+      "has_bird": true,
+      "n_subjects": 3,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "two white birds perched on a tree branch",
+        "ms": 206.84,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A group of white birds sitting on top of a tree branch.",
+        "ms": 199.71,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows three white birds perched atop a tree branch surrounded by lush green leaves. The background is slightly blurred, giving the birds a sense of focus and prominence.",
+        "ms": 349.18,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 30
+      }
+    },
+    {
+      "id": "b0091",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a small black and white animal sitting on the ground",
+        "ms": 223.31,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A squirrel sitting on the ground next to a car.",
+        "ms": 212.78,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a squirrel sitting on the ground next to a car, surrounded by stones and leaves. The background is slightly blurred, giving the image a dreamy feel.",
+        "ms": 376.87,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 29
+      }
+    },
+    {
+      "id": "b0092",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1536,
+      "blip_base": {
+        "text": "a pair of jeans",
+        "ms": 188.04,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 4
+      },
+      "f2_caption": {
+        "text": "A person laying in a hammock with their feet up.",
+        "ms": 189.76,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a person laying in a hammock with their feet up, surrounded by lush green grass, plants, flowers, and trees. In the background, there are buildings and a clear blue sky.",
+        "ms": 379.56,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 33
+      }
+    },
+    {
+      "id": "b0093",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a butterfly on a flower",
+        "ms": 136.76,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 5
+      },
+      "f2_caption": {
+        "text": "A butterfly sitting on top of a pink flower.",
+        "ms": 168.97,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a tiger swallowtail butterfly perched atop a pink coneflower surrounded by other flowers and plants in the background.",
+        "ms": 304.2,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 21
+      }
+    },
+    {
+      "id": "b0094",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a bird is perched on a branch of a tree",
+        "ms": 188.25,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A bird perched on a tree branch by the water.",
+        "ms": 228.28,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a vulture perched atop a tree branch next to a body of water. The vulture has a brown body with white and black markings, and its wings are spread out as if it is about to take flight. The water in the background is still and calm, reflecting the sky above.",
+        "ms": 625.49,
+        "mentions_bird": true,
+        "bird_types": [
+          "vulture"
+        ],
+        "words": 54
+      }
+    },
+    {
+      "id": "b0095",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird perched on a branch of a tree",
+        "ms": 181.41,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A bird sitting on top of a tree branch.",
+        "ms": 216.6,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a great blue heron perched atop a tree branch against a backdrop of a clear blue sky.",
+        "ms": 574.71,
+        "mentions_bird": true,
+        "bird_types": [
+          "heron"
+        ],
+        "words": 20
+      }
+    },
+    {
+      "id": "b0096",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a cat sitting on top of a wooden barrel",
+        "ms": 170.83,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A cat sitting on top of a wooden barrel.",
+        "ms": 183.89,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a cat sitting atop a wooden barrel on the side of a street. In the background, there are buildings, trees, and a person walking on the road. On the left side of the image, there is a wall.",
+        "ms": 478.91,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 41
+      }
+    },
+    {
+      "id": "b0097",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a black and white goat sitting on a picnic table",
+        "ms": 202.36,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A black and white goat sitting on top of a wooden table.",
+        "ms": 209.3,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows a black and white goat sitting on top of a wooden bench. In the background, there are people, trees, poles, and a sky with clouds. On the right side of the image, there is a picnic table.",
+        "ms": 529.47,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 40
+      }
+    },
+    {
+      "id": "b0098",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a small bird eating from a bird feeder",
+        "ms": 162.71,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A small bird standing on top of a bird feeder.",
+        "ms": 186.95,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a redpoll perched atop a bird feeder attached to a pole, eating seeds from the feeder. The background is slightly blurred, giving the bird a clear focus.",
+        "ms": 350.21,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 30
+      }
+    },
+    {
+      "id": "b0099",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a small rabbit is sitting in the grass",
+        "ms": 205.26,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A small rabbit sitting in the grass under a tree.",
+        "ms": 183.84,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a rabbit sitting in the grass near a tree, surrounded by plants, twigs, and leaves. The rabbit is brown and black in color.",
+        "ms": 353.39,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 26
+      }
+    },
+    {
+      "id": "b0100",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1536,
+      "blip_base": {
+        "text": "a man standing in front of a black and white wall",
+        "ms": 251.86,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_caption": {
+        "text": "A group of men standing next to each other in a room.",
+        "ms": 211.62,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows two men standing next to each other in front of a wall with a photo frame on it. The man on the right is wearing a black t-shirt and jeans, while the other man is standing on the floor.",
+        "ms": 643.08,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 42
+      }
+    },
+    {
+      "id": "b0101",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a small bird perched on a branch of a tree",
+        "ms": 211.38,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A small bird perched on a tree branch.",
+        "ms": 175.83,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_detailed": {
+        "text": "The image shows a hummingbird perched atop a tree branch with a blurred background.",
+        "ms": 432.46,
+        "mentions_bird": true,
+        "bird_types": [
+          "hummingbird"
+        ],
+        "words": 14
+      }
+    },
+    {
+      "id": "b0102",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a bird is perched on a branch of a tree",
+        "ms": 173.02,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A snake that is sitting in some tall grass.",
+        "ms": 170.15,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a black rat snake coiled up in the grass, its body blending in with the surrounding plants.",
+        "ms": 430.37,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 20
+      }
+    },
+    {
+      "id": "b0103",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a black cat in a leopard print cat house",
+        "ms": 159.89,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A black cat peeking out of a cat tree.",
+        "ms": 211.68,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a black cat laying on top of a scratching post, surrounded by a carpet on the floor and a wall in the background.",
+        "ms": 321.88,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 26
+      }
+    },
+    {
+      "id": "b0104",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a black cat sitting on a couch in front of a window",
+        "ms": 223.68,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_caption": {
+        "text": "A black cat sitting on a couch looking out a window.",
+        "ms": 220.56,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a black cat sitting on top of a couch next to a window, surrounded by pillows and a blanket. The window is adorned with curtains and lights, creating a cozy atmosphere.",
+        "ms": 468.29,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 34
+      }
+    },
+    {
+      "id": "b0105",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a squirrel is sitting on a bird feeder",
+        "ms": 155.29,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A squirrel eating from a bird feeder on a tree stump.",
+        "ms": 227.84,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a squirrel perched atop a tree stump, eating from a bird feeder. The background is slightly blurred, giving the image a dreamy feel.",
+        "ms": 336.83,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 26
+      }
+    },
+    {
+      "id": "b0106",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a black cat is sitting in the grass",
+        "ms": 177.76,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A black cat sitting in the grass on a sidewalk.",
+        "ms": 192.4,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a black cat sitting in the grass on the side of a road, surrounded by dried leaves and grass.",
+        "ms": 274.21,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 22
+      }
+    },
+    {
+      "id": "b0107",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 1620,
+      "h": 1080,
+      "blip_base": {
+        "text": "a bird is perched on a branch of a tree",
+        "ms": 177.83,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A small bird sitting on top of a tree branch.",
+        "ms": 173.43,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a cuckoo perched atop a tree branch against a backdrop of a clear blue sky. The bird is a mix of brown, black, and white colors.",
+        "ms": 359.64,
+        "mentions_bird": true,
+        "bird_types": [
+          "cuckoo"
+        ],
+        "words": 29
+      }
+    },
+    {
+      "id": "b0108",
+      "has_bird": false,
+      "n_subjects": 2,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a black and white cat sitting on the ground",
+        "ms": 210.62,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A black cat laying on the ground next to a cat.",
+        "ms": 187.53,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a black cat laying on the ground next to a wooden log cabin, surrounded by grass and stones.",
+        "ms": 400.71,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 21
+      }
+    },
+    {
+      "id": "b0109",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a bird is standing on a feeder outside",
+        "ms": 145.85,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A black bird standing on top of a bird feeder.",
+        "ms": 188.41,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a black bird perched atop a bird feeder attached to a pole, with a wall in the background.",
+        "ms": 336.76,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 21
+      }
+    },
+    {
+      "id": "b0110",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a small animal eating something on the ground",
+        "ms": 175.59,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A raccoon eating a piece of food on the ground.",
+        "ms": 199.07,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a raccoon walking across a sidewalk at night, eating a piece of food. The raccoon is surrounded by dried leaves, and the background is dark.",
+        "ms": 360.33,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 28
+      }
+    },
+    {
+      "id": "b0111",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a bird is sitting on a feeder outside",
+        "ms": 216.68,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A small bird sitting on a bird feeder.",
+        "ms": 186.72,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_detailed": {
+        "text": "The image shows a small bird perched atop a bird feeder, with a blurred background.",
+        "ms": 344.48,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 15
+      }
+    },
+    {
+      "id": "b0112",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a baby deer standing in the grass next to a tree",
+        "ms": 186.44,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_caption": {
+        "text": "A fawn standing in the grass next to a wooden fence.",
+        "ms": 208.27,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a fawn standing in the grass near a wooden fence, surrounded by stones, plants, and a tree. The fawn is brown and white in color.",
+        "ms": 478.1,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 28
+      }
+    },
+    {
+      "id": "b0113",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a small bird perched on a branch of a tree",
+        "ms": 204.23,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A bird sitting on a tree branch in a tree.",
+        "ms": 188.95,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a bird perched atop a tree branch surrounded by lush green leaves and a bright blue sky in the background.",
+        "ms": 334.63,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 23
+      }
+    },
+    {
+      "id": "b0114",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a squirrel is sitting on top of a power line",
+        "ms": 172.66,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A squirrel sitting on top of a power line.",
+        "ms": 198.28,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a squirrel perched atop a power line against a backdrop of a clear blue sky.",
+        "ms": 376.39,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 18
+      }
+    },
+    {
+      "id": "b0115",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a bird is standing on the ground next to some rocks",
+        "ms": 195.06,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_caption": {
+        "text": "A bird standing on top of a pile of rocks.",
+        "ms": 179.85,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a Streptopelia turtur, a small bird, perched atop a rock on the ground with a blurred background.",
+        "ms": 313.59,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 20
+      }
+    },
+    {
+      "id": "b0116",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a small bird sitting on top of a red blanket",
+        "ms": 229.53,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A close up of a bird of prey with its mouth open.",
+        "ms": 233.25,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows a close up of a bird of prey with its mouth open, perched on a red cloth. The background is blurred, giving the focus to the bird.",
+        "ms": 371.69,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 30
+      }
+    },
+    {
+      "id": "b0117",
+      "has_bird": true,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a small bird perched on a branch of a tree",
+        "ms": 177.25,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A brown and white owl sitting on a tree branch.",
+        "ms": 241.58,
+        "mentions_bird": true,
+        "bird_types": [
+          "owl"
+        ],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a tawny owl perched atop a tree branch, its brown and white feathers standing out against the blurred background.",
+        "ms": 448.35,
+        "mentions_bird": true,
+        "bird_types": [
+          "owl"
+        ],
+        "words": 22
+      }
+    },
+    {
+      "id": "b0118",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a black cat sitting on the ground",
+        "ms": 160.53,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 7
+      },
+      "f2_caption": {
+        "text": "A black cat sitting on a concrete ledge.",
+        "ms": 177.12,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_detailed": {
+        "text": "The image shows a black cat sitting atop a cement wall, with a blurred background.",
+        "ms": 368.74,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 15
+      }
+    },
+    {
+      "id": "b0119",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a close up of a lizard on a wooden fence",
+        "ms": 209.33,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A small lizard sitting on top of a tree trunk.",
+        "ms": 176.29,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a small lizard sitting on top of a wooden tree trunk, with a blurred background.",
+        "ms": 335.86,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 18
+      }
+    },
+    {
+      "id": "b0120",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "mushrooms growing on a tree trunk in the woods",
+        "ms": 185.19,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A group of mushrooms growing on a tree trunk.",
+        "ms": 183.43,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a group of brown mushrooms growing on the bark of a tree in the woods, with a blurred background.",
+        "ms": 349.98,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 22
+      }
+    },
+    {
+      "id": "n0001",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a small bird feeder hanging from a metal pole",
+        "ms": 180.76,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A bird feeder hanging from a tree next to a camera.",
+        "ms": 194.38,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a bird feeder hanging from a pole next to a tree, with a camera attached to the pole. The background is slightly blurred, giving the image a dreamy feel.",
+        "ms": 417.89,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 32
+      }
+    },
+    {
+      "id": "n0002",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a body of water",
+        "ms": 101.46,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 4
+      },
+      "f2_caption": {
+        "text": "A large body of water next to a bridge.",
+        "ms": 198.06,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a large body of water with a bridge over it, surrounded by grass, a fence, street light poles, electric poles with wires, buildings, trees, and a sky in the background.",
+        "ms": 450.43,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 33
+      }
+    },
+    {
+      "id": "n0003",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a close up of a piece of equipment in the dark",
+        "ms": 241.68,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_caption": {
+        "text": "A yellow light that is sitting on top of a table.",
+        "ms": 186.14,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a small yellow light sitting on top of a table, with a few wires connected to it. The background is dark, giving the light a bright and vibrant look.",
+        "ms": 355.37,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 32
+      }
+    },
+    {
+      "id": "n0004",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a small insect sitting on top of a green plant",
+        "ms": 189.62,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A red and black insect sitting on top of a green plant.",
+        "ms": 193.71,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows a wasp sitting on top of a green plant with yellow flowers. The wasp is red and black in color and is perched on the plant.",
+        "ms": 370.0,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 29
+      }
+    },
+    {
+      "id": "n0005",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a person in a boat inside of a cave",
+        "ms": 175.94,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A boat is in the water inside of a cave.",
+        "ms": 185.77,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a boat in the water near a large rock formation, with a boat on the left side and trees in the background. The water is calm and clear, reflecting the sky above.",
+        "ms": 439.58,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 35
+      }
+    },
+    {
+      "id": "n0006",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a clear blue sky",
+        "ms": 95.45,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 4
+      },
+      "f2_caption": {
+        "text": "A view of a city from the top of a hill.",
+        "ms": 199.95,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a view of Prague from the top of a hill, with a number of trees in the foreground and a few buildings in the background. The sky is a clear blue, and a bridge can be seen spanning the water below.",
+        "ms": 582.67,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 44
+      }
+    },
+    {
+      "id": "n0007",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a bunch of yellow and purple flowers in a pot",
+        "ms": 185.75,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A flower bed with yellow and purple flowers in it.",
+        "ms": 198.26,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a planter filled with yellow and purple flowers next to a building, with a railing on the right side and a wall in the background.",
+        "ms": 489.29,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 28
+      }
+    },
+    {
+      "id": "n0008",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a lizard is sitting on the side of a wooden fence",
+        "ms": 222.55,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_caption": {
+        "text": "A small lizard sitting on top of a wooden fence.",
+        "ms": 189.74,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a small western fence lizard perched atop a wooden fence. Its scales are a mix of brown and black, and its eyes are alert and focused.",
+        "ms": 357.26,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 29
+      }
+    },
+    {
+      "id": "n0009",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1364,
+      "blip_base": {
+        "text": "a small frog sitting on top of a leaf",
+        "ms": 196.78,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A small brown frog sitting on top of a leaf.",
+        "ms": 216.77,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a small brown frog sitting on top of a leaf next to a rock, surrounded by dried leaves and other objects on the ground.",
+        "ms": 311.96,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 27
+      }
+    },
+    {
+      "id": "n0010",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a close up view of a metal object",
+        "ms": 188.05,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A close up of a cymbal on a black background.",
+        "ms": 191.66,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a close up of a metal object on a table, which appears to be a cymbal. The metal object is round in shape and has a glossy finish. It has a curved shape with a pointed end and a flat base. The top of the object is slightly raised, giving it a 3D effect.",
+        "ms": 601.95,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 57
+      }
+    },
+    {
+      "id": "n0011",
+      "has_bird": false,
+      "n_subjects": 3,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a couple of small figs on top of a table",
+        "ms": 231.4,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A group of miniature figurines sitting on top of a chess board.",
+        "ms": 210.73,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows a chess board with a coin on top of it, and three miniatures on the board. The miniatures appear to be part of a game, and the coin is likely a token of some kind.",
+        "ms": 507.7,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 38
+      }
+    },
+    {
+      "id": "n0012",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a deer laying in the grass next to a wooden fence",
+        "ms": 193.58,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_caption": {
+        "text": "A couple of deer laying in the grass next to a fence.",
+        "ms": 210.02,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows two fawns sitting in the grass next to each other, with a wooden fence in the background. The fawn on the left is brown and cream in color, while the one on the right is white and brown.",
+        "ms": 487.69,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 41
+      }
+    },
+    {
+      "id": "n0013",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a man walking two goats down a hill",
+        "ms": 162.31,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A man in a red hat is petting a group of goats.",
+        "ms": 246.22,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_detailed": {
+        "text": "The image shows a man wearing a white shirt and black pants standing next to a herd of goats on a grassy field. In the background, there is a yellow container, an electric pole with wires, a shed, trees, and a clear blue sky.",
+        "ms": 507.98,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 44
+      }
+    },
+    {
+      "id": "n0014",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a white dragon flys through the blue sky",
+        "ms": 192.6,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 8
+      },
+      "f2_caption": {
+        "text": "A dragonfly sitting on top of a metal pole.",
+        "ms": 213.86,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a dragonfly perched atop a wooden pole against a backdrop of a clear blue sky.",
+        "ms": 237.35,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 18
+      }
+    },
+    {
+      "id": "n0016",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "the sky is blue and pink",
+        "ms": 130.62,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 6
+      },
+      "f2_caption": {
+        "text": "Two cranes are silhouetted against a cloudy sky in a city.",
+        "ms": 202.97,
+        "mentions_bird": true,
+        "bird_types": [
+          "crane"
+        ],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a cityscape with tall buildings in the foreground and two cranes in the background. The sky is filled with clouds and there is a plume of smoke rising from one of the cranes.",
+        "ms": 417.06,
+        "mentions_bird": true,
+        "bird_types": [
+          "crane"
+        ],
+        "words": 36
+      }
+    },
+    {
+      "id": "n0017",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a bird is flying in the air over a bush",
+        "ms": 201.35,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A dragonfly sitting on top of a green plant.",
+        "ms": 179.24,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a black and brown dragonfly perched atop a green plant, with a blurred background.",
+        "ms": 248.11,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 17
+      }
+    },
+    {
+      "id": "n0018",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a car is driving down the street in front of a building",
+        "ms": 216.7,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_caption": {
+        "text": "A view of a city street with cars driving down it.",
+        "ms": 200.06,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a street with cars driving down it, a fence on the right side, trees and buildings in the background, and a sky with clouds at the top. There is also a street light illuminating the scene.",
+        "ms": 424.86,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 39
+      }
+    },
+    {
+      "id": "n0019",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a wooden bench sitting in the middle of a yard",
+        "ms": 231.38,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A bicycle is parked in the middle of a garden.",
+        "ms": 195.54,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_detailed": {
+        "text": "The image shows a garden with a wooden bench sitting in the middle of it, surrounded by plants, grass, trees, poles, and a bicycle. The sky is visible in the background, and there are wooden objects scattered around the garden.",
+        "ms": 432.88,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 40
+      }
+    },
+    {
+      "id": "n0021",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a close up of a flower with a bug on it",
+        "ms": 226.5,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_caption": {
+        "text": "A small white flower with a bee on it.",
+        "ms": 213.89,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a close up of a white flower on a plant with green leaves in the background, which is slightly blurred.",
+        "ms": 467.16,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 23
+      }
+    },
+    {
+      "id": "n0022",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "the water is calm",
+        "ms": 95.95,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 4
+      },
+      "f2_caption": {
+        "text": "A group of ships are docked in the water.",
+        "ms": 225.85,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a group of ships docked in the water near a lighthouse, with a wall at the bottom of the image and grass on the ground. In the background, there are trees, buildings, and a tower, and the sky is filled with clouds.",
+        "ms": 527.01,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 45
+      }
+    },
+    {
+      "id": "n0023",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a lizard that is sitting on the side of a building",
+        "ms": 196.88,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_caption": {
+        "text": "A small lizard is sitting on the side of a building.",
+        "ms": 267.73,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a small lizard sitting on top of a wooden door, with a drilling machine to the left side of the image and a wall in the background.",
+        "ms": 319.79,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 30
+      }
+    },
+    {
+      "id": "n0024",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a blue police box with a picture of a man on it",
+        "ms": 199.99,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 12
+      },
+      "f2_caption": {
+        "text": "A blue police box with a poster of a doctor whovian on it.",
+        "ms": 219.35,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 13
+      },
+      "f2_detailed": {
+        "text": "The image shows a blue police box with a poster of a man and a woman on it. On the right side of the image, there is a board with some text on it, and in the background there is an object and a building.",
+        "ms": 519.26,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 45
+      }
+    },
+    {
+      "id": "n0025",
+      "has_bird": false,
+      "n_subjects": 2,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a close up of a plant with bugs on it",
+        "ms": 292.94,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A close up of a caterpillar on a plant.",
+        "ms": 223.78,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_detailed": {
+        "text": "The image shows a close up of two black and orange caterpillars on a plant, with a blurred background.",
+        "ms": 448.5,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 19
+      }
+    },
+    {
+      "id": "n0026",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "the sky above the buildings",
+        "ms": 150.61,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 5
+      },
+      "f2_caption": {
+        "text": "A walkway in the middle of a grassy field next to a construction site.",
+        "ms": 223.15,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 14
+      },
+      "f2_detailed": {
+        "text": "The image shows a walkway in the middle of a grassy field with a building in the background. On the right side of the walkway, there are a few vehicles and poles, and on the left side there are plants. The sky is visible at the top of the image.",
+        "ms": 629.9,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 50
+      }
+    },
+    {
+      "id": "n0028",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1365,
+      "blip_base": {
+        "text": "a bird is sitting on a log in the water",
+        "ms": 189.34,
+        "mentions_bird": true,
+        "bird_types": [],
+        "words": 10
+      },
+      "f2_caption": {
+        "text": "A turtle sitting on top of a log in the water.",
+        "ms": 194.34,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a turtle perched atop a log in the water, surrounded by dried leaves and twigs. The background is slightly blurred, giving the image a dreamy feel.",
+        "ms": 353.38,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 29
+      }
+    },
+    {
+      "id": "n0029",
+      "has_bird": false,
+      "n_subjects": 0,
+      "w": 2048,
+      "h": 1360,
+      "blip_base": {
+        "text": "a close up of a window with sheer curtains",
+        "ms": 173.25,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "a close up of a window with a curtain on it",
+        "ms": 211.78,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 11
+      },
+      "f2_detailed": {
+        "text": "The image shows a window with a black and white patterned curtain in front of it, through which we can see trees and the sky.",
+        "ms": 382.79,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 25
+      }
+    },
+    {
+      "id": "n0030",
+      "has_bird": false,
+      "n_subjects": 1,
+      "w": 2048,
+      "h": 1363,
+      "blip_base": {
+        "text": "a man standing on the edge of a cliff",
+        "ms": 207.09,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 9
+      },
+      "f2_caption": {
+        "text": "A person standing on the edge of a pier looking out at the ocean.",
+        "ms": 207.73,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 14
+      },
+      "f2_detailed": {
+        "text": "The image shows a person standing on top of a pier next to the ocean, wearing a hat and sneakers. The pier is surrounded by water and the sky is visible in the background.",
+        "ms": 458.43,
+        "mentions_bird": false,
+        "bird_types": [],
+        "words": 34
+      }
+    }
+  ]
+}
