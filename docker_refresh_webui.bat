@@ -72,7 +72,7 @@ if /I "!SKIP_FRONTEND_BUILD!"=="1" (
         echo [INFO] frontend node_modules missing or incomplete — running npm ci...
         call npm ci --legacy-peer-deps
         if errorlevel 1 (
-            echo [ERROR] npm ci failed. Install Node.js, ensure sibling image-scoring-ui exists, or set SKIP_FRONTEND_BUILD=1.
+            echo [ERROR] npm ci failed. Install Node.js, ensure sibling synth-photo-design exists, or set SKIP_FRONTEND_BUILD=1.
             popd
             pause
             exit /b 1

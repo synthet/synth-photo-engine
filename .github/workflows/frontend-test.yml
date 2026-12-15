@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        # frontend/package.json links @synthet/synth-photo-design as file:../../image-scoring-ui,
+        # frontend/package.json links @synthet/synth-photo-design as file:../../synth-photo-design,
         # so both repos are checked out side by side inside the workspace.
         working-directory: image-scoring-pipeline/frontend
     steps:
@@ -27,11 +27,11 @@ jobs:
         with:
           path: image-scoring-pipeline
 
-      - name: Checkout design package (image-scoring-ui)
+      - name: Checkout design package (synth-photo-design)
         uses: actions/checkout@v4
         with:
           repository: synthet/synth-photo-design
-          path: image-scoring-ui
+          path: synth-photo-design
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -62,11 +62,11 @@ jobs:
         with:
           path: image-scoring-pipeline
 
-      - name: Checkout design package (image-scoring-ui)
+      - name: Checkout design package (synth-photo-design)
         uses: actions/checkout@v4
         with:
           repository: synthet/synth-photo-design
-          path: image-scoring-ui
+          path: synth-photo-design
 
       - name: Setup Node
         uses: actions/setup-node@v4

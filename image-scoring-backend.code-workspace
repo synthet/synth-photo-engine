@@ -9,8 +9,8 @@
 			"path": "../synth-photo-gallery"
 		},
 		{
-			"name": "image-scoring-ui",
-			"path": "../image-scoring-ui"
+			"name": "synth-photo-design",
+			"path": "../synth-photo-design"
 		}
 	],
 	"settings": {

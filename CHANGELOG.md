@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Capture time sub-seconds** (#827): an EXIF re-read of the same second no longer drops a stored fraction from `date_time_original`.
 
 ### Changed
+- **Design package path**: the shared design package folder is now `synth-photo-design` (was `image-scoring-ui`). Rename your local checkout to match, then run `npm ci`.
 - **Project license** (#796): the project is now licensed under AGPL-3.0, because it depends on Ultralytics YOLO. `pyiqa` and the CUB-derived bird models keep their own terms.
 
 ## [9.2.1] - 2026-10-26
