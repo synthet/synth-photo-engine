@@ -178,7 +178,7 @@ def run_student_benchmark(ckpt_path: Path, images: list[str]) -> dict:
     ckpt = torch.load(str(ckpt_path), map_location="cpu", weights_only=False)
     cfg = StudentArchConfig(backbone="convnext_tiny", pretrained=False, input_size=512)
     model = build_image_student(cfg)
-    sd = ckpt.get("model_state_dict") or ckpt.get("state_dict") or ckpt
+    sd = ckpt.get("model") or ckpt.get("model_state_dict") or ckpt.get("state_dict") or ckpt
     missing, unexpected = model.load_state_dict(sd, strict=False)
     model = model.to(device).eval()
     torch.cuda.synchronize()

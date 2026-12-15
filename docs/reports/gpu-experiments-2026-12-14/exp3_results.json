@@ -1,0 +1,2324 @@
+{
+  "host": "RTX 4060 Laptop 8 GB, image-scoring-gpu-shell",
+  "timestamp": "2026-12-15T01:21:08Z",
+  "model": "hf-hub:imageomics/bioclip-2",
+  "load_s": 6.321,
+  "crop_ms_median": 107.19,
+  "full_ms_median": 124.39,
+  "n_subjects": 152,
+  "summary": {
+    "crop": {
+      "common_7": {
+        "overall": {
+          "n": 152,
+          "n_bird": 82,
+          "n_other": 70,
+          "auroc": 0.9679,
+          "top1_bird": {
+            "tp": 78,
+            "fp": 14,
+            "fn": 4,
+            "tn": 56,
+            "precision": 0.8478,
+            "recall": 0.9512,
+            "f1": 0.8966,
+            "non_bird_fp_rate": 0.2
+          },
+          "thresholds": {
+            "0.3": {
+              "tp": 79,
+              "fp": 19,
+              "fn": 3,
+              "tn": 51,
+              "precision": 0.8061,
+              "recall": 0.9634,
+              "f1": 0.8778,
+              "non_bird_fp_rate": 0.2714
+            },
+            "0.5": {
+              "tp": 77,
+              "fp": 9,
+              "fn": 5,
+              "tn": 61,
+              "precision": 0.8953,
+              "recall": 0.939,
+              "f1": 0.9167,
+              "non_bird_fp_rate": 0.1286
+            },
+            "0.7": {
+              "tp": 74,
+              "fp": 4,
+              "fn": 8,
+              "tn": 66,
+              "precision": 0.9487,
+              "recall": 0.9024,
+              "f1": 0.925,
+              "non_bird_fp_rate": 0.0571
+            },
+            "0.8": {
+              "tp": 71,
+              "fp": 3,
+              "fn": 11,
+              "tn": 67,
+              "precision": 0.9595,
+              "recall": 0.8659,
+              "f1": 0.9103,
+              "non_bird_fp_rate": 0.0429
+            },
+            "0.9": {
+              "tp": 58,
+              "fp": 1,
+              "fn": 24,
+              "tn": 69,
+              "precision": 0.9831,
+              "recall": 0.7073,
+              "f1": 0.8227,
+              "non_bird_fp_rate": 0.0143
+            }
+          }
+        },
+        "bird_top1_dist": {
+          "aves": 78,
+          "amphibia": 2,
+          "mammalia": 2
+        },
+        "non_bird_top1_dist": {
+          "reptilia": 14,
+          "aves": 14,
+          "amphibia": 15,
+          "arthropoda": 13,
+          "mammalia": 14
+        },
+        "by_size_band": {
+          "small": {
+            "n": 58,
+            "n_bird": 40,
+            "n_other": 18,
+            "auroc": 0.9486,
+            "top1_bird": {
+              "tp": 38,
+              "fp": 1,
+              "fn": 2,
+              "tn": 17,
+              "precision": 0.9744,
+              "recall": 0.95,
+              "f1": 0.962,
+              "non_bird_fp_rate": 0.0556
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 38,
+                "fp": 4,
+                "fn": 2,
+                "tn": 14,
+                "precision": 0.9048,
+                "recall": 0.95,
+                "f1": 0.9268,
+                "non_bird_fp_rate": 0.2222
+              },
+              "0.5": {
+                "tp": 38,
+                "fp": 1,
+                "fn": 2,
+                "tn": 17,
+                "precision": 0.9744,
+                "recall": 0.95,
+                "f1": 0.962,
+                "non_bird_fp_rate": 0.0556
+              },
+              "0.7": {
+                "tp": 37,
+                "fp": 1,
+                "fn": 3,
+                "tn": 17,
+                "precision": 0.9737,
+                "recall": 0.925,
+                "f1": 0.9487,
+                "non_bird_fp_rate": 0.0556
+              },
+              "0.8": {
+                "tp": 35,
+                "fp": 1,
+                "fn": 5,
+                "tn": 17,
+                "precision": 0.9722,
+                "recall": 0.875,
+                "f1": 0.9211,
+                "non_bird_fp_rate": 0.0556
+              },
+              "0.9": {
+                "tp": 28,
+                "fp": 1,
+                "fn": 12,
+                "tn": 17,
+                "precision": 0.9655,
+                "recall": 0.7,
+                "f1": 0.8116,
+                "non_bird_fp_rate": 0.0556
+              }
+            }
+          },
+          "medium": {
+            "n": 48,
+            "n_bird": 27,
+            "n_other": 21,
+            "auroc": 0.9524,
+            "top1_bird": {
+              "tp": 25,
+              "fp": 7,
+              "fn": 2,
+              "tn": 14,
+              "precision": 0.7812,
+              "recall": 0.9259,
+              "f1": 0.8475,
+              "non_bird_fp_rate": 0.3333
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 26,
+                "fp": 7,
+                "fn": 1,
+                "tn": 14,
+                "precision": 0.7879,
+                "recall": 0.963,
+                "f1": 0.8667,
+                "non_bird_fp_rate": 0.3333
+              },
+              "0.5": {
+                "tp": 24,
+                "fp": 4,
+                "fn": 3,
+                "tn": 17,
+                "precision": 0.8571,
+                "recall": 0.8889,
+                "f1": 0.8727,
+                "non_bird_fp_rate": 0.1905
+              },
+              "0.7": {
+                "tp": 22,
+                "fp": 3,
+                "fn": 5,
+                "tn": 18,
+                "precision": 0.88,
+                "recall": 0.8148,
+                "f1": 0.8462,
+                "non_bird_fp_rate": 0.1429
+              },
+              "0.8": {
+                "tp": 21,
+                "fp": 2,
+                "fn": 6,
+                "tn": 19,
+                "precision": 0.913,
+                "recall": 0.7778,
+                "f1": 0.84,
+                "non_bird_fp_rate": 0.0952
+              },
+              "0.9": {
+                "tp": 20,
+                "fp": 0,
+                "fn": 7,
+                "tn": 21,
+                "precision": 1,
+                "recall": 0.7407,
+                "f1": 0.8511,
+                "non_bird_fp_rate": 0
+              }
+            }
+          },
+          "large": {
+            "n": 46,
+            "n_bird": 15,
+            "n_other": 31,
+            "auroc": 1,
+            "top1_bird": {
+              "tp": 15,
+              "fp": 6,
+              "fn": 0,
+              "tn": 25,
+              "precision": 0.7143,
+              "recall": 1,
+              "f1": 0.8333,
+              "non_bird_fp_rate": 0.1935
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 15,
+                "fp": 8,
+                "fn": 0,
+                "tn": 23,
+                "precision": 0.6522,
+                "recall": 1,
+                "f1": 0.7895,
+                "non_bird_fp_rate": 0.2581
+              },
+              "0.5": {
+                "tp": 15,
+                "fp": 4,
+                "fn": 0,
+                "tn": 27,
+                "precision": 0.7895,
+                "recall": 1,
+                "f1": 0.8824,
+                "non_bird_fp_rate": 0.129
+              },
+              "0.7": {
+                "tp": 15,
+                "fp": 0,
+                "fn": 0,
+                "tn": 31,
+                "precision": 1,
+                "recall": 1,
+                "f1": 1,
+                "non_bird_fp_rate": 0
+              },
+              "0.8": {
+                "tp": 15,
+                "fp": 0,
+                "fn": 0,
+                "tn": 31,
+                "precision": 1,
+                "recall": 1,
+                "f1": 1,
+                "non_bird_fp_rate": 0
+              },
+              "0.9": {
+                "tp": 10,
+                "fp": 0,
+                "fn": 5,
+                "tn": 31,
+                "precision": 1,
+                "recall": 0.6667,
+                "f1": 0.8,
+                "non_bird_fp_rate": 0
+              }
+            }
+          }
+        }
+      },
+      "taxonomic_7": {
+        "overall": {
+          "n": 152,
+          "n_bird": 82,
+          "n_other": 70,
+          "auroc": 0.9561,
+          "top1_bird": {
+            "tp": 69,
+            "fp": 2,
+            "fn": 13,
+            "tn": 68,
+            "precision": 0.9718,
+            "recall": 0.8415,
+            "f1": 0.902,
+            "non_bird_fp_rate": 0.0286
+          },
+          "thresholds": {
+            "0.3": {
+              "tp": 71,
+              "fp": 4,
+              "fn": 11,
+              "tn": 66,
+              "precision": 0.9467,
+              "recall": 0.8659,
+              "f1": 0.9045,
+              "non_bird_fp_rate": 0.0571
+            },
+            "0.5": {
+              "tp": 68,
+              "fp": 1,
+              "fn": 14,
+              "tn": 69,
+              "precision": 0.9855,
+              "recall": 0.8293,
+              "f1": 0.9007,
+              "non_bird_fp_rate": 0.0143
+            },
+            "0.7": {
+              "tp": 61,
+              "fp": 1,
+              "fn": 21,
+              "tn": 69,
+              "precision": 0.9839,
+              "recall": 0.7439,
+              "f1": 0.8472,
+              "non_bird_fp_rate": 0.0143
+            },
+            "0.8": {
+              "tp": 53,
+              "fp": 1,
+              "fn": 29,
+              "tn": 69,
+              "precision": 0.9815,
+              "recall": 0.6463,
+              "f1": 0.7794,
+              "non_bird_fp_rate": 0.0143
+            },
+            "0.9": {
+              "tp": 29,
+              "fp": 1,
+              "fn": 53,
+              "tn": 69,
+              "precision": 0.9667,
+              "recall": 0.3537,
+              "f1": 0.5179,
+              "non_bird_fp_rate": 0.0143
+            }
+          }
+        },
+        "bird_top1_dist": {
+          "aves": 69,
+          "reptilia": 8,
+          "human": 4,
+          "mammalia": 1
+        },
+        "non_bird_top1_dist": {
+          "reptilia": 13,
+          "arthropoda": 14,
+          "mammalia": 19,
+          "human": 15,
+          "amphibia": 7,
+          "aves": 2
+        },
+        "by_size_band": {
+          "small": {
+            "n": 58,
+            "n_bird": 40,
+            "n_other": 18,
+            "auroc": 0.9278,
+            "top1_bird": {
+              "tp": 35,
+              "fp": 1,
+              "fn": 5,
+              "tn": 17,
+              "precision": 0.9722,
+              "recall": 0.875,
+              "f1": 0.9211,
+              "non_bird_fp_rate": 0.0556
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 35,
+                "fp": 1,
+                "fn": 5,
+                "tn": 17,
+                "precision": 0.9722,
+                "recall": 0.875,
+                "f1": 0.9211,
+                "non_bird_fp_rate": 0.0556
+              },
+              "0.5": {
+                "tp": 35,
+                "fp": 1,
+                "fn": 5,
+                "tn": 17,
+                "precision": 0.9722,
+                "recall": 0.875,
+                "f1": 0.9211,
+                "non_bird_fp_rate": 0.0556
+              },
+              "0.7": {
+                "tp": 31,
+                "fp": 1,
+                "fn": 9,
+                "tn": 17,
+                "precision": 0.9688,
+                "recall": 0.775,
+                "f1": 0.8611,
+                "non_bird_fp_rate": 0.0556
+              },
+              "0.8": {
+                "tp": 28,
+                "fp": 1,
+                "fn": 12,
+                "tn": 17,
+                "precision": 0.9655,
+                "recall": 0.7,
+                "f1": 0.8116,
+                "non_bird_fp_rate": 0.0556
+              },
+              "0.9": {
+                "tp": 15,
+                "fp": 1,
+                "fn": 25,
+                "tn": 17,
+                "precision": 0.9375,
+                "recall": 0.375,
+                "f1": 0.5357,
+                "non_bird_fp_rate": 0.0556
+              }
+            }
+          },
+          "medium": {
+            "n": 48,
+            "n_bird": 27,
+            "n_other": 21,
+            "auroc": 0.9683,
+            "top1_bird": {
+              "tp": 23,
+              "fp": 0,
+              "fn": 4,
+              "tn": 21,
+              "precision": 1,
+              "recall": 0.8519,
+              "f1": 0.92,
+              "non_bird_fp_rate": 0
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 23,
+                "fp": 1,
+                "fn": 4,
+                "tn": 20,
+                "precision": 0.9583,
+                "recall": 0.8519,
+                "f1": 0.902,
+                "non_bird_fp_rate": 0.0476
+              },
+              "0.5": {
+                "tp": 23,
+                "fp": 0,
+                "fn": 4,
+                "tn": 21,
+                "precision": 1,
+                "recall": 0.8519,
+                "f1": 0.92,
+                "non_bird_fp_rate": 0
+              },
+              "0.7": {
+                "tp": 22,
+                "fp": 0,
+                "fn": 5,
+                "tn": 21,
+                "precision": 1,
+                "recall": 0.8148,
+                "f1": 0.898,
+                "non_bird_fp_rate": 0
+              },
+              "0.8": {
+                "tp": 19,
+                "fp": 0,
+                "fn": 8,
+                "tn": 21,
+                "precision": 1,
+                "recall": 0.7037,
+                "f1": 0.8261,
+                "non_bird_fp_rate": 0
+              },
+              "0.9": {
+                "tp": 11,
+                "fp": 0,
+                "fn": 16,
+                "tn": 21,
+                "precision": 1,
+                "recall": 0.4074,
+                "f1": 0.5789,
+                "non_bird_fp_rate": 0
+              }
+            }
+          },
+          "large": {
+            "n": 46,
+            "n_bird": 15,
+            "n_other": 31,
+            "auroc": 0.972,
+            "top1_bird": {
+              "tp": 11,
+              "fp": 1,
+              "fn": 4,
+              "tn": 30,
+              "precision": 0.9167,
+              "recall": 0.7333,
+              "f1": 0.8148,
+              "non_bird_fp_rate": 0.0323
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 13,
+                "fp": 2,
+                "fn": 2,
+                "tn": 29,
+                "precision": 0.8667,
+                "recall": 0.8667,
+                "f1": 0.8667,
+                "non_bird_fp_rate": 0.0645
+              },
+              "0.5": {
+                "tp": 10,
+                "fp": 0,
+                "fn": 5,
+                "tn": 31,
+                "precision": 1,
+                "recall": 0.6667,
+                "f1": 0.8,
+                "non_bird_fp_rate": 0
+              },
+              "0.7": {
+                "tp": 8,
+                "fp": 0,
+                "fn": 7,
+                "tn": 31,
+                "precision": 1,
+                "recall": 0.5333,
+                "f1": 0.6957,
+                "non_bird_fp_rate": 0
+              },
+              "0.8": {
+                "tp": 6,
+                "fp": 0,
+                "fn": 9,
+                "tn": 31,
+                "precision": 1,
+                "recall": 0.4,
+                "f1": 0.5714,
+                "non_bird_fp_rate": 0
+              },
+              "0.9": {
+                "tp": 3,
+                "fp": 0,
+                "fn": 12,
+                "tn": 31,
+                "precision": 1,
+                "recall": 0.2,
+                "f1": 0.3333,
+                "non_bird_fp_rate": 0
+              }
+            }
+          }
+        }
+      },
+      "spec06_5taxa": {
+        "overall": {
+          "n": 152,
+          "n_bird": 82,
+          "n_other": 70,
+          "auroc": 0.9206,
+          "top1_bird": {
+            "tp": 79,
+            "fp": 34,
+            "fn": 3,
+            "tn": 36,
+            "precision": 0.6991,
+            "recall": 0.9634,
+            "f1": 0.8103,
+            "non_bird_fp_rate": 0.4857
+          },
+          "thresholds": {
+            "0.3": {
+              "tp": 79,
+              "fp": 35,
+              "fn": 3,
+              "tn": 35,
+              "precision": 0.693,
+              "recall": 0.9634,
+              "f1": 0.8061,
+              "non_bird_fp_rate": 0.5
+            },
+            "0.5": {
+              "tp": 79,
+              "fp": 30,
+              "fn": 3,
+              "tn": 40,
+              "precision": 0.7248,
+              "recall": 0.9634,
+              "f1": 0.8272,
+              "non_bird_fp_rate": 0.4286
+            },
+            "0.7": {
+              "tp": 78,
+              "fp": 26,
+              "fn": 4,
+              "tn": 44,
+              "precision": 0.75,
+              "recall": 0.9512,
+              "f1": 0.8387,
+              "non_bird_fp_rate": 0.3714
+            },
+            "0.8": {
+              "tp": 77,
+              "fp": 24,
+              "fn": 5,
+              "tn": 46,
+              "precision": 0.7624,
+              "recall": 0.939,
+              "f1": 0.8415,
+              "non_bird_fp_rate": 0.3429
+            },
+            "0.9": {
+              "tp": 72,
+              "fp": 17,
+              "fn": 10,
+              "tn": 53,
+              "precision": 0.809,
+              "recall": 0.878,
+              "f1": 0.8421,
+              "non_bird_fp_rate": 0.2429
+            }
+          }
+        },
+        "bird_top1_dist": {
+          "aves": 79,
+          "reptilia": 3
+        },
+        "non_bird_top1_dist": {
+          "reptilia": 11,
+          "insecta": 12,
+          "aves": 34,
+          "mammalia": 3,
+          "amphibia": 10
+        },
+        "by_size_band": {
+          "small": {
+            "n": 58,
+            "n_bird": 40,
+            "n_other": 18,
+            "auroc": 0.9333,
+            "top1_bird": {
+              "tp": 39,
+              "fp": 6,
+              "fn": 1,
+              "tn": 12,
+              "precision": 0.8667,
+              "recall": 0.975,
+              "f1": 0.9176,
+              "non_bird_fp_rate": 0.3333
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 39,
+                "fp": 6,
+                "fn": 1,
+                "tn": 12,
+                "precision": 0.8667,
+                "recall": 0.975,
+                "f1": 0.9176,
+                "non_bird_fp_rate": 0.3333
+              },
+              "0.5": {
+                "tp": 39,
+                "fp": 5,
+                "fn": 1,
+                "tn": 13,
+                "precision": 0.8864,
+                "recall": 0.975,
+                "f1": 0.9286,
+                "non_bird_fp_rate": 0.2778
+              },
+              "0.7": {
+                "tp": 38,
+                "fp": 5,
+                "fn": 2,
+                "tn": 13,
+                "precision": 0.8837,
+                "recall": 0.95,
+                "f1": 0.9157,
+                "non_bird_fp_rate": 0.2778
+              },
+              "0.8": {
+                "tp": 38,
+                "fp": 4,
+                "fn": 2,
+                "tn": 14,
+                "precision": 0.9048,
+                "recall": 0.95,
+                "f1": 0.9268,
+                "non_bird_fp_rate": 0.2222
+              },
+              "0.9": {
+                "tp": 36,
+                "fp": 3,
+                "fn": 4,
+                "tn": 15,
+                "precision": 0.9231,
+                "recall": 0.9,
+                "f1": 0.9114,
+                "non_bird_fp_rate": 0.1667
+              }
+            }
+          },
+          "medium": {
+            "n": 48,
+            "n_bird": 27,
+            "n_other": 21,
+            "auroc": 0.9347,
+            "top1_bird": {
+              "tp": 26,
+              "fp": 10,
+              "fn": 1,
+              "tn": 11,
+              "precision": 0.7222,
+              "recall": 0.963,
+              "f1": 0.8254,
+              "non_bird_fp_rate": 0.4762
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 26,
+                "fp": 10,
+                "fn": 1,
+                "tn": 11,
+                "precision": 0.7222,
+                "recall": 0.963,
+                "f1": 0.8254,
+                "non_bird_fp_rate": 0.4762
+              },
+              "0.5": {
+                "tp": 26,
+                "fp": 9,
+                "fn": 1,
+                "tn": 12,
+                "precision": 0.7429,
+                "recall": 0.963,
+                "f1": 0.8387,
+                "non_bird_fp_rate": 0.4286
+              },
+              "0.7": {
+                "tp": 26,
+                "fp": 8,
+                "fn": 1,
+                "tn": 13,
+                "precision": 0.7647,
+                "recall": 0.963,
+                "f1": 0.8525,
+                "non_bird_fp_rate": 0.381
+              },
+              "0.8": {
+                "tp": 25,
+                "fp": 8,
+                "fn": 2,
+                "tn": 13,
+                "precision": 0.7576,
+                "recall": 0.9259,
+                "f1": 0.8333,
+                "non_bird_fp_rate": 0.381
+              },
+              "0.9": {
+                "tp": 24,
+                "fp": 5,
+                "fn": 3,
+                "tn": 16,
+                "precision": 0.8276,
+                "recall": 0.8889,
+                "f1": 0.8571,
+                "non_bird_fp_rate": 0.2381
+              }
+            }
+          },
+          "large": {
+            "n": 46,
+            "n_bird": 15,
+            "n_other": 31,
+            "auroc": 0.8774,
+            "top1_bird": {
+              "tp": 14,
+              "fp": 18,
+              "fn": 1,
+              "tn": 13,
+              "precision": 0.4375,
+              "recall": 0.9333,
+              "f1": 0.5957,
+              "non_bird_fp_rate": 0.5806
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 14,
+                "fp": 19,
+                "fn": 1,
+                "tn": 12,
+                "precision": 0.4242,
+                "recall": 0.9333,
+                "f1": 0.5833,
+                "non_bird_fp_rate": 0.6129
+              },
+              "0.5": {
+                "tp": 14,
+                "fp": 16,
+                "fn": 1,
+                "tn": 15,
+                "precision": 0.4667,
+                "recall": 0.9333,
+                "f1": 0.6222,
+                "non_bird_fp_rate": 0.5161
+              },
+              "0.7": {
+                "tp": 14,
+                "fp": 13,
+                "fn": 1,
+                "tn": 18,
+                "precision": 0.5185,
+                "recall": 0.9333,
+                "f1": 0.6667,
+                "non_bird_fp_rate": 0.4194
+              },
+              "0.8": {
+                "tp": 14,
+                "fp": 12,
+                "fn": 1,
+                "tn": 19,
+                "precision": 0.5385,
+                "recall": 0.9333,
+                "f1": 0.6829,
+                "non_bird_fp_rate": 0.3871
+              },
+              "0.9": {
+                "tp": 12,
+                "fp": 9,
+                "fn": 3,
+                "tn": 22,
+                "precision": 0.5714,
+                "recall": 0.8,
+                "f1": 0.6667,
+                "non_bird_fp_rate": 0.2903
+              }
+            }
+          }
+        }
+      },
+      "binary_bird": {
+        "overall": {
+          "n": 152,
+          "n_bird": 82,
+          "n_other": 70,
+          "auroc": 0.9402,
+          "top1_bird": {
+            "tp": 81,
+            "fp": 35,
+            "fn": 1,
+            "tn": 35,
+            "precision": 0.6983,
+            "recall": 0.9878,
+            "f1": 0.8182,
+            "non_bird_fp_rate": 0.5
+          },
+          "thresholds": {
+            "0.3": {
+              "tp": 82,
+              "fp": 39,
+              "fn": 0,
+              "tn": 31,
+              "precision": 0.6777,
+              "recall": 1,
+              "f1": 0.8079,
+              "non_bird_fp_rate": 0.5571
+            },
+            "0.5": {
+              "tp": 81,
+              "fp": 35,
+              "fn": 1,
+              "tn": 35,
+              "precision": 0.6983,
+              "recall": 0.9878,
+              "f1": 0.8182,
+              "non_bird_fp_rate": 0.5
+            },
+            "0.7": {
+              "tp": 81,
+              "fp": 25,
+              "fn": 1,
+              "tn": 45,
+              "precision": 0.7642,
+              "recall": 0.9878,
+              "f1": 0.8617,
+              "non_bird_fp_rate": 0.3571
+            },
+            "0.8": {
+              "tp": 78,
+              "fp": 17,
+              "fn": 4,
+              "tn": 53,
+              "precision": 0.8211,
+              "recall": 0.9512,
+              "f1": 0.8814,
+              "non_bird_fp_rate": 0.2429
+            },
+            "0.9": {
+              "tp": 76,
+              "fp": 12,
+              "fn": 6,
+              "tn": 58,
+              "precision": 0.8636,
+              "recall": 0.9268,
+              "f1": 0.8941,
+              "non_bird_fp_rate": 0.1714
+            }
+          }
+        },
+        "bird_top1_dist": {
+          "aves": 81,
+          "non_bird": 1
+        },
+        "non_bird_top1_dist": {
+          "non_bird": 35,
+          "aves": 35
+        },
+        "by_size_band": {
+          "small": {
+            "n": 58,
+            "n_bird": 40,
+            "n_other": 18,
+            "auroc": 0.9375,
+            "top1_bird": {
+              "tp": 39,
+              "fp": 11,
+              "fn": 1,
+              "tn": 7,
+              "precision": 0.78,
+              "recall": 0.975,
+              "f1": 0.8667,
+              "non_bird_fp_rate": 0.6111
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 40,
+                "fp": 13,
+                "fn": 0,
+                "tn": 5,
+                "precision": 0.7547,
+                "recall": 1,
+                "f1": 0.8602,
+                "non_bird_fp_rate": 0.7222
+              },
+              "0.5": {
+                "tp": 39,
+                "fp": 11,
+                "fn": 1,
+                "tn": 7,
+                "precision": 0.78,
+                "recall": 0.975,
+                "f1": 0.8667,
+                "non_bird_fp_rate": 0.6111
+              },
+              "0.7": {
+                "tp": 39,
+                "fp": 10,
+                "fn": 1,
+                "tn": 8,
+                "precision": 0.7959,
+                "recall": 0.975,
+                "f1": 0.8764,
+                "non_bird_fp_rate": 0.5556
+              },
+              "0.8": {
+                "tp": 39,
+                "fp": 7,
+                "fn": 1,
+                "tn": 11,
+                "precision": 0.8478,
+                "recall": 0.975,
+                "f1": 0.907,
+                "non_bird_fp_rate": 0.3889
+              },
+              "0.9": {
+                "tp": 38,
+                "fp": 4,
+                "fn": 2,
+                "tn": 14,
+                "precision": 0.9048,
+                "recall": 0.95,
+                "f1": 0.9268,
+                "non_bird_fp_rate": 0.2222
+              }
+            }
+          },
+          "medium": {
+            "n": 48,
+            "n_bird": 27,
+            "n_other": 21,
+            "auroc": 0.9277,
+            "top1_bird": {
+              "tp": 27,
+              "fp": 11,
+              "fn": 0,
+              "tn": 10,
+              "precision": 0.7105,
+              "recall": 1,
+              "f1": 0.8308,
+              "non_bird_fp_rate": 0.5238
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 27,
+                "fp": 12,
+                "fn": 0,
+                "tn": 9,
+                "precision": 0.6923,
+                "recall": 1,
+                "f1": 0.8182,
+                "non_bird_fp_rate": 0.5714
+              },
+              "0.5": {
+                "tp": 27,
+                "fp": 11,
+                "fn": 0,
+                "tn": 10,
+                "precision": 0.7105,
+                "recall": 1,
+                "f1": 0.8308,
+                "non_bird_fp_rate": 0.5238
+              },
+              "0.7": {
+                "tp": 27,
+                "fp": 7,
+                "fn": 0,
+                "tn": 14,
+                "precision": 0.7941,
+                "recall": 1,
+                "f1": 0.8852,
+                "non_bird_fp_rate": 0.3333
+              },
+              "0.8": {
+                "tp": 25,
+                "fp": 6,
+                "fn": 2,
+                "tn": 15,
+                "precision": 0.8065,
+                "recall": 0.9259,
+                "f1": 0.8621,
+                "non_bird_fp_rate": 0.2857
+              },
+              "0.9": {
+                "tp": 25,
+                "fp": 5,
+                "fn": 2,
+                "tn": 16,
+                "precision": 0.8333,
+                "recall": 0.9259,
+                "f1": 0.8772,
+                "non_bird_fp_rate": 0.2381
+              }
+            }
+          },
+          "large": {
+            "n": 46,
+            "n_bird": 15,
+            "n_other": 31,
+            "auroc": 0.9634,
+            "top1_bird": {
+              "tp": 15,
+              "fp": 13,
+              "fn": 0,
+              "tn": 18,
+              "precision": 0.5357,
+              "recall": 1,
+              "f1": 0.6977,
+              "non_bird_fp_rate": 0.4194
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 15,
+                "fp": 14,
+                "fn": 0,
+                "tn": 17,
+                "precision": 0.5172,
+                "recall": 1,
+                "f1": 0.6818,
+                "non_bird_fp_rate": 0.4516
+              },
+              "0.5": {
+                "tp": 15,
+                "fp": 13,
+                "fn": 0,
+                "tn": 18,
+                "precision": 0.5357,
+                "recall": 1,
+                "f1": 0.6977,
+                "non_bird_fp_rate": 0.4194
+              },
+              "0.7": {
+                "tp": 15,
+                "fp": 8,
+                "fn": 0,
+                "tn": 23,
+                "precision": 0.6522,
+                "recall": 1,
+                "f1": 0.7895,
+                "non_bird_fp_rate": 0.2581
+              },
+              "0.8": {
+                "tp": 14,
+                "fp": 4,
+                "fn": 1,
+                "tn": 27,
+                "precision": 0.7778,
+                "recall": 0.9333,
+                "f1": 0.8485,
+                "non_bird_fp_rate": 0.129
+              },
+              "0.9": {
+                "tp": 13,
+                "fp": 3,
+                "fn": 2,
+                "tn": 28,
+                "precision": 0.8125,
+                "recall": 0.8667,
+                "f1": 0.8387,
+                "non_bird_fp_rate": 0.0968
+              }
+            }
+          }
+        }
+      }
+    },
+    "full": {
+      "common_7": {
+        "overall": {
+          "n": 152,
+          "n_bird": 82,
+          "n_other": 70,
+          "auroc": 0.9887,
+          "top1_bird": {
+            "tp": 81,
+            "fp": 16,
+            "fn": 1,
+            "tn": 54,
+            "precision": 0.8351,
+            "recall": 0.9878,
+            "f1": 0.905,
+            "non_bird_fp_rate": 0.2286
+          },
+          "thresholds": {
+            "0.3": {
+              "tp": 81,
+              "fp": 24,
+              "fn": 1,
+              "tn": 46,
+              "precision": 0.7714,
+              "recall": 0.9878,
+              "f1": 0.8663,
+              "non_bird_fp_rate": 0.3429
+            },
+            "0.5": {
+              "tp": 81,
+              "fp": 9,
+              "fn": 1,
+              "tn": 61,
+              "precision": 0.9,
+              "recall": 0.9878,
+              "f1": 0.9419,
+              "non_bird_fp_rate": 0.1286
+            },
+            "0.7": {
+              "tp": 75,
+              "fp": 4,
+              "fn": 7,
+              "tn": 66,
+              "precision": 0.9494,
+              "recall": 0.9146,
+              "f1": 0.9317,
+              "non_bird_fp_rate": 0.0571
+            },
+            "0.8": {
+              "tp": 71,
+              "fp": 1,
+              "fn": 11,
+              "tn": 69,
+              "precision": 0.9861,
+              "recall": 0.8659,
+              "f1": 0.9221,
+              "non_bird_fp_rate": 0.0143
+            },
+            "0.9": {
+              "tp": 66,
+              "fp": 0,
+              "fn": 16,
+              "tn": 70,
+              "precision": 1,
+              "recall": 0.8049,
+              "f1": 0.8919,
+              "non_bird_fp_rate": 0
+            }
+          }
+        },
+        "bird_top1_dist": {
+          "aves": 81,
+          "amphibia": 1
+        },
+        "non_bird_top1_dist": {
+          "reptilia": 15,
+          "aves": 16,
+          "arthropoda": 17,
+          "mammalia": 13,
+          "amphibia": 9
+        },
+        "by_size_band": {
+          "small": {
+            "n": 58,
+            "n_bird": 40,
+            "n_other": 18,
+            "auroc": 0.9986,
+            "top1_bird": {
+              "tp": 40,
+              "fp": 2,
+              "fn": 0,
+              "tn": 16,
+              "precision": 0.9524,
+              "recall": 1,
+              "f1": 0.9756,
+              "non_bird_fp_rate": 0.1111
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 40,
+                "fp": 4,
+                "fn": 0,
+                "tn": 14,
+                "precision": 0.9091,
+                "recall": 1,
+                "f1": 0.9524,
+                "non_bird_fp_rate": 0.2222
+              },
+              "0.5": {
+                "tp": 40,
+                "fp": 2,
+                "fn": 0,
+                "tn": 16,
+                "precision": 0.9524,
+                "recall": 1,
+                "f1": 0.9756,
+                "non_bird_fp_rate": 0.1111
+              },
+              "0.7": {
+                "tp": 39,
+                "fp": 1,
+                "fn": 1,
+                "tn": 17,
+                "precision": 0.975,
+                "recall": 0.975,
+                "f1": 0.975,
+                "non_bird_fp_rate": 0.0556
+              },
+              "0.8": {
+                "tp": 36,
+                "fp": 0,
+                "fn": 4,
+                "tn": 18,
+                "precision": 1,
+                "recall": 0.9,
+                "f1": 0.9474,
+                "non_bird_fp_rate": 0
+              },
+              "0.9": {
+                "tp": 35,
+                "fp": 0,
+                "fn": 5,
+                "tn": 18,
+                "precision": 1,
+                "recall": 0.875,
+                "f1": 0.9333,
+                "non_bird_fp_rate": 0
+              }
+            }
+          },
+          "medium": {
+            "n": 48,
+            "n_bird": 27,
+            "n_other": 21,
+            "auroc": 0.9683,
+            "top1_bird": {
+              "tp": 26,
+              "fp": 7,
+              "fn": 1,
+              "tn": 14,
+              "precision": 0.7879,
+              "recall": 0.963,
+              "f1": 0.8667,
+              "non_bird_fp_rate": 0.3333
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 26,
+                "fp": 9,
+                "fn": 1,
+                "tn": 12,
+                "precision": 0.7429,
+                "recall": 0.963,
+                "f1": 0.8387,
+                "non_bird_fp_rate": 0.4286
+              },
+              "0.5": {
+                "tp": 26,
+                "fp": 3,
+                "fn": 1,
+                "tn": 18,
+                "precision": 0.8966,
+                "recall": 0.963,
+                "f1": 0.9286,
+                "non_bird_fp_rate": 0.1429
+              },
+              "0.7": {
+                "tp": 23,
+                "fp": 2,
+                "fn": 4,
+                "tn": 19,
+                "precision": 0.92,
+                "recall": 0.8519,
+                "f1": 0.8846,
+                "non_bird_fp_rate": 0.0952
+              },
+              "0.8": {
+                "tp": 23,
+                "fp": 1,
+                "fn": 4,
+                "tn": 20,
+                "precision": 0.9583,
+                "recall": 0.8519,
+                "f1": 0.902,
+                "non_bird_fp_rate": 0.0476
+              },
+              "0.9": {
+                "tp": 20,
+                "fp": 0,
+                "fn": 7,
+                "tn": 21,
+                "precision": 1,
+                "recall": 0.7407,
+                "f1": 0.8511,
+                "non_bird_fp_rate": 0
+              }
+            }
+          },
+          "large": {
+            "n": 46,
+            "n_bird": 15,
+            "n_other": 31,
+            "auroc": 0.9935,
+            "top1_bird": {
+              "tp": 15,
+              "fp": 7,
+              "fn": 0,
+              "tn": 24,
+              "precision": 0.6818,
+              "recall": 1,
+              "f1": 0.8108,
+              "non_bird_fp_rate": 0.2258
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 15,
+                "fp": 11,
+                "fn": 0,
+                "tn": 20,
+                "precision": 0.5769,
+                "recall": 1,
+                "f1": 0.7317,
+                "non_bird_fp_rate": 0.3548
+              },
+              "0.5": {
+                "tp": 15,
+                "fp": 4,
+                "fn": 0,
+                "tn": 27,
+                "precision": 0.7895,
+                "recall": 1,
+                "f1": 0.8824,
+                "non_bird_fp_rate": 0.129
+              },
+              "0.7": {
+                "tp": 13,
+                "fp": 1,
+                "fn": 2,
+                "tn": 30,
+                "precision": 0.9286,
+                "recall": 0.8667,
+                "f1": 0.8966,
+                "non_bird_fp_rate": 0.0323
+              },
+              "0.8": {
+                "tp": 12,
+                "fp": 0,
+                "fn": 3,
+                "tn": 31,
+                "precision": 1,
+                "recall": 0.8,
+                "f1": 0.8889,
+                "non_bird_fp_rate": 0
+              },
+              "0.9": {
+                "tp": 11,
+                "fp": 0,
+                "fn": 4,
+                "tn": 31,
+                "precision": 1,
+                "recall": 0.7333,
+                "f1": 0.8462,
+                "non_bird_fp_rate": 0
+              }
+            }
+          }
+        }
+      },
+      "taxonomic_7": {
+        "overall": {
+          "n": 152,
+          "n_bird": 82,
+          "n_other": 70,
+          "auroc": 0.9767,
+          "top1_bird": {
+            "tp": 68,
+            "fp": 0,
+            "fn": 14,
+            "tn": 70,
+            "precision": 1,
+            "recall": 0.8293,
+            "f1": 0.9067,
+            "non_bird_fp_rate": 0
+          },
+          "thresholds": {
+            "0.3": {
+              "tp": 69,
+              "fp": 1,
+              "fn": 13,
+              "tn": 69,
+              "precision": 0.9857,
+              "recall": 0.8415,
+              "f1": 0.9079,
+              "non_bird_fp_rate": 0.0143
+            },
+            "0.5": {
+              "tp": 67,
+              "fp": 0,
+              "fn": 15,
+              "tn": 70,
+              "precision": 1,
+              "recall": 0.8171,
+              "f1": 0.8993,
+              "non_bird_fp_rate": 0
+            },
+            "0.7": {
+              "tp": 58,
+              "fp": 0,
+              "fn": 24,
+              "tn": 70,
+              "precision": 1,
+              "recall": 0.7073,
+              "f1": 0.8286,
+              "non_bird_fp_rate": 0
+            },
+            "0.8": {
+              "tp": 45,
+              "fp": 0,
+              "fn": 37,
+              "tn": 70,
+              "precision": 1,
+              "recall": 0.5488,
+              "f1": 0.7087,
+              "non_bird_fp_rate": 0
+            },
+            "0.9": {
+              "tp": 28,
+              "fp": 0,
+              "fn": 54,
+              "tn": 70,
+              "precision": 1,
+              "recall": 0.3415,
+              "f1": 0.5091,
+              "non_bird_fp_rate": 0
+            }
+          }
+        },
+        "bird_top1_dist": {
+          "aves": 68,
+          "reptilia": 8,
+          "human": 5,
+          "amphibia": 1
+        },
+        "non_bird_top1_dist": {
+          "reptilia": 12,
+          "arthropoda": 18,
+          "mammalia": 19,
+          "human": 18,
+          "amphibia": 3
+        },
+        "by_size_band": {
+          "small": {
+            "n": 58,
+            "n_bird": 40,
+            "n_other": 18,
+            "auroc": 0.9847,
+            "top1_bird": {
+              "tp": 32,
+              "fp": 0,
+              "fn": 8,
+              "tn": 18,
+              "precision": 1,
+              "recall": 0.8,
+              "f1": 0.8889,
+              "non_bird_fp_rate": 0
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 33,
+                "fp": 1,
+                "fn": 7,
+                "tn": 17,
+                "precision": 0.9706,
+                "recall": 0.825,
+                "f1": 0.8919,
+                "non_bird_fp_rate": 0.0556
+              },
+              "0.5": {
+                "tp": 32,
+                "fp": 0,
+                "fn": 8,
+                "tn": 18,
+                "precision": 1,
+                "recall": 0.8,
+                "f1": 0.8889,
+                "non_bird_fp_rate": 0
+              },
+              "0.7": {
+                "tp": 25,
+                "fp": 0,
+                "fn": 15,
+                "tn": 18,
+                "precision": 1,
+                "recall": 0.625,
+                "f1": 0.7692,
+                "non_bird_fp_rate": 0
+              },
+              "0.8": {
+                "tp": 21,
+                "fp": 0,
+                "fn": 19,
+                "tn": 18,
+                "precision": 1,
+                "recall": 0.525,
+                "f1": 0.6885,
+                "non_bird_fp_rate": 0
+              },
+              "0.9": {
+                "tp": 13,
+                "fp": 0,
+                "fn": 27,
+                "tn": 18,
+                "precision": 1,
+                "recall": 0.325,
+                "f1": 0.4906,
+                "non_bird_fp_rate": 0
+              }
+            }
+          },
+          "medium": {
+            "n": 48,
+            "n_bird": 27,
+            "n_other": 21,
+            "auroc": 0.9771,
+            "top1_bird": {
+              "tp": 24,
+              "fp": 0,
+              "fn": 3,
+              "tn": 21,
+              "precision": 1,
+              "recall": 0.8889,
+              "f1": 0.9412,
+              "non_bird_fp_rate": 0
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 24,
+                "fp": 0,
+                "fn": 3,
+                "tn": 21,
+                "precision": 1,
+                "recall": 0.8889,
+                "f1": 0.9412,
+                "non_bird_fp_rate": 0
+              },
+              "0.5": {
+                "tp": 24,
+                "fp": 0,
+                "fn": 3,
+                "tn": 21,
+                "precision": 1,
+                "recall": 0.8889,
+                "f1": 0.9412,
+                "non_bird_fp_rate": 0
+              },
+              "0.7": {
+                "tp": 24,
+                "fp": 0,
+                "fn": 3,
+                "tn": 21,
+                "precision": 1,
+                "recall": 0.8889,
+                "f1": 0.9412,
+                "non_bird_fp_rate": 0
+              },
+              "0.8": {
+                "tp": 19,
+                "fp": 0,
+                "fn": 8,
+                "tn": 21,
+                "precision": 1,
+                "recall": 0.7037,
+                "f1": 0.8261,
+                "non_bird_fp_rate": 0
+              },
+              "0.9": {
+                "tp": 11,
+                "fp": 0,
+                "fn": 16,
+                "tn": 21,
+                "precision": 1,
+                "recall": 0.4074,
+                "f1": 0.5789,
+                "non_bird_fp_rate": 0
+              }
+            }
+          },
+          "large": {
+            "n": 46,
+            "n_bird": 15,
+            "n_other": 31,
+            "auroc": 0.9634,
+            "top1_bird": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 3,
+              "tn": 31,
+              "precision": 1,
+              "recall": 0.8,
+              "f1": 0.8889,
+              "non_bird_fp_rate": 0
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 12,
+                "fp": 0,
+                "fn": 3,
+                "tn": 31,
+                "precision": 1,
+                "recall": 0.8,
+                "f1": 0.8889,
+                "non_bird_fp_rate": 0
+              },
+              "0.5": {
+                "tp": 11,
+                "fp": 0,
+                "fn": 4,
+                "tn": 31,
+                "precision": 1,
+                "recall": 0.7333,
+                "f1": 0.8462,
+                "non_bird_fp_rate": 0
+              },
+              "0.7": {
+                "tp": 9,
+                "fp": 0,
+                "fn": 6,
+                "tn": 31,
+                "precision": 1,
+                "recall": 0.6,
+                "f1": 0.75,
+                "non_bird_fp_rate": 0
+              },
+              "0.8": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 10,
+                "tn": 31,
+                "precision": 1,
+                "recall": 0.3333,
+                "f1": 0.5,
+                "non_bird_fp_rate": 0
+              },
+              "0.9": {
+                "tp": 4,
+                "fp": 0,
+                "fn": 11,
+                "tn": 31,
+                "precision": 1,
+                "recall": 0.2667,
+                "f1": 0.4211,
+                "non_bird_fp_rate": 0
+              }
+            }
+          }
+        }
+      },
+      "spec06_5taxa": {
+        "overall": {
+          "n": 152,
+          "n_bird": 82,
+          "n_other": 70,
+          "auroc": 0.9446,
+          "top1_bird": {
+            "tp": 81,
+            "fp": 33,
+            "fn": 1,
+            "tn": 37,
+            "precision": 0.7105,
+            "recall": 0.9878,
+            "f1": 0.8265,
+            "non_bird_fp_rate": 0.4714
+          },
+          "thresholds": {
+            "0.3": {
+              "tp": 82,
+              "fp": 35,
+              "fn": 0,
+              "tn": 35,
+              "precision": 0.7009,
+              "recall": 1,
+              "f1": 0.8241,
+              "non_bird_fp_rate": 0.5
+            },
+            "0.5": {
+              "tp": 80,
+              "fp": 30,
+              "fn": 2,
+              "tn": 40,
+              "precision": 0.7273,
+              "recall": 0.9756,
+              "f1": 0.8333,
+              "non_bird_fp_rate": 0.4286
+            },
+            "0.7": {
+              "tp": 80,
+              "fp": 29,
+              "fn": 2,
+              "tn": 41,
+              "precision": 0.7339,
+              "recall": 0.9756,
+              "f1": 0.8377,
+              "non_bird_fp_rate": 0.4143
+            },
+            "0.8": {
+              "tp": 78,
+              "fp": 23,
+              "fn": 4,
+              "tn": 47,
+              "precision": 0.7723,
+              "recall": 0.9512,
+              "f1": 0.8525,
+              "non_bird_fp_rate": 0.3286
+            },
+            "0.9": {
+              "tp": 76,
+              "fp": 22,
+              "fn": 6,
+              "tn": 48,
+              "precision": 0.7755,
+              "recall": 0.9268,
+              "f1": 0.8444,
+              "non_bird_fp_rate": 0.3143
+            }
+          }
+        },
+        "bird_top1_dist": {
+          "aves": 81,
+          "reptilia": 1
+        },
+        "non_bird_top1_dist": {
+          "reptilia": 12,
+          "insecta": 16,
+          "aves": 33,
+          "amphibia": 6,
+          "mammalia": 3
+        },
+        "by_size_band": {
+          "small": {
+            "n": 58,
+            "n_bird": 40,
+            "n_other": 18,
+            "auroc": 0.975,
+            "top1_bird": {
+              "tp": 40,
+              "fp": 5,
+              "fn": 0,
+              "tn": 13,
+              "precision": 0.8889,
+              "recall": 1,
+              "f1": 0.9412,
+              "non_bird_fp_rate": 0.2778
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 40,
+                "fp": 5,
+                "fn": 0,
+                "tn": 13,
+                "precision": 0.8889,
+                "recall": 1,
+                "f1": 0.9412,
+                "non_bird_fp_rate": 0.2778
+              },
+              "0.5": {
+                "tp": 40,
+                "fp": 4,
+                "fn": 0,
+                "tn": 14,
+                "precision": 0.9091,
+                "recall": 1,
+                "f1": 0.9524,
+                "non_bird_fp_rate": 0.2222
+              },
+              "0.7": {
+                "tp": 40,
+                "fp": 4,
+                "fn": 0,
+                "tn": 14,
+                "precision": 0.9091,
+                "recall": 1,
+                "f1": 0.9524,
+                "non_bird_fp_rate": 0.2222
+              },
+              "0.8": {
+                "tp": 39,
+                "fp": 3,
+                "fn": 1,
+                "tn": 15,
+                "precision": 0.9286,
+                "recall": 0.975,
+                "f1": 0.9512,
+                "non_bird_fp_rate": 0.1667
+              },
+              "0.9": {
+                "tp": 39,
+                "fp": 3,
+                "fn": 1,
+                "tn": 15,
+                "precision": 0.9286,
+                "recall": 0.975,
+                "f1": 0.9512,
+                "non_bird_fp_rate": 0.1667
+              }
+            }
+          },
+          "medium": {
+            "n": 48,
+            "n_bird": 27,
+            "n_other": 21,
+            "auroc": 0.9471,
+            "top1_bird": {
+              "tp": 27,
+              "fp": 10,
+              "fn": 0,
+              "tn": 11,
+              "precision": 0.7297,
+              "recall": 1,
+              "f1": 0.8437,
+              "non_bird_fp_rate": 0.4762
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 27,
+                "fp": 11,
+                "fn": 0,
+                "tn": 10,
+                "precision": 0.7105,
+                "recall": 1,
+                "f1": 0.8308,
+                "non_bird_fp_rate": 0.5238
+              },
+              "0.5": {
+                "tp": 27,
+                "fp": 9,
+                "fn": 0,
+                "tn": 12,
+                "precision": 0.75,
+                "recall": 1,
+                "f1": 0.8571,
+                "non_bird_fp_rate": 0.4286
+              },
+              "0.7": {
+                "tp": 27,
+                "fp": 9,
+                "fn": 0,
+                "tn": 12,
+                "precision": 0.75,
+                "recall": 1,
+                "f1": 0.8571,
+                "non_bird_fp_rate": 0.4286
+              },
+              "0.8": {
+                "tp": 26,
+                "fp": 8,
+                "fn": 1,
+                "tn": 13,
+                "precision": 0.7647,
+                "recall": 0.963,
+                "f1": 0.8525,
+                "non_bird_fp_rate": 0.381
+              },
+              "0.9": {
+                "tp": 24,
+                "fp": 7,
+                "fn": 3,
+                "tn": 14,
+                "precision": 0.7742,
+                "recall": 0.8889,
+                "f1": 0.8276,
+                "non_bird_fp_rate": 0.3333
+              }
+            }
+          },
+          "large": {
+            "n": 46,
+            "n_bird": 15,
+            "n_other": 31,
+            "auroc": 0.871,
+            "top1_bird": {
+              "tp": 14,
+              "fp": 18,
+              "fn": 1,
+              "tn": 13,
+              "precision": 0.4375,
+              "recall": 0.9333,
+              "f1": 0.5957,
+              "non_bird_fp_rate": 0.5806
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 15,
+                "fp": 19,
+                "fn": 0,
+                "tn": 12,
+                "precision": 0.4412,
+                "recall": 1,
+                "f1": 0.6122,
+                "non_bird_fp_rate": 0.6129
+              },
+              "0.5": {
+                "tp": 13,
+                "fp": 17,
+                "fn": 2,
+                "tn": 14,
+                "precision": 0.4333,
+                "recall": 0.8667,
+                "f1": 0.5778,
+                "non_bird_fp_rate": 0.5484
+              },
+              "0.7": {
+                "tp": 13,
+                "fp": 16,
+                "fn": 2,
+                "tn": 15,
+                "precision": 0.4483,
+                "recall": 0.8667,
+                "f1": 0.5909,
+                "non_bird_fp_rate": 0.5161
+              },
+              "0.8": {
+                "tp": 13,
+                "fp": 12,
+                "fn": 2,
+                "tn": 19,
+                "precision": 0.52,
+                "recall": 0.8667,
+                "f1": 0.65,
+                "non_bird_fp_rate": 0.3871
+              },
+              "0.9": {
+                "tp": 13,
+                "fp": 12,
+                "fn": 2,
+                "tn": 19,
+                "precision": 0.52,
+                "recall": 0.8667,
+                "f1": 0.65,
+                "non_bird_fp_rate": 0.3871
+              }
+            }
+          }
+        }
+      },
+      "binary_bird": {
+        "overall": {
+          "n": 152,
+          "n_bird": 82,
+          "n_other": 70,
+          "auroc": 0.9578,
+          "top1_bird": {
+            "tp": 82,
+            "fp": 37,
+            "fn": 0,
+            "tn": 33,
+            "precision": 0.6891,
+            "recall": 1,
+            "f1": 0.8159,
+            "non_bird_fp_rate": 0.5286
+          },
+          "thresholds": {
+            "0.3": {
+              "tp": 82,
+              "fp": 45,
+              "fn": 0,
+              "tn": 25,
+              "precision": 0.6457,
+              "recall": 1,
+              "f1": 0.7847,
+              "non_bird_fp_rate": 0.6429
+            },
+            "0.5": {
+              "tp": 82,
+              "fp": 37,
+              "fn": 0,
+              "tn": 33,
+              "precision": 0.6891,
+              "recall": 1,
+              "f1": 0.8159,
+              "non_bird_fp_rate": 0.5286
+            },
+            "0.7": {
+              "tp": 82,
+              "fp": 27,
+              "fn": 0,
+              "tn": 43,
+              "precision": 0.7523,
+              "recall": 1,
+              "f1": 0.8586,
+              "non_bird_fp_rate": 0.3857
+            },
+            "0.8": {
+              "tp": 81,
+              "fp": 22,
+              "fn": 1,
+              "tn": 48,
+              "precision": 0.7864,
+              "recall": 0.9878,
+              "f1": 0.8757,
+              "non_bird_fp_rate": 0.3143
+            },
+            "0.9": {
+              "tp": 78,
+              "fp": 16,
+              "fn": 4,
+              "tn": 54,
+              "precision": 0.8298,
+              "recall": 0.9512,
+              "f1": 0.8864,
+              "non_bird_fp_rate": 0.2286
+            }
+          }
+        },
+        "bird_top1_dist": {
+          "aves": 82
+        },
+        "non_bird_top1_dist": {
+          "non_bird": 33,
+          "aves": 37
+        },
+        "by_size_band": {
+          "small": {
+            "n": 58,
+            "n_bird": 40,
+            "n_other": 18,
+            "auroc": 0.9486,
+            "top1_bird": {
+              "tp": 40,
+              "fp": 12,
+              "fn": 0,
+              "tn": 6,
+              "precision": 0.7692,
+              "recall": 1,
+              "f1": 0.8696,
+              "non_bird_fp_rate": 0.6667
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 40,
+                "fp": 12,
+                "fn": 0,
+                "tn": 6,
+                "precision": 0.7692,
+                "recall": 1,
+                "f1": 0.8696,
+                "non_bird_fp_rate": 0.6667
+              },
+              "0.5": {
+                "tp": 40,
+                "fp": 12,
+                "fn": 0,
+                "tn": 6,
+                "precision": 0.7692,
+                "recall": 1,
+                "f1": 0.8696,
+                "non_bird_fp_rate": 0.6667
+              },
+              "0.7": {
+                "tp": 40,
+                "fp": 11,
+                "fn": 0,
+                "tn": 7,
+                "precision": 0.7843,
+                "recall": 1,
+                "f1": 0.8791,
+                "non_bird_fp_rate": 0.6111
+              },
+              "0.8": {
+                "tp": 40,
+                "fp": 8,
+                "fn": 0,
+                "tn": 10,
+                "precision": 0.8333,
+                "recall": 1,
+                "f1": 0.9091,
+                "non_bird_fp_rate": 0.4444
+              },
+              "0.9": {
+                "tp": 40,
+                "fp": 6,
+                "fn": 0,
+                "tn": 12,
+                "precision": 0.8696,
+                "recall": 1,
+                "f1": 0.9302,
+                "non_bird_fp_rate": 0.3333
+              }
+            }
+          },
+          "medium": {
+            "n": 48,
+            "n_bird": 27,
+            "n_other": 21,
+            "auroc": 0.9577,
+            "top1_bird": {
+              "tp": 27,
+              "fp": 14,
+              "fn": 0,
+              "tn": 7,
+              "precision": 0.6585,
+              "recall": 1,
+              "f1": 0.7941,
+              "non_bird_fp_rate": 0.6667
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 27,
+                "fp": 17,
+                "fn": 0,
+                "tn": 4,
+                "precision": 0.6136,
+                "recall": 1,
+                "f1": 0.7606,
+                "non_bird_fp_rate": 0.8095
+              },
+              "0.5": {
+                "tp": 27,
+                "fp": 14,
+                "fn": 0,
+                "tn": 7,
+                "precision": 0.6585,
+                "recall": 1,
+                "f1": 0.7941,
+                "non_bird_fp_rate": 0.6667
+              },
+              "0.7": {
+                "tp": 27,
+                "fp": 9,
+                "fn": 0,
+                "tn": 12,
+                "precision": 0.75,
+                "recall": 1,
+                "f1": 0.8571,
+                "non_bird_fp_rate": 0.4286
+              },
+              "0.8": {
+                "tp": 26,
+                "fp": 9,
+                "fn": 1,
+                "tn": 12,
+                "precision": 0.7429,
+                "recall": 0.963,
+                "f1": 0.8387,
+                "non_bird_fp_rate": 0.4286
+              },
+              "0.9": {
+                "tp": 25,
+                "fp": 6,
+                "fn": 2,
+                "tn": 15,
+                "precision": 0.8065,
+                "recall": 0.9259,
+                "f1": 0.8621,
+                "non_bird_fp_rate": 0.2857
+              }
+            }
+          },
+          "large": {
+            "n": 46,
+            "n_bird": 15,
+            "n_other": 31,
+            "auroc": 0.9699,
+            "top1_bird": {
+              "tp": 15,
+              "fp": 11,
+              "fn": 0,
+              "tn": 20,
+              "precision": 0.5769,
+              "recall": 1,
+              "f1": 0.7317,
+              "non_bird_fp_rate": 0.3548
+            },
+            "thresholds": {
+              "0.3": {
+                "tp": 15,
+                "fp": 16,
+                "fn": 0,
+                "tn": 15,
+                "precision": 0.4839,
+                "recall": 1,
+                "f1": 0.6522,
+                "non_bird_fp_rate": 0.5161
+              },
+              "0.5": {
+                "tp": 15,
+                "fp": 11,
+                "fn": 0,
+                "tn": 20,
+                "precision": 0.5769,
+                "recall": 1,
+                "f1": 0.7317,
+                "non_bird_fp_rate": 0.3548
+              },
+              "0.7": {
+                "tp": 15,
+                "fp": 7,
+                "fn": 0,
+                "tn": 24,
+                "precision": 0.6818,
+                "recall": 1,
+                "f1": 0.8108,
+                "non_bird_fp_rate": 0.2258
+              },
+              "0.8": {
+                "tp": 15,
+                "fp": 5,
+                "fn": 0,
+                "tn": 26,
+                "precision": 0.75,
+                "recall": 1,
+                "f1": 0.8571,
+                "non_bird_fp_rate": 0.1613
+              },
+              "0.9": {
+                "tp": 13,
+                "fp": 4,
+                "fn": 2,
+                "tn": 27,
+                "precision": 0.7647,
+                "recall": 0.8667,
+                "f1": 0.8125,
+                "non_bird_fp_rate": 0.129
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "dataset": "field_eye_v1 (152 subjects: 82 bird, 70 other; zero-shot, no fitting)",
+  "provenance": {
+    "scripts_commit": "f5dedc68 (docs/reports/gpu-experiments-2026-12-14/)",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 8 GB",
+    "torch": "2.10.0+cu128",
+    "transformers": "5.3.0",
+    "baseline_vram_used_mb": 228,
+    "gpu_shared_with": "a terminal app holding a display context (no compute apps); latency is noisier than on a dedicated GPU",
+    "edited_fields": [
+      "host (scripts hardcode the 3070 label)",
+      "dataset (added)",
+      "provenance (added)"
+    ]
+  }
+}
