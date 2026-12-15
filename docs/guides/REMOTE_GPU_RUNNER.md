@@ -140,6 +140,8 @@ Do this each time you set or change `url` or `fallback.local_url`.
 
    Each phase prints `ok`; the first one that fails raises `RemoteGpuError` with the reason.
 
+   Step 1 runs on Windows and this command runs inside the container, so the address of a runner on this PC differs: use `http://127.0.0.1:7870` in step 1 and `http://host.docker.internal:7870` here. If a runner that has just started times out, run the command again.
+
 **A scoring job that succeeds does not show that the runner works.** With fallback on, the host moves to the next backend when the runner is down: the local runner, or the host process itself when `fallback.embedded` is `true`. In the second case it completes even when every HTTP runner is down. `check_phase` on `GpuRunnerClient` contacts only the address you give it, so it fails when that runner is down.
 
 ### Local fallback setup
