@@ -520,7 +520,8 @@ def configure_tensorflow_devices() -> bool:
     """``GPU_RUNNER_TF_DEVICE=cpu`` hides GPUs from TensorFlow before any model loads (#887).
 
     For a runner whose GPU the image's TensorFlow build can't run (no kernels for its compute
-    capability): TensorFlow models (MUSIQ, culling MobileNetV2) run on CPU, torch models keep the GPU.
+    capability): TensorFlow models (MUSIQ, and MobileNetV2 with ``mobilenet_engine: tensorflow``) run on
+    CPU, torch models keep the GPU.
     """
     value = os.environ.get("GPU_RUNNER_TF_DEVICE", "").strip().lower()
     if value in ("", "auto", "gpu"):

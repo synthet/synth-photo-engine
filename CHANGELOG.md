@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **BLIP embedding backfill**: `scripts/maintenance/backfill_blip_embeddings.py` fills missing `blip_vit_b16_image` vectors without writing captions, keywords or XMP.
 - **Tombstone capture key** (#821): `deleted_images.capture_key` records camera model, shutter count and capture second, so a deleted frame can be recognised at a new path. The import route checks it. A frame whose row was removed can no longer be imported at a different path until its tombstones are cleared.
 
 ### Fixed
@@ -17,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Capture time sub-seconds** (#827): an EXIF re-read of the same second no longer drops a stored fraction from `date_time_original`.
 
 ### Changed
+- **Culling embeddings run on torch by default**: `processing.mobilenet_engine` now defaults to `"torch"` in the WebUI and the GPU runner. It loads the same Keras MobileNetV2 weights, so the embedding space and thresholds are unchanged and nothing needs re-embedding. On the GPU it runs without TF32, so it matches TensorFlow on CPU. Set it to `"tensorflow"` to go back; a runner needs a rebuild and a restart to pick up the new default.
 - **Design package path**: the shared design package folder is now `synth-photo-design` (was `image-scoring-ui`). Rename your local checkout to match, then run `npm ci`.
 - **Project license** (#796): the project is now licensed under AGPL-3.0, because it depends on Ultralytics YOLO. `pyiqa` and the CUB-derived bird models keep their own terms.
 
