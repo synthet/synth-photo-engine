@@ -113,7 +113,7 @@ def test_torch_rescale_percentile_matches_scalar():
     from scripts.research.student_scorer.torch_losses import rescale_percentile_torch
 
     p02, p98 = 0.3, 0.8
-    grid = [-0.1, 0.0, 0.15, 0.3, 0.3000001, 0.5, 0.8, 0.9, 1.0]
+    grid = [-0.1, 0.0, 0.15, 0.3, 0.3000001, 0.35, 0.375, 0.4, 0.5, 0.8, 0.9, 1.0]
     for s in grid:
         got = float(rescale_percentile_torch(torch.tensor(s), p02, p98))
         exp = float(rescale_percentile(s, p02, p98))
