@@ -41,7 +41,7 @@ With the threshold set on all frames (in-sample, so optimistic), every calibrate
 
 | Tower | Score | AUC | Threshold | Recall |
 |---|---|---|---|---|
-| CLIP B/32 | cosine | 0.945 | 0.2467 (`relevance_weight` 0.798) | 183/237 = 77% |
+| CLIP B/32 | cosine | 0.945 | 0.2467 (`relevance_weight` 0.797) | 183/237 = 77% |
 | CLIP B/32 | softmax probability | 0.953 | 0.155 | 194/237 = 82% |
 | OpenCLIP L/14 | cosine | 0.940 | 0.2184 (`relevance_weight` 0.771) | 167/237 = 70% |
 | OpenCLIP L/14 | softmax probability | 0.945 | 0.0066 | 223/237 = 94% |
