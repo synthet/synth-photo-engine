@@ -231,7 +231,7 @@ class ClusteringEngine(IClusteringEngine):
 
             from modules import config
 
-            if config.get_config_section('processing').get('mobilenet_engine', 'tensorflow') == 'torch':
+            if config.get_config_section('processing').get('mobilenet_engine') != 'tensorflow':
                 # Same Keras weights on torch: same embedding space, no TensorFlow import (af-gtiww T-1).
                 from modules.engines.mobilenet_v2_torch import TorchMobileNetV2Embedder
 

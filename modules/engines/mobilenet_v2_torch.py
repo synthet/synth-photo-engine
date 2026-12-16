@@ -20,6 +20,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
+import threading
 import urllib.request
 from pathlib import Path
 
@@ -34,6 +35,7 @@ WEIGHTS_SHA256 = "f8aff69536bd77a692c594f559c798c19bf7f3f36668fc9fa00b21c6aab479
 # (expansion t, output channels c, repeats n, first stride s), as in Keras / the paper (alpha 1.0).
 _BLOCKS = ((1, 16, 1, 1), (6, 24, 2, 2), (6, 32, 3, 2), (6, 64, 4, 2), (6, 96, 3, 1), (6, 160, 3, 2), (6, 320, 1, 1))
 _BN_EPS = 1e-3
+_TF32_LOCK = threading.Lock()
 
 
 def preprocess_input(x: np.ndarray) -> np.ndarray:
@@ -179,5 +181,12 @@ class TorchMobileNetV2Embedder:
         import torch
 
         x = torch.from_numpy(np.ascontiguousarray(batch, dtype=np.float32)).permute(0, 3, 1, 2).to(self.device)
-        with torch.inference_mode():
-            return self.model(x).float().cpu().numpy()
+        # cuDNN convolutions use TF32 by default, which reorders near-tied neighbours against TF on CPU.
+        # The flag is process-wide: the lock keeps overlapping calls from restoring the wrong value.
+        with _TF32_LOCK, torch.inference_mode():
+            previous = torch.backends.cudnn.allow_tf32
+            torch.backends.cudnn.allow_tf32 = False
+            try:
+                return self.model(x).float().cpu().numpy()
+            finally:
+                torch.backends.cudnn.allow_tf32 = previous

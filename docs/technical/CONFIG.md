@@ -4,7 +4,7 @@ title: Configuration (config.json)
 description: Runtime settings authority for image-scoring-pipeline — config.json, environment.json, secrets, and config.example.json.
 resource: technical/CONFIG.md
 tags: [config, reference]
-timestamp: 2026-10-02T00:00:00Z
+timestamp: 2026-12-16T00:00:00Z
 okf_version: 0.2
 ---
 
@@ -99,7 +99,7 @@ Queue sizes and job behavior.
 |-----|--------|
 | `prep_queue_size`, `scoring_queue_size`, `result_queue_size` | `engine.py`, clustering |
 | `clustering_batch_size` | `clustering.py` |
-| `mobilenet_engine` | `clustering.py`: `"tensorflow"` (default) runs the culling MobileNetV2 in Keras; `"torch"` runs the same Keras ImageNet weights on torch (`modules/engines/mobilenet_v2_torch.py`), same `mobilenet_v2_imagenet_gap` space, no TensorFlow import. Read when the model first loads, so a change needs a restart. The remote GPU runner reads its own config. |
+| `mobilenet_engine` | `clustering.py`: `"torch"` (default, also when the key is missing) runs the culling MobileNetV2 on torch with the Keras ImageNet weights (`modules/engines/mobilenet_v2_torch.py`), no TensorFlow import; `"tensorflow"` runs the same weights in Keras. Both write the same `mobilenet_v2_imagenet_gap` space. Read when the model first loads, so a change needs a restart. The remote GPU runner reads its own config. |
 | `strict_job_completion_verify` | `db_legacy.py` |
 | `post_run_data_quality_audit`, `post_run_audit_fail_job_on_issues` | Post-run audit |
 | `job_action_log_retention_days` | `scripts/maintenance/cleanup_stale_logs.py` |
