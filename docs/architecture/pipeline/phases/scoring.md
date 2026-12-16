@@ -160,7 +160,7 @@ Four stages, in order.
 ```mermaid
 flowchart LR
     A["model-native score"] --> B["linear normalize to 0-1"]
-    B --> C["percentile rescale with soft floor"]
+    B --> C["percentile rescale with soft low tail"]
     C --> D["weighted fusion, re-normalised"]
     D --> E["rating and label thresholds"]
 ```
@@ -171,9 +171,13 @@ flowchart LR
 
 ### 2. Percentile rescale
 
-`rescale_percentile` (`modules/score_normalization.py:129-144`) maps `[p02, p98]` onto `[0,1]`.
-Below `p02` a **soft floor** maps `[0, p02]` onto `[0, 0.15]`, so genuinely poor images still
-produce a small non-zero composite instead of collapsing to exactly zero.
+`rescale_percentile` (`modules/score_normalization.py`) maps `[p02, p98]` onto `[0,1]`, except at
+the low end. Below the knee `k = p02 + 0.15 * (p98 - p02)`, where that line reaches 0.15, a **soft
+low tail** maps `[0, k]` onto `[0, 0.15]`. Genuinely poor images still produce a small non-zero
+composite, and a higher score never gets a lower value.
+
+Until 2026-12-16 the tail ended at `p02` instead, so the value fell from 0.15 to 0 just above it.
+Composites stored before that use the older curve until the images are re-scored.
 
 Default anchors (`DEFAULT_PERCENTILE_ANCHORS`, `:26-32`):
 

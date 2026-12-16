@@ -43,7 +43,7 @@ def test_score_stats_gates_on_the_fusion_anchor_width():
 def test_rescale_matches_score_normalization():
     from modules.score_normalization import rescale_percentile
 
-    unit = np.array([0.0, 0.2, 0.39, 0.5, 0.709, 0.9])
+    unit = np.array([0.0, 0.2, 0.39, 0.40, 0.43, 0.5, 0.709, 0.9])
     want = [rescale_percentile(float(u), 0.390, 0.709) for u in unit]
     assert np.allclose(analyze.rescale("topiq", unit), want)
 

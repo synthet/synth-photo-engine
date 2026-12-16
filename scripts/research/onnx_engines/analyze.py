@@ -53,10 +53,13 @@ def to_unit(model: str, raw: np.ndarray) -> np.ndarray:
 
 
 def rescale(model: str, unit: np.ndarray) -> np.ndarray:
-    """modules/score_normalization.rescale_percentile, vectorised."""
+    """modules/score_normalization.rescale_percentile, vectorised.
+
+    Follows the low tail of af-9sb6z; reports dated before 2026-12-16 used the older curve.
+    """
     p02, p98 = ANCHORS[model]
-    low = np.where(unit >= 0, 0.15 * unit / p02, 0.0)
-    return np.where(unit <= p02, low, np.clip((unit - p02) / (p98 - p02), 0.0, 1.0))
+    knee = p02 + 0.15 * (p98 - p02)
+    return np.where(unit <= knee, np.maximum(0.0, 0.15 * unit / knee), np.clip((unit - p02) / (p98 - p02), 0.0, 1.0))
 
 
 def score_stats(ref: dict, got: dict, model: str) -> dict:
