@@ -4,7 +4,7 @@ title: Remote GPU runner
 description: Run a phase's model inference in a Docker container on another PC. The host sends the full input, the runner returns the full output, and the host keeps every database and XMP write.
 resource: guides/REMOTE_GPU_RUNNER.md
 tags: [docs, guides, gpu, remote, docker, runner, okf]
-timestamp: 2026-11-19T00:00:00Z
+timestamp: 2026-12-15T00:00:00Z
 okf_version: 0.3
 ---
 
@@ -78,7 +78,7 @@ The host and runner must share `API_VERSION` (`modules/remote_gpu/contract.py`).
 
    Every compose command that reads this file needs `GPU_RUNNER_TOKEN`, including `build`. Keep it in the git-ignored `.env` on the GPU PC, or set it in the shell as in setup step 4.
 4. From the host, call `GpuRunnerClient.check_phase(phase)` for each remote phase. Use `GpuRunnerClient` directly: `ready_client()` goes through the fallback chain, where the embedded backend passes without contacting the runner.
-5. Score one small folder. `check_phase` covers the API version and phase config, not model weights, so a new model file missing from `./models` shows up only here.
+5. Score one small folder. `check_phase` covers the API version and phase config, not model weights, so a new model file missing from `./models` shows up only here. Check that the host log has no `(fallback)` line for the phase; see [Point the host at a runner](#point-the-host-at-a-runner).
 
 After a restart, the first `/v1/health` call can exceed `timeouts.health_seconds` (30 seconds was not enough in one update), and later calls answer normally. Repeat step 4 before starting a batch, so a cold runner does not send the first images to a fallback backend.
 
@@ -120,6 +120,29 @@ Start long builds as a detached process so they do not depend on the SSH session
 ```
 
 Phases left at `local` keep using this machine's GPU.
+
+### Point the host at a runner
+
+Do this each time you set or change `url` or `fallback.local_url`.
+
+1. **Before you change the URL,** call `/healthz` on the new address from the host. Change the setting only when it returns HTTP 200 with `{"ok":true}`:
+
+   ```powershell
+   curl.exe -i http://gpu-pc:7870/healthz
+   ```
+
+   `/healthz` needs no token. It shows only that the service answers, not that it can serve a phase.
+2. **Then verify each remote phase** with `check_phase`, against that address. It fails on a wrong token, a different API version or a different phase config. List only the phases you route to the runner:
+
+   ```powershell
+   docker exec -w /app image-scoring-gpu-shell python -c "from modules.remote_gpu.client import GpuRunnerClient, _token; c = GpuRunnerClient('http://gpu-pc:7870', _token()); [(c.check_phase(p), print(p, 'ok')) for p in ('scoring', 'keywords', 'culling', 'localization', 'bird_species')]"
+   ```
+
+   Each phase prints `ok`; the first one that fails raises `RemoteGpuError` with the reason.
+
+   Step 1 runs on Windows and this command runs inside the container, so the address of a runner on this PC differs: use `http://127.0.0.1:7870` in step 1 and `http://host.docker.internal:7870` here. If a runner that has just started times out, run the command again.
+
+**A scoring job that succeeds does not show that the runner works.** With fallback on, the host moves to the next backend when the runner is down: the local runner, or the host process itself when `fallback.embedded` is `true`. In the second case it completes even when every HTTP runner is down. `check_phase` on `GpuRunnerClient` contacts only the address you give it, so it fails when that runner is down.
 
 ### Local fallback setup
 
