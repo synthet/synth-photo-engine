@@ -76,7 +76,7 @@ Counted read-only on 2026-12-16, for selections below each candidate T:
 | 0.70 | 7,356 | 4,816 | 3,271 | 2,368 | 172 |
 | 0.80 | 11,785 | 7,829 | 5,568 | 3,677 | 279 |
 
-Photos where "no bird" comes back abstain. Never-scanned photos are retried, not abstained. This comes from reading the code and counting rows; no revoke was run. **The older-box case must be settled before any revoke** (af-x4ej7).
+Photos where "no bird" comes back abstain. Never-scanned photos are retried, not abstained. This comes from reading the code and counting rows; no revoke was run. **The older-box case must be settled before T is recorded or anything is revoked** (af-x4ej7).
 
 ## Labelling protocol
 
@@ -91,28 +91,43 @@ Photos where "no bird" comes back abstain. Never-scanned photos are retried, not
 | 0.70 to 0.80 | 4,429 | 120 |
 | 0.80 and above | 30,542 | 120 |
 
-1. **Freeze.** Re-run the count, then write the candidate list with its SHA-256 before drawing. Leave out every image labelled in #879, whose bins were chosen after the data.
+1. **Freeze.** Re-run the count, then write the candidate list with its SHA-256 before drawing. Leave out every image the owner labelled in #694 or #879.
 2. **Draw.** Simple random sample per bin, seed 638, with no cap per shoot. A cap would bias the rates; shoots are handled in the interval instead.
 3. **Render.** One tile per selection: the whole photo with the box, and a crop of the box with a margin. Shuffle all bins together. Show no confidence, bin, species, file name or path.
-4. **Label.** Two independent agent judges pick one answer per box: *good* (most of one bird is inside and the box isn't mostly background), *poor crop* (on a bird, but cut off or mostly background), *wrong target* (not on a bird) or *unsure*. A third judge settles splits. Report all four shares per bin. For T, everything except *good* counts as not on a bird.
-5. **Controls.** Mix in 40 boxes drawn on places with no bird and 40 owner-confirmed bird boxes from #879. If the judges get fewer than 36 of either 40 right, the labels are not used.
-6. **Owner check.** The owner labels a random 60 blind. If they disagree with the judges on more than 6, stop and revise before choosing T.
+4. **Label.** Two independent agent judges give one label per box. A third judge settles splits. Report all five shares per bin.
+   - `usable`: the main bird sits wholly inside the box.
+   - `poor_crop`: on the main bird, but cut off, too loose or holding several birds.
+   - `other_bird`: on a real bird that isn't the main one.
+   - `off_bird`: no real bird in the box.
+   - `unsure`.
+
+   **Only `off_bird` and `unsure` count against a bin**, and the page calls both off-bird. The other three are on a real bird, and spec 09 does not gate on framing. #694 used `wrong_target` for both `other_bird` and `off_bird`, so its labels don't map one to one.
+5. **Controls.** Mix in 40 boxes with no bird in them and 40 on a bird, all from owner labels. The no-bird boxes come from the 13 `no_bird` frames of #694 and the off-bird boxes of #879 (16 from v1, 32 from v0). No #694 `wrong_target` or `unsure` box is used. The controls are scored only as off-bird or on-bird, because #879 recorded no crop quality. If the judges get fewer than 36 of either 40 right, the labels are not used.
+6. **Owner check.** The owner labels a random 60 blind with the same five labels. Agreement is counted on off-bird or on-bird only. If they disagree with the judges on more than 6, stop and revise before choosing T.
 
 ## Decision rule
 
-**T is the lowest of 0.25, 0.40, 0.50, 0.60, 0.70 and 0.80 for which every bin at or above it has at most 10% of boxes not on a bird.** T = 0.25 means nothing is revoked.
+**T is the lowest of 0.25, 0.40, 0.50, 0.60, 0.70 and 0.80 for which every bin at or above it has at most 10% off-bird boxes.** T = 0.25 means nothing is revoked.
 
 - The 10% limit is a proposal. The number is borrowed from spec 03 AC-18, which limits a different measure: the cascade's false-positive rate on its independent strata. The owner confirms or changes it before labelling.
 - At 120 labels, a bin at exactly 10% has a 95% Wilson interval of about 6% to 17%. Report the interval for each bin, plus one that resamples shoots.
-- Choose no T if a bin's off-bird share is higher than a lower-confidence bin's with a one-sided Fisher exact p below 0.01, in any pair of bins. That would mean confidence does not order the boxes. Smaller reversals count as noise.
-- The earlier #879 rates (3 of 17 off-bird at 0.6 to 0.8, 4 of 92 at 0.8 and above) are background. They don't enter the decision.
+- Choose no T if a bin over the 10% limit has a higher off-bird share than any lower-confidence bin, with a one-sided Fisher exact p below 0.01. That would mean confidence does not order the boxes. Other reversals count as noise.
+- Earlier owner labels are background and don't enter the decision. #879 had 3 of 17 off-bird at 0.6 to 0.8, and 4 of 92 at 0.8 and above.
+
+### What the #694 labels suggest
+
+Tabulated on 2026-12-16, after the bins, the 10% proposal and the stop rule were written and before any new label. The `off_bird` definition and the choice of controls were revised after seeing them. They are development data from another sample.
+
+- **Agent judges fit this question better than box quality.** In the 2026-11-05 calibration all four judges caught all 8 `wrong_target` boxes, and nearly every miss was a `poor_crop` ([rollout plan](localization-rollout-plan-2026-11-04.md)). But only one of those four passed the usable-box bar, and none of three did on 2026-11-09. No calibration has tested off-bird against on-bird alone, so step 5 decides.
+- **The 10% limit is reachable, not safe.** 150 of the 390 labelled boxes are active rule selections today. At 0.80 and above, 14 of 123 were labelled `wrong_target`, `no_bird` or `unsure`, and the owner's notes put 7 of those 14 on another real bird. That sample also over-picked smaller birds. Weighted to the real mix of box sizes, the off-bird share is about 5%, or 7% if those 7 count. Only 19 large boxes support either figure.
+- **Chance matters.** With 120 labels, a bin whose true rate is 8.5% fails the limit about 1 time in 5, and one at exactly 10% about 2 times in 5. If the top bin fails, no T passes and the embedded detector stays on.
 
 ## After T is chosen
 
 All owner steps, in this order:
 
-1. Record T in `localization.auto_selection.min_confidence`, with a link to the labels.
-2. Settle what species does with a restored older box (af-x4ej7).
+1. Settle what species does with a restored older box (af-x4ej7). This comes first because once T is recorded, re-detecting a photo below T revokes its selection automatically (`apply` in `modules/localization_auto_select.py`).
+2. Record T in `localization.auto_selection.min_confidence`, with a link to the labels.
 3. Run `auto_select_selections.py revoke --below-confidence T`. Without `--confirmed` it only prints the count; compare that with the table above.
 4. Approve the real revoke.
 5. Run `auto_select_selections.py check-638`. It must pass before the embedded detector is turned off.
