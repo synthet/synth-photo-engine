@@ -120,14 +120,40 @@ def test_species_uses_the_older_box_after_a_full_rollback():
     assert _stored_input(iid)["mode"] == "stored_box"
 
 
-def test_species_ignores_the_older_box_when_redetection_falls_below_threshold(monkeypatch):
+@pytest.mark.parametrize("status", ["retryable_error", "no_detection"])
+def test_species_still_ignores_the_older_box_after_a_later_run_without_a_box(status):
     iid = _image()
     _old_box(iid)
     _run(iid)
-    monkeypatch.setattr(auto, "settings", lambda: {"enabled": True, "min_confidence": 0.6})
-    _run(iid, boxes=((0.1, 0.2, 0.5, 0.6, 0.4),))
-    assert active_selection(iid) is None and _decisions(iid) == [auto.BELOW_CONFIDENCE]
+    revoke_selection(iid, auto.BELOW_CONFIDENCE)
+    _run(iid, status=status)
     assert _stored_input(iid)["below_threshold"] is True
+
+
+def _select_rank0(image_id: int, run_id: int) -> None:
+    region = db.get_connector().query_one(
+        "SELECT id FROM image_regions WHERE localization_run_id = ? AND rank = 0", (run_id,))["id"]
+    assert select_region(image_id, int(region), "owner")["status"] == "selected"
+
+
+def test_a_newer_selection_clears_the_revoke_below_threshold():
+    iid = _image()
+    _old_box(iid)
+    run_id = _run(iid)
+    revoke_selection(iid, auto.BELOW_CONFIDENCE)
+    _select_rank0(iid, run_id)
+    assert _stored_input(iid)["mode"] == "stored_box"
+    revoke_selection(iid, "auto_select_revoke")
+    assert _stored_input(iid)["mode"] == "stored_box"
+
+
+def test_species_uses_the_selected_box_after_a_run_declined_below_threshold(monkeypatch):
+    iid = _image()
+    monkeypatch.setattr(auto, "settings", lambda: {"enabled": True, "min_confidence": 0.95})
+    run_id = _run(iid)
+    assert _decisions(iid) == [auto.BELOW_CONFIDENCE]
+    _select_rank0(iid, run_id)
+    assert _stored_input(iid)["mode"] == "stored_box"
 
 
 def test_species_still_uses_a_stored_box_without_any_selection_history():

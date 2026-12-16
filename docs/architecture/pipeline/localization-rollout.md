@@ -637,7 +637,7 @@ Use flags with explicit defaults so each stage is independently deployable:
 | `localization.auto_selection.min_confidence` | unset | Spec 09 threshold T (D3); set once at #638 planning. A different value is a different rule version. |
 | `localization.repair.enabled` | `false` | Enable bounded retry and the independent repair lane. |
 | `bird_species.use_regions` | `false` | Remove detection ownership from BioCLIP. |
-| `bird_species.embedded_detector` | `true` | `false` retires BioCLIP's embedded detector (#638): unselected images crop to the stored compatibility box (or the full frame), except that an image whose box is below the recorded threshold T abstains with `no_bird_box` (af-x4ej7); the bbox-only pass is off, and bird-species completion no longer waits on `bird_bbox`. |
+| `bird_species.embedded_detector` | `true` | `false` retires BioCLIP's embedded detector (#638): unselected images crop to the stored compatibility box (or the full frame), except that an image whose selection was revoked below the recorded threshold T abstains with `no_bird_box` (af-x4ej7); the bbox-only pass is off, and bird-species completion no longer waits on `bird_bbox`. |
 | `bird_species.multi_region_enabled` | `false` | Classify more than the primary bird region. |
 | `scoring.subject.enabled` | `false` | Spec 04 subject-aware scoring. Also turns on the `localization` → `scoring` attempt-before edge (#681). |
 | `scoring.subject_crop_shadow` | `false` | Compute non-authoritative crop IQA metrics. |

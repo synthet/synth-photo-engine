@@ -205,7 +205,7 @@ def test_abstention_without_refresh_preserves_species(monkeypatch, tmp_path):
 
 def _detector_off(monkeypatch):
     monkeypatch.setattr("modules.bird_detection.embedded_detector_enabled", lambda: False)
-    monkeypatch.setattr("modules.localization_auto_select.declined_below_threshold", lambda conn, image_id: False)
+    monkeypatch.setattr("modules.localization_auto_select.revoked_below_threshold", lambda conn, image_id: False)
 
 
 def test_detector_off_crops_to_stored_box_without_yolo_or_bbox_write(monkeypatch, tmp_path):
