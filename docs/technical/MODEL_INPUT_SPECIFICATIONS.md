@@ -13,7 +13,7 @@ This describes the locally implemented scoring contract as of executor **5.2.0**
 
 ## Source and orientation
 
-Original files supply model inputs. `PrepWorker` converts RAW sources to a full available preview JPEG; raster sources enter the scoring preprocessor directly. The conversion and direct RAW-preprocessing routes are distinct: pipeline conversion tries its existing decoder sequence, while direct preprocessing honors `raw_conversion.method`. The routing fix does not change either decoder preference.
+Original files supply model inputs. `PrepWorker` converts RAW sources to a full available preview JPEG; raster sources enter the scoring preprocessor directly. The conversion and direct RAW-preprocessing routes are distinct: pipeline conversion tries its existing decoder sequence, while direct preprocessing honors `raw_conversion.method`. The routing fix does not change either decoder preference. To reproduce a stored score, run `convert_raw_to_jpeg` first: `preprocess_image` on the RAW gives a different input ([measured](../reports/stored-score-reproducibility-2026-12-16.md)).
 
 Before resize, pad or an intermediate JPEG save, apply EXIF rotation/reflection once. Raster EXIF 1–8 is handled by Pillow. For an embedded RAW preview, a valid non-normal preview tag wins; a missing, normal or invalid preview tag falls back to numeric source orientation. Missing/invalid source orientation defaults to 1. rawpy postprocessed pixels are already upright and are not transformed again. Temporary JPEGs have upright pixels and absent/normal orientation.
 

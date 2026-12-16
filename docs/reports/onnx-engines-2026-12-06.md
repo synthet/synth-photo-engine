@@ -121,7 +121,7 @@ pyiqa MUSIQ on ORT: SPAQ 16.9 / AVA 16.3 ms on CUDA, 1.5 / 1.4 s on CPU.
 | Stored MobileNetV2 embeddings vs recompute | median cosine 0.999999; 54/200 below 0.999, 4 below 0.9 |
 | Stored MobileNetV2 embeddings vs ONNX (every route) | min cosine 0.670, the same as TF's own recompute: the ONNX output adds no further drift |
 
-The engine comparison therefore uses the recomputed production outputs as its reference, not the stored values. Why recent stored scores and some stored embeddings do not reproduce from today's inputs (decode route, thumbnail regeneration, the remote runner?) is not part of this ticket.
+The engine comparison therefore uses the recomputed production outputs as its reference, not the stored values. Why recent stored scores and some stored embeddings do not reproduce from today's inputs (decode route, thumbnail regeneration, the remote runner?) is not part of this ticket. **Answered on 2026-12-16** (`af-x5yty`): these renditions called `preprocess_image` on the RAW, while the pipeline scores the embedded JPEG. On the pipeline route every sampled 5.x score reproduces. See [the follow-up](stored-score-reproducibility-2026-12-16.md).
 
 ## Gotchas found
 
