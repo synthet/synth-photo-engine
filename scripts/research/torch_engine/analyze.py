@@ -153,6 +153,11 @@ def composite_stats(ref: list[dict], got: list[dict]) -> dict:
                      "max_step": max((abs(g["rating"] - r["rating"]) for r, g in zip(ref, got)), default=0),
                      "gate_upper_le_1pct": wilson(moved, n)[1] <= GATE_RATING}
     out["label"] = {"changed": labels, "rate": labels / n if n else 0.0, "rate_ci95": wilson(labels, n)}
+    # pairs whose order by the general score flips (ties in either arm are not reversals)
+    a, b = (np.round(np.array([s["general"] for s in arm]) * 1e4).astype(np.int64) for arm in (ref, got))
+    i, j = np.triu_indices(n, 1)
+    before, after = np.sign(a[i] - a[j]), np.sign(b[i] - b[j])
+    out["general_order"] = {"pairs_untied": int((before != 0).sum()), "reversed": int((before * after < 0).sum())}
     out["ref_rating_hist"] = {str(s): sum(r["rating"] == s for r in ref) for s in range(1, 6)}
     return out
 

@@ -66,13 +66,13 @@ The same 200 photos as the ticket, recomputed with the torch engine now in produ
 ## What this means
 
 1. **Recorded as expected: the scores.** No code fix is needed. Recompute a stored score from `convert_raw_to_jpeg` output, never from `preprocess_image` on the RAW ([input specification](../technical/MODEL_INPUT_SPECIFICATIONS.md)).
-2. **The torch-engine parity numbers use the direct route too.** `scripts/research/torch_engine/parity.py` calls `preprocess_image` on the source file. Its comparison is still fair, because both engines read the same file. But its star and colour changes were not measured on the exact input production scores for rawpy-decodable RAWs. Repeat that count on the pipeline route before using it to accept a library re-score (`af-57xk6`).
+2. **The torch-engine parity numbers use the direct route too.** `scripts/research/torch_engine/parity.py` calls `preprocess_image` on the source file. Its comparison is still fair, because both engines read the same file. But its star and colour changes were not measured on the exact input production scores for rawpy-decodable RAWs. `af-57xk6` repeated the count on the pipeline route: 24 of 1,000 star ratings change instead of 28 ([result](torch-engine-parity-2026-12-07.md#repeat-on-the-pipeline-decode-route-2026-12-16)).
 3. **A re-score mixes two changes** for the May backfill rows: the input and the engine. Compare them separately.
 4. **Open: the embeddings.** Switching to torch needs no re-embedding, but up to 19,868 known vectors (19,637 + 231), plus the uncounted ones made from originals, come from inputs production no longer uses. Comparing them with newer vectors understates similarity. Re-embedding writes to the database and can change stacks and near-duplicate results, so it waits for the owner (`af-btre3`).
 
 ## Limits
 
-One GPU and one seeded sample per question. SPAQ and AVA were not recomputed; they read the same prepared file as the other models. The nearest-neighbour count assumes the migrated batch is uniform, as all 46 sampled rows were.
+One GPU and one seeded sample per question. SPAQ and AVA were not recomputed here; [the parity repeat](torch-engine-parity-2026-12-07.md#repeat-on-the-pipeline-decode-route-2026-12-16) found that their 5.x rows reproduce too, except for three photos. The nearest-neighbour count assumes the migrated batch is uniform, as all 46 sampled rows were.
 
 ## Reproduce
 
