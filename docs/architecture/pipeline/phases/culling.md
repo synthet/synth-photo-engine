@@ -4,7 +4,7 @@ title: Phase — Culling
 description: Similarity Clustering internals — burst pre-grouping, time batching, MobileNetV2 features, agglomerative clustering, stack representatives, two-level sub-stacks and pick/reject policy.
 resource: architecture/pipeline/phases/culling.md
 tags: [pipeline, phases, culling, clustering, stacks, embeddings]
-timestamp: 2026-09-01T00:00:00Z
+timestamp: 2026-12-16T00:00:00Z
 okf_version: 0.2
 ---
 
@@ -72,9 +72,9 @@ scheduling follow-up phases over unscored images.
 
 `modules/clustering.py`, `CLUSTER_VERSION = "1.0.0"`.
 
-**The embedding model is MobileNetV2, not CLIP.** `load_model` (`:207-214`) builds
-`MobileNetV2(weights='imagenet', include_top=False, pooling='avg', input_shape=(224,224,3))`,
-producing a **1280-dimensional** global-average-pooled vector. CLIP towers appear only in the
+**The embedding model is MobileNetV2, not CLIP.** `ClusteringEngine.load_model` builds
+the Keras `MobileNetV2(weights='imagenet', include_top=False, pooling='avg', input_shape=(224,224,3))`
+network on torch (`processing.mobilenet_engine: "tensorflow"` runs it in Keras instead), producing a **1280-dimensional** global-average-pooled vector. CLIP towers appear only in the
 optional two-level pass.
 
 Per folder:
