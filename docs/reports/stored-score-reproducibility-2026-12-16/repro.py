@@ -7,12 +7,14 @@ Read-only. Runs in image-scoring-gpu-shell with PGOPTIONS='-c default_transactio
     python repro.py embed --cohort <dir> --out <dir>                    # GPU: the torch MobileNetV2
     python repro.py portraits --out <dir>                               # GPU: 80 portraits
     python repro.py thumbs --cohort <dir> --out <dir>                   # GPU: backfill rows, thumbnail as input
+    python repro.py counts --out <dir>                                  # CPU: library counts, recorded inputs
 
 Score inputs, per photo:
   production  what PrepWorker and ScoringWorker do: convert_raw_to_jpeg, then preprocess_image on that JPEG
   direct      what af-cbrl3 did: preprocess_image on the RAW itself, which honours raw_conversion.method
 """
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -163,6 +165,43 @@ def thumbs(args):
     print("thumbs", len(out))
 
 
+def counts(args):
+    """Library-wide counts quoted in the report. SQL and file times only, no model."""
+    space = ("FROM public.image_embeddings e JOIN embedding_spaces s ON s.id=e.embedding_space_id"
+             " WHERE s.code='mobilenet_v2_imagenet_gap'")
+    out = {
+        "vectors": rows("SELECT count(*) AS n " + space)[0]["n"],
+        "migrated_batch": rows("SELECT count(*) AS n, count(e.model_version) AS with_version " + space
+                               + " AND date_trunc('minute', e.updated_at) = '2026-05-25 02:35+00'")[0],
+        "without_model_version": rows("SELECT count(*) AS n " + space + " AND e.model_version IS NULL")[0]["n"],
+        "updated_at": rows("SELECT pg_typeof(e.updated_at)::text AS type, current_setting('TimeZone') AS tz " + space + " LIMIT 1")[0],
+        "score_rows": rows("SELECT model_name, model_version, count(*) AS n FROM image_model_scores WHERE model_name = ANY(%s)"
+                           " AND status='success' AND NOT is_shadow GROUP BY 1, 2 ORDER BY 1, 3 DESC", (list(MODELS),)),
+    }
+    # What the pipeline itself recorded about the model input when it scored the photo
+    key = "after_snapshot->'scoring_inputs'->'liqe'->>"
+    where = " FROM job_image_actions WHERE phase_code='scoring' AND after_snapshot ? 'scoring_inputs' AND created_at > '2026-10-06'"
+    out["recorded_decode_routes"] = rows(f"SELECT {key}'decode_route' AS route, count(DISTINCT image_id) AS images{where} GROUP BY 1")
+    mine = {int(p.stem): hashlib.sha256(p.read_bytes()).hexdigest() for p in (args.out / "production").glob("*.jpg")}
+    latest = {r["image_id"]: r["sha"] for r in rows(
+        f"SELECT DISTINCT ON (image_id) image_id, {key}'sha256' AS sha{where} AND image_id = ANY(%s)"
+        " ORDER BY image_id, created_at DESC", (list(mine),))}
+    out["recorded_input_hashes"] = {"photos": len(latest), "identical_to_recompute": sum(mine[i] == s for i, s in latest.items())}
+    portraits = rows("SELECT e.image_id, e.updated_at, i.thumbnail_path FROM public.image_embeddings e"
+                     " JOIN embedding_spaces s ON s.id=e.embedding_space_id JOIN images i ON i.id=e.image_id"
+                     " JOIN image_exif x ON x.image_id=e.image_id"
+                     " WHERE s.code='mobilenet_v2_imagenet_gap' AND x.orientation IN (6,8)")
+    tally = {"older": 0, "newer": 0, "missing": 0}
+    for r in portraits:
+        thumb = "/app/thumbnails/" + str(r["thumbnail_path"]).split("/thumbnails/")[-1]
+        key = "missing" if not os.path.exists(thumb) else (
+            "newer" if os.path.getmtime(thumb) > r["updated_at"].timestamp() else "older")
+        tally[key] += 1
+    out["portrait_thumbnail_vs_vector"] = {"portraits": len(portraits), **tally}
+    (args.out / "counts.json").write_text(json.dumps(out, indent=1, default=str))
+    print(json.dumps(out, default=str))
+
+
 def embed(args):
     from PIL import Image
     from modules import thumbnails
@@ -214,7 +253,7 @@ def embed(args):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="af-x5yty reproducibility check")
-    ap.add_argument("stage", choices=("decode", "score", "embed", "portraits", "thumbs"))
+    ap.add_argument("stage", choices=("decode", "score", "embed", "portraits", "thumbs", "counts"))
     ap.add_argument("--cohort", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--new", type=int, default=100)
@@ -222,4 +261,4 @@ if __name__ == "__main__":
     ap.add_argument("--device", default="cuda")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    {"decode": decode, "score": score, "embed": embed, "portraits": portraits, "thumbs": thumbs}[a.stage](a)
+    {"decode": decode, "score": score, "embed": embed, "portraits": portraits, "thumbs": thumbs, "counts": counts}[a.stage](a)
