@@ -76,6 +76,41 @@ Counted read-only on 2026-12-16, for selections below each candidate T:
 | 0.70 | 7,356 | 4,816 | 3,271 | 2,368 | 172 |
 | 0.80 | 11,785 | 7,829 | 5,568 | 3,677 | 279 |
 
+<details>
+<summary>SQL</summary>
+
+```sql
+-- session: default_transaction_read_only = on
+WITH s AS (
+  SELECT (s.evidence->>'confidence')::float AS c,
+         s.projected_bird_bbox AS cur,
+         -- revoke_selection restores the old value only if the column still holds the selected box
+         CASE WHEN i.bird_bbox = s.projected_bird_bbox THEN s.previous_bird_bbox ELSE i.bird_bbox END AS old
+  FROM image_localization_selections s JOIN images i ON i.id = s.image_id
+  WHERE s.detector_key = 'bird' AND s.revoked_at IS NULL
+    AND s.selected_by LIKE 'auto_select_rule/1:%'
+), n AS (
+  SELECT c, old,
+         (old->>'x1')::float / (old->>'img_w')::float AS a1, (old->>'x2')::float / (old->>'img_w')::float AS a2,
+         (old->>'y1')::float / (old->>'img_h')::float AS b1, (old->>'y2')::float / (old->>'img_h')::float AS b2,
+         (cur->>'x1')::float / (cur->>'img_w')::float AS e1, (cur->>'x2')::float / (cur->>'img_w')::float AS e2,
+         (cur->>'y1')::float / (cur->>'img_h')::float AS f1, (cur->>'y2')::float / (cur->>'img_h')::float AS f2
+  FROM s
+), o AS (
+  SELECT *, greatest(0, least(a2, e2) - greatest(a1, e1)) * greatest(0, least(b2, f2) - greatest(b1, f1)) AS ov FROM n
+), k AS (
+  SELECT c, old, ov / nullif((a2 - a1) * (b2 - b1) + (e2 - e1) * (f2 - f1) - ov, 0) AS iou FROM o
+), t(v) AS (VALUES (0.40), (0.50), (0.60), (0.70), (0.80))
+SELECT t.v AS threshold, count(*) AS revoked,
+       count(*) FILTER (WHERE old ? 'x1') AS older_box,
+       count(*) FILTER (WHERE old ? 'x1' AND iou >= 0.5) AS about_same_box,
+       count(*) FILTER (WHERE old->>'detected' = 'false' AND NOT old ? 'x1') AS no_bird,
+       count(*) FILTER (WHERE old IS NULL OR old = 'null'::jsonb) AS never_scanned
+FROM t JOIN k ON k.c < t.v GROUP BY t.v ORDER BY 1;
+```
+
+</details>
+
 Photos where "no bird" comes back abstain. Never-scanned photos are retried, not abstained. This comes from reading the code and counting rows; no revoke was run. **The older-box case must be settled before T is recorded or anything is revoked** (af-x4ej7).
 
 ## Labelling protocol
