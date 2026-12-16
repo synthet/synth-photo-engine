@@ -127,20 +127,26 @@ def stored_box_input(image_id: int, choice: dict) -> dict:
 
     For #869 it also says why there is no box: ``stored_not_detected`` when the stored value is the
     detector's "no bird" sentinel (species may abstain for good), ``lookup_failed`` when the lookup
-    raised. Anything else without a box (never scanned, a failed scan, a malformed payload) is
-    retried, not abstained.
+    raised, and ``below_threshold`` when the image lost or was refused its selection below the recorded
+    threshold T: its stored box is an older one nobody checked against T, so it is ignored. Anything
+    else without a box (never scanned, a failed scan, a malformed payload) is retried, not abstained.
     """
     region = None
     lookup_failed = False
     not_detected = False
+    below_threshold = False
     if not choice.get("exclusion_reason"):
         from modules.bird_detection import is_not_detected_sentinel, stored_box_region
+        from modules.localization_auto_select import declined_below_threshold
         from modules.localization_legacy import read_bird_bbox
 
         try:
-            raw = read_bird_bbox(db.get_connector(), int(image_id))
-            region = stored_box_region(raw)
-            not_detected = region is None and is_not_detected_sentinel(raw)
+            conn = db.get_connector()
+            below_threshold = declined_below_threshold(conn, int(image_id))
+            if not below_threshold:
+                raw = read_bird_bbox(conn, int(image_id))
+                region = stored_box_region(raw)
+                not_detected = region is None and is_not_detected_sentinel(raw)
         except Exception:  # noqa: BLE001 -- a lookup failure is retried, never an abstention
             logger.warning("bird_species: stored box lookup failed for image_id=%s", image_id, exc_info=True)
             lookup_failed = True
@@ -149,6 +155,8 @@ def stored_box_input(image_id: int, choice: dict) -> dict:
         out["lookup_failed"] = True
     if not_detected:
         out["stored_not_detected"] = True
+    if below_threshold:
+        out["below_threshold"] = True
     return out
 
 
@@ -156,7 +164,8 @@ def no_box_outcome(choice: dict, classifier) -> str | None:
     """Whether a classify ran on the whole frame only because no bird box was found (#869).
 
     ``"no_box"``: the detector ran and found no bird (the embedded detector's not-detected result,
-    or that sentinel stored for the retired-detector path). Species abstains with ``no_bird_box``;
+    or that sentinel stored for the retired-detector path), or the image's box is below the recorded
+    threshold T (af-x4ej7). Species abstains with ``no_bird_box``;
     the whole-frame embedding is still kept. ``"transient"``: no box is available yet for any other
     reason (a scan error, the detector unavailable, a stored box never scanned or malformed, a failed
     lookup); store nothing and retry. ``None``: a box was used, the classify failed (``last_error``),
@@ -168,7 +177,7 @@ def no_box_outcome(choice: dict, classifier) -> str | None:
     if mode == "full_frame":
         if choice.get("exclusion_reason"):
             return None
-        return "no_box" if choice.get("stored_not_detected") else "transient"
+        return "no_box" if choice.get("stored_not_detected") or choice.get("below_threshold") else "transient"
     if mode == "legacy":
         bbox = getattr(classifier, "last_bbox", None)
         if not isinstance(bbox, dict) or "x1" in bbox:

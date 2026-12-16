@@ -12,7 +12,7 @@ pytestmark = [pytest.mark.postgres]
 from modules import db  # noqa: E402
 from modules import localization_auto_select as auto  # noqa: E402
 from modules.localization import write_run  # noqa: E402
-from modules.localization_selection import active_selection, select_region  # noqa: E402
+from modules.localization_selection import active_selection, revoke_selection, select_region  # noqa: E402
 
 V1 = "synthet/bird-detect-v0/bird_detect_v1.pt"
 V0 = "synthet/bird-detect-v0/bird_detect_v0.pt"
@@ -89,6 +89,51 @@ def test_no_detection_is_recorded_without_a_selection():
     iid = _image()
     _run(iid, status="no_detection")
     assert active_selection(iid) is None and _decisions(iid) == ["no_detection"]
+
+
+def _old_box(image_id: int) -> None:
+    db.get_connector().execute(
+        "UPDATE images SET bird_bbox = ?::jsonb WHERE id = ?",
+        (json.dumps({"x1": 1, "y1": 2, "x2": 30, "y2": 40, "conf": 0.3, "img_w": 1000, "img_h": 500}), image_id))
+
+
+def _stored_input(image_id: int) -> dict:
+    from modules.bird_species import stored_box_input
+
+    return stored_box_input(image_id, {"mode": "legacy"})
+
+
+def test_species_ignores_the_older_box_after_a_revoke_below_threshold():
+    iid = _image()
+    _old_box(iid)
+    _run(iid)
+    assert revoke_selection(iid, auto.BELOW_CONFIDENCE)["status"] == "revoked"
+    choice = _stored_input(iid)
+    assert choice["mode"] == "full_frame" and choice["below_threshold"] is True
+
+
+def test_species_uses_the_older_box_after_a_full_rollback():
+    iid = _image()
+    _old_box(iid)
+    _run(iid)
+    revoke_selection(iid, "auto_select_revoke")
+    assert _stored_input(iid)["mode"] == "stored_box"
+
+
+def test_species_ignores_the_older_box_when_redetection_falls_below_threshold(monkeypatch):
+    iid = _image()
+    _old_box(iid)
+    _run(iid)
+    monkeypatch.setattr(auto, "settings", lambda: {"enabled": True, "min_confidence": 0.6})
+    _run(iid, boxes=((0.1, 0.2, 0.5, 0.6, 0.4),))
+    assert active_selection(iid) is None and _decisions(iid) == [auto.BELOW_CONFIDENCE]
+    assert _stored_input(iid)["below_threshold"] is True
+
+
+def test_species_still_uses_a_stored_box_without_any_selection_history():
+    iid = _image()
+    _old_box(iid)
+    assert _stored_input(iid)["mode"] == "stored_box"
 
 
 def test_a_rule_failure_rolls_back_only_the_rule(monkeypatch):
