@@ -44,6 +44,7 @@ python scripts/path/to/script.py
 | `maintenance/backfill_sub_stacks.py` | Recompute leaf sub-stacks on existing root stacks |
 | `maintenance/backfill_subcluster_picks.py` | Re-classify pick/reject for existing stacks |
 | `maintenance/backfill_culling_embeddings.py` | Bulk culling embedding spaces |
+| `maintenance/backfill_blip_embeddings.py` | Fill missing BLIP image embeddings (no captions or keywords) |
 | `maintenance/cleanup_orphans.py` | Remove orphan images and empty folders |
 | `maintenance/check_stacks.py` | Report folders missing stacks |
 | `maintenance/update_db_paths.py` | Update DB paths after backup reorganization |

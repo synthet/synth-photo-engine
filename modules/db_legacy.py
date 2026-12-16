@@ -10889,6 +10889,7 @@ def get_images_missing_embedding_for_space(
     limit=None,
     tool_key=None,
     image_ids=None,
+    raise_on_error=False,
 ):
     """Return image rows lacking a stored embedding for ``space_code``.
 
@@ -10896,6 +10897,8 @@ def get_images_missing_embedding_for_space(
     Postgres-only; returns ``[]`` on other engines. Rows are ordered by ``id``
     for stable resume (optional ``tool_key`` applies folder touch round-robin).
     When ``image_ids`` is set, restrict to that subset (stack-scoped JIT embed).
+    A database error is logged and returns ``[]``, the same as "nothing missing";
+    pass ``raise_on_error=True`` to re-raise it instead.
     """
     try:
         if _get_db_engine() != "postgres":
@@ -10956,6 +10959,8 @@ def get_images_missing_embedding_for_space(
         return db_postgres.execute_select(sql, tuple(params))
     except Exception as e:
         logger.error("Error loading images missing embeddings for %r: %s", space_code, e)
+        if raise_on_error:
+            raise
         return []
 
 
