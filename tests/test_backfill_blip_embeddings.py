@@ -160,9 +160,30 @@ def test_unknown_folder_id_is_refused(cli, monkeypatch):
 
 @pytest.mark.parametrize(("result", "code"), [((1, []), 0), ((0, [1]), 1), ((0, []), 1)])
 def test_exit_code_reports_an_incomplete_run(cli, monkeypatch, result, code):
+    cli.select.side_effect = [[_row(1, "a.jpg")], []]
     monkeypatch.setattr(backfill, "embed_rows", Mock(return_value=result))
     assert backfill.main(["--device", "cpu"]) == code
     cli.make.assert_called_once_with(device="cpu")
+
+
+def test_a_lost_commit_is_found_by_asking_the_database(cli, monkeypatch, caplog):
+    """Ids 1 and 2 were selected and counted as stored; 2 is still missing, and 3 was never selected."""
+    cli.select.side_effect = [
+        [_row(1, "a.jpg"), _row(2, "b.jpg")],
+        [_row(2, "b.jpg"), _row(3, "c.jpg")],
+    ]
+    monkeypatch.setattr(backfill, "embed_rows", Mock(return_value=(2, [])))
+
+    assert backfill.main(["--limit", "2"]) == 1
+    assert "not in the database: 1 image(s): [2]" in caplog.text
+    cli.select.assert_called_with(SPACE, limit=None, raise_on_error=True)
+
+
+def test_an_error_in_the_final_check_is_not_reported_as_complete(cli, monkeypatch):
+    cli.select.side_effect = [[_row(1, "a.jpg")], RuntimeError("connection lost")]
+    monkeypatch.setattr(backfill, "embed_rows", Mock(return_value=(1, [])))
+    with pytest.raises(RuntimeError, match="connection lost"):
+        backfill.main([])
 
 
 def test_unregistered_space_is_refused_not_reported_as_complete(cli, monkeypatch):

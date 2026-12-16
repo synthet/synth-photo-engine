@@ -123,7 +123,14 @@ def main(argv: list[str] | None = None) -> int:
     logger.info("Persisted %d/%d embeddings for %s", persisted, len(rows), BLIP_IMAGE_SPACE_CODE)
     if failed:
         logger.warning("Not stored: %d image(s): %s", len(failed), failed)
-    return 0 if persisted == len(rows) else 1
+
+    # A failed COMMIT is swallowed by PGConnectionManager, so ``persisted`` can be too high: ask the database.
+    selection["limit"] = None
+    missing = {int(r["id"]) for r in db.get_images_missing_embedding_for_space(BLIP_IMAGE_SPACE_CODE, **selection)}
+    lost = sorted(missing.intersection(int(r["id"]) for r in rows).difference(failed))
+    if lost:
+        logger.warning("Reported as stored but not in the database: %d image(s): %s", len(lost), lost)
+    return 0 if persisted == len(rows) and not lost else 1
 
 
 if __name__ == "__main__":
