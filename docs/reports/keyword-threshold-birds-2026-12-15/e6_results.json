@@ -1,0 +1,4578 @@
+{
+ "frames": {
+  "cohort": 339,
+  "labelled": 337,
+  "used": 336,
+  "bird": 237,
+  "no_bird": 99,
+  "folders": 132,
+  "excluded_ids": [
+   40630
+  ]
+ },
+ "rule": {
+  "tag": "birds",
+  "max_fp": 0.1,
+  "folds": 5,
+  "seed": 420,
+  "prompt": "a photo of {keyword}"
+ },
+ "stored_keyword": {
+  "all": {
+   "recall": {
+    "k": 176,
+    "n": 237,
+    "rate": 0.7426,
+    "ci95": [
+     0.6834,
+     0.7941
+    ]
+   },
+   "fp": {
+    "k": 18,
+    "n": 99,
+    "rate": 0.1818,
+    "ci95": [
+     0.1182,
+     0.2692
+    ]
+   }
+  },
+  "unbiased": {
+   "recall": {
+    "k": 102,
+    "n": 160,
+    "rate": 0.6375,
+    "ci95": [
+     0.5606,
+     0.708
+    ]
+   },
+   "fp": {
+    "k": 1,
+    "n": 28,
+    "rate": 0.0357,
+    "ci95": [
+     0.0063,
+     0.1771
+    ]
+   }
+  }
+ },
+ "towers": {
+  "openai_b32": {
+   "old_rule": {
+    "all": {
+     "recall": {
+      "k": 177,
+      "n": 237,
+      "rate": 0.7468,
+      "ci95": [
+       0.6878,
+       0.798
+      ]
+     },
+     "fp": {
+      "k": 7,
+      "n": 99,
+      "rate": 0.0707,
+      "ci95": [
+       0.0347,
+       0.1388
+      ]
+     }
+    },
+    "unbiased": {
+     "recall": {
+      "k": 107,
+      "n": 160,
+      "rate": 0.6687,
+      "ci95": [
+       0.5926,
+       0.737
+      ]
+     },
+     "fp": {
+      "k": 1,
+      "n": 28,
+      "rate": 0.0357,
+      "ci95": [
+       0.0063,
+       0.1771
+      ]
+     }
+    }
+   },
+   "cosine": {
+    "auc": {
+     "all": 0.9449,
+     "unbiased": 0.9888
+    },
+    "threshold_all_frames": 0.2467,
+    "in_sample": {
+     "all": {
+      "recall": {
+       "k": 183,
+       "n": 237,
+       "rate": 0.7722,
+       "ci95": [
+        0.7147,
+        0.821
+       ]
+      },
+      "fp": {
+       "k": 9,
+       "n": 99,
+       "rate": 0.0909,
+       "ci95": [
+        0.0486,
+        0.1638
+       ]
+      }
+     },
+     "unbiased": {
+      "recall": {
+       "k": 114,
+       "n": 160,
+       "rate": 0.7125,
+       "ci95": [
+        0.638,
+        0.777
+       ]
+      },
+      "fp": {
+       "k": 0,
+       "n": 28,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.1206
+       ]
+      }
+     }
+    },
+    "fold_thresholds": [
+     0.24699,
+     0.24699,
+     0.24105,
+     0.2467,
+     0.24602
+    ],
+    "held_out": {
+     "all": {
+      "recall": {
+       "k": 186,
+       "n": 237,
+       "rate": 0.7848,
+       "ci95": [
+        0.7282,
+        0.8324
+       ]
+      },
+      "fp": {
+       "k": 10,
+       "n": 99,
+       "rate": 0.101,
+       "ci95": [
+        0.0558,
+        0.176
+       ]
+      }
+     },
+     "unbiased": {
+      "recall": {
+       "k": 116,
+       "n": 160,
+       "rate": 0.725,
+       "ci95": [
+        0.6511,
+        0.7883
+       ]
+      },
+      "fp": {
+       "k": 0,
+       "n": 28,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.1206
+       ]
+      }
+     }
+    }
+   },
+   "softmax_prob": {
+    "auc": {
+     "all": 0.9534,
+     "unbiased": 0.9674
+    },
+    "threshold_all_frames": 0.15527,
+    "in_sample": {
+     "all": {
+      "recall": {
+       "k": 194,
+       "n": 237,
+       "rate": 0.8186,
+       "ci95": [
+        0.7645,
+        0.8624
+       ]
+      },
+      "fp": {
+       "k": 9,
+       "n": 99,
+       "rate": 0.0909,
+       "ci95": [
+        0.0486,
+        0.1638
+       ]
+      }
+     },
+     "unbiased": {
+      "recall": {
+       "k": 121,
+       "n": 160,
+       "rate": 0.7562,
+       "ci95": [
+        0.6842,
+        0.8163
+       ]
+      },
+      "fp": {
+       "k": 1,
+       "n": 28,
+       "rate": 0.0357,
+       "ci95": [
+        0.0063,
+        0.1771
+       ]
+      }
+     }
+    },
+    "fold_thresholds": [
+     0.16904,
+     0.13466,
+     0.08201,
+     0.15527,
+     0.15527
+    ],
+    "held_out": {
+     "all": {
+      "recall": {
+       "k": 194,
+       "n": 237,
+       "rate": 0.8186,
+       "ci95": [
+        0.7645,
+        0.8624
+       ]
+      },
+      "fp": {
+       "k": 12,
+       "n": 99,
+       "rate": 0.1212,
+       "ci95": [
+        0.0707,
+        0.2
+       ]
+      }
+     },
+     "unbiased": {
+      "recall": {
+       "k": 119,
+       "n": 160,
+       "rate": 0.7438,
+       "ci95": [
+        0.6709,
+        0.8051
+       ]
+      },
+      "fp": {
+       "k": 1,
+       "n": 28,
+       "rate": 0.0357,
+       "ci95": [
+        0.0063,
+        0.1771
+       ]
+      }
+     }
+    }
+   }
+  },
+  "laion_l14": {
+   "old_rule": {
+    "all": {
+     "recall": {
+      "k": 128,
+      "n": 237,
+      "rate": 0.5401,
+      "ci95": [
+       0.4765,
+       0.6024
+      ]
+     },
+     "fp": {
+      "k": 5,
+      "n": 99,
+      "rate": 0.0505,
+      "ci95": [
+       0.0218,
+       0.1128
+      ]
+     }
+    },
+    "unbiased": {
+     "recall": {
+      "k": 77,
+      "n": 160,
+      "rate": 0.4813,
+      "ci95": [
+       0.4052,
+       0.5582
+      ]
+     },
+     "fp": {
+      "k": 1,
+      "n": 28,
+      "rate": 0.0357,
+      "ci95": [
+       0.0063,
+       0.1771
+      ]
+     }
+    }
+   },
+   "cosine": {
+    "auc": {
+     "all": 0.9396,
+     "unbiased": 0.9527
+    },
+    "threshold_all_frames": 0.21836,
+    "in_sample": {
+     "all": {
+      "recall": {
+       "k": 167,
+       "n": 237,
+       "rate": 0.7046,
+       "ci95": [
+        0.6437,
+        0.7591
+       ]
+      },
+      "fp": {
+       "k": 9,
+       "n": 99,
+       "rate": 0.0909,
+       "ci95": [
+        0.0486,
+        0.1638
+       ]
+      }
+     },
+     "unbiased": {
+      "recall": {
+       "k": 97,
+       "n": 160,
+       "rate": 0.6062,
+       "ci95": [
+        0.5289,
+        0.6786
+       ]
+      },
+      "fp": {
+       "k": 2,
+       "n": 28,
+       "rate": 0.0714,
+       "ci95": [
+        0.0198,
+        0.2265
+       ]
+      }
+     }
+    },
+    "fold_thresholds": [
+     0.21888,
+     0.21836,
+     0.20416,
+     0.21624,
+     0.21836
+    ],
+    "held_out": {
+     "all": {
+      "recall": {
+       "k": 173,
+       "n": 237,
+       "rate": 0.73,
+       "ci95": [
+        0.6701,
+        0.7825
+       ]
+      },
+      "fp": {
+       "k": 12,
+       "n": 99,
+       "rate": 0.1212,
+       "ci95": [
+        0.0707,
+        0.2
+       ]
+      }
+     },
+     "unbiased": {
+      "recall": {
+       "k": 100,
+       "n": 160,
+       "rate": 0.625,
+       "ci95": [
+        0.5479,
+        0.6963
+       ]
+      },
+      "fp": {
+       "k": 2,
+       "n": 28,
+       "rate": 0.0714,
+       "ci95": [
+        0.0198,
+        0.2265
+       ]
+      }
+     }
+    }
+   },
+   "softmax_prob": {
+    "auc": {
+     "all": 0.9447,
+     "unbiased": 0.9433
+    },
+    "threshold_all_frames": 0.00656,
+    "in_sample": {
+     "all": {
+      "recall": {
+       "k": 223,
+       "n": 237,
+       "rate": 0.9409,
+       "ci95": [
+        0.9033,
+        0.9645
+       ]
+      },
+      "fp": {
+       "k": 9,
+       "n": 99,
+       "rate": 0.0909,
+       "ci95": [
+        0.0486,
+        0.1638
+       ]
+      }
+     },
+     "unbiased": {
+      "recall": {
+       "k": 147,
+       "n": 160,
+       "rate": 0.9187,
+       "ci95": [
+        0.866,
+        0.9519
+       ]
+      },
+      "fp": {
+       "k": 2,
+       "n": 28,
+       "rate": 0.0714,
+       "ci95": [
+        0.0198,
+        0.2265
+       ]
+      }
+     }
+    },
+    "fold_thresholds": [
+     0.00785,
+     0.00651,
+     0.01256,
+     0.00538,
+     0.00656
+    ],
+    "held_out": {
+     "all": {
+      "recall": {
+       "k": 216,
+       "n": 237,
+       "rate": 0.9114,
+       "ci95": [
+        0.8683,
+        0.9413
+       ]
+      },
+      "fp": {
+       "k": 9,
+       "n": 99,
+       "rate": 0.0909,
+       "ci95": [
+        0.0486,
+        0.1638
+       ]
+      }
+     },
+     "unbiased": {
+      "recall": {
+       "k": 140,
+       "n": 160,
+       "rate": 0.875,
+       "ci95": [
+        0.8148,
+        0.9176
+       ]
+      },
+      "fp": {
+       "k": 2,
+       "n": 28,
+       "rate": 0.0714,
+       "ci95": [
+        0.0198,
+        0.2265
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "scores": {
+  "17994": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.26511,
+    "prob": 0.38679
+   },
+   "laion_l14": {
+    "cosine": 0.24055,
+    "prob": 0.51602
+   }
+  },
+  "43405": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.26814,
+    "prob": 0.43537
+   },
+   "laion_l14": {
+    "cosine": 0.245,
+    "prob": 0.53802
+   }
+  },
+  "72411": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.27681,
+    "prob": 0.44275
+   },
+   "laion_l14": {
+    "cosine": 0.21455,
+    "prob": 0.34992
+   }
+  },
+  "190891": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.27776,
+    "prob": 0.62362
+   },
+   "laion_l14": {
+    "cosine": 0.22749,
+    "prob": 0.89852
+   }
+  },
+  "43391": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.26068,
+    "prob": 0.35197
+   },
+   "laion_l14": {
+    "cosine": 0.22939,
+    "prob": 0.20176
+   }
+  },
+  "17247": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.25995,
+    "prob": 0.34278
+   },
+   "laion_l14": {
+    "cosine": 0.25144,
+    "prob": 0.59295
+   }
+  },
+  "48203": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.26307,
+    "prob": 0.35217
+   },
+   "laion_l14": {
+    "cosine": 0.25051,
+    "prob": 0.5496
+   }
+  },
+  "23777": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.26705,
+    "prob": 0.68848
+   },
+   "laion_l14": {
+    "cosine": 0.24572,
+    "prob": 0.46882
+   }
+  },
+  "154254": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.23187,
+    "prob": 0.59997
+   },
+   "laion_l14": {
+    "cosine": 0.21866,
+    "prob": 0.89723
+   }
+  },
+  "135041": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.25938,
+    "prob": 0.51483
+   },
+   "laion_l14": {
+    "cosine": 0.24917,
+    "prob": 0.73087
+   }
+  },
+  "65088": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.25771,
+    "prob": 0.39837
+   },
+   "laion_l14": {
+    "cosine": 0.21596,
+    "prob": 0.14193
+   }
+  },
+  "67958": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.25581,
+    "prob": 0.41014
+   },
+   "laion_l14": {
+    "cosine": 0.23423,
+    "prob": 0.28787
+   }
+  },
+  "42961": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.25492,
+    "prob": 0.89034
+   },
+   "laion_l14": {
+    "cosine": 0.23868,
+    "prob": 0.92676
+   }
+  },
+  "192187": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.24339,
+    "prob": 0.13284
+   },
+   "laion_l14": {
+    "cosine": 0.21507,
+    "prob": 0.15059
+   }
+  },
+  "37606": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.25377,
+    "prob": 0.18501
+   },
+   "laion_l14": {
+    "cosine": 0.19721,
+    "prob": 0.00665
+   }
+  },
+  "43313": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.27081,
+    "prob": 0.40334
+   },
+   "laion_l14": {
+    "cosine": 0.20546,
+    "prob": 0.03563
+   }
+  },
+  "6681": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.27784,
+    "prob": 0.47739
+   },
+   "laion_l14": {
+    "cosine": 0.22315,
+    "prob": 0.50583
+   }
+  },
+  "13205": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.25957,
+    "prob": 0.47632
+   },
+   "laion_l14": {
+    "cosine": 0.23772,
+    "prob": 0.2245
+   }
+  },
+  "4135": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.26808,
+    "prob": 0.4968
+   },
+   "laion_l14": {
+    "cosine": 0.23792,
+    "prob": 0.60276
+   }
+  },
+  "42962": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.24628,
+    "prob": 0.83185
+   },
+   "laion_l14": {
+    "cosine": 0.2169,
+    "prob": 0.92018
+   }
+  },
+  "42432": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.25541,
+    "prob": 0.77069
+   },
+   "laion_l14": {
+    "cosine": 0.25908,
+    "prob": 0.9794
+   }
+  },
+  "37282": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.28391,
+    "prob": 0.49832
+   },
+   "laion_l14": {
+    "cosine": 0.24071,
+    "prob": 0.38999
+   }
+  },
+  "22725": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.26026,
+    "prob": 0.30167
+   },
+   "laion_l14": {
+    "cosine": 0.24175,
+    "prob": 0.34388
+   }
+  },
+  "134735": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.27422,
+    "prob": 0.60734
+   },
+   "laion_l14": {
+    "cosine": 0.25128,
+    "prob": 0.22261
+   }
+  },
+  "13093": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.26265,
+    "prob": 0.81196
+   },
+   "laion_l14": {
+    "cosine": 0.26629,
+    "prob": 0.90993
+   }
+  },
+  "47876": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.2669,
+    "prob": 0.61612
+   },
+   "laion_l14": {
+    "cosine": 0.23774,
+    "prob": 0.49216
+   }
+  },
+  "3364": {
+   "label": "no_bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.21123,
+    "prob": 0.02961
+   },
+   "laion_l14": {
+    "cosine": 0.13499,
+    "prob": 0.00017
+   }
+  },
+  "67877": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.26183,
+    "prob": 0.71703
+   },
+   "laion_l14": {
+    "cosine": 0.23664,
+    "prob": 0.55489
+   }
+  },
+  "234629": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.2661,
+    "prob": 0.46494
+   },
+   "laion_l14": {
+    "cosine": 0.22637,
+    "prob": 0.05052
+   }
+  },
+  "17076": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.27406,
+    "prob": 0.67057
+   },
+   "laion_l14": {
+    "cosine": 0.24797,
+    "prob": 0.71046
+   }
+  },
+  "18773": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.2546,
+    "prob": 0.30457
+   },
+   "laion_l14": {
+    "cosine": 0.24149,
+    "prob": 0.3605
+   }
+  },
+  "155122": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.28456,
+    "prob": 0.75037
+   },
+   "laion_l14": {
+    "cosine": 0.25848,
+    "prob": 0.88261
+   }
+  },
+  "213295": {
+   "label": "no_bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.20859,
+    "prob": 0.00387
+   },
+   "laion_l14": {
+    "cosine": 0.14948,
+    "prob": 5e-05
+   }
+  },
+  "33619": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.28608,
+    "prob": 0.87628
+   },
+   "laion_l14": {
+    "cosine": 0.30124,
+    "prob": 0.99714
+   }
+  },
+  "44726": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.24895,
+    "prob": 0.10205
+   },
+   "laion_l14": {
+    "cosine": 0.19449,
+    "prob": 0.00785
+   }
+  },
+  "44854": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.27348,
+    "prob": 0.64952
+   },
+   "laion_l14": {
+    "cosine": 0.22766,
+    "prob": 0.16552
+   }
+  },
+  "44816": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.26979,
+    "prob": 0.61291
+   },
+   "laion_l14": {
+    "cosine": 0.22792,
+    "prob": 0.25497
+   }
+  },
+  "17306": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.26032,
+    "prob": 0.20644
+   },
+   "laion_l14": {
+    "cosine": 0.24074,
+    "prob": 0.16896
+   }
+  },
+  "7573": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.28198,
+    "prob": 0.77352
+   },
+   "laion_l14": {
+    "cosine": 0.23993,
+    "prob": 0.65993
+   }
+  },
+  "18779": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.25989,
+    "prob": 0.24091
+   },
+   "laion_l14": {
+    "cosine": 0.24344,
+    "prob": 0.36246
+   }
+  },
+  "135040": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.26464,
+    "prob": 0.53822
+   },
+   "laion_l14": {
+    "cosine": 0.24301,
+    "prob": 0.77908
+   }
+  },
+  "4165": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.2699,
+    "prob": 0.58199
+   },
+   "laion_l14": {
+    "cosine": 0.24822,
+    "prob": 0.71071
+   }
+  },
+  "37878": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.2507,
+    "prob": 0.42093
+   },
+   "laion_l14": {
+    "cosine": 0.22621,
+    "prob": 0.07688
+   }
+  },
+  "71145": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.273,
+    "prob": 0.71831
+   },
+   "laion_l14": {
+    "cosine": 0.23537,
+    "prob": 0.24989
+   }
+  },
+  "41008": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.25843,
+    "prob": 0.62308
+   },
+   "laion_l14": {
+    "cosine": 0.238,
+    "prob": 0.63814
+   }
+  },
+  "13589": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.27382,
+    "prob": 0.597
+   },
+   "laion_l14": {
+    "cosine": 0.24147,
+    "prob": 0.32212
+   }
+  },
+  "206891": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.2657,
+    "prob": 0.39718
+   },
+   "laion_l14": {
+    "cosine": 0.23417,
+    "prob": 0.25297
+   }
+  },
+  "135038": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.28264,
+    "prob": 0.73269
+   },
+   "laion_l14": {
+    "cosine": 0.24831,
+    "prob": 0.76829
+   }
+  },
+  "1178": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.26763,
+    "prob": 0.45771
+   },
+   "laion_l14": {
+    "cosine": 0.25171,
+    "prob": 0.56149
+   }
+  },
+  "7187": {
+   "label": "bird",
+   "stratum": "det_small",
+   "openai_b32": {
+    "cosine": 0.26544,
+    "prob": 0.36437
+   },
+   "laion_l14": {
+    "cosine": 0.22479,
+    "prob": 0.16818
+   }
+  },
+  "36303": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.26253,
+    "prob": 0.55873
+   },
+   "laion_l14": {
+    "cosine": 0.21446,
+    "prob": 0.04526
+   }
+  },
+  "46719": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.25297,
+    "prob": 0.34243
+   },
+   "laion_l14": {
+    "cosine": 0.22259,
+    "prob": 0.05053
+   }
+  },
+  "35904": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.26456,
+    "prob": 0.2508
+   },
+   "laion_l14": {
+    "cosine": 0.21911,
+    "prob": 0.02247
+   }
+  },
+  "5098": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.25977,
+    "prob": 0.38359
+   },
+   "laion_l14": {
+    "cosine": 0.24791,
+    "prob": 0.70435
+   }
+  },
+  "167689": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.25328,
+    "prob": 0.66531
+   },
+   "laion_l14": {
+    "cosine": 0.2544,
+    "prob": 0.98964
+   }
+  },
+  "20413": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.27413,
+    "prob": 0.33901
+   },
+   "laion_l14": {
+    "cosine": 0.21414,
+    "prob": 0.25963
+   }
+  },
+  "7543": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.26665,
+    "prob": 0.37386
+   },
+   "laion_l14": {
+    "cosine": 0.21284,
+    "prob": 0.15313
+   }
+  },
+  "26330": {
+   "label": "no_bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.20852,
+    "prob": 0.0036
+   },
+   "laion_l14": {
+    "cosine": 0.13728,
+    "prob": 1e-05
+   }
+  },
+  "9466": {
+   "label": "no_bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.19767,
+    "prob": 0.00064
+   },
+   "laion_l14": {
+    "cosine": 0.13984,
+    "prob": 1e-05
+   }
+  },
+  "48485": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.27803,
+    "prob": 0.6763
+   },
+   "laion_l14": {
+    "cosine": 0.25138,
+    "prob": 0.48299
+   }
+  },
+  "15609": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.289,
+    "prob": 0.89893
+   },
+   "laion_l14": {
+    "cosine": 0.29214,
+    "prob": 0.9986
+   }
+  },
+  "51190": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.25253,
+    "prob": 0.13687
+   },
+   "laion_l14": {
+    "cosine": 0.22423,
+    "prob": 0.1447
+   }
+  },
+  "46105": {
+   "label": "no_bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.20643,
+    "prob": 0.00503
+   },
+   "laion_l14": {
+    "cosine": 0.16367,
+    "prob": 0.00041
+   }
+  },
+  "68595": {
+   "label": "no_bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.21832,
+    "prob": 0.00377
+   },
+   "laion_l14": {
+    "cosine": 0.13896,
+    "prob": 3e-05
+   }
+  },
+  "199079": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.25918,
+    "prob": 0.34765
+   },
+   "laion_l14": {
+    "cosine": 0.23162,
+    "prob": 0.6018
+   }
+  },
+  "39357": {
+   "label": "no_bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.20821,
+    "prob": 0.00456
+   },
+   "laion_l14": {
+    "cosine": 0.14129,
+    "prob": 0.00251
+   }
+  },
+  "72038": {
+   "label": "no_bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.22035,
+    "prob": 0.00214
+   },
+   "laion_l14": {
+    "cosine": 0.11977,
+    "prob": 0.0
+   }
+  },
+  "36697": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.26105,
+    "prob": 0.49185
+   },
+   "laion_l14": {
+    "cosine": 0.23296,
+    "prob": 0.69651
+   }
+  },
+  "155879": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.24839,
+    "prob": 0.31895
+   },
+   "laion_l14": {
+    "cosine": 0.22254,
+    "prob": 0.48217
+   }
+  },
+  "161089": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.2553,
+    "prob": 0.89286
+   },
+   "laion_l14": {
+    "cosine": 0.20924,
+    "prob": 0.97716
+   }
+  },
+  "190253": {
+   "label": "no_bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.19597,
+    "prob": 0.00057
+   },
+   "laion_l14": {
+    "cosine": 0.14483,
+    "prob": 0.0
+   }
+  },
+  "66742": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.24163,
+    "prob": 0.32341
+   },
+   "laion_l14": {
+    "cosine": 0.22285,
+    "prob": 0.17092
+   }
+  },
+  "162507": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.26956,
+    "prob": 0.62655
+   },
+   "laion_l14": {
+    "cosine": 0.24222,
+    "prob": 0.48049
+   }
+  },
+  "24885": {
+   "label": "no_bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.20368,
+    "prob": 0.00382
+   },
+   "laion_l14": {
+    "cosine": 0.12267,
+    "prob": 0.0
+   }
+  },
+  "39224": {
+   "label": "no_bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.20475,
+    "prob": 0.00277
+   },
+   "laion_l14": {
+    "cosine": 0.13012,
+    "prob": 0.0
+   }
+  },
+  "161291": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.2582,
+    "prob": 0.80905
+   },
+   "laion_l14": {
+    "cosine": 0.2634,
+    "prob": 0.91015
+   }
+  },
+  "31270": {
+   "label": "no_bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.1954,
+    "prob": 0.00849
+   },
+   "laion_l14": {
+    "cosine": 0.1154,
+    "prob": 2e-05
+   }
+  },
+  "212492": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.2663,
+    "prob": 0.6893
+   },
+   "laion_l14": {
+    "cosine": 0.26798,
+    "prob": 0.80609
+   }
+  },
+  "66683": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.28136,
+    "prob": 0.92261
+   },
+   "laion_l14": {
+    "cosine": 0.28475,
+    "prob": 0.98414
+   }
+  },
+  "68296": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.27112,
+    "prob": 0.7732
+   },
+   "laion_l14": {
+    "cosine": 0.26023,
+    "prob": 0.91168
+   }
+  },
+  "9144": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.2612,
+    "prob": 0.42761
+   },
+   "laion_l14": {
+    "cosine": 0.22397,
+    "prob": 0.49289
+   }
+  },
+  "167588": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.23257,
+    "prob": 0.54781
+   },
+   "laion_l14": {
+    "cosine": 0.25067,
+    "prob": 0.97979
+   }
+  },
+  "5765": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.26007,
+    "prob": 0.36396
+   },
+   "laion_l14": {
+    "cosine": 0.24249,
+    "prob": 0.32452
+   }
+  },
+  "175445": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.2624,
+    "prob": 0.69843
+   },
+   "laion_l14": {
+    "cosine": 0.24909,
+    "prob": 0.77856
+   }
+  },
+  "8953": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.26627,
+    "prob": 0.76801
+   },
+   "laion_l14": {
+    "cosine": 0.25053,
+    "prob": 0.93086
+   }
+  },
+  "72777": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.27103,
+    "prob": 0.34132
+   },
+   "laion_l14": {
+    "cosine": 0.2254,
+    "prob": 0.06366
+   }
+  },
+  "7498": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.25068,
+    "prob": 0.22894
+   },
+   "laion_l14": {
+    "cosine": 0.21789,
+    "prob": 0.11336
+   }
+  },
+  "23118": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.27478,
+    "prob": 0.61995
+   },
+   "laion_l14": {
+    "cosine": 0.2398,
+    "prob": 0.85519
+   }
+  },
+  "71896": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.27342,
+    "prob": 0.5052
+   },
+   "laion_l14": {
+    "cosine": 0.23271,
+    "prob": 0.59069
+   }
+  },
+  "161268": {
+   "label": "no_bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.24656,
+    "prob": 0.56575
+   },
+   "laion_l14": {
+    "cosine": 0.23778,
+    "prob": 0.94577
+   }
+  },
+  "202062": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.25375,
+    "prob": 0.2556
+   },
+   "laion_l14": {
+    "cosine": 0.22888,
+    "prob": 0.6285
+   }
+  },
+  "22347": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.26294,
+    "prob": 0.59985
+   },
+   "laion_l14": {
+    "cosine": 0.23661,
+    "prob": 0.83139
+   }
+  },
+  "4799": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.26164,
+    "prob": 0.21663
+   },
+   "laion_l14": {
+    "cosine": 0.21083,
+    "prob": 0.15393
+   }
+  },
+  "64876": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.23632,
+    "prob": 0.15166
+   },
+   "laion_l14": {
+    "cosine": 0.23764,
+    "prob": 0.61644
+   }
+  },
+  "1719": {
+   "label": "no_bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.21758,
+    "prob": 0.07574
+   },
+   "laion_l14": {
+    "cosine": 0.17438,
+    "prob": 0.18355
+   }
+  },
+  "19108": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.28741,
+    "prob": 0.79098
+   },
+   "laion_l14": {
+    "cosine": 0.25401,
+    "prob": 0.50015
+   }
+  },
+  "47077": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.25805,
+    "prob": 0.36309
+   },
+   "laion_l14": {
+    "cosine": 0.22598,
+    "prob": 0.31023
+   }
+  },
+  "8825": {
+   "label": "no_bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.2146,
+    "prob": 0.00198
+   },
+   "laion_l14": {
+    "cosine": 0.16553,
+    "prob": 4e-05
+   }
+  },
+  "41747": {
+   "label": "bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.26883,
+    "prob": 0.54062
+   },
+   "laion_l14": {
+    "cosine": 0.22619,
+    "prob": 0.82939
+   }
+  },
+  "5085": {
+   "label": "no_bird",
+   "stratum": "det_medium",
+   "openai_b32": {
+    "cosine": 0.20564,
+    "prob": 0.00017
+   },
+   "laion_l14": {
+    "cosine": 0.14842,
+    "prob": 0.0
+   }
+  },
+  "5716": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.25172,
+    "prob": 0.1995
+   },
+   "laion_l14": {
+    "cosine": 0.2084,
+    "prob": 0.22958
+   }
+  },
+  "17320": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.28584,
+    "prob": 0.76996
+   },
+   "laion_l14": {
+    "cosine": 0.27048,
+    "prob": 0.9224
+   }
+  },
+  "37420": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.22749,
+    "prob": 0.00785
+   },
+   "laion_l14": {
+    "cosine": 0.21494,
+    "prob": 0.17156
+   }
+  },
+  "205613": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.23679,
+    "prob": 0.08201
+   },
+   "laion_l14": {
+    "cosine": 0.20871,
+    "prob": 0.24195
+   }
+  },
+  "71683": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.26661,
+    "prob": 0.77843
+   },
+   "laion_l14": {
+    "cosine": 0.24985,
+    "prob": 0.92678
+   }
+  },
+  "205622": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.243,
+    "prob": 0.12885
+   },
+   "laion_l14": {
+    "cosine": 0.20976,
+    "prob": 0.30002
+   }
+  },
+  "2084": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.25181,
+    "prob": 0.47878
+   },
+   "laion_l14": {
+    "cosine": 0.22356,
+    "prob": 0.57077
+   }
+  },
+  "34677": {
+   "label": "no_bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.21047,
+    "prob": 0.00193
+   },
+   "laion_l14": {
+    "cosine": 0.15204,
+    "prob": 0.0
+   }
+  },
+  "212356": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.24534,
+    "prob": 0.10121
+   },
+   "laion_l14": {
+    "cosine": 0.22749,
+    "prob": 0.04728
+   }
+  },
+  "13736": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.27382,
+    "prob": 0.74843
+   },
+   "laion_l14": {
+    "cosine": 0.25346,
+    "prob": 0.48941
+   }
+  },
+  "177083": {
+   "label": "no_bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.20171,
+    "prob": 0.00231
+   },
+   "laion_l14": {
+    "cosine": 0.16564,
+    "prob": 3e-05
+   }
+  },
+  "38488": {
+   "label": "no_bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.20942,
+    "prob": 0.00167
+   },
+   "laion_l14": {
+    "cosine": 0.15837,
+    "prob": 3e-05
+   }
+  },
+  "32617": {
+   "label": "no_bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.19169,
+    "prob": 0.00981
+   },
+   "laion_l14": {
+    "cosine": 0.14164,
+    "prob": 0.00012
+   }
+  },
+  "212459": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.25972,
+    "prob": 0.30058
+   },
+   "laion_l14": {
+    "cosine": 0.22478,
+    "prob": 0.11043
+   }
+  },
+  "13302": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.23832,
+    "prob": 0.23495
+   },
+   "laion_l14": {
+    "cosine": 0.22641,
+    "prob": 0.02609
+   }
+  },
+  "68657": {
+   "label": "no_bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.20859,
+    "prob": 0.00349
+   },
+   "laion_l14": {
+    "cosine": 0.14122,
+    "prob": 4e-05
+   }
+  },
+  "207378": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.24751,
+    "prob": 0.50984
+   },
+   "laion_l14": {
+    "cosine": 0.22173,
+    "prob": 0.22712
+   }
+  },
+  "38586": {
+   "label": "no_bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.21795,
+    "prob": 0.00111
+   },
+   "laion_l14": {
+    "cosine": 0.16284,
+    "prob": 0.0
+   }
+  },
+  "59331": {
+   "label": "no_bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.18808,
+    "prob": 0.00988
+   },
+   "laion_l14": {
+    "cosine": 0.0936,
+    "prob": 0.00018
+   }
+  },
+  "862": {
+   "label": "no_bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.2341,
+    "prob": 0.06041
+   },
+   "laion_l14": {
+    "cosine": 0.22871,
+    "prob": 0.00538
+   }
+  },
+  "200967": {
+   "label": "no_bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.19728,
+    "prob": 0.0014
+   },
+   "laion_l14": {
+    "cosine": 0.13917,
+    "prob": 1e-05
+   }
+  },
+  "6987": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.28584,
+    "prob": 0.81428
+   },
+   "laion_l14": {
+    "cosine": 0.26211,
+    "prob": 0.87045
+   }
+  },
+  "14234": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.24699,
+    "prob": 0.38003
+   },
+   "laion_l14": {
+    "cosine": 0.20838,
+    "prob": 0.02109
+   }
+  },
+  "40789": {
+   "label": "no_bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.20758,
+    "prob": 0.02535
+   },
+   "laion_l14": {
+    "cosine": 0.08847,
+    "prob": 0.00014
+   }
+  },
+  "212363": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.26744,
+    "prob": 0.47725
+   },
+   "laion_l14": {
+    "cosine": 0.24738,
+    "prob": 0.62558
+   }
+  },
+  "175493": {
+   "label": "no_bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.20321,
+    "prob": 0.00172
+   },
+   "laion_l14": {
+    "cosine": 0.15108,
+    "prob": 7e-05
+   }
+  },
+  "201905": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.25067,
+    "prob": 0.18403
+   },
+   "laion_l14": {
+    "cosine": 0.22682,
+    "prob": 0.78142
+   }
+  },
+  "39367": {
+   "label": "no_bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.22301,
+    "prob": 0.00401
+   },
+   "laion_l14": {
+    "cosine": 0.14694,
+    "prob": 0.0
+   }
+  },
+  "69773": {
+   "label": "bird",
+   "stratum": "det_large",
+   "openai_b32": {
+    "cosine": 0.27133,
+    "prob": 0.54182
+   },
+   "laion_l14": {
+    "cosine": 0.2438,
+    "prob": 0.83288
+   }
+  },
+  "16885": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.28289,
+    "prob": 0.87799
+   },
+   "laion_l14": {
+    "cosine": 0.27623,
+    "prob": 0.99286
+   }
+  },
+  "163475": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.2766,
+    "prob": 0.51671
+   },
+   "laion_l14": {
+    "cosine": 0.24116,
+    "prob": 0.15155
+   }
+  },
+  "45130": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26467,
+    "prob": 0.35903
+   },
+   "laion_l14": {
+    "cosine": 0.22095,
+    "prob": 0.04698
+   }
+  },
+  "190538": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26442,
+    "prob": 0.46805
+   },
+   "laion_l14": {
+    "cosine": 0.22278,
+    "prob": 0.0564
+   }
+  },
+  "8700": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25323,
+    "prob": 0.16904
+   },
+   "laion_l14": {
+    "cosine": 0.25992,
+    "prob": 0.74648
+   }
+  },
+  "154357": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.24721,
+    "prob": 0.81207
+   },
+   "laion_l14": {
+    "cosine": 0.22438,
+    "prob": 0.93145
+   }
+  },
+  "68316": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.27847,
+    "prob": 0.92108
+   },
+   "laion_l14": {
+    "cosine": 0.27228,
+    "prob": 0.90766
+   }
+  },
+  "15777": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.27543,
+    "prob": 0.4541
+   },
+   "laion_l14": {
+    "cosine": 0.25469,
+    "prob": 0.82383
+   }
+  },
+  "67306": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25309,
+    "prob": 0.37334
+   },
+   "laion_l14": {
+    "cosine": 0.22724,
+    "prob": 0.22421
+   }
+  },
+  "45135": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.24654,
+    "prob": 0.23695
+   },
+   "laion_l14": {
+    "cosine": 0.24962,
+    "prob": 0.52447
+   }
+  },
+  "8102": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25757,
+    "prob": 0.16931
+   },
+   "laion_l14": {
+    "cosine": 0.17764,
+    "prob": 5e-05
+   }
+  },
+  "17965": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26945,
+    "prob": 0.68828
+   },
+   "laion_l14": {
+    "cosine": 0.24337,
+    "prob": 0.13377
+   }
+  },
+  "37978": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.24479,
+    "prob": 0.42464
+   },
+   "laion_l14": {
+    "cosine": 0.20836,
+    "prob": 0.08963
+   }
+  },
+  "13427": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.27248,
+    "prob": 0.74736
+   },
+   "laion_l14": {
+    "cosine": 0.25145,
+    "prob": 0.64633
+   }
+  },
+  "13121": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25924,
+    "prob": 0.45514
+   },
+   "laion_l14": {
+    "cosine": 0.23223,
+    "prob": 0.28876
+   }
+  },
+  "7204": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26312,
+    "prob": 0.30934
+   },
+   "laion_l14": {
+    "cosine": 0.23975,
+    "prob": 0.01991
+   }
+  },
+  "14742": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25406,
+    "prob": 0.16339
+   },
+   "laion_l14": {
+    "cosine": 0.21613,
+    "prob": 0.00529
+   }
+  },
+  "73428": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.28092,
+    "prob": 0.46625
+   },
+   "laion_l14": {
+    "cosine": 0.23502,
+    "prob": 0.18965
+   }
+  },
+  "73591": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.23877,
+    "prob": 0.08782
+   },
+   "laion_l14": {
+    "cosine": 0.16652,
+    "prob": 0.00041
+   }
+  },
+  "16112": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.20858,
+    "prob": 0.01785
+   },
+   "laion_l14": {
+    "cosine": 0.14097,
+    "prob": 0.00037
+   }
+  },
+  "135093": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.27044,
+    "prob": 0.62871
+   },
+   "laion_l14": {
+    "cosine": 0.27106,
+    "prob": 0.93384
+   }
+  },
+  "135105": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.27968,
+    "prob": 0.83706
+   },
+   "laion_l14": {
+    "cosine": 0.25365,
+    "prob": 0.64484
+   }
+  },
+  "64954": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26521,
+    "prob": 0.21922
+   },
+   "laion_l14": {
+    "cosine": 0.22396,
+    "prob": 0.04661
+   }
+  },
+  "163424": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.24602,
+    "prob": 0.19281
+   },
+   "laion_l14": {
+    "cosine": 0.278,
+    "prob": 0.86521
+   }
+  },
+  "70539": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.2659,
+    "prob": 0.22622
+   },
+   "laion_l14": {
+    "cosine": 0.24336,
+    "prob": 0.47839
+   }
+  },
+  "72061": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.27055,
+    "prob": 0.39655
+   },
+   "laion_l14": {
+    "cosine": 0.24305,
+    "prob": 0.27224
+   }
+  },
+  "37991": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.2625,
+    "prob": 0.49688
+   },
+   "laion_l14": {
+    "cosine": 0.21216,
+    "prob": 0.01537
+   }
+  },
+  "70428": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26305,
+    "prob": 0.43807
+   },
+   "laion_l14": {
+    "cosine": 0.24064,
+    "prob": 0.24538
+   }
+  },
+  "38411": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.29536,
+    "prob": 0.82066
+   },
+   "laion_l14": {
+    "cosine": 0.24877,
+    "prob": 0.69632
+   }
+  },
+  "13528": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.2853,
+    "prob": 0.43305
+   },
+   "laion_l14": {
+    "cosine": 0.22544,
+    "prob": 0.20408
+   }
+  },
+  "5251": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.2784,
+    "prob": 0.46878
+   },
+   "laion_l14": {
+    "cosine": 0.24222,
+    "prob": 0.12758
+   }
+  },
+  "10835": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.2317,
+    "prob": 0.10185
+   },
+   "laion_l14": {
+    "cosine": 0.20942,
+    "prob": 0.01263
+   }
+  },
+  "66457": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.24624,
+    "prob": 0.26819
+   },
+   "laion_l14": {
+    "cosine": 0.23982,
+    "prob": 0.4515
+   }
+  },
+  "8178": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.22164,
+    "prob": 0.00298
+   },
+   "laion_l14": {
+    "cosine": 0.18815,
+    "prob": 0.00034
+   }
+  },
+  "48798": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26198,
+    "prob": 0.44625
+   },
+   "laion_l14": {
+    "cosine": 0.23342,
+    "prob": 0.44621
+   }
+  },
+  "9542": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.29866,
+    "prob": 0.9189
+   },
+   "laion_l14": {
+    "cosine": 0.28975,
+    "prob": 0.99796
+   }
+  },
+  "153170": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25326,
+    "prob": 0.8075
+   },
+   "laion_l14": {
+    "cosine": 0.19994,
+    "prob": 0.73794
+   }
+  },
+  "18600": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.24104,
+    "prob": 0.04993
+   },
+   "laion_l14": {
+    "cosine": 0.15689,
+    "prob": 5e-05
+   }
+  },
+  "16193": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25863,
+    "prob": 0.15191
+   },
+   "laion_l14": {
+    "cosine": 0.2442,
+    "prob": 0.03778
+   }
+  },
+  "135448": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26977,
+    "prob": 0.52597
+   },
+   "laion_l14": {
+    "cosine": 0.23938,
+    "prob": 0.59281
+   }
+  },
+  "17137": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26596,
+    "prob": 0.40101
+   },
+   "laion_l14": {
+    "cosine": 0.24509,
+    "prob": 0.26522
+   }
+  },
+  "15184": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.21287,
+    "prob": 0.03353
+   },
+   "laion_l14": {
+    "cosine": 0.12018,
+    "prob": 2e-05
+   }
+  },
+  "44068": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25611,
+    "prob": 0.21453
+   },
+   "laion_l14": {
+    "cosine": 0.22154,
+    "prob": 0.00335
+   }
+  },
+  "22645": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25223,
+    "prob": 0.26711
+   },
+   "laion_l14": {
+    "cosine": 0.2456,
+    "prob": 0.44905
+   }
+  },
+  "135493": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.27684,
+    "prob": 0.625
+   },
+   "laion_l14": {
+    "cosine": 0.25528,
+    "prob": 0.63529
+   }
+  },
+  "167610": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.22794,
+    "prob": 0.33907
+   },
+   "laion_l14": {
+    "cosine": 0.26208,
+    "prob": 0.98838
+   }
+  },
+  "66423": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26258,
+    "prob": 0.62079
+   },
+   "laion_l14": {
+    "cosine": 0.25118,
+    "prob": 0.95517
+   }
+  },
+  "17542": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.27012,
+    "prob": 0.49955
+   },
+   "laion_l14": {
+    "cosine": 0.23247,
+    "prob": 0.35228
+   }
+  },
+  "21356": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.27744,
+    "prob": 0.66418
+   },
+   "laion_l14": {
+    "cosine": 0.28122,
+    "prob": 0.86636
+   }
+  },
+  "168022": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25922,
+    "prob": 0.80677
+   },
+   "laion_l14": {
+    "cosine": 0.24388,
+    "prob": 0.93702
+   }
+  },
+  "35053": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25232,
+    "prob": 0.34472
+   },
+   "laion_l14": {
+    "cosine": 0.23678,
+    "prob": 0.13628
+   }
+  },
+  "5473": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25708,
+    "prob": 0.32861
+   },
+   "laion_l14": {
+    "cosine": 0.21268,
+    "prob": 0.0064
+   }
+  },
+  "6327": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.23515,
+    "prob": 0.02434
+   },
+   "laion_l14": {
+    "cosine": 0.1909,
+    "prob": 0.00357
+   }
+  },
+  "20059": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25072,
+    "prob": 0.26356
+   },
+   "laion_l14": {
+    "cosine": 0.2197,
+    "prob": 0.11737
+   }
+  },
+  "6122": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.27552,
+    "prob": 0.73191
+   },
+   "laion_l14": {
+    "cosine": 0.24172,
+    "prob": 0.55724
+   }
+  },
+  "43073": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25375,
+    "prob": 0.71369
+   },
+   "laion_l14": {
+    "cosine": 0.24233,
+    "prob": 0.95648
+   }
+  },
+  "34825": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.23576,
+    "prob": 0.0571
+   },
+   "laion_l14": {
+    "cosine": 0.248,
+    "prob": 0.50806
+   }
+  },
+  "34064": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.24854,
+    "prob": 0.36948
+   },
+   "laion_l14": {
+    "cosine": 0.19715,
+    "prob": 0.03748
+   }
+  },
+  "48694": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25176,
+    "prob": 0.24695
+   },
+   "laion_l14": {
+    "cosine": 0.2259,
+    "prob": 0.10329
+   }
+  },
+  "21436": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25367,
+    "prob": 0.18121
+   },
+   "laion_l14": {
+    "cosine": 0.23767,
+    "prob": 0.05973
+   }
+  },
+  "167319": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.23943,
+    "prob": 0.60457
+   },
+   "laion_l14": {
+    "cosine": 0.22393,
+    "prob": 0.84494
+   }
+  },
+  "14066": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25698,
+    "prob": 0.22564
+   },
+   "laion_l14": {
+    "cosine": 0.19636,
+    "prob": 0.00306
+   }
+  },
+  "21717": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26828,
+    "prob": 0.1346
+   },
+   "laion_l14": {
+    "cosine": 0.2187,
+    "prob": 0.00055
+   }
+  },
+  "34618": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26126,
+    "prob": 0.65893
+   },
+   "laion_l14": {
+    "cosine": 0.25439,
+    "prob": 0.95608
+   }
+  },
+  "49049": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26869,
+    "prob": 0.68706
+   },
+   "laion_l14": {
+    "cosine": 0.24036,
+    "prob": 0.82595
+   }
+  },
+  "7535": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26517,
+    "prob": 0.54276
+   },
+   "laion_l14": {
+    "cosine": 0.2331,
+    "prob": 0.11949
+   }
+  },
+  "41302": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.21735,
+    "prob": 0.04364
+   },
+   "laion_l14": {
+    "cosine": 0.16104,
+    "prob": 0.0003
+   }
+  },
+  "963": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.2467,
+    "prob": 0.15449
+   },
+   "laion_l14": {
+    "cosine": 0.21888,
+    "prob": 0.00083
+   }
+  },
+  "10712": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.24814,
+    "prob": 0.2753
+   },
+   "laion_l14": {
+    "cosine": 0.23096,
+    "prob": 0.1703
+   }
+  },
+  "49700": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25401,
+    "prob": 0.35992
+   },
+   "laion_l14": {
+    "cosine": 0.22252,
+    "prob": 0.3082
+   }
+  },
+  "134984": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25457,
+    "prob": 0.47545
+   },
+   "laion_l14": {
+    "cosine": 0.23215,
+    "prob": 0.40189
+   }
+  },
+  "15681": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25196,
+    "prob": 0.15143
+   },
+   "laion_l14": {
+    "cosine": 0.22533,
+    "prob": 0.06558
+   }
+  },
+  "152438": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.2641,
+    "prob": 0.56223
+   },
+   "laion_l14": {
+    "cosine": 0.25436,
+    "prob": 0.74006
+   }
+  },
+  "163455": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.27654,
+    "prob": 0.61142
+   },
+   "laion_l14": {
+    "cosine": 0.24264,
+    "prob": 0.53552
+   }
+  },
+  "14526": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.28027,
+    "prob": 0.5437
+   },
+   "laion_l14": {
+    "cosine": 0.2311,
+    "prob": 0.37224
+   }
+  },
+  "153388": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.24546,
+    "prob": 0.58798
+   },
+   "laion_l14": {
+    "cosine": 0.2458,
+    "prob": 0.95056
+   }
+  },
+  "43591": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.27756,
+    "prob": 0.60712
+   },
+   "laion_l14": {
+    "cosine": 0.21995,
+    "prob": 0.01959
+   }
+  },
+  "50593": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26162,
+    "prob": 0.27243
+   },
+   "laion_l14": {
+    "cosine": 0.26026,
+    "prob": 0.72094
+   }
+  },
+  "14254": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.29565,
+    "prob": 0.92639
+   },
+   "laion_l14": {
+    "cosine": 0.28086,
+    "prob": 0.98143
+   }
+  },
+  "146874": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.29211,
+    "prob": 0.91458
+   },
+   "laion_l14": {
+    "cosine": 0.28569,
+    "prob": 0.99257
+   }
+  },
+  "17710": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.2626,
+    "prob": 0.50802
+   },
+   "laion_l14": {
+    "cosine": 0.23458,
+    "prob": 0.47901
+   }
+  },
+  "47247": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.28103,
+    "prob": 0.6596
+   },
+   "laion_l14": {
+    "cosine": 0.22037,
+    "prob": 0.11168
+   }
+  },
+  "15765": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.28465,
+    "prob": 0.5186
+   },
+   "laion_l14": {
+    "cosine": 0.24894,
+    "prob": 0.69584
+   }
+  },
+  "25243": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26215,
+    "prob": 0.29238
+   },
+   "laion_l14": {
+    "cosine": 0.22912,
+    "prob": 0.00651
+   }
+  },
+  "146991": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.25985,
+    "prob": 0.45484
+   },
+   "laion_l14": {
+    "cosine": 0.2163,
+    "prob": 0.36712
+   }
+  },
+  "17764": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26906,
+    "prob": 0.50325
+   },
+   "laion_l14": {
+    "cosine": 0.2388,
+    "prob": 0.1262
+   }
+  },
+  "9830": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26695,
+    "prob": 0.49532
+   },
+   "laion_l14": {
+    "cosine": 0.25795,
+    "prob": 0.4464
+   }
+  },
+  "23282": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.27522,
+    "prob": 0.64175
+   },
+   "laion_l14": {
+    "cosine": 0.25809,
+    "prob": 0.40386
+   }
+  },
+  "146732": {
+   "label": "no_bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.26054,
+    "prob": 0.36966
+   },
+   "laion_l14": {
+    "cosine": 0.2115,
+    "prob": 0.00682
+   }
+  },
+  "4384": {
+   "label": "bird",
+   "stratum": "miss_birdkw",
+   "openai_b32": {
+    "cosine": 0.27232,
+    "prob": 0.45438
+   },
+   "laion_l14": {
+    "cosine": 0.24034,
+    "prob": 0.14947
+   }
+  },
+  "22951": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.23538,
+    "prob": 0.03198
+   },
+   "laion_l14": {
+    "cosine": 0.14783,
+    "prob": 0.00039
+   }
+  },
+  "68917": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.23325,
+    "prob": 0.01966
+   },
+   "laion_l14": {
+    "cosine": 0.15121,
+    "prob": 2e-05
+   }
+  },
+  "214523": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.24423,
+    "prob": 0.05803
+   },
+   "laion_l14": {
+    "cosine": 0.21821,
+    "prob": 0.00024
+   }
+  },
+  "26275": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.20735,
+    "prob": 0.00032
+   },
+   "laion_l14": {
+    "cosine": 0.11361,
+    "prob": 0.0
+   }
+  },
+  "25034": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.21919,
+    "prob": 0.00282
+   },
+   "laion_l14": {
+    "cosine": 0.14161,
+    "prob": 0.0
+   }
+  },
+  "216049": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.20239,
+    "prob": 0.00371
+   },
+   "laion_l14": {
+    "cosine": 0.1388,
+    "prob": 2e-05
+   }
+  },
+  "27137": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.17986,
+    "prob": 0.00866
+   },
+   "laion_l14": {
+    "cosine": 0.11509,
+    "prob": 0.00071
+   }
+  },
+  "15497": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.19796,
+    "prob": 0.02009
+   },
+   "laion_l14": {
+    "cosine": 0.13096,
+    "prob": 3e-05
+   }
+  },
+  "39023": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.20282,
+    "prob": 0.00662
+   },
+   "laion_l14": {
+    "cosine": 0.1019,
+    "prob": 2e-05
+   }
+  },
+  "25262": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.22841,
+    "prob": 0.00131
+   },
+   "laion_l14": {
+    "cosine": 0.1382,
+    "prob": 0.0
+   }
+  },
+  "30521": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.21201,
+    "prob": 0.00252
+   },
+   "laion_l14": {
+    "cosine": 0.11618,
+    "prob": 0.0
+   }
+  },
+  "1723": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.19298,
+    "prob": 0.00387
+   },
+   "laion_l14": {
+    "cosine": 0.11921,
+    "prob": 0.00018
+   }
+  },
+  "215351": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.20578,
+    "prob": 0.00944
+   },
+   "laion_l14": {
+    "cosine": 0.12655,
+    "prob": 4e-05
+   }
+  },
+  "31062": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.18728,
+    "prob": 0.00482
+   },
+   "laion_l14": {
+    "cosine": 0.10508,
+    "prob": 2e-05
+   }
+  },
+  "24493": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.19103,
+    "prob": 0.01264
+   },
+   "laion_l14": {
+    "cosine": 0.11552,
+    "prob": 5e-05
+   }
+  },
+  "39002": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.21001,
+    "prob": 0.00846
+   },
+   "laion_l14": {
+    "cosine": 0.13928,
+    "prob": 3e-05
+   }
+  },
+  "30953": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.21391,
+    "prob": 0.01381
+   },
+   "laion_l14": {
+    "cosine": 0.11553,
+    "prob": 1e-05
+   }
+  },
+  "154494": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.19442,
+    "prob": 0.06636
+   },
+   "laion_l14": {
+    "cosine": 0.20224,
+    "prob": 0.79006
+   }
+  },
+  "31783": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.2132,
+    "prob": 0.00159
+   },
+   "laion_l14": {
+    "cosine": 0.1281,
+    "prob": 0.0
+   }
+  },
+  "2304": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.21341,
+    "prob": 0.00865
+   },
+   "laion_l14": {
+    "cosine": 0.12318,
+    "prob": 0.00013
+   }
+  },
+  "199874": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.22083,
+    "prob": 0.07562
+   },
+   "laion_l14": {
+    "cosine": 0.1088,
+    "prob": 5e-05
+   }
+  },
+  "27373": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.21232,
+    "prob": 0.05124
+   },
+   "laion_l14": {
+    "cosine": 0.12058,
+    "prob": 0.01249
+   }
+  },
+  "10528": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.19395,
+    "prob": 0.0004
+   },
+   "laion_l14": {
+    "cosine": 0.13312,
+    "prob": 0.0
+   }
+  },
+  "1774": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.19473,
+    "prob": 0.00402
+   },
+   "laion_l14": {
+    "cosine": 0.12424,
+    "prob": 6e-05
+   }
+  },
+  "192566": {
+   "label": "bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.27281,
+    "prob": 0.69705
+   },
+   "laion_l14": {
+    "cosine": 0.27682,
+    "prob": 0.99361
+   }
+  },
+  "22993": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.1925,
+    "prob": 0.00152
+   },
+   "laion_l14": {
+    "cosine": 0.10883,
+    "prob": 0.0
+   }
+  },
+  "40408": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.19366,
+    "prob": 0.00225
+   },
+   "laion_l14": {
+    "cosine": 0.12367,
+    "prob": 2e-05
+   }
+  },
+  "29047": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.21429,
+    "prob": 0.0033
+   },
+   "laion_l14": {
+    "cosine": 0.13016,
+    "prob": 3e-05
+   }
+  },
+  "214093": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.21489,
+    "prob": 0.00562
+   },
+   "laion_l14": {
+    "cosine": 0.1572,
+    "prob": 0.00017
+   }
+  },
+  "30478": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.2152,
+    "prob": 0.0025
+   },
+   "laion_l14": {
+    "cosine": 0.11067,
+    "prob": 0.0
+   }
+  },
+  "10444": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.20636,
+    "prob": 0.00213
+   },
+   "laion_l14": {
+    "cosine": 0.12393,
+    "prob": 0.0
+   }
+  },
+  "15477": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.20218,
+    "prob": 0.00417
+   },
+   "laion_l14": {
+    "cosine": 0.12607,
+    "prob": 1e-05
+   }
+  },
+  "26163": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.19613,
+    "prob": 0.00324
+   },
+   "laion_l14": {
+    "cosine": 0.09228,
+    "prob": 2e-05
+   }
+  },
+  "30813": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.22071,
+    "prob": 0.01412
+   },
+   "laion_l14": {
+    "cosine": 0.14601,
+    "prob": 0.0003
+   }
+  },
+  "154218": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.18474,
+    "prob": 0.03438
+   },
+   "laion_l14": {
+    "cosine": 0.19974,
+    "prob": 0.77482
+   }
+  },
+  "24150": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.18082,
+    "prob": 0.00534
+   },
+   "laion_l14": {
+    "cosine": 0.14986,
+    "prob": 2e-05
+   }
+  },
+  "10259": {
+   "label": "bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.26554,
+    "prob": 0.45084
+   },
+   "laion_l14": {
+    "cosine": 0.25265,
+    "prob": 0.3315
+   }
+  },
+  "39615": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.2034,
+    "prob": 0.00082
+   },
+   "laion_l14": {
+    "cosine": 0.11838,
+    "prob": 0.0
+   }
+  },
+  "24188": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.17372,
+    "prob": 0.00217
+   },
+   "laion_l14": {
+    "cosine": 0.13581,
+    "prob": 0.00036
+   }
+  },
+  "32673": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.1982,
+    "prob": 0.00293
+   },
+   "laion_l14": {
+    "cosine": 0.12589,
+    "prob": 1e-05
+   }
+  },
+  "29748": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.22018,
+    "prob": 0.0111
+   },
+   "laion_l14": {
+    "cosine": 0.13202,
+    "prob": 0.00014
+   }
+  },
+  "27493": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.22139,
+    "prob": 0.02293
+   },
+   "laion_l14": {
+    "cosine": 0.17544,
+    "prob": 0.00228
+   }
+  },
+  "200163": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.23438,
+    "prob": 0.00243
+   },
+   "laion_l14": {
+    "cosine": 0.17755,
+    "prob": 3e-05
+   }
+  },
+  "33230": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.22041,
+    "prob": 0.00557
+   },
+   "laion_l14": {
+    "cosine": 0.16587,
+    "prob": 3e-05
+   }
+  },
+  "59369": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.19095,
+    "prob": 0.00696
+   },
+   "laion_l14": {
+    "cosine": 0.08806,
+    "prob": 0.00016
+   }
+  },
+  "212559": {
+   "label": "bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.2742,
+    "prob": 0.45693
+   },
+   "laion_l14": {
+    "cosine": 0.2228,
+    "prob": 0.09935
+   }
+  },
+  "154796": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.20537,
+    "prob": 0.0019
+   },
+   "laion_l14": {
+    "cosine": 0.13577,
+    "prob": 4e-05
+   }
+  },
+  "14342": {
+   "label": "bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.2956,
+    "prob": 0.92897
+   },
+   "laion_l14": {
+    "cosine": 0.29668,
+    "prob": 0.98525
+   }
+  },
+  "206939": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.23329,
+    "prob": 0.12787
+   },
+   "laion_l14": {
+    "cosine": 0.17497,
+    "prob": 0.00017
+   }
+  },
+  "39968": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.17623,
+    "prob": 9e-05
+   },
+   "laion_l14": {
+    "cosine": 0.10784,
+    "prob": 0.0
+   }
+  },
+  "31756": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.20017,
+    "prob": 0.00101
+   },
+   "laion_l14": {
+    "cosine": 0.13627,
+    "prob": 0.0
+   }
+  },
+  "24196": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.18119,
+    "prob": 0.00024
+   },
+   "laion_l14": {
+    "cosine": 0.11888,
+    "prob": 0.0
+   }
+  },
+  "190559": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.2251,
+    "prob": 0.01368
+   },
+   "laion_l14": {
+    "cosine": 0.15877,
+    "prob": 0.00019
+   }
+  },
+  "33101": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.19884,
+    "prob": 0.00708
+   },
+   "laion_l14": {
+    "cosine": 0.11544,
+    "prob": 0.0
+   }
+  },
+  "29099": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.18577,
+    "prob": 0.00634
+   },
+   "laion_l14": {
+    "cosine": 0.10694,
+    "prob": 0.0
+   }
+  },
+  "28728": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.19498,
+    "prob": 0.00363
+   },
+   "laion_l14": {
+    "cosine": 0.13174,
+    "prob": 0.0
+   }
+  },
+  "190188": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.23492,
+    "prob": 0.05058
+   },
+   "laion_l14": {
+    "cosine": 0.24294,
+    "prob": 0.01973
+   }
+  },
+  "29433": {
+   "label": "no_bird",
+   "stratum": "miss_nokw",
+   "openai_b32": {
+    "cosine": 0.21185,
+    "prob": 0.01004
+   },
+   "laion_l14": {
+    "cosine": 0.16239,
+    "prob": 5e-05
+   }
+  },
+  "208165": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24047,
+    "prob": 0.15527
+   },
+   "laion_l14": {
+    "cosine": 0.21213,
+    "prob": 0.01153
+   }
+  },
+  "208176": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.2567,
+    "prob": 0.28949
+   },
+   "laion_l14": {
+    "cosine": 0.22243,
+    "prob": 0.01948
+   }
+  },
+  "208179": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.25158,
+    "prob": 0.36029
+   },
+   "laion_l14": {
+    "cosine": 0.22448,
+    "prob": 0.00845
+   }
+  },
+  "208181": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.25231,
+    "prob": 0.4436
+   },
+   "laion_l14": {
+    "cosine": 0.20944,
+    "prob": 0.02169
+   }
+  },
+  "208189": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24986,
+    "prob": 0.21702
+   },
+   "laion_l14": {
+    "cosine": 0.20587,
+    "prob": 0.00709
+   }
+  },
+  "208187": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24816,
+    "prob": 0.15575
+   },
+   "laion_l14": {
+    "cosine": 0.21709,
+    "prob": 0.02532
+   }
+  },
+  "208190": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24012,
+    "prob": 0.18898
+   },
+   "laion_l14": {
+    "cosine": 0.21297,
+    "prob": 0.00868
+   }
+  },
+  "208186": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24517,
+    "prob": 0.2913
+   },
+   "laion_l14": {
+    "cosine": 0.21313,
+    "prob": 0.02225
+   }
+  },
+  "208193": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24039,
+    "prob": 0.09074
+   },
+   "laion_l14": {
+    "cosine": 0.21044,
+    "prob": 0.00897
+   }
+  },
+  "208192": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.23795,
+    "prob": 0.11206
+   },
+   "laion_l14": {
+    "cosine": 0.21103,
+    "prob": 0.00745
+   }
+  },
+  "208194": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.25137,
+    "prob": 0.2183
+   },
+   "laion_l14": {
+    "cosine": 0.21179,
+    "prob": 0.00966
+   }
+  },
+  "208195": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.25002,
+    "prob": 0.1754
+   },
+   "laion_l14": {
+    "cosine": 0.21545,
+    "prob": 0.01058
+   }
+  },
+  "208199": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24979,
+    "prob": 0.25888
+   },
+   "laion_l14": {
+    "cosine": 0.20031,
+    "prob": 0.02527
+   }
+  },
+  "208203": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24476,
+    "prob": 0.16823
+   },
+   "laion_l14": {
+    "cosine": 0.22429,
+    "prob": 0.01951
+   }
+  },
+  "208197": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24813,
+    "prob": 0.19228
+   },
+   "laion_l14": {
+    "cosine": 0.21298,
+    "prob": 0.00983
+   }
+  },
+  "208196": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.2451,
+    "prob": 0.17323
+   },
+   "laion_l14": {
+    "cosine": 0.20941,
+    "prob": 0.00908
+   }
+  },
+  "208200": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24448,
+    "prob": 0.20114
+   },
+   "laion_l14": {
+    "cosine": 0.20992,
+    "prob": 0.00519
+   }
+  },
+  "208198": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24427,
+    "prob": 0.11334
+   },
+   "laion_l14": {
+    "cosine": 0.20878,
+    "prob": 0.01803
+   }
+  },
+  "208204": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24825,
+    "prob": 0.21323
+   },
+   "laion_l14": {
+    "cosine": 0.2087,
+    "prob": 0.00233
+   }
+  },
+  "208205": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.23778,
+    "prob": 0.08721
+   },
+   "laion_l14": {
+    "cosine": 0.18993,
+    "prob": 0.0041
+   }
+  },
+  "208202": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.2409,
+    "prob": 0.25264
+   },
+   "laion_l14": {
+    "cosine": 0.20461,
+    "prob": 0.00729
+   }
+  },
+  "208201": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24283,
+    "prob": 0.25384
+   },
+   "laion_l14": {
+    "cosine": 0.22879,
+    "prob": 0.11519
+   }
+  },
+  "208209": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24956,
+    "prob": 0.37445
+   },
+   "laion_l14": {
+    "cosine": 0.21624,
+    "prob": 0.01256
+   }
+  },
+  "208206": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.23449,
+    "prob": 0.09608
+   },
+   "laion_l14": {
+    "cosine": 0.21414,
+    "prob": 0.02768
+   }
+  },
+  "208211": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.22855,
+    "prob": 0.03735
+   },
+   "laion_l14": {
+    "cosine": 0.19918,
+    "prob": 0.00893
+   }
+  },
+  "208214": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24969,
+    "prob": 0.12826
+   },
+   "laion_l14": {
+    "cosine": 0.19105,
+    "prob": 0.00339
+   }
+  },
+  "208212": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24205,
+    "prob": 0.1784
+   },
+   "laion_l14": {
+    "cosine": 0.20571,
+    "prob": 0.0103
+   }
+  },
+  "208210": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.25347,
+    "prob": 0.15665
+   },
+   "laion_l14": {
+    "cosine": 0.19676,
+    "prob": 0.00872
+   }
+  },
+  "208218": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.2404,
+    "prob": 0.10009
+   },
+   "laion_l14": {
+    "cosine": 0.20083,
+    "prob": 0.00656
+   }
+  },
+  "208223": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.25856,
+    "prob": 0.23657
+   },
+   "laion_l14": {
+    "cosine": 0.19823,
+    "prob": 0.00759
+   }
+  },
+  "208219": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.27337,
+    "prob": 0.33772
+   },
+   "laion_l14": {
+    "cosine": 0.21208,
+    "prob": 0.02046
+   }
+  },
+  "208217": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24367,
+    "prob": 0.07336
+   },
+   "laion_l14": {
+    "cosine": 0.20857,
+    "prob": 0.04259
+   }
+  },
+  "208215": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24049,
+    "prob": 0.09096
+   },
+   "laion_l14": {
+    "cosine": 0.20795,
+    "prob": 0.02902
+   }
+  },
+  "208226": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.23799,
+    "prob": 0.04512
+   },
+   "laion_l14": {
+    "cosine": 0.2129,
+    "prob": 0.02392
+   }
+  },
+  "208221": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.23616,
+    "prob": 0.10315
+   },
+   "laion_l14": {
+    "cosine": 0.2156,
+    "prob": 0.02856
+   }
+  },
+  "208222": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.25838,
+    "prob": 0.23971
+   },
+   "laion_l14": {
+    "cosine": 0.22904,
+    "prob": 0.05024
+   }
+  },
+  "208228": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.25306,
+    "prob": 0.2197
+   },
+   "laion_l14": {
+    "cosine": 0.21257,
+    "prob": 0.01378
+   }
+  },
+  "208224": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.25201,
+    "prob": 0.13638
+   },
+   "laion_l14": {
+    "cosine": 0.16629,
+    "prob": 0.00026
+   }
+  },
+  "208225": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24265,
+    "prob": 0.13284
+   },
+   "laion_l14": {
+    "cosine": 0.20416,
+    "prob": 0.00199
+   }
+  },
+  "208232": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24703,
+    "prob": 0.11146
+   },
+   "laion_l14": {
+    "cosine": 0.18675,
+    "prob": 0.00067
+   }
+  },
+  "208237": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24341,
+    "prob": 0.02873
+   },
+   "laion_l14": {
+    "cosine": 0.20959,
+    "prob": 0.00302
+   }
+  },
+  "208238": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24708,
+    "prob": 0.12961
+   },
+   "laion_l14": {
+    "cosine": 0.21636,
+    "prob": 0.00952
+   }
+  },
+  "208243": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.26255,
+    "prob": 0.45076
+   },
+   "laion_l14": {
+    "cosine": 0.22257,
+    "prob": 0.05167
+   }
+  },
+  "208241": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.2472,
+    "prob": 0.18821
+   },
+   "laion_l14": {
+    "cosine": 0.21554,
+    "prob": 0.00425
+   }
+  },
+  "208244": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24105,
+    "prob": 0.09943
+   },
+   "laion_l14": {
+    "cosine": 0.20803,
+    "prob": 0.00525
+   }
+  },
+  "208245": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24623,
+    "prob": 0.17748
+   },
+   "laion_l14": {
+    "cosine": 0.22318,
+    "prob": 0.03049
+   }
+  },
+  "208250": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24487,
+    "prob": 0.08667
+   },
+   "laion_l14": {
+    "cosine": 0.22516,
+    "prob": 0.01302
+   }
+  },
+  "208249": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.2379,
+    "prob": 0.07549
+   },
+   "laion_l14": {
+    "cosine": 0.21755,
+    "prob": 0.00857
+   }
+  },
+  "208255": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24108,
+    "prob": 0.0842
+   },
+   "laion_l14": {
+    "cosine": 0.21856,
+    "prob": 0.01396
+   }
+  },
+  "208262": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24112,
+    "prob": 0.0686
+   },
+   "laion_l14": {
+    "cosine": 0.22122,
+    "prob": 0.02191
+   }
+  },
+  "208265": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.23494,
+    "prob": 0.04505
+   },
+   "laion_l14": {
+    "cosine": 0.22315,
+    "prob": 0.01313
+   }
+  },
+  "208264": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.23802,
+    "prob": 0.08387
+   },
+   "laion_l14": {
+    "cosine": 0.21671,
+    "prob": 0.01228
+   }
+  },
+  "208266": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.23967,
+    "prob": 0.06855
+   },
+   "laion_l14": {
+    "cosine": 0.20437,
+    "prob": 0.00384
+   }
+  },
+  "208268": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.2423,
+    "prob": 0.06175
+   },
+   "laion_l14": {
+    "cosine": 0.21836,
+    "prob": 0.02082
+   }
+  },
+  "208272": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24225,
+    "prob": 0.13466
+   },
+   "laion_l14": {
+    "cosine": 0.21739,
+    "prob": 0.00781
+   }
+  },
+  "208274": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24979,
+    "prob": 0.09855
+   },
+   "laion_l14": {
+    "cosine": 0.21327,
+    "prob": 0.00432
+   }
+  },
+  "208280": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.24927,
+    "prob": 0.14562
+   },
+   "laion_l14": {
+    "cosine": 0.22244,
+    "prob": 0.01243
+   }
+  },
+  "208285": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.23685,
+    "prob": 0.03854
+   },
+   "laion_l14": {
+    "cosine": 0.21658,
+    "prob": 0.00516
+   }
+  },
+  "208297": {
+   "label": "bird",
+   "stratum": "eagle",
+   "openai_b32": {
+    "cosine": 0.23914,
+    "prob": 0.06008
+   },
+   "laion_l14": {
+    "cosine": 0.22089,
+    "prob": 0.00958
+   }
+  }
+ }
+}
