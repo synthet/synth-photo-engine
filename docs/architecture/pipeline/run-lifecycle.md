@@ -218,6 +218,10 @@ in_flight_to="not_started")` so partially-processed images are re-runnable rathe
 | Restart from a stage | `POST /api/pipeline/phase/restart-from` |
 | Skip / retry by folder | `POST /api/pipeline/phase/skip`, `.../retry` |
 
+Retrying one stage of a `completed`, `failed` or `interrupted` run queues the run as well (`db.rerun_job_phase`).
+Finished stages after it keep their results and unfinished ones follow. The call is refused with 409 for a cancelled
+run, a stage the run does not have, delegated work, or a stage with an unfinished one before it.
+
 `/api/pipeline/phase/retry` supports only `scoring`, `keywords` and `culling`.
 
 ### Semantic three-tier aliases

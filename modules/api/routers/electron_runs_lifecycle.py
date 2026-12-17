@@ -530,8 +530,10 @@ def create_electron_runs_lifecycle_router() -> APIRouter:
     async def retry_run_stage(run_id: int, stage_code: str):
         from modules import db
         try:
-            db.force_reset_job_phase_to_queued(run_id, stage_code)
+            db.rerun_job_phase(run_id, stage_code)
             return {"success": True}
+        except LookupError as e:
+            raise HTTPException(status_code=404, detail=str(e))
         except ValueError as e:
             raise HTTPException(status_code=409, detail=str(e))
         except Exception as e:
