@@ -70,7 +70,7 @@ if errorlevel 1 (
 echo.
 
 echo [4/4] Verifying...
-wsl -e bash -c "source ~/.venvs/tf/bin/activate && python -c 'import tensorflow; print(""TensorFlow:"", tensorflow.__version__)'"
+wsl -e bash -c "source ~/.venvs/tf/bin/activate && python -c 'import torch; print(""PyTorch:"", torch.__version__)'"
 if errorlevel 1 (
     wsl -e bash -c "source ~/.venvs/tf/bin/activate && python -c 'import sys; print(sys.version)'"
 )

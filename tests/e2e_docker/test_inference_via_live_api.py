@@ -70,13 +70,13 @@ def test_inference_via_live_api():
         assert status == "completed", f"Job failed. Last status: {status}, Job: {job}"
         
         # Assert scores were written by checking the database directly
-        images = db.execute_readonly_sql_for_api("SELECT id, file_path, general_score, technical_score FROM images WHERE file_path LIKE ?", ['%testing_samples%'])
+        images = db.execute_readonly_sql_for_api("SELECT id, file_path, score_general, score_technical FROM images WHERE file_path LIKE ?", ['%testing_samples%'])
         
         assert len(images) > 0, "No images found in the database after processing"
         
-        scored_images = [img for img in images if img.get("general_score") is not None]
+        scored_images = [img for img in images if img.get("score_general") is not None]
         assert len(scored_images) > 0, "No images have been scored"
         
         for img in scored_images:
-            assert float(img["general_score"]) > 0, f"Image {img['file_path']} has invalid general_score: {img['general_score']}"
-            assert float(img["technical_score"]) > 0, f"Image {img['file_path']} has invalid technical_score: {img['technical_score']}"
+            assert float(img["score_general"]) > 0, f"Image {img['file_path']} has invalid score_general: {img['score_general']}"
+            assert float(img["score_technical"]) > 0, f"Image {img['file_path']} has invalid score_technical: {img['score_technical']}"

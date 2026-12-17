@@ -814,9 +814,9 @@ class MultiModelMUSIQ:
     
     def __init__(self, skip_gpu: bool = False, musiq_engine: Optional[str] = None):
         self.device = None
-        # "tensorflow" (TF Hub, default) or "pyiqa" (torch; TensorFlow is never imported).
+        # "pyiqa" (torch, default; TensorFlow is never imported) or "tensorflow" (TF Hub; not in the app image).
         if musiq_engine is None:
-            musiq_engine = (_merged_app_config().get("scoring") or {}).get("musiq_engine") or "tensorflow"
+            musiq_engine = (_merged_app_config().get("scoring") or {}).get("musiq_engine") or "pyiqa"
         if musiq_engine not in self.MUSIQ_ENGINES:
             raise ValueError(f"musiq_engine must be one of {self.MUSIQ_ENGINES}, got {musiq_engine!r}")
         self.musiq_engine = musiq_engine

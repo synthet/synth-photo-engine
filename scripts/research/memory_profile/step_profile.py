@@ -186,7 +186,7 @@ def s_arniqa_infer(ctx):
 def s_musiq_init(ctx):
     from scripts.python.run_all_musiq_models import MultiModelMUSIQ
 
-    ctx["musiq"] = MultiModelMUSIQ()
+    ctx["musiq"] = MultiModelMUSIQ(musiq_engine="tensorflow")
 
 
 def _musiq_load(name):

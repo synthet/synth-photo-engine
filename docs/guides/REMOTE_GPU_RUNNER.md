@@ -47,7 +47,7 @@ The construction point is the only branch: `new_keyword_scorer()`, `new_caption_
 
 1. Clone this repo on the GPU PC.
 2. Copy the host's `config.json` next to `docker-compose.gpu-runner.yml`. The runner rejects requests whose phase config differs from the host's (HTTP 409), and the host refuses to start the phase.
-3. Seed `./models` from the host (`models/checkpoints`, `models/tfhub_cache`, detector weights). `.dockerignore` keeps `models/` and `config.json` out of the image, so the compose file bind-mounts both.
+3. Seed `./models` from the host (`models/checkpoints`, detector weights). `.dockerignore` keeps `models/` and `config.json` out of the image, so the compose file bind-mounts both.
 4. Start it with a long random token:
 
    ```powershell
@@ -57,9 +57,9 @@ The construction point is the only branch: `new_keyword_scorer()`, `new_caption_
 
 5. Allow TCP `7870` from the host only (Windows firewall or LAN ACL). The token travels in a header; for TLS set `GPU_RUNNER_SSL_CERTFILE` / `GPU_RUNNER_SSL_KEYFILE` in the container and use `https://` on the host.
 
-Runner environment: `GPU_RUNNER_TOKEN` (required unless bound to loopback), `GPU_RUNNER_HOST`, `GPU_RUNNER_PORT`, `GPU_RUNNER_MAX_BODY_MB` (default 256), `GPU_RUNNER_MAX_CONCURRENCY` (default 4 admitted requests; beyond it the runner answers 503 and the host backs off), `GPU_RUNNER_UPLOAD_TIMEOUT_SECONDS` (default 60 seconds to receive the whole upload), `GPU_RUNNER_IDLE_EXIT_SECONDS` (default 0 = off; see [Idle recycle](#idle-recycle)), and `GPU_RUNNER_TF_DEVICE` (unset = TensorFlow uses the GPU; `cpu` hides the GPU from TensorFlow, see below). Inference itself runs one request at a time. Authentication, declared size, config fingerprint, and admission are checked before parsing an upload; streamed bytes are also capped. `/healthz` remains available without an inference admission slot.
+Runner environment: `GPU_RUNNER_TOKEN` (required unless bound to loopback), `GPU_RUNNER_HOST`, `GPU_RUNNER_PORT`, `GPU_RUNNER_MAX_BODY_MB` (default 256), `GPU_RUNNER_MAX_CONCURRENCY` (default 4 admitted requests; beyond it the runner answers 503 and the host backs off), `GPU_RUNNER_UPLOAD_TIMEOUT_SECONDS` (default 60 seconds to receive the whole upload), `GPU_RUNNER_IDLE_EXIT_SECONDS` (default 0 = off; see [Idle recycle](#idle-recycle)), and `GPU_RUNNER_TF_DEVICE` (no effect in the image, see below). Inference itself runs one request at a time. Authentication, declared size, config fingerprint, and admission are checked before parsing an upload; streamed bytes are also capped. `/healthz` remains available without an inference admission slot.
 
-The image uses TensorFlow 2.21, which JIT-compiles its elementwise kernels for an RTX 50-series card (compute capability 12.0) on first use, so TensorFlow models run on that GPU too (#890). The compiled kernels persist in the runner's `nv_cache` volume. An image built with TF 2.20 has no working kernels for that card: MUSIQ `spaq`/`ava` return `failed` and culling returns HTTP 500, while the torch models work (#887). On such a runner, until it is rebuilt, set `GPU_RUNNER_TF_DEVICE=cpu` in its `.env`. MUSIQ (and the culling MobileNetV2, if `processing.mobilenet_engine` is `"tensorflow"`) then runs on CPU (slower) and the torch models keep the GPU. The culling MobileNetV2 runs on torch by default. Other machines are unaffected.
+The image has no TensorFlow: every model runs on torch, including MUSIQ `spaq`/`ava` and the culling MobileNetV2, so an RTX 50-series card (compute capability 12.0) needs no special setup. A config that sets `scoring.musiq_engine` or `processing.mobilenet_engine` to `"tensorflow"` fails on this image; remove the key. `GPU_RUNNER_TF_DEVICE` only matters in an environment where you installed TensorFlow yourself (#887). In the image, `cpu` is ignored with a warning.
 
 To change these limits in Docker Compose, export the corresponding variable before starting the container. The concurrency limit includes requests waiting for inference and uploads still being received; choose it with the maximum body size and available RAM in mind.
 
@@ -78,7 +78,7 @@ The host and runner must share `API_VERSION` (`modules/remote_gpu/contract.py`).
 
    Every compose command that reads this file needs `GPU_RUNNER_TOKEN`, including `build`. Keep it in the git-ignored `.env` on the GPU PC, or set it in the shell as in setup step 4.
 4. From the host, call `GpuRunnerClient.check_phase(phase)` for each remote phase. Use `GpuRunnerClient` directly: `ready_client()` goes through the fallback chain, where the embedded backend passes without contacting the runner.
-5. Score one small folder. `check_phase` covers the API version and phase config, not model weights, so a new model file missing from `./models` shows up only here. Check that the host log has no `(fallback)` line for the phase; see [Point the host at a runner](#point-the-host-at-a-runner).
+5. Score one small folder. `check_phase` covers the API version and phase config, not model weights or which default engine each side's code uses (so update both sides when a release changes a default), so a new model file missing from `./models` shows up only here. Check that the host log has no `(fallback)` line for the phase; see [Point the host at a runner](#point-the-host-at-a-runner).
 
 After a restart, the first `/v1/health` call can exceed `timeouts.health_seconds` (30 seconds was not enough in one update), and later calls answer normally. Repeat step 4 before starting a batch, so a cold runner does not send the first images to a fallback backend.
 
