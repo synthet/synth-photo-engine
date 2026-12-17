@@ -1,7 +1,7 @@
 ---
 type: Report
 title: Which models fit together on an 8 GB GPU (2026-12-16)
-description: "#416 on an RTX 3070 (8 GB): every phase's models fit, and so do all nine measured models in one process. With PyTorch MUSIQ they peak at 5.6 GB of card memory including the desktop; with TensorFlow MUSIQ at 7.3 GB, which leaves about 0.7 GB. Sharing a process costs up to about a third more time per photo for the small scorers and little for the others. 3 runs, no out-of-memory failure."
+description: "#416 on an RTX 3070 (8 GB): every phase's models fit, and so do all nine measured models in one process. With PyTorch MUSIQ they peak at 5.6 GB of card memory including the desktop; with TensorFlow MUSIQ at 7.3 GB, which leaves about 0.7 GB. 3 runs, no out-of-memory failure. The timings were disturbed, so the cost in speed is not settled."
 resource: reports/models-together-8gb-2026-12-16.md
 tags: [performance, vram, latency, scoring, research, report]
 timestamp: 2026-12-17T01:00:00Z
@@ -18,7 +18,7 @@ For [#416](https://github.com/synthet/synth-photo-engine/issues/416), ticket `af
 - **TensorFlow MUSIQ makes it tight.** The same set peaks at 7.3 GB and leaves about 0.7 GB, because TensorFlow keeps its own memory pool beside PyTorch's.
 - **Each phase on its own needs 2.4–3.7 GB.** Switching scoring to PyTorch MUSIQ lowers its peak from 3.7 to 2.4 GB.
 - **No out-of-memory failure** in 51 runs.
-- **The models keep most of their speed.** The small scorers take up to about a third longer per photo when models alternate. BioCLIP 2, BLIP and TensorFlow MUSIQ change by less than 10%.
+- **The cost in speed is not settled.** Times moved too much between rounds. No model showed a large slowdown that repeated, so there is no sign of the card spilling into system memory.
 
 ## Method
 
@@ -62,25 +62,62 @@ Each model alone, at its peak:
 
 ## Speed
 
-Median ms per photo, from the fastest of the three rounds, with the change against the model alone:
+**These timings are too disturbed to give a cost for sharing a process.** Times moved a lot between rounds, probably because other programs were using the PC (their load was not recorded). No round was clean for every set:
 
-| Model | Alone | With its phase | With all nine |
-|---|---:|---:|---:|
-| Bird detector v1 (YOLO-640) | 14.9 | 14.5 (-3%) | 13.5 (-9%) |
-| BioCLIP 2 | 30.1 | 30.9 (+3%) | 29.5 (-2%) |
-| LIQE | 20.0 | 19.4 (-3%) | 20.0 (0%) |
-| TOPIQ-NR | 20.0 | 25.4 (+27%) | 24.4 (+22%) |
-| ARNIQA | 15.9 | 19.2 (+21%) | 16.6 (+5%) |
-| MUSIQ SPAQ (PyTorch) | 19.5 | 23.3 (+19%) | 26.2 (+35%) |
-| MUSIQ AVA (PyTorch) | 19.6 | 23.4 (+19%) | 26.1 (+33%) |
-| MUSIQ SPAQ (TensorFlow) | 26.4 | 25.3 (-4%) | 26.3 (0%) |
-| MUSIQ AVA (TensorFlow) | 26.2 | 25.7 (-2%) | 26.3 (0%) |
-| CLIP ViT-B/32 | 17.4 | 15.0 (-14%) | 19.9 (+15%) |
-| BLIP base | 221.6 | 212.1 (-4%) | 236.0 (+7%) |
+- **Rounds 1 and 2** disturbed the single models most. ARNIQA alone took 51, 39 and 16 ms.
+- **Round 3** disturbed some combinations. In the set of nine with PyTorch MUSIQ, every model was slower than in round 2, and BLIP took 330 ms against 236.
 
-- **Why the fastest round:** other programs were using the PC during rounds 1 and 2. ARNIQA alone took 51, 39 and 16 ms. I chose this after seeing the timings, not before. Every round is in the JSON.
-- **The slowdown is probably not a shortage of memory:** the small scorers also slow down in their own phase, with more than 5 GB free. The cause was not tested.
-- **One slow outlier:** in the first round of the set with TensorFlow MUSIQ, the bird detector took 152 ms. In the next two rounds it took 14 and 15 ms, so this looks like outside load.
+Median ms per photo in each round, with the change against the same model alone, worked out in two ways:
+
+| Model | Loaded with | Round 1 | Round 2 | Round 3 | Change, fastest round of each | Change, round 3 only |
+|---|---|---:|---:|---:|---:|---:|
+| Bird detector v1 (YOLO-640) | alone | 34.4 | 18.3 | 14.9 | | |
+| | localization + species | 15.9 | 14.9 | 14.5 | -3% | -3% |
+| | all nine, PyTorch MUSIQ | 14.3 | 13.5 | 16.2 | -9% | +9% |
+| | all nine, TensorFlow MUSIQ | 152.3 | 13.6 | 14.7 | -9% | -1% |
+| BioCLIP 2 | alone | 31.8 | 32.0 | 30.1 | | |
+| | localization + species | 32.6 | 33.7 | 30.9 | +3% | +3% |
+| | all nine, PyTorch MUSIQ | 30.2 | 29.5 | 34.0 | -2% | +13% |
+| | all nine, TensorFlow MUSIQ | 36.7 | 29.2 | 32.2 | -3% | +7% |
+| LIQE | alone | 27.4 | 22.6 | 20.0 | | |
+| | scoring, PyTorch MUSIQ | 20.4 | 19.4 | 21.6 | -3% | +8% |
+| | scoring, TensorFlow MUSIQ | 20.0 | 19.5 | 21.2 | -2% | +6% |
+| | all nine, PyTorch MUSIQ | 20.2 | 20.0 | 23.9 | 0% | +20% |
+| | all nine, TensorFlow MUSIQ | 24.9 | 20.0 | 22.0 | 0% | +10% |
+| TOPIQ-NR | alone | 39.4 | 26.7 | 20.0 | | |
+| | scoring, PyTorch MUSIQ | 27.5 | 25.8 | 25.4 | +27% | +27% |
+| | scoring, TensorFlow MUSIQ | 22.7 | 21.3 | 25.8 | +7% | +29% |
+| | all nine, PyTorch MUSIQ | 26.9 | 24.4 | 33.0 | +22% | +65% |
+| | all nine, TensorFlow MUSIQ | 34.8 | 25.2 | 28.8 | +26% | +44% |
+| ARNIQA | alone | 50.6 | 38.8 | 15.9 | | |
+| | scoring, PyTorch MUSIQ | 20.9 | 19.2 | 20.8 | +21% | +31% |
+| | scoring, TensorFlow MUSIQ | 17.5 | 17.0 | 18.8 | +7% | +18% |
+| | all nine, PyTorch MUSIQ | 18.6 | 16.6 | 21.6 | +5% | +36% |
+| | all nine, TensorFlow MUSIQ | 21.8 | 17.2 | 18.1 | +8% | +14% |
+| MUSIQ SPAQ (PyTorch) | alone | 27.6 | 25.8 | 19.5 | | |
+| | scoring, PyTorch MUSIQ | 24.8 | 23.3 | 24.7 | +19% | +27% |
+| | all nine, PyTorch MUSIQ | 28.9 | 26.2 | 34.8 | +35% | +78% |
+| MUSIQ AVA (PyTorch) | alone | 39.6 | 24.6 | 19.6 | | |
+| | scoring, PyTorch MUSIQ | 23.9 | 23.4 | 24.1 | +19% | +23% |
+| | all nine, PyTorch MUSIQ | 28.6 | 26.1 | 34.8 | +33% | +78% |
+| MUSIQ SPAQ (TensorFlow) | alone | 28.4 | 27.6 | 26.4 | | |
+| | scoring, TensorFlow MUSIQ | 25.9 | 25.3 | 27.1 | -4% | +3% |
+| | all nine, TensorFlow MUSIQ | 28.8 | 26.3 | 28.2 | 0% | +7% |
+| MUSIQ AVA (TensorFlow) | alone | 29.9 | 29.2 | 26.2 | | |
+| | scoring, TensorFlow MUSIQ | 26.4 | 25.7 | 27.2 | -2% | +4% |
+| | all nine, TensorFlow MUSIQ | 28.5 | 26.3 | 27.9 | 0% | +7% |
+| CLIP ViT-B/32 | alone | 23.3 | 18.9 | 17.4 | | |
+| | keywords | 16.1 | 15.0 | 23.0 | -14% | +32% |
+| | all nine, PyTorch MUSIQ | 21.5 | 19.9 | 25.8 | +15% | +49% |
+| | all nine, TensorFlow MUSIQ | 28.0 | 19.9 | 22.4 | +15% | +29% |
+| BLIP base | alone | 233.5 | 222.3 | 221.6 | | |
+| | keywords | 212.1 | 213.1 | 305.3 | -4% | +38% |
+| | all nine, PyTorch MUSIQ | 253.7 | 236.0 | 330.4 | +7% | +49% |
+| | all nine, TensorFlow MUSIQ | 312.0 | 242.6 | 242.2 | +9% | +9% |
+
+- **The two ways disagree.** For PyTorch MUSIQ in the set of nine, the change is about +35% one way and +78% the other. Comparing the fastest rounds was chosen after seeing the timings, and it mixes rounds: the fastest time alone is always from round 3, and the fastest time in a combination is mostly from round 2.
+- **What does hold:** no model became many times slower in a way that repeated. That would be the sign of the card spilling into system memory. The one large jump, the bird detector at 152 ms in round 1 of the set with TensorFlow MUSIQ, did not come back (14 and 15 ms).
+- **Open:** how much slower models run when they alternate, and why. That needs a rerun on a quiet PC.
 
 ## Loading
 
@@ -89,7 +126,7 @@ Median ms per photo, from the fastest of the three rounds, with the change again
 
 ## What this means
 
-- Keeping several phases' models loaded is possible on 8 GB once MUSIQ runs on PyTorch. It would avoid reloading models between phases, which took 4–8 s per phase here.
+- Keeping several phases' models loaded is possible on 8 GB once MUSIQ runs on PyTorch. It would avoid reloading models between phases, which took 4–8 s per phase here in a new process, library imports included. Only single phases and all nine were measured, so any set of two phases is inferred to fit.
 - With TensorFlow MUSIQ, don't keep every phase's models loaded. The live WebUI did not release models between phases when the [memory profile](memory-profile-2026-11-29.md) traced it, so this is a real risk there until MUSIQ runs on PyTorch.
 - **Host RAM can be the tighter limit, and it was not measured here.** The memory profile found 7.5 GB of host RAM for TensorFlow MUSIQ alone, and that unloading models returns almost none of it.
 - This report does not change the sequencing rule.
