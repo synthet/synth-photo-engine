@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-17] edit | #638 threshold T protocol: review findings clarified, as proposals
+
+Clarified [the draft protocol](planning/localization-threshold-t-preregistration.md) (af-n7z7q): judge splits, the draw of controls and the owner's 60, and the stop rule's wording. It now says that losing a species label can end the unique-species protection in agent cull, and that af-x4ej7 settled the older-box case. Each choice is a proposal for the owner. Bins, sample sizes and the 10% limit are unchanged. Documentation only.
+
 ## [2026-12-16] created | #638 threshold T pre-registration (draft)
 
 Added [the draft protocol](planning/localization-threshold-t-preregistration.md) and its row in the planning index. It fixes bins, sample, labelling and the decision rule for T before any label, and lists the read-only count of `auto_select_rule` selections below each candidate T on 2026-12-16. The owner accepts it, sets T and approves any revoke. Documentation only.

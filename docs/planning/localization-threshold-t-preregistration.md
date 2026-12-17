@@ -4,7 +4,7 @@ title: Selection confidence threshold T — pre-registration
 description: "Pre-registered protocol for choosing the #638 confidence threshold T on fresh blind labels, with bins, sample and decision rule fixed before any label, plus the read-only count of selections each candidate T would revoke."
 resource: docs/planning/localization-threshold-t-preregistration.md
 tags: [planning, localization, bird-detection, labels, preregistration]
-timestamp: 2026-12-16T18:30:00Z
+timestamp: 2026-12-17T02:45:00Z
 okf_version: 0.2
 status: draft
 ---
@@ -13,13 +13,14 @@ status: draft
 
 [Spec 09](../specs/pipeline-streamlining/09-automatic-selection.md) (D3, AC-12) blocks turning off the embedded bird detector until a confidence threshold T is recorded with its labels and no active `auto_select_rule` selection sits below it. This page fixes how T is chosen **before any label exists**.
 
-**Draft: nothing here is in force until the owner accepts it.** The labelling run, T, the revoke and the detector switch are each the owner's decision. Tracked as af-7vus9.
+**Draft: nothing here is in force until the owner accepts it.** The labelling run, T, the revoke and the detector switch are each the owner's decision. Tracked as af-7vus9 and af-n7z7q.
 
 ## What it protects
 
 - **Consumer outcome:** correct species labels once species classification relies on selected boxes alone. A box that isn't on a bird can put a wrong species on the Birds page and can hold a photo back through the unique-species cull block.
 - **If no T passes:** the embedded detector stays on, and #638 stays blocked.
-- **Never a cull:** losing a selection may change or remove a species label, nothing else. The photo must not be culled, rejected or deleted for having no bird box (owner rule, 2026-12-15).
+- **Never a cull:** the photo must not be culled, rejected or deleted for having no bird box (owner rule, 2026-12-15). A revoke rejects nothing itself. It can change the stored box and, once species runs again, change or remove the species label.
+- **Protection that can be lost:** agent cull turns a "remove" into "keep" when a photo holds the only one of its species in the group (`block_unique_species` in `modules/agent_cull/safety.py`). If that species label goes, so does the protection, and the photo can become removable. **The owner decides how to handle this before anything is revoked.** Proposal: keep the protection for every photo whose selection was revoked below T.
 
 ## What each T would revoke
 
@@ -64,7 +65,7 @@ FROM t CROSS JOIN s GROUP BY t.v ORDER BY 1;
 
 ### A revoke does not always remove the box
 
-`revoke_selection` restores the `bird_bbox` value the selection replaced. With the embedded detector off, species crops to that stored box (`stored_box_input` in `modules/bird_species.py`) instead of abstaining. `check-638` counts only active selections, so it passes while those older boxes are in use.
+`revoke_selection` restores the `bird_bbox` value the selection replaced, if the column still holds the selected box. Species ignores that older box after a revoke below T: with the embedded detector off it abstains until the photo gets a new selection (`stored_box_input` in `modules/bird_species.py`, af-x4ej7). The box itself stays in `bird_bbox` for anything else that reads it. `check-638` counts only active selections.
 
 Counted read-only on 2026-12-16, for selections below each candidate T:
 
@@ -111,11 +112,11 @@ FROM t JOIN k ON k.c < t.v GROUP BY t.v ORDER BY 1;
 
 </details>
 
-Photos where "no bird" comes back abstain. Never-scanned photos are retried, not abstained. This comes from reading the code and counting rows; no revoke was run. **The older-box case must be settled before T is recorded or anything is revoked** (af-x4ej7).
+The table shows what the column goes back to. After a revoke below T, species abstains in every one of these cases. The "no bird" column can include failed scans, because its filter doesn't separate them. This comes from reading the code and counting rows; no revoke was run. One case is still open: a photo whose new run is declined below T without such a revoke still uses the older box. **Settle it before T is recorded** (af-f1ws4).
 
 ## Labelling protocol
 
-**Bins, fixed now:**
+**Bins, fixed now.** Each bin includes its lower bound and excludes its upper one.
 
 | Confidence | Selections | Labelled |
 |---|---:|---:|
@@ -127,18 +128,22 @@ Photos where "no bird" comes back abstain. Never-scanned photos are retried, not
 | 0.80 and above | 30,542 | 120 |
 
 1. **Freeze.** Re-run the count, then write the candidate list with its SHA-256 before drawing. Leave out every image the owner labelled in #694 or #879.
-2. **Draw.** Simple random sample per bin, seed 638, with no cap per shoot. A cap would bias the rates; shoots are handled in the interval instead.
+2. **Draw.** Simple random sample per bin, with no cap per shoot. A cap would bias the rates; shoots are handled in the interval instead. Use one Python `rng = random.Random(638)` for every draw, and take `rng.sample(pool, k)` from a pool that holds one box per photo, sorted by image id. Draw in this order: the bins from lowest to highest, the no-bird controls, the on-bird controls, the owner's 60.
 3. **Render.** One tile per selection: the whole photo with the box, and a crop of the box with a margin. Shuffle all bins together. Show no confidence, bin, species, file name or path.
-4. **Label.** Two independent agent judges give one label per box. A third judge settles splits. Report all five shares per bin.
+4. **Label** (proposal, owner to confirm before labelling: agent judges instead of people). Two independent agent judges give one label per box. If their labels differ in any way, a third judge labels the box without seeing theirs. The final label is the one at least two judges gave. If all three differ, the box is reported as "no majority". Its side, off-bird or on-bird, is the one at least two of the three labels fall on. A bin's off-bird count is the number of its 120 boxes whose side is off-bird, "no majority" boxes included. Report that share, the five label shares and the "no majority" share per bin.
    - `usable`: the main bird sits wholly inside the box.
    - `poor_crop`: on the main bird, but cut off, too loose or holding several birds.
    - `other_bird`: on a real bird that isn't the main one.
    - `off_bird`: no real bird in the box.
    - `unsure`.
 
-   **Only `off_bird` and `unsure` count against a bin**, and the page calls both off-bird. The other three are on a real bird, and spec 09 does not gate on framing. #694 used `wrong_target` for both `other_bird` and `off_bird`, so its labels don't map one to one.
-5. **Controls.** Mix in 40 boxes with no bird in them and 40 on a bird, all from owner labels. The no-bird boxes come from the 13 `no_bird` frames of #694 and the off-bird boxes of #879 (16 from v1, 32 from v0). No #694 `wrong_target` or `unsure` box is used. The controls are scored only as off-bird or on-bird, because #879 recorded no crop quality. If the judges get fewer than 36 of either 40 right, the labels are not used.
-6. **Owner check.** The owner labels a random 60 blind with the same five labels. Agreement is counted on off-bird or on-bird only. If they disagree with the judges on more than 6, stop and revise before choosing T.
+   **Only `off_bird` and `unsure` count against a bin** (proposal, owner to confirm before labelling), and the page calls both off-bird. The other three are on a real bird, and spec 09 does not gate on framing. #694 used `wrong_target` for both `other_bird` and `off_bird`, so its labels don't map one to one.
+5. **Controls.** Mix in 40 boxes with no bird in them and 40 on a bird, all from owner labels. Build both pools before any draw, with one box per photo:
+   - **No bird, 57 photos:** the 13 `no_bird` frames of #694, and the 44 photos of #879 with at least one off-bird box (16 from v1 and 32 from v0, 4 photos have both). Use the off-bird box, or v1's if both are.
+   - **On a bird, 444 photos:** the 91 remaining photos of #879 with an on-bird box (v1's if both are), and the 353 `usable` and `poor_crop` frames of #694.
+
+   #879 left out every #694 photo, so the two sets don't overlap. Frames the owner marked `unsure` in either set are not used. Draw 40 from each pool. If a recount finds fewer than 40 in one, stop and change the protocol before labelling. No #694 `wrong_target` or `unsure` box is used. The controls are scored only as off-bird or on-bird, because #879 recorded no crop quality. Each of the first two judges, and the final side, must get at least 36 of the 40 right in both sets. Otherwise the labels are not used.
+6. **Owner check.** The owner labels 60 boxes blind with the same five labels, drawn at random from the 720 sample boxes, controls left out. Agreement with the judges' final side is counted on off-bird or on-bird only. If they disagree on more than 6, stop and revise before choosing T.
 
 ## Decision rule
 
@@ -146,12 +151,12 @@ Photos where "no bird" comes back abstain. Never-scanned photos are retried, not
 
 - The 10% limit is a proposal. The number is borrowed from spec 03 AC-18, which limits a different measure: the cascade's false-positive rate on its independent strata. The owner confirms or changes it before labelling.
 - At 120 labels, a bin at exactly 10% has a 95% Wilson interval of about 6% to 17%. Report the interval for each bin, plus one that resamples shoots.
-- Choose no T if a bin over the 10% limit has a higher off-bird share than any lower-confidence bin, with a one-sided Fisher exact p below 0.01. That would mean confidence does not order the boxes. Other reversals count as noise.
+- Choose no T if a bin over the 10% limit has a higher off-bird share than at least one lower-confidence bin, with a one-sided Fisher exact p below 0.01. Test each such pair on its off-bird counts, with no correction for the number of pairs. A single result below 0.01 is enough. That would mean confidence does not order the boxes. Other reversals count as noise.
 - Earlier owner labels are background and don't enter the decision. #879 had 3 of 17 off-bird at 0.6 to 0.8, and 4 of 92 at 0.8 and above.
 
 ### What the #694 labels suggest
 
-Tabulated on 2026-12-16, after the bins, the 10% proposal and the stop rule were written and before any new label. The `off_bird` definition and the choice of controls were revised after seeing them. They are development data from another sample.
+Tabulated on 2026-12-16, after the bins, the 10% proposal and the stop rule were written and before any new label. The `off_bird` definition and the choice of controls were revised after seeing them. The stop rule was also narrowed in the commit that added this section (`ffebad32`): it had covered any pair of bins, and now covers only a bin over the 10% limit. That makes "no T" less likely. The owner can restore the wider rule before labelling. The #694 labels are development data from another sample.
 
 - **Agent judges fit this question better than box quality.** In the 2026-11-05 calibration all four judges caught all 8 `wrong_target` boxes, and nearly every miss was a `poor_crop` ([rollout plan](localization-rollout-plan-2026-11-04.md)). But only one of those four passed the usable-box bar, and none of three did on 2026-11-09. No calibration has tested off-bird against on-bird alone, so step 5 decides.
 - **The 10% limit is reachable, not safe.** 150 of the 390 labelled boxes are active rule selections today. At 0.80 and above, 14 of 123 were labelled `wrong_target`, `no_bird` or `unsure`, and the owner's notes put 7 of those 14 on another real bird. That sample also over-picked smaller birds. Weighted to the real mix of box sizes, the off-bird share is about 5%, or 7% if those 7 count. Only 19 large boxes support either figure.
@@ -161,7 +166,7 @@ Tabulated on 2026-12-16, after the bins, the 10% proposal and the stop rule were
 
 All owner steps, in this order:
 
-1. Settle what species does with a restored older box (af-x4ej7). This comes first because once T is recorded, re-detecting a photo below T revokes its selection automatically (`apply` in `modules/localization_auto_select.py`).
+1. Settle what species uses for a photo declined below T without a revoke (af-f1ws4), and whether the unique-species protection is kept (see "Protection that can be lost"). This comes first because once T is recorded, re-detecting a photo below T revokes its selection automatically (`apply` in `modules/localization_auto_select.py`).
 2. Record T in `localization.auto_selection.min_confidence`, with a link to the labels.
 3. Run `auto_select_selections.py revoke --below-confidence T`. Without `--confirmed` it only prints the count; compare that with the table above.
 4. Approve the real revoke.
@@ -169,4 +174,14 @@ All owner steps, in this order:
 
 ## Revisions
 
-None. Any change after the first label is listed here with its reason, and results are reported against both versions.
+Any change after the first label is listed here with its reason, and results are reported against both versions. None so far.
+
+Before any label, on 2026-12-17, a review found steps that could be read two ways (af-n7z7q). These were settled, each as a proposal for the owner to confirm:
+
+- how judge splits are resolved and reported;
+- the random generator, the draw order, and the pools for the controls and the owner's 60;
+- the 36-of-40 bar applies to each of the first two judges as well as the final side;
+- "any lower-confidence bin" means at least one, with no correction for the number of pairs;
+- a bin's off-bird count includes "no majority" boxes that fall on the off-bird side.
+
+The page also now states the lost cull protection, the later narrowing of the stop rule, and how af-x4ej7 settled the older-box case. Bins, sample sizes, the 10% limit and the candidate values for T did not change.
