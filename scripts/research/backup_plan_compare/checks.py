@@ -13,11 +13,13 @@ from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from arms import contested, load, rescale_before_980  # noqa: E402
 
 from modules import score_normalization as norm  # noqa: E402
+from scripts.research.torch_engine.analyze import normalizers  # noqa: E402
 
 # General-score weights and anchors of earlier releases (git history of modules/score_normalization.py).
 EARLIER = [
@@ -52,6 +54,17 @@ def main() -> None:
         drift[rows[i]["v"]].append(s["general"] - norm.compute_composites(rows[i]["s"])["general"])
         engine[rows[i]["v"]].append(torch[i]["general"] - s["general"])
 
+    unit = normalizers()
+    raw: dict[int, dict] = {}
+    for name, models in (("torch", ("liqe", "topiq", "arniqa")), ("tf", ("spaq", "ava"))):
+        for line in (args.dir / "scores" / f"{name}_scores.jsonl").read_text(encoding="utf-8").splitlines():
+            r = json.loads(line)
+            raw.setdefault(r["id"], {}).update({m: unit[m](r[m]) for m in models})
+    old = [i for i in tf if rows[i]["v"] == "5.1.0"]
+    parts = {"+".join(g): stats([norm.compute_composites(rows[i]["s"] | {m: raw[i][m] for m in g})["general"]
+                                 - norm.compute_composites(rows[i]["s"])["general"] for i in old])
+             for g in (("spaq", "ava", "liqe"), ("topiq", "arniqa"))}
+
     gaps = []
     for members in contested(photos).values():
         best = sorted((photos[i]["score"] for i in members), reverse=True)
@@ -76,6 +89,7 @@ def main() -> None:
         "stored_score_control": {"photos": len(off), "largest_difference": round(max(off), 6)},
         "images_in_database": len(rows), "images_in_plans": len(photos),
         "tf_recompute_minus_stored_current_formula": {v: stats(d) for v, d in sorted(drift.items())},
+        "5.1.0_drift_when_only_these_are_replaced": parts,
         "torch_minus_tf": {v: stats(d) for v, d in sorted(engine.items())},
         "gap_between_second_and_third": {"stacks": len(gaps), "median": round(float(np.median(gaps)), 4)},
         "recorded_input_hashes": {k: v for k, v in json.loads((args.dir / "scores" / "verify.json").read_text()).items() if k != "differ"},

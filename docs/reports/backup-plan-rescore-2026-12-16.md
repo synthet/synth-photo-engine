@@ -1,7 +1,7 @@
 ---
 type: Report
 title: What a library re-score would do to the Gallery backups (2026-12-16)
-description: "af-wipho: the Gallery fleet planner run on one frozen library with the stored and the new scores. A re-score would replace about 2,800 of 29,563 mirrored photos, mostly because the 5.1.0 scores are outdated, and 2,300 to 2,700 photos would be on no backup drive until all three drives are updated."
+description: "af-wipho: the Gallery fleet planner run on one frozen library with the stored and the new scores. A re-score would replace about 2,800 of 29,563 mirrored photos, mostly because the 5.1.0 scores are outdated, and about 2,500 photos would be on no backup drive until all three drives are updated."
 resource: reports/backup-plan-rescore-2026-12-16.md
 tags: [scoring, backup, gallery, rescore, musiq, research, report]
 timestamp: 2026-12-17T05:00:00Z
@@ -14,11 +14,11 @@ agent-flow `af-wipho`. The owner reads this before deciding on a library re-scor
 
 ## TL;DR
 
-- **No photo ends up without a backup, but only once all three drives are updated.** After a re-score, the first drive you update removes photos that now belong to another drive. Until that other drive is updated too, an estimated **2,300 to 2,700 photos are on no backup drive**, only in the library.
+- **No photo ends up without a backup, but only once all three drives are updated.** After a re-score, the first drive you update removes photos that now belong to another drive. Until that other drive is updated too, **about 2,500 photos (95% CI 2,200–2,900) are on no backup drive**, only in the library.
 - **About 2,800 of the 29,563 mirrored photos would be swapped** (95% CI 2,500–3,100). The best two photos of each stack go to every drive; a re-score changes that pair in about 2,400 stacks. Another 10,000 or so single-copy photos move to a different drive.
-- **Each drive would replace roughly 4,000–5,000 photos** (about 95–115 GiB) at its next backup. Without a re-score, the next backup removes at most 3.
+- **Each drive would replace roughly 4,000–5,000 photos** (about 95–120 GiB) at its next backup. Without a re-score, the next backup removes at most 3.
 - **Old scores are the main cause.** Scores of version `5.1.0` (59,242 of 82,559 photos) don't match what today's models give. With TensorFlow, 2,600 mirrored photos would still change.
-- **The torch engine matters where the stored scores are current.** In those stacks it changes the best two in 43 of 226, TensorFlow in 9. It also moves about 3,400 more single-copy photos between drives.
+- **The torch engine matters where the stored scores are current.** In those stacks it changes the best two in about 14%, TensorFlow in 2%. It also moves about 3,400 more single-copy photos between drives.
 - **The PR #980 formula fix alone is small:** 96 mirrored photos swapped. This is an exact count for the whole library.
 
 ## What to do with it
@@ -27,7 +27,7 @@ If the library is re-scored:
 
 1. Finish the re-score before the next backup. A backup in the middle would move photos twice.
 2. Then update WD, T9 and SanDisk one after the other, and don't delete or move library photos until all three are done.
-3. Allow for the writes: about 115 GiB on WD, 108 GiB on T9 and 94 GiB on SanDisk.
+3. Allow for the writes: about 110 to 120 GiB on WD and T9 and 95 to 105 GiB on SanDisk.
 
 The planner doesn't know what the other drives hold, so it can't warn about the gap in between. Gallery ticket `isgal-w4kmq` covers that.
 
@@ -66,13 +66,15 @@ As many photos enter the mirrored set as leave it. Ranges are 95% bootstrap inte
 
 | Stored score version | Stacks that can change | Sampled | Best two change, torch | Best two change, TensorFlow |
 |---|---:|---:|---:|---:|
-| `5.1.0` | 4,542 | 564 | 309 (55%) | 305 (54%) |
-| `5.0.0` | 627 | 95 | 22 (23%) | 7 (7%) |
-| `5.2.0` | 345 | 46 | 7 (15%) | 1 (2%) |
-| `0.0.0` | 530 | 85 | 14 (16%) | 1 (1%) |
-| Mixed | 80 | 10 | 6 | 6 |
+| `5.1.0` | 4,542 | 564 | 48% | 47% |
+| `5.0.0` | 627 | 95 | 17% | 4% |
+| `5.2.0` | 345 | 46 | 6% | 1% |
+| `0.0.0` | 530 | 85 | 15% | 0.5% |
+| Mixed | 80 | 10 | 47% | 47% |
 
-The `5.1.0` rows combine older SPAQ, AVA and LIQE scores with the May TOPIQ and ARNIQA backfill, which was [scored from thumbnails](stored-score-reproducibility-2026-12-16.md). On a re-score their general score moves by 0.058 on average (TensorFlow, current formula). The engine change moves it by 0.005 to 0.008, whatever the version. In half of the stacks that can change, the second and third photo are less than 0.014 apart.
+The percentages are weighted to the library, because large stacks were sampled more heavily. Those for `5.2.0` and mixed stacks rest on few stacks.
+
+The `5.1.0` rows combine older SPAQ, AVA and LIQE scores with the May TOPIQ and ARNIQA backfill, which was [scored from thumbnails](stored-score-reproducibility-2026-12-16.md). Most of the change comes from the older three: replacing only those moves the general score by 0.054 on average, replacing only TOPIQ and ARNIQA by 0.015. Why the older three differ was not traced. On a re-score the general score of `5.1.0` photos moves by 0.058 on average (TensorFlow, current formula). The engine change moves it by 0.005 to 0.008, whatever the version. In half of the stacks that can change, the second and third photo are less than 0.014 apart.
 
 ## Each drive at its next backup
 
@@ -99,23 +101,28 @@ Every photo left out for lack of room belongs to another drive, with and without
 
 **Between drives.** Photos that are not rejected and on no backup drive after only some drives are updated:
 
-| Updated so far | Formula fix only (exact) | 800 scored stacks (measured) | Whole library, re-score (estimate) |
+| Updated so far | Formula fix only (exact) | 800 scored stacks (measured) | Whole library, re-score (estimate, 95% CI) |
 |---|---:|---:|---:|
-| One drive | 185–193 | 752–764 | 2,280–2,380 |
-| Two drives | 183–194 | 738–787 | 2,330–2,390 |
+| One drive | 185–193 | 752–764 | 2,490–2,570 (2,250–2,820) |
+| Two drives | 183–194 | 738–787 | 2,430–2,620 (2,200–2,870) |
 | All three | 0 | 0 | 0 |
+
+The range in each cell depends on which drives come first. The estimate is scaled up directly from the scored stacks, weighted by size group.
+
+A copy whose size differs from the library file counts as a backup here, as it does for the planner. 310 photos have only such copies today, and about 345 would after a re-score.
 
 The formula fix is already in the code, but stored scores keep the old values until they are scored again. So this gap opens with a re-score, not before.
 
-**How far to trust the estimates.** A drive's plan depends on every photo, so the stacks that were not scored again borrowed the score changes of a similar scored stack. The figures are means of 40 draws, each from a fresh resample of the scored stacks; single draws differ from the mean by up to 5%. Tested on the scored stacks themselves, the method is off in both directions:
+**How far to trust the per-drive tables.** A drive's plan depends on every photo, so for the two tables above the gap table, the stacks that were not scored again borrowed the score changes of a similar scored stack. The figures are means of 40 draws, each from a fresh resample of the scored stacks. Tested on the scored stacks themselves, the method is close for the mirrored set and low for removals:
 
 | On the 800 scored stacks | Measured | Method |
 |---|---:|---:|
 | Photos leaving the mirrored set | 433 | 438 |
-| Removed from WD / T9 / SanDisk | 1,226 / 1,214 / 1,072 | 1,179 / 1,112 / 947 |
-| On no drive after one update | 752–764 | 633–680 |
+| Removed from WD | 1,226 | 1,179 |
+| Removed from T9 | 1,214 | 1,112 |
+| Removed from SanDisk | 1,072 | 947 |
 
-It underestimates the gap between drives by 11–16%, which is why the summary says 2,300 to 2,700.
+So read the removals and writes as 4–12% low, most of all for SanDisk.
 
 ## Picks and manual ratings
 
@@ -123,13 +130,15 @@ It underestimates the gap between drives by 11–16%, which is why the summary s
 - **The pick flags match automatic culling.** All 33,400 photos flagged as picks also carry the culling decision "pick". A hand pick that agreed with it would look the same.
 - **Six photos have a hand edit of a pick or rating in the audit log,** which starts on 2026-05-31. None can lose a mirrored copy: one is rejected and the other five are single-copy photos today. Six is a minimum, because edits the Gallery writes directly to the database leave no entry.
 - **The stored star ratings show no others.** All of them follow from the stored score, except six that are 0.
-- **Some sidecar ratings are of unknown origin.** For 20,410 photos the rating read from the sidecar differs from the stored one. The app's own earlier scoring formulas explain 7,973 of them. The other 12,437 come from 269 capture days, up to 1,849 photos in one day. That looks like software rather than hand rating, but it isn't proven.
+- **Some sidecar ratings are of unknown origin.** For 20,410 photos the rating read from the sidecar differs from the stored one. 7,973 of them are consistent with the app's own earlier scoring formulas, though some of those match by chance. The other 12,437 come from 269 capture days, up to 1,849 photos in one day. That looks like software rather than hand rating, but it isn't proven.
 
 | Photos leaving the mirrored set | Formula fix only (exact) | 800 scored stacks (measured) | Whole library (estimate) |
 |---|---:|---:|---:|
 | Flagged as pick | 65 | 312 | about 1,970 |
 | Sidecar rating differs | 40 | 140 | about 870 |
 | … and unexplained | 30 | 95 | about 530 |
+
+The estimates in the last column use the borrowed scores. For the two sidecar rows that method ran 17% and 26% low on the scored stacks.
 
 The ids behind the first two columns are in `results.json` under `leaving_mirror_ids`. A complete list needs the other 5,324 stacks scored too, about 30,000 photos and roughly 7 hours on the laptop.
 

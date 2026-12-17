@@ -10,6 +10,8 @@ import sys
 from itertools import combinations
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from arms import contested, load  # noqa: E402
@@ -65,6 +67,49 @@ def assignment(folder: Path, photos: dict, arm: str) -> dict:
     return out
 
 
+def scaled(folder: Path, photos: dict, rows: dict) -> dict:
+    """Straight from the scored stacks, weighted by size group: no borrowed scores."""
+    cohort = json.loads((folder / "cohort.json").read_text())["strata"].values()
+    stacks = contested(photos)
+    base, *new = (json.loads((folder / f"plan-{n}.json").read_text()) for n in ("stored", "sample-torch", "sample-tf"))
+    old, fresh = ([set(d["held"]) for d in p["drives"]] for p in (base, new[0]))
+    orders = [c for n in (1, 2) for c in combinations(range(3), n)]
+    held = [set().union(*(fresh[k] if k in done else old[k] for k in range(3))) for done in orders]
+    rng = np.random.default_rng(980)
+    total, boot = np.zeros(len(orders)), np.zeros((2000, len(orders)))
+    by_version: dict[str, np.ndarray] = {}
+    for h in cohort:
+        weight = h["population"] / h["drawn"]
+        x = np.array([[sum(i not in on for i in stacks[s]) for on in held] for s in h["stacks"]], float)
+        total += h["population"] * x.mean(axis=0)
+        shrink = np.sqrt(1 - h["drawn"] / h["population"])
+        for b in range(len(boot)):
+            boot[b] += h["population"] * (x.mean(axis=0) + shrink * (x[rng.integers(0, len(x), len(x))].mean(axis=0) - x.mean(axis=0)))
+        for s in h["stacks"]:
+            versions = {rows[i]["v"] for i in stacks[s]}
+            key = versions.pop() if len(versions) == 1 else "mixed"
+            hit = [any(base["tiers"][str(i)] == "mirror" != p["tiers"][str(i)] for i in stacks[s]) for p in new]
+            by_version[key] = by_version.get(key, np.zeros(3)) + weight * np.array([1, *hit], float)
+    lo, hi = np.percentile(boot, [2.5, 97.5], axis=0)
+    current = sum(v for k, v in by_version.items() if k in ("0.0.0", "5.0.0", "5.2.0"))
+    shares = {k: {"torch": round(v[1] / v[0], 3), "tf": round(v[2] / v[0], 3)} for k, v in sorted(by_version.items()) + [("current_versions", current)]}
+    return {"share_of_stacks_changed_by_version": shares,
+            "no_copy_until_every_drive_is_updated": {
+                " + ".join(base["drives"][k]["name"] for k in done): {"estimate": round(float(t)), "ci95": [round(float(a)), round(float(b))]}
+                for done, t, a, b in zip(orders, total, lo, hi, strict=True)}}
+
+
+def only_other_size(folder: Path, photos: dict, arm: str) -> int:
+    """Photos that are not rejected and whose every backup copy differs in size from the library file."""
+    plan = json.loads((folder / f"plan-{arm}.json").read_text())
+    exact, held = set(), set()
+    for d, state in zip(plan["drives"], json.loads((folder / "drives.json").read_text(encoding="utf-8")), strict=True):
+        on_drive = {r["relPath"].replace("\\", "/").lower(): r["size"] for r in state["residents"]}
+        held |= set(d["held"])
+        exact |= {i for i in d["held"] if on_drive.get(photos[i]["relPath"].replace("\\", "/").lower(), photos[i]["sourceSize"]) == photos[i]["sourceSize"]}
+    return sum(plan["tiers"][str(i)] != "rejected" for i in held - exact)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Put the plan comparisons of af-wipho into one results file")
     ap.add_argument("--dir", type=Path, required=True)
@@ -115,6 +160,9 @@ def main() -> None:
             "rescore_measured_stacks_only": between_drives(args.dir, photos, "sample-torch"),
             "imputation_check": merge([between_drives(args.dir, photos, f"check-{d}") for d in range(args.draws)]),
             "rescore_imputed_library": merge([between_drives(args.dir, photos, f"imputed-{d}") for d in range(args.draws)])},
+        "scaled_from_sample": scaled(args.dir, photos, rows),
+        "only_copies_of_another_size": {"no_rescore": only_other_size(args.dir, photos, "stored"),
+                                        "rescore_imputed_library": merge([only_other_size(args.dir, photos, f"imputed-{d}") for d in range(args.draws)])},
         "assignment": {"formula_only": assignment(args.dir, photos, "formula"),
                        "rescore_measured_stacks_only": assignment(args.dir, photos, "sample-torch"),
                        "rescore_imputed_library": merge([assignment(args.dir, photos, f"imputed-{d}") for d in range(args.draws)])},

@@ -2256,6 +2256,86 @@
    }
   }
  },
+ "scaled_from_sample": {
+  "share_of_stacks_changed_by_version": {
+   "0.0.0": {
+    "torch": 0.148,
+    "tf": 0.005
+   },
+   "5.0.0": {
+    "torch": 0.168,
+    "tf": 0.042
+   },
+   "5.1.0": {
+    "torch": 0.477,
+    "tf": 0.469
+   },
+   "5.2.0": {
+    "torch": 0.059,
+    "tf": 0.014
+   },
+   "mixed": {
+    "torch": 0.469,
+    "tf": 0.469
+   },
+   "current_versions": {
+    "torch": 0.136,
+    "tf": 0.023
+   }
+  },
+  "no_copy_until_every_drive_is_updated": {
+   "WD (drive 1)": {
+    "estimate": 2510,
+    "ci95": [
+     2295,
+     2745
+    ]
+   },
+   "T9 (drive 2)": {
+    "estimate": 2573,
+    "ci95": [
+     2346,
+     2822
+    ]
+   },
+   "SanDisk (drive 3)": {
+    "estimate": 2491,
+    "ci95": [
+     2251,
+     2748
+    ]
+   },
+   "WD (drive 1) + T9 (drive 2)": {
+    "estimate": 2620,
+    "ci95": [
+     2384,
+     2874
+    ]
+   },
+   "WD (drive 1) + SanDisk (drive 3)": {
+    "estimate": 2575,
+    "ci95": [
+     2342,
+     2830
+    ]
+   },
+   "T9 (drive 2) + SanDisk (drive 3)": {
+    "estimate": 2429,
+    "ci95": [
+     2200,
+     2669
+    ]
+   }
+  }
+ },
+ "only_copies_of_another_size": {
+  "no_rescore": 310,
+  "rescore_imputed_library": {
+   "mean": 345.4,
+   "min": 331,
+   "max": 361
+  }
+ },
  "assignment": {
   "formula_only": {
    "drive1": {
@@ -3274,6 +3354,22 @@
     "mean": 0.0,
     "p95": 0.0005,
     "max": 0.0006
+   }
+  },
+  "5.1.0_drift_when_only_these_are_replaced": {
+   "spaq+ava+liqe": {
+    "n": 4561,
+    "median": 0.0145,
+    "mean": 0.0536,
+    "p95": 0.1949,
+    "max": 0.3477
+   },
+   "topiq+arniqa": {
+    "n": 4561,
+    "median": 0.0139,
+    "mean": 0.0153,
+    "p95": 0.0341,
+    "max": 0.0808
    }
   },
   "torch_minus_tf": {
