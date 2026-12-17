@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-17] edit | Threshold T: three owner decisions recorded
+
+Recorded on [the threshold T page](planning/localization-threshold-t-preregistration.md) (af-jtzyf): the owner keeps the 10% limit, has agent judges label with a 60-box owner check, and adds a species run with overwrite after the revoke. The other proposals and the draft status are unchanged.
+
 ## [2026-12-17] edit | Resume resets phases in the requeue transaction
 
 Updated [the runs walkthrough](technical/RUNS_WALKTHROUGH.md): `db.requeue_job` now resets the phases itself, in the same transaction (af-h32d7).
