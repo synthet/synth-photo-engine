@@ -1,3 +1,13 @@
+---
+type: Technical Reference
+title: Runs walkthrough
+description: How batch runs tie together the database, JobDispatcher and the runners, including pause, resume and retry.
+resource: technical/RUNS_WALKTHROUGH.md
+tags: [runs, queue, dispatcher]
+timestamp: 2026-12-17T00:00:00Z
+okf_version: 0.2
+---
+
 # Runs walkthrough
 
 Step-by-step view of how **batch runs** (the React **Runs** page at `/ui/runs`) tie together the database, **`JobDispatcher`**, and **runners** (scoring, tagging, clustering, selection).
