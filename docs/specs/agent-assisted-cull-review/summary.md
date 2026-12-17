@@ -28,7 +28,7 @@ The live matrix found that a **picked hero** (image 195193, stack #29157) had a 
 | Local gates override agent | `modules/agent_cull/safety.py` |
 | Fail-closed on bad JSON | `schema.py` → group `failed` |
 | Dry-run = `proposed` only | Apply/approve blocked when `dry_run=true` on group |
-| Concurrency guard | `fingerprint.py` → `stale_group_state` (409) on apply/approve/delete; also when a photo to be removed has since fallen below the box threshold T without a species label |
+| Concurrency guard | `fingerprint.py` → `stale_group_state` (409) on apply/approve |
 
 ## Architecture
 
