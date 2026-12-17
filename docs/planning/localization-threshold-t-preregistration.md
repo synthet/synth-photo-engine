@@ -112,7 +112,7 @@ FROM t JOIN k ON k.c < t.v GROUP BY t.v ORDER BY 1;
 
 </details>
 
-The table shows what the column goes back to. After a revoke below T, species abstains in every one of these cases. The "no bird" column can include failed scans, because its filter doesn't separate them. This comes from reading the code and counting rows; no revoke was run. One case is still open: a photo whose new run is declined below T without such a revoke still uses the older box. **Settle it before T is recorded** (af-f1ws4).
+The table shows what the column goes back to. After a revoke below T, species abstains in every one of these cases. The "no bird" column can include failed scans, because its filter doesn't separate them. This comes from reading the code and counting rows; no revoke was run. A photo without a selection whose newest declined run is below the current T abstains as well (af-f1ws4).
 
 ## Labelling protocol
 
@@ -166,7 +166,7 @@ Tabulated on 2026-12-16, after the bins, the 10% proposal and the stop rule were
 
 All owner steps, in this order:
 
-1. Settle what species uses for a photo declined below T without a revoke (af-f1ws4), and whether the unique-species protection is kept (see "Protection that can be lost"). This comes first because once T is recorded, re-detecting a photo below T revokes its selection automatically (`apply` in `modules/localization_auto_select.py`).
+1. Settle whether the unique-species protection is kept (see "Protection that can be lost"). This comes first because once T is recorded, re-detecting a photo below T revokes its selection automatically (`apply` in `modules/localization_auto_select.py`).
 2. Record T in `localization.auto_selection.min_confidence`, with a link to the labels.
 3. Run `auto_select_selections.py revoke --below-confidence T`. Without `--confirmed` it only prints the count; compare that with the table above.
 4. Approve the real revoke.
@@ -184,4 +184,4 @@ Before any label, on 2026-12-17, a review found steps that could be read two way
 - "any lower-confidence bin" means at least one, with no correction for the number of pairs;
 - a bin's off-bird count includes "no majority" boxes that fall on the off-bird side.
 
-The page also now states the lost cull protection, the later narrowing of the stop rule, and how af-x4ej7 settled the older-box case. Bins, sample sizes, the 10% limit and the candidate values for T did not change.
+The page also now states the lost cull protection, the later narrowing of the stop rule, and how af-x4ej7 and af-f1ws4 settled the older-box case. Bins, sample sizes, the 10% limit and the candidate values for T did not change.

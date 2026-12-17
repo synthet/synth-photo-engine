@@ -23,7 +23,7 @@ V1_SUFFIX = "bird_detect_v1.pt"
 MIN_AREA = 0.005
 DETECTOR_KEY = "bird"
 
-#: Also the ``revoked_reason`` of a revoke below a threshold, which ``revoked_below_threshold`` reads.
+#: Also the ``revoked_reason`` of a revoke below a threshold, which ``below_threshold`` reads.
 BELOW_CONFIDENCE = "below_confidence"
 REASONS = ("other_selection_active", "not_v1", "scene_route_skip", "no_detection",
            "below_min_area", BELOW_CONFIDENCE)
@@ -41,10 +41,19 @@ _SCENE_SQL = (
     "SELECT scene_version, top_label, top_prob FROM image_scene_labels "
     "WHERE image_id = ? ORDER BY updated_at DESC LIMIT 1"
 )
-#: Every select inserts a row, so the newest one is the active selection when there is one (reason NULL).
-_LAST_REVOKE_SQL = (
-    "SELECT revoked_reason FROM image_localization_selections "
+#: Every select inserts a row, so the newest one is the active selection when there is one.
+_LAST_SELECTION_SQL = (
+    "SELECT localization_run_id, selected_by, revoked_at, revoked_reason FROM image_localization_selections "
     "WHERE image_id = ? AND detector_key = 'bird' ORDER BY id DESC LIMIT 1"
+)
+#: The newest run this rule declined, with its rank-0 region. Error runs never get a decision row.
+_LAST_DECLINED_RUN_SQL = (
+    "SELECT run.id AS run_id, run.status, run.error_code, run.detector_version, "
+    "r.confidence, r.x1, r.y1, r.x2, r.y2 "
+    "FROM image_localization_selection_decisions d "
+    "JOIN image_localization_runs run ON run.id = d.localization_run_id "
+    "LEFT JOIN image_regions r ON r.localization_run_id = run.id AND r.rank = 0 "
+    "WHERE d.image_id = ? AND run.detector_key = 'bird' ORDER BY run.id DESC LIMIT 1"
 )
 _DECISION_SQL = (
     "INSERT INTO image_localization_selection_decisions (localization_run_id, image_id, rule_sha, reason) "
@@ -115,14 +124,31 @@ def evaluate(run: dict, rank0: dict | None, active: dict | None, *,
     return "select", None
 
 
-def revoked_below_threshold(conn, image_id: int) -> bool:
-    """True when the image's newest bird selection was revoked for being below the recorded threshold T.
+def below_threshold(conn, image_id: int) -> bool:
+    """True when the image has no selection because its box is below the recorded threshold T.
 
-    The revoke puts back the ``images.bird_bbox`` the selection had replaced. That older box was never
-    checked against T, so species must not use it (af-x4ej7). A newer selection clears this.
+    ``images.bird_bbox`` can then hold an older box that was never checked against T, so species must
+    not use it. Either the newest selection was revoked below T (af-x4ej7), or the newest run this rule
+    declined is still below T under today's settings (af-f1ws4). The run is evaluated again rather than
+    trusting the stored reason, so a decline doesn't outlive a lowered T or a rule that was turned off.
+    An active selection always wins. A decline also ends when this rule selected a newer run, even if
+    that selection was rolled back since: the newer run passed, so the image is no longer below T.
     """
-    row = conn.query_one(_LAST_REVOKE_SQL, (int(image_id),)) or {}
-    return row.get("revoked_reason") == BELOW_CONFIDENCE
+    last = conn.query_one(_LAST_SELECTION_SQL, (int(image_id),)) or {}
+    if last and last.get("revoked_at") is None:
+        return False
+    if last.get("revoked_reason") == BELOW_CONFIDENCE:
+        return True
+    run = conn.query_one(_LAST_DECLINED_RUN_SQL, (int(image_id),))
+    if not run:
+        return False
+    if is_own(last) and int(last["localization_run_id"]) > int(run["run_id"]):
+        return False
+    rule = settings()
+    if not rule["enabled"]:
+        return False
+    rank0 = run if run.get("confidence") is not None else None
+    return evaluate(run, rank0, None, min_confidence=rule["min_confidence"]) == ("decline", BELOW_CONFIDENCE)
 
 
 def _scene(tx, image_id: int) -> dict | None:
