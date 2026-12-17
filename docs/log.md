@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-16] created | #638 threshold T pre-registration (draft)
+
+Added [the draft protocol](planning/localization-threshold-t-preregistration.md) and its row in the planning index. It fixes bins, sample, labelling and the decision rule for T before any label, and lists the read-only count of `auto_select_rule` selections below each candidate T on 2026-12-16. The owner accepts it, sets T and approves any revoke. Documentation only.
+
 ## [2026-11-22] edit | #867 spec 09 implemented (off by default)
 
 Marked [spec 09](specs/pipeline-streamlining/09-automatic-selection.md) implemented: the rule `auto_select_rule/1` runs in `write_run` under a savepoint, with decline reasons in the new `image_localization_selection_decisions` table (migration 0050, recorded in [DB_SCHEMA.md](technical/DB_SCHEMA.md)). Turning it on and the backfill are the owner's go.
@@ -1220,3 +1224,6 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 - 2026-12-16: created - `reports/timing-baseline-rtx3070-2026-12-16.md` (+ script, result JSON): per-model latency and VRAM and per-route NEF decode on an RTX 3070 (af-f196h, #416). Updated - `reports/INDEX.md`.
 - 2026-12-16: updated - `architecture/pipeline/phases/scoring.md`, `specs/as-built/execution-and-scoring.md`: `rescale_percentile` has a continuous low tail (af-9sb6z).
 - 2026-12-16: updated - `technical/CONFIG.md`, `guides/REMOTE_GPU_RUNNER.md`, `architecture/pipeline/phases/scoring.md`, `technical/MODELS_SUMMARY.md`, `technical/EMBEDDINGS.md`, `guides/setup/PYTHON_VERSION_CAVEATS.md`: TensorFlow left the app image and requirements, `scoring.musiq_engine` defaults to `"pyiqa"` (af-vu2uu).
+- 2026-12-16: updated - `specs/pipeline-streamlining/07-blockers-and-decisions.md`: §4.1 uses the measured decode and per-crop times (#416); `reports/timing-baseline-rtx3070-2026-12-16.md`: five clarifications, no figure changed (af-61sbb).
+- 2026-12-16: created - `reports/models-together-8gb-2026-12-16.md` (+ script, result JSON): which models fit together on 8 GB (af-g0fhh, #416). Updated - `specs/pipeline-streamlining/07-blockers-and-decisions.md` §4.2, `reports/INDEX.md`.
+- 2026-12-17: updated - `reports/models-together-8gb-2026-12-16.md` (+ rerun JSON, host load): speed cost measured again and settled (af-l8vev, #416). Updated - `specs/pipeline-streamlining/07-blockers-and-decisions.md` §4.2, `reports/INDEX.md`.
