@@ -20,7 +20,7 @@ status: draft
 - **Consumer outcome:** correct species labels once species classification relies on selected boxes alone. A box that isn't on a bird can put a wrong species on the Birds page and can hold a photo back through the unique-species cull block.
 - **If no T passes:** the embedded detector stays on, and #638 stays blocked.
 - **Never a cull:** the photo must not be culled, rejected or deleted for having no bird box (owner rule, 2026-12-15). A revoke rejects nothing itself. It can change the stored box and, once species runs again, change or remove the species label.
-- **Protection that is kept:** agent cull turns a "remove" into "keep" when a photo holds the only one of its species in the group (`block_unique_species` in `modules/agent_cull/safety.py`). A photo can lose its species label because its box is below T. Agent cull then keeps it too, whether its selection was revoked or its newest run was declined (af-zccva). The owner delegated this choice to Jev on 2026-12-17 (0.91).
+- **Protection that is kept:** agent cull turns a "remove" into "keep" when a photo holds the only one of its species in the group (`block_unique_species` in `modules/agent_cull/safety.py`). A photo can lose its species label because its box is below T. Agent cull then keeps it too, whether its selection was revoked or its newest run was declined (af-zccva). A "remove" recorded before the photo fell below T is stopped as well: apply, approve and delete return `stale_group_state` until that recommendation is rejected or the group is reviewed again. The owner delegated this choice to Jev on 2026-12-17 (0.91).
 
 ## What each T would revoke
 

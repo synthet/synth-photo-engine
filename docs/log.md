@@ -8,7 +8,7 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ## [2026-12-17] edit | Agent cull keeps photos that lose their species label below T
 
-Agent cull no longer removes a photo that has no species label because its bird box is below T (af-zccva). Updated [the draft protocol](planning/localization-threshold-t-preregistration.md) and [spec 09](specs/pipeline-streamlining/09-automatic-selection.md). Nothing changes while T is not set.
+Agent cull no longer removes a photo that has no species label because its bird box is below T, also when the "remove" was recorded earlier (af-zccva). Updated [the draft protocol](planning/localization-threshold-t-preregistration.md) and [spec 09](specs/pipeline-streamlining/09-automatic-selection.md). Nothing changes while T is not set.
 
 ## [2026-12-17] edit | #638 threshold T protocol: review findings clarified, as proposals
 

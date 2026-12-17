@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Iterable
 from typing import Any
 
 from modules.agent_cull.apply import persist_failed_review, persist_validated_review
@@ -104,7 +105,18 @@ def species_withheld_ids(
     validated: dict[str, Any],
     rows_by_id: dict[int, dict[str, Any]],
 ) -> set[int]:
-    """Remove candidates without a species label because their bird box is below T (af-zccva).
+    """The agent's remove candidates without a species label because their bird box is below T (af-zccva)."""
+    return withheld_among(cfg, (
+        int(item["image_id"]) for item in validated.get("rejected_image_decisions") or []
+        if str(item.get("decision") or "") == "remove"), rows_by_id)
+
+
+def withheld_among(
+    cfg: AgentCullConfig,
+    image_ids: Iterable[int],
+    rows_by_id: dict[int, dict[str, Any]],
+) -> set[int]:
+    """Which of ``image_ids`` have no species label because their bird box is below T.
 
     A failed lookup counts as withheld, so the photo is kept rather than removed on missing evidence.
     """
@@ -114,10 +126,7 @@ def species_withheld_ids(
     from modules.localization_auto_select import below_threshold
 
     withheld: set[int] = set()
-    for item in validated.get("rejected_image_decisions") or []:
-        if str(item.get("decision") or "") != "remove":
-            continue
-        image_id = int(item["image_id"])
+    for image_id in image_ids:
         if species_tags(keywords_for_row(rows_by_id.get(image_id) or {})):
             continue
         try:
