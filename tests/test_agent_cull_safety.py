@@ -136,6 +136,43 @@ def test_unique_species_blocked():
     assert safety.image_decisions[0].final_decision == "keep"
 
 
+def _gate_species_withheld(*, keywords=(), withheld=frozenset({100}), decision="remove", cfg=None):
+    safety = apply_safety_gates(
+        cfg=cfg or _cfg_no_vision_gate(),
+        validated_response=_response(decision=decision),
+        rows_by_id={
+            100: {"score_general": 0.2, "keywords": list(keywords), "usable": True},
+            101: {"score_general": 0.9, "keywords": ["species:Hawk"], "usable": True},
+        },
+        picked_ids={101},
+        rejected_ids={100},
+        dry_run=True,
+        provider_supports_vision=True,
+        species_withheld_ids=withheld,
+    )
+    return safety.image_decisions[0]
+
+
+def test_species_withheld_below_threshold_is_kept():
+    decision = _gate_species_withheld()
+    assert decision.final_decision == "keep"
+    assert [o.gate for o in decision.safety_overrides] == ["species_below_threshold"]
+
+
+def test_photo_without_species_that_is_not_below_threshold_can_still_be_removed():
+    assert _gate_species_withheld(withheld=frozenset()).final_decision == "remove"
+
+
+def test_species_withheld_never_turns_keep_into_remove():
+    assert _gate_species_withheld(decision="keep").final_decision == "keep"
+
+
+def test_species_withheld_follows_the_unique_species_switch():
+    cfg = _cfg_no_vision_gate()
+    cfg = replace(cfg, local_gates=replace(cfg.local_gates, block_unique_species=False))
+    assert _gate_species_withheld(cfg=cfg).final_decision == "remove"
+
+
 def test_never_upgrades_keep_to_remove():
     safety = apply_safety_gates(
         cfg=_cfg(),

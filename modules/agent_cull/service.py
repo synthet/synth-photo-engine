@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Iterable
 from typing import Any
 
 from modules.agent_cull.apply import persist_failed_review, persist_validated_review
@@ -21,7 +22,7 @@ from modules.agent_cull.cli_adapter import (
 from modules.agent_cull.config import AgentCullConfig, load_agent_cull_config
 from modules.agent_cull.discovery import ReviewUnit
 from modules.agent_cull.payload import build_review_packet, enrich_unit_rows
-from modules.agent_cull.safety import apply_safety_gates
+from modules.agent_cull.safety import apply_safety_gates, keywords_for_row, species_tags
 from modules.agent_cull.schema import validate_raw_agent_response
 
 logger = logging.getLogger(__name__)
@@ -97,6 +98,44 @@ def _run_agent_batch(
         "agent_model": agent_model,
         "agent_version": agent_version,
     }
+
+
+def species_withheld_ids(
+    cfg: AgentCullConfig,
+    validated: dict[str, Any],
+    rows_by_id: dict[int, dict[str, Any]],
+) -> set[int]:
+    """The agent's remove candidates without a species label because their bird box is below T (af-zccva)."""
+    return withheld_among(cfg, (
+        int(item["image_id"]) for item in validated.get("rejected_image_decisions") or []
+        if str(item.get("decision") or "") == "remove"), rows_by_id)
+
+
+def withheld_among(
+    cfg: AgentCullConfig,
+    image_ids: Iterable[int],
+    rows_by_id: dict[int, dict[str, Any]],
+) -> set[int]:
+    """Which of ``image_ids`` have no species label because their bird box is below T.
+
+    A failed lookup counts as withheld, so the photo is kept rather than removed on missing evidence.
+    """
+    if not cfg.local_gates.block_unique_species:
+        return set()
+    from modules import db
+    from modules.localization_auto_select import below_threshold
+
+    withheld: set[int] = set()
+    for image_id in image_ids:
+        if species_tags(keywords_for_row(rows_by_id.get(image_id) or {})):
+            continue
+        try:
+            if below_threshold(db.get_connector(), image_id):
+                withheld.add(image_id)
+        except Exception:  # noqa: BLE001 -- keep the photo when the threshold can't be checked
+            logger.warning("agent cull: threshold lookup failed for image_id=%s; keeping it", image_id, exc_info=True)
+            withheld.add(image_id)
+    return withheld
 
 
 def run_agent_review_for_unit(
@@ -195,6 +234,7 @@ def run_agent_review_for_unit(
         rejected_ids=set(unit.rejected_ids),
         dry_run=dry_run,
         provider_supports_vision=supports_vision,
+        species_withheld_ids=species_withheld_ids(cfg, validated, rows_by_id),
     )
     group_id = persist_validated_review(
         unit=unit,

@@ -20,7 +20,7 @@ status: draft
 - **Consumer outcome:** correct species labels once species classification relies on selected boxes alone. A box that isn't on a bird can put a wrong species on the Birds page and can hold a photo back through the unique-species cull block.
 - **If no T passes:** the embedded detector stays on, and #638 stays blocked.
 - **Never a cull:** the photo must not be culled, rejected or deleted for having no bird box (owner rule, 2026-12-15). A revoke rejects nothing itself. It can change the stored box and, once species runs again, change or remove the species label.
-- **Protection that can be lost:** agent cull turns a "remove" into "keep" when a photo holds the only one of its species in the group (`block_unique_species` in `modules/agent_cull/safety.py`). If that species label goes, so does the protection, and the photo can become removable. **The owner decides how to handle this before anything is revoked.** Proposal: keep the protection for every photo whose selection was revoked below T.
+- **Protection that is kept:** agent cull turns a "remove" into "keep" when a photo holds the only one of its species in the group (`block_unique_species` in `modules/agent_cull/safety.py`). A photo can lose its species label because its box is below T. Agent cull then keeps it too, whether its selection was revoked or its newest run was declined (af-zccva). A "remove" recorded earlier is checked again when it is applied, approved or deleted: if the photo is now below T and has no species label, that group returns `stale_group_state` until the recommendation is rejected. A new review starts a new group. A photo that still has its old label is treated as labelled, so it isn't covered until species runs on it again. While `localization_authority_control.mode` is `off` (the default), that takes an overwrite run, and nothing schedules one. The owner delegated this choice to Jev on 2026-12-17 (0.91).
 
 ## What each T would revoke
 
@@ -166,10 +166,10 @@ Tabulated on 2026-12-16, after the bins, the 10% proposal and the stop rule were
 
 All owner steps, in this order:
 
-1. Settle whether the unique-species protection is kept (see "Protection that can be lost"). This comes first because once T is recorded, re-detecting a photo below T revokes its selection automatically (`apply` in `modules/localization_auto_select.py`).
+1. Confirm that the running version has af-x4ej7, af-f1ws4 and af-zccva, so species ignores older boxes and agent cull keeps the photos that lose a label. This comes first because once T is recorded, re-detecting a photo below T revokes its selection automatically (`apply` in `modules/localization_auto_select.py`).
 2. Record T in `localization.auto_selection.min_confidence`, with a link to the labels.
 3. Run `auto_select_selections.py revoke --below-confidence T`. Without `--confirmed` it only prints the count; compare that with the table above.
-4. Approve the real revoke.
+4. Approve the real revoke. The revoked photos keep their old species label until species runs on them again (see "Protection that is kept"). Whether to add that run as a step here is open (af-zccva).
 5. Run `auto_select_selections.py check-638`. It must pass before the embedded detector is turned off.
 
 ## Revisions
@@ -184,4 +184,4 @@ Before any label, on 2026-12-17, a review found steps that could be read two way
 - "any lower-confidence bin" means at least one, with no correction for the number of pairs;
 - a bin's off-bird count includes "no majority" boxes that fall on the off-bird side.
 
-The page also now states the lost cull protection, the later narrowing of the stop rule, and how af-x4ej7 and af-f1ws4 settled the older-box case. Bins, sample sizes, the 10% limit and the candidate values for T did not change.
+The page also now states what happens to the cull protection, the later narrowing of the stop rule, and how af-x4ej7 and af-f1ws4 settled the older-box case. Bins, sample sizes, the 10% limit and the candidate values for T did not change.

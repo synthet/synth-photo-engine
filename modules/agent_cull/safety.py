@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -61,11 +62,11 @@ def _best_score(rows_by_id: dict[int, dict[str, Any]], ids: list[int], field_nam
     return max(values) if values else None
 
 
-def _species_tags(keywords: list[str]) -> set[str]:
+def species_tags(keywords: list[str]) -> set[str]:
     return {k for k in keywords if k.lower().startswith("species:")}
 
 
-def _keywords_for_row(row: dict[str, Any]) -> list[str]:
+def keywords_for_row(row: dict[str, Any]) -> list[str]:
     raw = row.get("keywords") or []
     if isinstance(raw, str):
         return [k.strip() for k in raw.split(",") if k.strip()]
@@ -83,7 +84,13 @@ def apply_safety_gates(
     rejected_ids: set[int],
     dry_run: bool,
     provider_supports_vision: bool,
+    species_withheld_ids: Collection[int] = frozenset(),
 ) -> SafetyResult:
+    """Apply the local gates. They only ever make a decision safer.
+
+    ``species_withheld_ids``: photos with no species label because their bird box is below the recorded
+    threshold T. They can't be shown to share a species with the group, so they are kept (af-zccva).
+    """
     overrides: list[SafetyOverride] = []
     group_blocked = False
 
@@ -138,7 +145,7 @@ def apply_safety_gates(
     # Precompute species uniqueness within group
     all_ids = picked_ids | rejected_ids
     species_by_image: dict[int, set[str]] = {
-        iid: _species_tags(_keywords_for_row(rows_by_id.get(iid) or {})) for iid in all_ids
+        iid: species_tags(keywords_for_row(rows_by_id.get(iid) or {})) for iid in all_ids
     }
     species_counts: dict[str, int] = {}
     for tags in species_by_image.values():
@@ -147,7 +154,7 @@ def apply_safety_gates(
 
     keyword_counts: dict[str, int] = {}
     for iid in all_ids:
-        for kw in _keywords_for_row(rows_by_id.get(iid) or {}):
+        for kw in keywords_for_row(rows_by_id.get(iid) or {}):
             keyword_counts[kw] = keyword_counts.get(kw, 0) + 1
 
     image_decisions: list[GatedImageDecision] = []
@@ -236,9 +243,13 @@ def apply_safety_gates(
                 img_overrides.append(SafetyOverride("unique_species", "image", image_id=image_id))
                 final = "keep"
                 risk_flags = list(risk_flags) + ["unique_species_or_subject"]
+            elif image_id in species_withheld_ids:
+                img_overrides.append(SafetyOverride("species_below_threshold", "image", image_id=image_id))
+                final = "keep"
+                risk_flags = list(risk_flags) + ["unique_species_or_subject"]
 
         if cfg.local_gates.block_unique_keywords and final == "remove":
-            kws = _keywords_for_row(rows_by_id.get(image_id) or {})
+            kws = keywords_for_row(rows_by_id.get(image_id) or {})
             unique_kws = [k for k in kws if keyword_counts.get(k, 0) == 1 and not k.lower().startswith("species:")]
             if unique_kws:
                 img_overrides.append(SafetyOverride("unique_keyword", "image", image_id=image_id))
