@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-17] edit | Workflow-run restart resets the stages
+
+Updated [the run lifecycle](architecture/pipeline/run-lifecycle.md): `POST /api/workflow-runs/{id}/restart` now requeues through `db.requeue_job`, so the stopped stage runs next (af-2i0od).
+
 ## [2026-12-17] edit | Resume resets phases in the requeue transaction
 
 Updated [the runs walkthrough](technical/RUNS_WALKTHROUGH.md): `db.requeue_job` now resets the phases itself, in the same transaction (af-h32d7).
