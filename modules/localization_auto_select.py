@@ -23,8 +23,10 @@ V1_SUFFIX = "bird_detect_v1.pt"
 MIN_AREA = 0.005
 DETECTOR_KEY = "bird"
 
+#: Also the ``revoked_reason`` of a revoke below a threshold, which ``revoked_below_threshold`` reads.
+BELOW_CONFIDENCE = "below_confidence"
 REASONS = ("other_selection_active", "not_v1", "scene_route_skip", "no_detection",
-           "below_min_area", "below_confidence")
+           "below_min_area", BELOW_CONFIDENCE)
 
 _ACTIVE_SQL = (
     "SELECT id, localization_run_id, selected_by FROM image_localization_selections "
@@ -38,6 +40,11 @@ _RANK0_SQL = (
 _SCENE_SQL = (
     "SELECT scene_version, top_label, top_prob FROM image_scene_labels "
     "WHERE image_id = ? ORDER BY updated_at DESC LIMIT 1"
+)
+#: Every select inserts a row, so the newest one is the active selection when there is one (reason NULL).
+_LAST_REVOKE_SQL = (
+    "SELECT revoked_reason FROM image_localization_selections "
+    "WHERE image_id = ? AND detector_key = 'bird' ORDER BY id DESC LIMIT 1"
 )
 _DECISION_SQL = (
     "INSERT INTO image_localization_selection_decisions (localization_run_id, image_id, rule_sha, reason) "
@@ -104,8 +111,18 @@ def evaluate(run: dict, rank0: dict | None, active: dict | None, *,
     if _area(rank0) < MIN_AREA:
         return "decline", "below_min_area"
     if min_confidence is not None and float(rank0["confidence"]) < min_confidence:
-        return "decline", "below_confidence"
+        return "decline", BELOW_CONFIDENCE
     return "select", None
+
+
+def revoked_below_threshold(conn, image_id: int) -> bool:
+    """True when the image's newest bird selection was revoked for being below the recorded threshold T.
+
+    The revoke puts back the ``images.bird_bbox`` the selection had replaced. That older box was never
+    checked against T, so species must not use it (af-x4ej7). A newer selection clears this.
+    """
+    row = conn.query_one(_LAST_REVOKE_SQL, (int(image_id),)) or {}
+    return row.get("revoked_reason") == BELOW_CONFIDENCE
 
 
 def _scene(tx, image_id: int) -> dict | None:

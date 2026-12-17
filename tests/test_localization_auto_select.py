@@ -256,6 +256,14 @@ def test_dry_run_counts_outcomes_without_writing():
     assert counts == {"select": 2, "no_detection": 1, "other_selection_active": 1, "already_selected": 1}
 
 
+def test_only_a_revoke_below_a_confidence_is_marked_for_species():
+    from scripts.maintenance import auto_select_selections as cmd
+
+    assert cmd.revoke_reason(0.6) == auto.BELOW_CONFIDENCE
+    assert cmd.revoke_reason(0.0) == auto.BELOW_CONFIDENCE
+    assert cmd.revoke_reason(None) == "auto_select_revoke"
+
+
 def test_check_638_needs_a_threshold_and_no_selection_below_it():
     from scripts.maintenance import auto_select_selections as cmd
 
