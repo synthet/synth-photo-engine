@@ -128,9 +128,9 @@ The table shows what the column goes back to. After a revoke below T, species ab
 | 0.80 and above | 30,542 | 120 |
 
 1. **Freeze.** Re-run the count, then write the candidate list with its SHA-256 before drawing. Leave out every image the owner labelled in #694 or #879.
-2. **Draw.** Simple random sample per bin, with no cap per shoot. A cap would bias the rates; shoots are handled in the interval instead. Use one Python `random.Random(638)` for every draw and sort each pool by image id first. Draw in this order: the bins from lowest to highest, the no-bird controls, the on-bird controls, the owner's 60.
+2. **Draw.** Simple random sample per bin, with no cap per shoot. A cap would bias the rates; shoots are handled in the interval instead. Use one Python `rng = random.Random(638)` for every draw, and take `rng.sample(pool, k)` from a pool that holds one box per photo, sorted by image id. Draw in this order: the bins from lowest to highest, the no-bird controls, the on-bird controls, the owner's 60.
 3. **Render.** One tile per selection: the whole photo with the box, and a crop of the box with a margin. Shuffle all bins together. Show no confidence, bin, species, file name or path.
-4. **Label** (proposal, owner to confirm before labelling: agent judges instead of people). Two independent agent judges give one label per box. If their labels differ in any way, a third judge labels the box without seeing theirs. The final label is the one at least two judges gave. If all three differ, the box is reported as "no majority". Its side, off-bird or on-bird, is the one at least two of the three labels fall on. Report the five label shares and the "no majority" share per bin.
+4. **Label** (proposal, owner to confirm before labelling: agent judges instead of people). Two independent agent judges give one label per box. If their labels differ in any way, a third judge labels the box without seeing theirs. The final label is the one at least two judges gave. If all three differ, the box is reported as "no majority". Its side, off-bird or on-bird, is the one at least two of the three labels fall on. A bin's off-bird count is the number of its 120 boxes whose side is off-bird, "no majority" boxes included. Report that share, the five label shares and the "no majority" share per bin.
    - `usable`: the main bird sits wholly inside the box.
    - `poor_crop`: on the main bird, but cut off, too loose or holding several birds.
    - `other_bird`: on a real bird that isn't the main one.
@@ -138,7 +138,11 @@ The table shows what the column goes back to. After a revoke below T, species ab
    - `unsure`.
 
    **Only `off_bird` and `unsure` count against a bin** (proposal, owner to confirm before labelling), and the page calls both off-bird. The other three are on a real bird, and spec 09 does not gate on framing. #694 used `wrong_target` for both `other_bird` and `off_bird`, so its labels don't map one to one.
-5. **Controls.** Mix in 40 boxes with no bird in them and 40 on a bird, all from owner labels. The no-bird boxes come from the 13 `no_bird` frames of #694 and the off-bird boxes of #879 (16 from v1, 32 from v0). The on-bird boxes come from all boxes the owner labelled as on a bird in #694 (`usable` or `poor_crop`) or #879. Draw 40 at random from each pool. A photo is used once across both pools; if it has two eligible boxes, keep the v1 one. No #694 `wrong_target` or `unsure` box is used. The controls are scored only as off-bird or on-bird, because #879 recorded no crop quality. Each of the first two judges, and the final side, must get at least 36 of the 40 right in both sets. Otherwise the labels are not used.
+5. **Controls.** Mix in 40 boxes with no bird in them and 40 on a bird, all from owner labels. Build both pools before any draw, with one box per photo:
+   - **No bird, 57 photos:** the 13 `no_bird` frames of #694, and the 44 photos of #879 with at least one off-bird box (16 from v1 and 32 from v0, 4 photos have both). Use the off-bird box, or v1's if both are.
+   - **On a bird, 444 photos:** the 91 remaining photos of #879 with an on-bird box (v1's if both are), and the 353 `usable` and `poor_crop` frames of #694.
+
+   #879 left out every #694 photo, so the two sets don't overlap. Frames the owner marked `unsure` in either set are not used. Draw 40 from each pool. If a recount finds fewer than 40 in one, stop and change the protocol before labelling. No #694 `wrong_target` or `unsure` box is used. The controls are scored only as off-bird or on-bird, because #879 recorded no crop quality. Each of the first two judges, and the final side, must get at least 36 of the 40 right in both sets. Otherwise the labels are not used.
 6. **Owner check.** The owner labels 60 boxes blind with the same five labels, drawn at random from the 720 sample boxes, controls left out. Agreement with the judges' final side is counted on off-bird or on-bird only. If they disagree on more than 6, stop and revise before choosing T.
 
 ## Decision rule
@@ -175,8 +179,9 @@ Any change after the first label is listed here with its reason, and results are
 Before any label, on 2026-12-17, a review found steps that could be read two ways (af-n7z7q). These were settled, each as a proposal for the owner to confirm:
 
 - how judge splits are resolved and reported;
-- the draw order, and the pools for the controls and the owner's 60;
+- the random generator, the draw order, and the pools for the controls and the owner's 60;
 - the 36-of-40 bar applies to each of the first two judges as well as the final side;
-- "any lower-confidence bin" means at least one.
+- "any lower-confidence bin" means at least one, with no correction for the number of pairs;
+- a bin's off-bird count includes "no majority" boxes that fall on the off-bird side.
 
 The page also now states the lost cull protection, the later narrowing of the stop rule, and how af-x4ej7 settled the older-box case. Bins, sample sizes, the 10% limit and the candidate values for T did not change.
