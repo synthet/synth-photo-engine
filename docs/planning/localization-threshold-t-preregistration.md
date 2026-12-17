@@ -171,7 +171,7 @@ All owner steps, in this order:
 3. Run `auto_select_selections.py revoke --below-confidence T`. Without `--confirmed` it only prints the count; compare that with the table above.
 4. Approve the real revoke. The revoked photos keep their old species label until species runs on them again (see "Protection that is kept").
 5. Run `auto_select_selections.py check-638`. It must pass before the embedded detector is turned off.
-6. Turn off the embedded detector.
+6. Turn off the embedded detector: set `bird_species.embedded_detector` to `false`.
 7. Run species with `overwrite` on the revoked photos (owner, 2026-12-17). Only now does it clear their old labels, so agent cull keeps them. While the detector is on, an overwrite run relabels from the detector's own box and clears a label only where it finds no bird (`modules/bird_species.py`). `POST /api/bird-species/start` takes `image_ids` with `overwrite: true`. `revoke` prints only counts, so take the ids from the selections revoked with reason `below_confidence`.
 
 ## Revisions
