@@ -15,7 +15,7 @@ Epic [#904](https://github.com/synthet/image-scoring-pipeline/issues/904), task 
 ## TL;DR
 
 - **pyiqa's MUSIQ is on the same scale as TF Hub's**, so it is a drop-in in form: SPAQ 0–100 and AVA 1–10, ranges and means match (SPAQ bias −0.40 points, AVA +0.009).
-- **Repeated on 2026-12-16 with the input production really scores** (`af-57xk6`): the conclusions below hold. 24 of 1,000 star ratings change instead of 28. See [the repeat](#repeat-on-the-pipeline-decode-route-2026-12-16).
+- **Repeated on 2026-12-16 with the input production really scores** (`af-57xk6`): the conclusions below hold. 24 of 1,000 star ratings change, against 29 for the December scores under the same formula. See [the repeat](#repeat-on-the-pipeline-decode-route-2026-12-16).
 - **Rank agreement passes the proposed gate** (Spearman ≥ 0.98): on the 1,000 random photos SPAQ is 0.989 (95% CI 0.987–0.991) and AVA 0.993 (0.991–0.994).
 - **Star ratings fail the proposed gate** (≤ 1% changed): **28 of 1,000 (2.8%, 95% CI 1.9–4.0%)** move, every one by a single star (11 up, 17 down). Colour labels change on 3.9%. The `general` composite moves by 0.0066 on average and at most 0.044.
 - **Re-anchoring does not help.** A least-squares line per model (fitted on half the photos) is close to identity, and on the other half it changes 1.8% of ratings against 2.0% for the plain swap. The difference is per-image scatter, not a scale shift, so a new mapping cannot remove it; only re-scoring the library (accepting the moves once) can.
@@ -120,7 +120,7 @@ A keeps everything the readers rely on and removes TensorFlow from culling and s
 
 `af-57xk6`. The study above passed each RAW to `preprocess_image`, which decodes with `rawpy_half` where rawpy is allowed. Production scores the JPEG embedded in the RAW ([why this matters](stored-score-reproducibility-2026-12-16.md)). `parity.py` now prepares inputs the production way. The same 1,170 photos were decoded and scored again with both engines on the same RTX 4060.
 
-**Input check:** the pipeline had recorded a hash of its model input for 57 of these photos, and all 57 new inputs are byte-identical. The input changed for 451 of the 1,000 random photos.
+**Input check:** the pipeline had recorded a hash of its model input for 57 of these photos, and all 57 new inputs are byte-identical. A second decode gave the same bytes for all 1,170 photos and recorded the route: the embedded JPEG for all 1,137 RAWs, with no fallback. The input changed for 451 of the 1,000 random photos.
 
 PR #980 also changed the low end of the percentile rescale on 2026-12-16, so the December scores are shown under both formulas. Compare the last two columns: they differ only in the decode route.
 
@@ -137,7 +137,7 @@ PR #980 also changed the low end of the percentile rescale on 2026-12-16, so the
 - **The engine verdict does not change.** Rank agreement still passes. The star gate (at most 1%) still fails, with every move still a single star. Re-anchoring still does not help: 12 of 512 ratings change with and without it.
 - **The differences between the two routes are small** and within the intervals, so they are no evidence that one route is kinder to the swap.
 - **The route itself matters more than the engine.** With TF Hub and the same photos, 447 of 1,000 rate four or five stars on the pipeline route and 378 on the direct route. A re-score or comparison that decodes RAWs the wrong way would lower ratings for a reason unrelated to the engine.
-- **Stored SPAQ and AVA rows reproduce too.** Against the TF Hub recompute, the 409 photos with `5.x` rows have a median difference of 0.006 (SPAQ, 0–100) and 0.003 (AVA). Three `5.0.0` photos still differ, by up to 3.3 SPAQ points; that was not traced.
+- **Stored SPAQ and AVA rows reproduce too.** Against the TF Hub recompute, the 409 photos with `5.x` rows have a median difference of 0.006 (SPAQ, 0–100) and 0.002 (AVA). Three `5.0.0` photos still differ, by up to 3.3 SPAQ points. Their decode route is the normal one; the cause was not traced.
 
 Data: [scores.json](torch-engine-parity-2026-12-07/pipeline-route/scores.json), [summary.json](torch-engine-parity-2026-12-07/pipeline-route/summary.json), [verify.json](torch-engine-parity-2026-12-07/pipeline-route/verify.json). `analyze.py report` on either `scores.json` rebuilds the last two columns.
 

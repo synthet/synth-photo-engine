@@ -25,8 +25,8 @@ tf          production TF Hub MUSIQ SPAQ and AVA (MultiModelMUSIQ.predict_qualit
 torch       pyiqa musiq-spaq and musiq-ava, the production LIQE / TOPIQ / ARNIQA scorers (held
             fixed in the composites), and a second pyiqa pass over the timing stratum.
 
-Outputs go to --out (default .agent/scratch/torch_engine/cohort, git-ignored); analyze.py
-reads them. cohort.json holds ids and strata only; manifest.json (private) holds the paths.
+Outputs go to --out (default .agent/scratch/torch_engine/cohort_pipeline, git-ignored); analyze.py
+reads them. Stages resume, so never point --out at a folder made before af-57xk6. cohort.json holds ids and strata only; manifest.json (private) holds the paths.
 """
 
 from __future__ import annotations
@@ -40,6 +40,7 @@ import shutil
 import sys
 import tempfile
 import time
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -134,30 +135,32 @@ def stage_draw(out: Path, n_random: int, seed: int, ids_from: Path | None) -> No
 _backend = None  # one per worker process
 
 
-def _render(job: tuple[str, str]) -> str | None:
-    """Write one production scoring input; returns the error text, or None when it worked."""
+def _render(job: tuple[str, str]) -> dict:
+    """Write one production scoring input; returns its decode route, or the error text."""
     global _backend
     source, dest = job
     if os.path.exists(dest):
-        return None
+        return {}
     if _backend is None:
         from scripts.python.run_all_musiq_models import MultiModelMUSIQ
         _backend = MultiModelMUSIQ(skip_gpu=True)
     work = tempfile.mkdtemp(prefix="torch_engine_")
     try:
-        path = source
+        path, route = source, "raster"
         if _backend.is_raw_file(source):  # as pipeline.PrepWorker does
             _backend.temp_dir = work
             path = _backend.convert_raw_to_jpeg(source)
+            route = _backend.last_raw_conversion_route  # a fallback to rawpy would show here
         path = path and _backend.preprocess_image(path, output_dir=os.path.join(work, "out"), resolution_override=512)
         if not path:
-            return "no rendition"
-        shutil.copyfile(path, dest)
+            return {"error": "no rendition"}
+        shutil.copyfile(path, f"{dest}.part")
+        os.replace(f"{dest}.part", dest)  # an interrupted copy must not count as done
     except Exception as exc:  # noqa: BLE001 - a failed rendition is a result
-        return f"{type(exc).__name__}: {exc}"[:300]
+        return {"error": f"{type(exc).__name__}: {exc}"[:300]}
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    return None
+    return {"decode_route": route}
 
 
 def stage_renditions(out: Path, workers: int) -> None:
@@ -167,9 +170,10 @@ def stage_renditions(out: Path, workers: int) -> None:
     failed = []
     jobs = [(row["source"], str(rend_dir / f"{row['id']}.jpg")) for row in manifest["images"]]
     with ProcessPoolExecutor(workers) as pool:
-        for k, (row, error) in enumerate(zip(manifest["images"], pool.map(_render, jobs), strict=True)):
-            if error:
-                row["error"] = error
+        for k, (row, result) in enumerate(zip(manifest["images"], pool.map(_render, jobs), strict=True)):
+            row.pop("error", None)
+            row.update(result)
+            if "error" in result:
                 failed.append(row["id"])
             else:
                 row["rendition_sha256"] = _sha256(rend_dir / f"{row['id']}.jpg")
@@ -177,7 +181,8 @@ def stage_renditions(out: Path, workers: int) -> None:
                 print(f"renditions {k}/{len(jobs)}", flush=True)
     manifest["rendition_failures"] = failed
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
-    print(json.dumps({"renditions": len(list(rend_dir.glob('*.jpg'))), "failed": failed}))
+    routes = Counter(r.get("decode_route", "unknown") for r in manifest["images"] if r["id"] not in failed)
+    print(json.dumps({"renditions": len(list(rend_dir.glob('*.jpg'))), "failed": failed, "routes": routes}))
 
 
 def stage_verify(out: Path) -> None:
@@ -196,6 +201,8 @@ def stage_verify(out: Path) -> None:
     result = {"renditions": len(mine), "recorded": len(recorded), "identical": len(recorded) - len(differ), "differ": differ}
     (out / "verify.json").write_text(json.dumps(result))
     print(json.dumps(result))
+    if differ:
+        raise SystemExit("renditions differ from what the pipeline scored; do not score them")
 
 
 def _rows(out: Path) -> list[dict]:
@@ -231,7 +238,7 @@ def stage_tf(out: Path) -> None:
 
     from scripts.python.run_all_musiq_models import MultiModelMUSIQ
 
-    backend = MultiModelMUSIQ()
+    backend = MultiModelMUSIQ(musiq_engine="tensorflow")  # the reference arm, whatever the config says
     for m in PYIQA:
         if not backend.load_model(m):
             raise RuntimeError(f"TF Hub {m} failed to load")
@@ -271,7 +278,7 @@ def stage_torch(out: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--stage", choices=("draw", "renditions", "verify", "tf", "torch"), required=True)
-    ap.add_argument("--out", type=Path, default=Path(".agent/scratch/torch_engine/cohort"))
+    ap.add_argument("--out", type=Path, default=Path(".agent/scratch/torch_engine/cohort_pipeline"))
     ap.add_argument("--n-random", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=904)
     ap.add_argument("--ids-from", type=Path, help="committed cohort.json; reuse its ids instead of drawing")

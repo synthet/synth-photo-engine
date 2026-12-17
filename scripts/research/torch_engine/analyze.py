@@ -3,7 +3,7 @@
 Two steps:
 
     # in image-scoring-gpu-shell (reads the stage outputs and the stored scores, read-only SQL)
-    python scripts/research/torch_engine/analyze.py collect --out .agent/scratch/torch_engine/cohort \
+    python scripts/research/torch_engine/analyze.py collect --out .agent/scratch/torch_engine/cohort_pipeline \
         --scores docs/reports/torch-engine-parity-2026-12-07/scores.json
     # anywhere modules.score_normalization imports (no DB, no GPU)
     python scripts/research/torch_engine/analyze.py report \
@@ -285,7 +285,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("collect")
-    c.add_argument("--out", type=Path, default=Path(".agent/scratch/torch_engine/cohort"))
+    c.add_argument("--out", type=Path, default=Path(".agent/scratch/torch_engine/cohort_pipeline"))
     c.add_argument("--scores", type=Path, required=True)
     r = sub.add_parser("report")
     r.add_argument("--scores", type=Path, required=True)
