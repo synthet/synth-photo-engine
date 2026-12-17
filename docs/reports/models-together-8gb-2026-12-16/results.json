@@ -1,0 +1,2129 @@
+{
+ "gpu": "NVIDIA GeForce RTX 3070, 840 MiB, 8192 MiB, 610.88",
+ "started": "2026-12-16T23:43:04Z",
+ "photos": 50,
+ "repeats": 3,
+ "warmup": 5,
+ "sets": {
+  "yolo": {
+   "models": [
+    "yolo"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "yolo": {
+       "load_s": 3.65,
+       "torch_allocated_mib": 10,
+       "card_used_mib": 1124
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 10,
+      "torch_reserved_mib": 30,
+      "tf_current_mib": 0,
+      "card_used_mib": 1124
+     },
+     "peak": {
+      "torch_allocated_mib": 68,
+      "torch_reserved_mib": 96,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1254
+     },
+     "p50_ms": {
+      "yolo": 34.39
+     },
+     "p95_ms": {
+      "yolo": 62.51
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "yolo": {
+       "load_s": 3.81,
+       "torch_allocated_mib": 10,
+       "card_used_mib": 1124
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 10,
+      "torch_reserved_mib": 30,
+      "tf_current_mib": 0,
+      "card_used_mib": 1124
+     },
+     "peak": {
+      "torch_allocated_mib": 68,
+      "torch_reserved_mib": 96,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1254
+     },
+     "p50_ms": {
+      "yolo": 18.28
+     },
+     "p95_ms": {
+      "yolo": 26.78
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "yolo": {
+       "load_s": 6.27,
+       "torch_allocated_mib": 10,
+       "card_used_mib": 1124
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 10,
+      "torch_reserved_mib": 30,
+      "tf_current_mib": 0,
+      "card_used_mib": 1124
+     },
+     "peak": {
+      "torch_allocated_mib": 68,
+      "torch_reserved_mib": 96,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1254
+     },
+     "p50_ms": {
+      "yolo": 14.88
+     },
+     "p95_ms": {
+      "yolo": 25.63
+     }
+    }
+   ]
+  },
+  "bioclip": {
+   "models": [
+    "bioclip"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "bioclip": {
+       "load_s": 61.33,
+       "torch_allocated_mib": 1632,
+       "card_used_mib": 2782
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 1632,
+      "torch_reserved_mib": 1688,
+      "tf_current_mib": 0,
+      "card_used_mib": 2782
+     },
+     "peak": {
+      "torch_allocated_mib": 1657,
+      "torch_reserved_mib": 1712,
+      "tf_peak_mib": 0,
+      "card_used_mib": 2844
+     },
+     "p50_ms": {
+      "bioclip": 31.76
+     },
+     "p95_ms": {
+      "bioclip": 34.77
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "bioclip": {
+       "load_s": 28.06,
+       "torch_allocated_mib": 1632,
+       "card_used_mib": 2782
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 1632,
+      "torch_reserved_mib": 1688,
+      "tf_current_mib": 0,
+      "card_used_mib": 2782
+     },
+     "peak": {
+      "torch_allocated_mib": 1657,
+      "torch_reserved_mib": 1712,
+      "tf_peak_mib": 0,
+      "card_used_mib": 2844
+     },
+     "p50_ms": {
+      "bioclip": 31.99
+     },
+     "p95_ms": {
+      "bioclip": 37.82
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "bioclip": {
+       "load_s": 14.9,
+       "torch_allocated_mib": 1632,
+       "card_used_mib": 2782
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 1632,
+      "torch_reserved_mib": 1688,
+      "tf_current_mib": 0,
+      "card_used_mib": 2782
+     },
+     "peak": {
+      "torch_allocated_mib": 1657,
+      "torch_reserved_mib": 1712,
+      "tf_peak_mib": 0,
+      "card_used_mib": 2844
+     },
+     "p50_ms": {
+      "bioclip": 30.05
+     },
+     "p95_ms": {
+      "bioclip": 32.39
+     }
+    }
+   ]
+  },
+  "liqe": {
+   "models": [
+    "liqe"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "liqe": {
+       "load_s": 10.95,
+       "torch_allocated_mib": 579,
+       "card_used_mib": 1728
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 579,
+      "torch_reserved_mib": 634,
+      "tf_current_mib": 0,
+      "card_used_mib": 1728
+     },
+     "peak": {
+      "torch_allocated_mib": 658,
+      "torch_reserved_mib": 770,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1902
+     },
+     "p50_ms": {
+      "liqe": 27.42
+     },
+     "p95_ms": {
+      "liqe": 63.56
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "liqe": {
+       "load_s": 7.16,
+       "torch_allocated_mib": 579,
+       "card_used_mib": 1728
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 579,
+      "torch_reserved_mib": 634,
+      "tf_current_mib": 0,
+      "card_used_mib": 1728
+     },
+     "peak": {
+      "torch_allocated_mib": 658,
+      "torch_reserved_mib": 770,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1902
+     },
+     "p50_ms": {
+      "liqe": 22.64
+     },
+     "p95_ms": {
+      "liqe": 27.53
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "liqe": {
+       "load_s": 3.64,
+       "torch_allocated_mib": 579,
+       "card_used_mib": 1728
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 579,
+      "torch_reserved_mib": 634,
+      "tf_current_mib": 0,
+      "card_used_mib": 1728
+     },
+     "peak": {
+      "torch_allocated_mib": 658,
+      "torch_reserved_mib": 770,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1902
+     },
+     "p50_ms": {
+      "liqe": 19.96
+     },
+     "p95_ms": {
+      "liqe": 20.6
+     }
+    }
+   ]
+  },
+  "topiq_nr": {
+   "models": [
+    "topiq_nr"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "topiq_nr": {
+       "load_s": 17.94,
+       "torch_allocated_mib": 174,
+       "card_used_mib": 1284
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 174,
+      "torch_reserved_mib": 190,
+      "tf_current_mib": 0,
+      "card_used_mib": 1284
+     },
+     "peak": {
+      "torch_allocated_mib": 304,
+      "torch_reserved_mib": 338,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1472
+     },
+     "p50_ms": {
+      "topiq_nr": 39.44
+     },
+     "p95_ms": {
+      "topiq_nr": 74.48
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "topiq_nr": {
+       "load_s": 9.8,
+       "torch_allocated_mib": 174,
+       "card_used_mib": 1284
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 174,
+      "torch_reserved_mib": 190,
+      "tf_current_mib": 0,
+      "card_used_mib": 1284
+     },
+     "peak": {
+      "torch_allocated_mib": 304,
+      "torch_reserved_mib": 338,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1472
+     },
+     "p50_ms": {
+      "topiq_nr": 26.69
+     },
+     "p95_ms": {
+      "topiq_nr": 42.15
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "topiq_nr": {
+       "load_s": 4.75,
+       "torch_allocated_mib": 174,
+       "card_used_mib": 1284
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 174,
+      "torch_reserved_mib": 190,
+      "tf_current_mib": 0,
+      "card_used_mib": 1284
+     },
+     "peak": {
+      "torch_allocated_mib": 304,
+      "torch_reserved_mib": 338,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1472
+     },
+     "p50_ms": {
+      "topiq_nr": 19.97
+     },
+     "p95_ms": {
+      "topiq_nr": 23.06
+     }
+    }
+   ]
+  },
+  "arniqa": {
+   "models": [
+    "arniqa"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "arniqa": {
+       "load_s": 4.44,
+       "torch_allocated_mib": 89,
+       "card_used_mib": 1212
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 89,
+      "torch_reserved_mib": 118,
+      "tf_current_mib": 0,
+      "card_used_mib": 1212
+     },
+     "peak": {
+      "torch_allocated_mib": 156,
+      "torch_reserved_mib": 170,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1302
+     },
+     "p50_ms": {
+      "arniqa": 50.58
+     },
+     "p95_ms": {
+      "arniqa": 70.22
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "arniqa": {
+       "load_s": 1.67,
+       "torch_allocated_mib": 89,
+       "card_used_mib": 1212
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 89,
+      "torch_reserved_mib": 118,
+      "tf_current_mib": 0,
+      "card_used_mib": 1212
+     },
+     "peak": {
+      "torch_allocated_mib": 156,
+      "torch_reserved_mib": 170,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1302
+     },
+     "p50_ms": {
+      "arniqa": 38.77
+     },
+     "p95_ms": {
+      "arniqa": 67.85
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "arniqa": {
+       "load_s": 1.39,
+       "torch_allocated_mib": 89,
+       "card_used_mib": 1212
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 89,
+      "torch_reserved_mib": 118,
+      "tf_current_mib": 0,
+      "card_used_mib": 1212
+     },
+     "peak": {
+      "torch_allocated_mib": 156,
+      "torch_reserved_mib": 170,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1302
+     },
+     "p50_ms": {
+      "arniqa": 15.9
+     },
+     "p95_ms": {
+      "arniqa": 17.26
+     }
+    }
+   ]
+  },
+  "musiq-spaq": {
+   "models": [
+    "musiq-spaq"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "musiq-spaq": {
+       "load_s": 4.12,
+       "torch_allocated_mib": 103,
+       "card_used_mib": 1216
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 103,
+      "torch_reserved_mib": 122,
+      "tf_current_mib": 0,
+      "card_used_mib": 1216
+     },
+     "peak": {
+      "torch_allocated_mib": 220,
+      "torch_reserved_mib": 272,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1404
+     },
+     "p50_ms": {
+      "musiq-spaq": 27.55
+     },
+     "p95_ms": {
+      "musiq-spaq": 40.73
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "musiq-spaq": {
+       "load_s": 1.77,
+       "torch_allocated_mib": 103,
+       "card_used_mib": 1216
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 103,
+      "torch_reserved_mib": 122,
+      "tf_current_mib": 0,
+      "card_used_mib": 1216
+     },
+     "peak": {
+      "torch_allocated_mib": 220,
+      "torch_reserved_mib": 272,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1404
+     },
+     "p50_ms": {
+      "musiq-spaq": 25.79
+     },
+     "p95_ms": {
+      "musiq-spaq": 38.07
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "musiq-spaq": {
+       "load_s": 1.37,
+       "torch_allocated_mib": 103,
+       "card_used_mib": 1216
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 103,
+      "torch_reserved_mib": 122,
+      "tf_current_mib": 0,
+      "card_used_mib": 1216
+     },
+     "peak": {
+      "torch_allocated_mib": 220,
+      "torch_reserved_mib": 272,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1404
+     },
+     "p50_ms": {
+      "musiq-spaq": 19.5
+     },
+     "p95_ms": {
+      "musiq-spaq": 20.6
+     }
+    }
+   ]
+  },
+  "musiq-ava": {
+   "models": [
+    "musiq-ava"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "musiq-ava": {
+       "load_s": 4.7,
+       "torch_allocated_mib": 103,
+       "card_used_mib": 1216
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 103,
+      "torch_reserved_mib": 122,
+      "tf_current_mib": 0,
+      "card_used_mib": 1216
+     },
+     "peak": {
+      "torch_allocated_mib": 220,
+      "torch_reserved_mib": 272,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1406
+     },
+     "p50_ms": {
+      "musiq-ava": 39.62
+     },
+     "p95_ms": {
+      "musiq-ava": 58.83
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "musiq-ava": {
+       "load_s": 1.75,
+       "torch_allocated_mib": 103,
+       "card_used_mib": 1216
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 103,
+      "torch_reserved_mib": 122,
+      "tf_current_mib": 0,
+      "card_used_mib": 1216
+     },
+     "peak": {
+      "torch_allocated_mib": 220,
+      "torch_reserved_mib": 272,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1406
+     },
+     "p50_ms": {
+      "musiq-ava": 24.64
+     },
+     "p95_ms": {
+      "musiq-ava": 39.5
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "musiq-ava": {
+       "load_s": 1.4,
+       "torch_allocated_mib": 103,
+       "card_used_mib": 1216
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 103,
+      "torch_reserved_mib": 122,
+      "tf_current_mib": 0,
+      "card_used_mib": 1216
+     },
+     "peak": {
+      "torch_allocated_mib": 220,
+      "torch_reserved_mib": 272,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1406
+     },
+     "p50_ms": {
+      "musiq-ava": 19.61
+     },
+     "p95_ms": {
+      "musiq-ava": 23.15
+     }
+    }
+   ]
+  },
+  "spaq_tf": {
+   "models": [
+    "spaq_tf"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "spaq_tf": {
+       "load_s": 154.58,
+       "torch_allocated_mib": 0,
+       "card_used_mib": 1094
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 0,
+      "torch_reserved_mib": 0,
+      "tf_current_mib": 0,
+      "card_used_mib": 1094
+     },
+     "peak": {
+      "torch_allocated_mib": 0,
+      "torch_reserved_mib": 0,
+      "tf_peak_mib": 977,
+      "card_used_mib": 2504
+     },
+     "p50_ms": {
+      "spaq_tf": 28.42
+     },
+     "p95_ms": {
+      "spaq_tf": 30.59
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "spaq_tf": {
+       "load_s": 223.56,
+       "torch_allocated_mib": 0,
+       "card_used_mib": 1094
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 0,
+      "torch_reserved_mib": 0,
+      "tf_current_mib": 0,
+      "card_used_mib": 1094
+     },
+     "peak": {
+      "torch_allocated_mib": 0,
+      "torch_reserved_mib": 0,
+      "tf_peak_mib": 977,
+      "card_used_mib": 2504
+     },
+     "p50_ms": {
+      "spaq_tf": 27.57
+     },
+     "p95_ms": {
+      "spaq_tf": 29.87
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "spaq_tf": {
+       "load_s": 83.89,
+       "torch_allocated_mib": 0,
+       "card_used_mib": 1094
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 0,
+      "torch_reserved_mib": 0,
+      "tf_current_mib": 0,
+      "card_used_mib": 1094
+     },
+     "peak": {
+      "torch_allocated_mib": 0,
+      "torch_reserved_mib": 0,
+      "tf_peak_mib": 977,
+      "card_used_mib": 2504
+     },
+     "p50_ms": {
+      "spaq_tf": 26.38
+     },
+     "p95_ms": {
+      "spaq_tf": 27.41
+     }
+    }
+   ]
+  },
+  "ava_tf": {
+   "models": [
+    "ava_tf"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "ava_tf": {
+       "load_s": 16.38,
+       "torch_allocated_mib": 0,
+       "card_used_mib": 1094
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 0,
+      "torch_reserved_mib": 0,
+      "tf_current_mib": 0,
+      "card_used_mib": 1094
+     },
+     "peak": {
+      "torch_allocated_mib": 0,
+      "torch_reserved_mib": 0,
+      "tf_peak_mib": 977,
+      "card_used_mib": 2504
+     },
+     "p50_ms": {
+      "ava_tf": 29.87
+     },
+     "p95_ms": {
+      "ava_tf": 33.86
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "ava_tf": {
+       "load_s": 202.89,
+       "torch_allocated_mib": 0,
+       "card_used_mib": 1094
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 0,
+      "torch_reserved_mib": 0,
+      "tf_current_mib": 0,
+      "card_used_mib": 1094
+     },
+     "peak": {
+      "torch_allocated_mib": 0,
+      "torch_reserved_mib": 0,
+      "tf_peak_mib": 977,
+      "card_used_mib": 2504
+     },
+     "p50_ms": {
+      "ava_tf": 29.17
+     },
+     "p95_ms": {
+      "ava_tf": 33.02
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "ava_tf": {
+       "load_s": 71.56,
+       "torch_allocated_mib": 0,
+       "card_used_mib": 1094
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 0,
+      "torch_reserved_mib": 0,
+      "tf_current_mib": 0,
+      "card_used_mib": 1094
+     },
+     "peak": {
+      "torch_allocated_mib": 0,
+      "torch_reserved_mib": 0,
+      "tf_peak_mib": 977,
+      "card_used_mib": 2504
+     },
+     "p50_ms": {
+      "ava_tf": 26.21
+     },
+     "p95_ms": {
+      "ava_tf": 28.21
+     }
+    }
+   ]
+  },
+  "clip": {
+   "models": [
+    "clip"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "clip": {
+       "load_s": 11.73,
+       "torch_allocated_mib": 577,
+       "card_used_mib": 1724
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 577,
+      "torch_reserved_mib": 630,
+      "tf_current_mib": 0,
+      "card_used_mib": 1724
+     },
+     "peak": {
+      "torch_allocated_mib": 589,
+      "torch_reserved_mib": 634,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1766
+     },
+     "p50_ms": {
+      "clip": 23.29
+     },
+     "p95_ms": {
+      "clip": 33.19
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "clip": {
+       "load_s": 4.06,
+       "torch_allocated_mib": 577,
+       "card_used_mib": 1724
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 577,
+      "torch_reserved_mib": 630,
+      "tf_current_mib": 0,
+      "card_used_mib": 1724
+     },
+     "peak": {
+      "torch_allocated_mib": 589,
+      "torch_reserved_mib": 634,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1766
+     },
+     "p50_ms": {
+      "clip": 18.93
+     },
+     "p95_ms": {
+      "clip": 25.75
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "clip": {
+       "load_s": 3.28,
+       "torch_allocated_mib": 577,
+       "card_used_mib": 1724
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 577,
+      "torch_reserved_mib": 630,
+      "tf_current_mib": 0,
+      "card_used_mib": 1724
+     },
+     "peak": {
+      "torch_allocated_mib": 589,
+      "torch_reserved_mib": 634,
+      "tf_peak_mib": 0,
+      "card_used_mib": 1766
+     },
+     "p50_ms": {
+      "clip": 17.36
+     },
+     "p95_ms": {
+      "clip": 21.9
+     }
+    }
+   ]
+  },
+  "blip": {
+   "models": [
+    "blip"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "blip": {
+       "load_s": 19.4,
+       "torch_allocated_mib": 945,
+       "card_used_mib": 2136
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 945,
+      "torch_reserved_mib": 1042,
+      "tf_current_mib": 0,
+      "card_used_mib": 2136
+     },
+     "peak": {
+      "torch_allocated_mib": 1011,
+      "torch_reserved_mib": 1078,
+      "tf_peak_mib": 0,
+      "card_used_mib": 2210
+     },
+     "p50_ms": {
+      "blip": 233.49
+     },
+     "p95_ms": {
+      "blip": 359.55
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "blip": {
+       "load_s": 4.24,
+       "torch_allocated_mib": 945,
+       "card_used_mib": 2136
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 945,
+      "torch_reserved_mib": 1042,
+      "tf_current_mib": 0,
+      "card_used_mib": 2136
+     },
+     "peak": {
+      "torch_allocated_mib": 1011,
+      "torch_reserved_mib": 1078,
+      "tf_peak_mib": 0,
+      "card_used_mib": 2210
+     },
+     "p50_ms": {
+      "blip": 222.27
+     },
+     "p95_ms": {
+      "blip": 343.57
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "blip": {
+       "load_s": 3.12,
+       "torch_allocated_mib": 945,
+       "card_used_mib": 2136
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 945,
+      "torch_reserved_mib": 1042,
+      "tf_current_mib": 0,
+      "card_used_mib": 2136
+     },
+     "peak": {
+      "torch_allocated_mib": 1011,
+      "torch_reserved_mib": 1078,
+      "tf_peak_mib": 0,
+      "card_used_mib": 2210
+     },
+     "p50_ms": {
+      "blip": 221.57
+     },
+     "p95_ms": {
+      "blip": 307.77
+     }
+    }
+   ]
+  },
+  "localization+species": {
+   "models": [
+    "yolo",
+    "bioclip"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "yolo": {
+       "load_s": 0.31,
+       "torch_allocated_mib": 10,
+       "card_used_mib": 1124
+      },
+      "bioclip": {
+       "load_s": 6.77,
+       "torch_allocated_mib": 1642,
+       "card_used_mib": 2792
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 1642,
+      "torch_reserved_mib": 1698,
+      "tf_current_mib": 0,
+      "card_used_mib": 2792
+     },
+     "peak": {
+      "torch_allocated_mib": 1703,
+      "torch_reserved_mib": 1746,
+      "tf_peak_mib": 0,
+      "card_used_mib": 2904
+     },
+     "p50_ms": {
+      "yolo": 15.91,
+      "bioclip": 32.61
+     },
+     "p95_ms": {
+      "yolo": 29.72,
+      "bioclip": 44.93
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "yolo": {
+       "load_s": 0.4,
+       "torch_allocated_mib": 10,
+       "card_used_mib": 1124
+      },
+      "bioclip": {
+       "load_s": 6.48,
+       "torch_allocated_mib": 1642,
+       "card_used_mib": 2792
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 1642,
+      "torch_reserved_mib": 1698,
+      "tf_current_mib": 0,
+      "card_used_mib": 2792
+     },
+     "peak": {
+      "torch_allocated_mib": 1703,
+      "torch_reserved_mib": 1746,
+      "tf_peak_mib": 0,
+      "card_used_mib": 2904
+     },
+     "p50_ms": {
+      "yolo": 14.9,
+      "bioclip": 33.68
+     },
+     "p95_ms": {
+      "yolo": 20.86,
+      "bioclip": 40.95
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "yolo": {
+       "load_s": 0.25,
+       "torch_allocated_mib": 10,
+       "card_used_mib": 1124
+      },
+      "bioclip": {
+       "load_s": 5.27,
+       "torch_allocated_mib": 1642,
+       "card_used_mib": 2792
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 1642,
+      "torch_reserved_mib": 1698,
+      "tf_current_mib": 0,
+      "card_used_mib": 2792
+     },
+     "peak": {
+      "torch_allocated_mib": 1703,
+      "torch_reserved_mib": 1746,
+      "tf_peak_mib": 0,
+      "card_used_mib": 2904
+     },
+     "p50_ms": {
+      "yolo": 14.49,
+      "bioclip": 30.91
+     },
+     "p95_ms": {
+      "yolo": 24.93,
+      "bioclip": 44.68
+     }
+    }
+   ]
+  },
+  "scoring_today": {
+   "models": [
+    "liqe",
+    "topiq_nr",
+    "arniqa",
+    "spaq_tf",
+    "ava_tf"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "liqe": {
+       "load_s": 4.48,
+       "torch_allocated_mib": 579,
+       "card_used_mib": 1728
+      },
+      "topiq_nr": {
+       "load_s": 2.95,
+       "torch_allocated_mib": 752,
+       "card_used_mib": 1896
+      },
+      "arniqa": {
+       "load_s": 0.49,
+       "torch_allocated_mib": 842,
+       "card_used_mib": 1992
+      },
+      "spaq_tf": {
+       "load_s": 9.69,
+       "torch_allocated_mib": 842,
+       "card_used_mib": 1992
+      },
+      "ava_tf": {
+       "load_s": 7.56,
+       "torch_allocated_mib": 842,
+       "card_used_mib": 1992
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 842,
+      "torch_reserved_mib": 898,
+      "tf_current_mib": 0,
+      "card_used_mib": 1992
+     },
+     "peak": {
+      "torch_allocated_mib": 972,
+      "torch_reserved_mib": 1108,
+      "tf_peak_mib": 977,
+      "card_used_mib": 3772
+     },
+     "p50_ms": {
+      "liqe": 20.01,
+      "topiq_nr": 22.67,
+      "arniqa": 17.49,
+      "spaq_tf": 25.94,
+      "ava_tf": 26.36
+     },
+     "p95_ms": {
+      "liqe": 22.43,
+      "topiq_nr": 29.7,
+      "arniqa": 31.51,
+      "spaq_tf": 27.86,
+      "ava_tf": 28.77
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "liqe": {
+       "load_s": 4.44,
+       "torch_allocated_mib": 579,
+       "card_used_mib": 1728
+      },
+      "topiq_nr": {
+       "load_s": 2.86,
+       "torch_allocated_mib": 752,
+       "card_used_mib": 1896
+      },
+      "arniqa": {
+       "load_s": 0.39,
+       "torch_allocated_mib": 842,
+       "card_used_mib": 1992
+      },
+      "spaq_tf": {
+       "load_s": 170.54,
+       "torch_allocated_mib": 842,
+       "card_used_mib": 1992
+      },
+      "ava_tf": {
+       "load_s": 138.11,
+       "torch_allocated_mib": 842,
+       "card_used_mib": 1992
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 842,
+      "torch_reserved_mib": 898,
+      "tf_current_mib": 0,
+      "card_used_mib": 1992
+     },
+     "peak": {
+      "torch_allocated_mib": 972,
+      "torch_reserved_mib": 1108,
+      "tf_peak_mib": 977,
+      "card_used_mib": 3772
+     },
+     "p50_ms": {
+      "liqe": 19.5,
+      "topiq_nr": 21.32,
+      "arniqa": 17.04,
+      "spaq_tf": 25.34,
+      "ava_tf": 25.68
+     },
+     "p95_ms": {
+      "liqe": 20.1,
+      "topiq_nr": 26.32,
+      "arniqa": 21.69,
+      "spaq_tf": 26.94,
+      "ava_tf": 27.56
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "liqe": {
+       "load_s": 3.75,
+       "torch_allocated_mib": 579,
+       "card_used_mib": 1728
+      },
+      "topiq_nr": {
+       "load_s": 2.12,
+       "torch_allocated_mib": 752,
+       "card_used_mib": 1896
+      },
+      "arniqa": {
+       "load_s": 0.28,
+       "torch_allocated_mib": 842,
+       "card_used_mib": 1992
+      },
+      "spaq_tf": {
+       "load_s": 101.81,
+       "torch_allocated_mib": 842,
+       "card_used_mib": 1992
+      },
+      "ava_tf": {
+       "load_s": 106.6,
+       "torch_allocated_mib": 842,
+       "card_used_mib": 1992
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 842,
+      "torch_reserved_mib": 898,
+      "tf_current_mib": 0,
+      "card_used_mib": 1992
+     },
+     "peak": {
+      "torch_allocated_mib": 972,
+      "torch_reserved_mib": 1108,
+      "tf_peak_mib": 977,
+      "card_used_mib": 3772
+     },
+     "p50_ms": {
+      "liqe": 21.24,
+      "topiq_nr": 25.76,
+      "arniqa": 18.84,
+      "spaq_tf": 27.14,
+      "ava_tf": 27.23
+     },
+     "p95_ms": {
+      "liqe": 25.89,
+      "topiq_nr": 45.39,
+      "arniqa": 38.27,
+      "spaq_tf": 31.77,
+      "ava_tf": 30.4
+     }
+    }
+   ]
+  },
+  "scoring_torch": {
+   "models": [
+    "liqe",
+    "topiq_nr",
+    "arniqa",
+    "musiq-spaq",
+    "musiq-ava"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "liqe": {
+       "load_s": 3.73,
+       "torch_allocated_mib": 579,
+       "card_used_mib": 1728
+      },
+      "topiq_nr": {
+       "load_s": 2.68,
+       "torch_allocated_mib": 752,
+       "card_used_mib": 1896
+      },
+      "arniqa": {
+       "load_s": 0.34,
+       "torch_allocated_mib": 842,
+       "card_used_mib": 1992
+      },
+      "musiq-spaq": {
+       "load_s": 0.26,
+       "torch_allocated_mib": 952,
+       "card_used_mib": 2074
+      },
+      "musiq-ava": {
+       "load_s": 0.32,
+       "torch_allocated_mib": 1056,
+       "card_used_mib": 2176
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 1056,
+      "torch_reserved_mib": 1082,
+      "tf_current_mib": 0,
+      "card_used_mib": 2176
+     },
+     "peak": {
+      "torch_allocated_mib": 1186,
+      "torch_reserved_mib": 1318,
+      "tf_peak_mib": 0,
+      "card_used_mib": 2452
+     },
+     "p50_ms": {
+      "liqe": 20.36,
+      "topiq_nr": 27.54,
+      "arniqa": 20.89,
+      "musiq-spaq": 24.82,
+      "musiq-ava": 23.95
+     },
+     "p95_ms": {
+      "liqe": 25.29,
+      "topiq_nr": 41.18,
+      "arniqa": 28.87,
+      "musiq-spaq": 36.06,
+      "musiq-ava": 37.97
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "liqe": {
+       "load_s": 3.54,
+       "torch_allocated_mib": 579,
+       "card_used_mib": 1728
+      },
+      "topiq_nr": {
+       "load_s": 2.2,
+       "torch_allocated_mib": 752,
+       "card_used_mib": 1896
+      },
+      "arniqa": {
+       "load_s": 0.26,
+       "torch_allocated_mib": 842,
+       "card_used_mib": 1992
+      },
+      "musiq-spaq": {
+       "load_s": 0.17,
+       "torch_allocated_mib": 952,
+       "card_used_mib": 2074
+      },
+      "musiq-ava": {
+       "load_s": 0.2,
+       "torch_allocated_mib": 1056,
+       "card_used_mib": 2176
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 1056,
+      "torch_reserved_mib": 1082,
+      "tf_current_mib": 0,
+      "card_used_mib": 2176
+     },
+     "peak": {
+      "torch_allocated_mib": 1186,
+      "torch_reserved_mib": 1318,
+      "tf_peak_mib": 0,
+      "card_used_mib": 2452
+     },
+     "p50_ms": {
+      "liqe": 19.44,
+      "topiq_nr": 25.83,
+      "arniqa": 19.23,
+      "musiq-spaq": 23.29,
+      "musiq-ava": 23.36
+     },
+     "p95_ms": {
+      "liqe": 21.81,
+      "topiq_nr": 41.04,
+      "arniqa": 32.76,
+      "musiq-spaq": 31.56,
+      "musiq-ava": 33.52
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "liqe": {
+       "load_s": 3.93,
+       "torch_allocated_mib": 579,
+       "card_used_mib": 1728
+      },
+      "topiq_nr": {
+       "load_s": 2.76,
+       "torch_allocated_mib": 752,
+       "card_used_mib": 1896
+      },
+      "arniqa": {
+       "load_s": 0.53,
+       "torch_allocated_mib": 842,
+       "card_used_mib": 1992
+      },
+      "musiq-spaq": {
+       "load_s": 0.46,
+       "torch_allocated_mib": 952,
+       "card_used_mib": 2074
+      },
+      "musiq-ava": {
+       "load_s": 0.4,
+       "torch_allocated_mib": 1056,
+       "card_used_mib": 2176
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 1056,
+      "torch_reserved_mib": 1082,
+      "tf_current_mib": 0,
+      "card_used_mib": 2176
+     },
+     "peak": {
+      "torch_allocated_mib": 1186,
+      "torch_reserved_mib": 1318,
+      "tf_peak_mib": 0,
+      "card_used_mib": 2452
+     },
+     "p50_ms": {
+      "liqe": 21.61,
+      "topiq_nr": 25.45,
+      "arniqa": 20.83,
+      "musiq-spaq": 24.73,
+      "musiq-ava": 24.1
+     },
+     "p95_ms": {
+      "liqe": 26.59,
+      "topiq_nr": 43.22,
+      "arniqa": 37.77,
+      "musiq-spaq": 38.83,
+      "musiq-ava": 42.71
+     }
+    }
+   ]
+  },
+  "keywords": {
+   "models": [
+    "clip",
+    "blip"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "clip": {
+       "load_s": 3.82,
+       "torch_allocated_mib": 577,
+       "card_used_mib": 1724
+      },
+      "blip": {
+       "load_s": 1.07,
+       "torch_allocated_mib": 1522,
+       "card_used_mib": 2744
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 1522,
+      "torch_reserved_mib": 1650,
+      "tf_current_mib": 0,
+      "card_used_mib": 2744
+     },
+     "peak": {
+      "torch_allocated_mib": 1588,
+      "torch_reserved_mib": 1706,
+      "tf_peak_mib": 0,
+      "card_used_mib": 2838
+     },
+     "p50_ms": {
+      "clip": 16.14,
+      "blip": 212.13
+     },
+     "p95_ms": {
+      "clip": 22.86,
+      "blip": 308.51
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "clip": {
+       "load_s": 3.45,
+       "torch_allocated_mib": 577,
+       "card_used_mib": 1724
+      },
+      "blip": {
+       "load_s": 0.52,
+       "torch_allocated_mib": 1522,
+       "card_used_mib": 2744
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 1522,
+      "torch_reserved_mib": 1650,
+      "tf_current_mib": 0,
+      "card_used_mib": 2744
+     },
+     "peak": {
+      "torch_allocated_mib": 1588,
+      "torch_reserved_mib": 1706,
+      "tf_peak_mib": 0,
+      "card_used_mib": 2838
+     },
+     "p50_ms": {
+      "clip": 14.98,
+      "blip": 213.14
+     },
+     "p95_ms": {
+      "clip": 18.0,
+      "blip": 285.37
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "clip": {
+       "load_s": 4.83,
+       "torch_allocated_mib": 577,
+       "card_used_mib": 1724
+      },
+      "blip": {
+       "load_s": 0.61,
+       "torch_allocated_mib": 1522,
+       "card_used_mib": 2744
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 1522,
+      "torch_reserved_mib": 1650,
+      "tf_current_mib": 0,
+      "card_used_mib": 2744
+     },
+     "peak": {
+      "torch_allocated_mib": 1588,
+      "torch_reserved_mib": 1706,
+      "tf_peak_mib": 0,
+      "card_used_mib": 2838
+     },
+     "p50_ms": {
+      "clip": 23.0,
+      "blip": 305.33
+     },
+     "p95_ms": {
+      "clip": 41.43,
+      "blip": 625.19
+     }
+    }
+   ]
+  },
+  "all_torch": {
+   "models": [
+    "yolo",
+    "bioclip",
+    "liqe",
+    "topiq_nr",
+    "arniqa",
+    "musiq-spaq",
+    "musiq-ava",
+    "clip",
+    "blip"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "yolo": {
+       "load_s": 0.26,
+       "torch_allocated_mib": 10,
+       "card_used_mib": 1124
+      },
+      "bioclip": {
+       "load_s": 6.83,
+       "torch_allocated_mib": 1642,
+       "card_used_mib": 2792
+      },
+      "liqe": {
+       "load_s": 2.86,
+       "torch_allocated_mib": 2222,
+       "card_used_mib": 3404
+      },
+      "topiq_nr": {
+       "load_s": 1.02,
+       "torch_allocated_mib": 2395,
+       "card_used_mib": 3572
+      },
+      "arniqa": {
+       "load_s": 0.51,
+       "torch_allocated_mib": 2486,
+       "card_used_mib": 3670
+      },
+      "musiq-spaq": {
+       "load_s": 0.34,
+       "torch_allocated_mib": 2598,
+       "card_used_mib": 3732
+      },
+      "musiq-ava": {
+       "load_s": 0.23,
+       "torch_allocated_mib": 2704,
+       "card_used_mib": 3832
+      },
+      "clip": {
+       "load_s": 1.18,
+       "torch_allocated_mib": 3282,
+       "card_used_mib": 4440
+      },
+      "blip": {
+       "load_s": 0.74,
+       "torch_allocated_mib": 4227,
+       "card_used_mib": 5460
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 4227,
+      "torch_reserved_mib": 4366,
+      "tf_current_mib": 0,
+      "card_used_mib": 5460
+     },
+     "peak": {
+      "torch_allocated_mib": 4391,
+      "torch_reserved_mib": 4570,
+      "tf_peak_mib": 0,
+      "card_used_mib": 5730
+     },
+     "p50_ms": {
+      "yolo": 14.3,
+      "bioclip": 30.2,
+      "liqe": 20.18,
+      "topiq_nr": 26.94,
+      "arniqa": 18.64,
+      "musiq-spaq": 28.94,
+      "musiq-ava": 28.64,
+      "clip": 21.52,
+      "blip": 253.71
+     },
+     "p95_ms": {
+      "yolo": 19.25,
+      "bioclip": 39.26,
+      "liqe": 25.61,
+      "topiq_nr": 40.27,
+      "arniqa": 30.26,
+      "musiq-spaq": 40.95,
+      "musiq-ava": 40.31,
+      "clip": 29.39,
+      "blip": 364.91
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "yolo": {
+       "load_s": 0.27,
+       "torch_allocated_mib": 10,
+       "card_used_mib": 1124
+      },
+      "bioclip": {
+       "load_s": 5.4,
+       "torch_allocated_mib": 1642,
+       "card_used_mib": 2792
+      },
+      "liqe": {
+       "load_s": 2.26,
+       "torch_allocated_mib": 2222,
+       "card_used_mib": 3404
+      },
+      "topiq_nr": {
+       "load_s": 0.82,
+       "torch_allocated_mib": 2395,
+       "card_used_mib": 3572
+      },
+      "arniqa": {
+       "load_s": 0.29,
+       "torch_allocated_mib": 2486,
+       "card_used_mib": 3670
+      },
+      "musiq-spaq": {
+       "load_s": 0.21,
+       "torch_allocated_mib": 2598,
+       "card_used_mib": 3732
+      },
+      "musiq-ava": {
+       "load_s": 0.22,
+       "torch_allocated_mib": 2704,
+       "card_used_mib": 3832
+      },
+      "clip": {
+       "load_s": 0.84,
+       "torch_allocated_mib": 3282,
+       "card_used_mib": 4440
+      },
+      "blip": {
+       "load_s": 0.67,
+       "torch_allocated_mib": 4227,
+       "card_used_mib": 5460
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 4227,
+      "torch_reserved_mib": 4366,
+      "tf_current_mib": 0,
+      "card_used_mib": 5460
+     },
+     "peak": {
+      "torch_allocated_mib": 4391,
+      "torch_reserved_mib": 4570,
+      "tf_peak_mib": 0,
+      "card_used_mib": 5730
+     },
+     "p50_ms": {
+      "yolo": 13.52,
+      "bioclip": 29.46,
+      "liqe": 20.02,
+      "topiq_nr": 24.37,
+      "arniqa": 16.63,
+      "musiq-spaq": 26.24,
+      "musiq-ava": 26.15,
+      "clip": 19.93,
+      "blip": 236.01
+     },
+     "p95_ms": {
+      "yolo": 24.47,
+      "bioclip": 35.42,
+      "liqe": 22.42,
+      "topiq_nr": 37.11,
+      "arniqa": 21.65,
+      "musiq-spaq": 32.41,
+      "musiq-ava": 36.11,
+      "clip": 28.87,
+      "blip": 345.06
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "yolo": {
+       "load_s": 0.31,
+       "torch_allocated_mib": 10,
+       "card_used_mib": 1124
+      },
+      "bioclip": {
+       "load_s": 6.8,
+       "torch_allocated_mib": 1642,
+       "card_used_mib": 2792
+      },
+      "liqe": {
+       "load_s": 3.1,
+       "torch_allocated_mib": 2222,
+       "card_used_mib": 3404
+      },
+      "topiq_nr": {
+       "load_s": 0.93,
+       "torch_allocated_mib": 2395,
+       "card_used_mib": 3572
+      },
+      "arniqa": {
+       "load_s": 0.3,
+       "torch_allocated_mib": 2486,
+       "card_used_mib": 3670
+      },
+      "musiq-spaq": {
+       "load_s": 0.2,
+       "torch_allocated_mib": 2598,
+       "card_used_mib": 3732
+      },
+      "musiq-ava": {
+       "load_s": 0.19,
+       "torch_allocated_mib": 2704,
+       "card_used_mib": 3832
+      },
+      "clip": {
+       "load_s": 1.01,
+       "torch_allocated_mib": 3282,
+       "card_used_mib": 4440
+      },
+      "blip": {
+       "load_s": 0.86,
+       "torch_allocated_mib": 4227,
+       "card_used_mib": 5460
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 4227,
+      "torch_reserved_mib": 4366,
+      "tf_current_mib": 0,
+      "card_used_mib": 5460
+     },
+     "peak": {
+      "torch_allocated_mib": 4391,
+      "torch_reserved_mib": 4570,
+      "tf_peak_mib": 0,
+      "card_used_mib": 5730
+     },
+     "p50_ms": {
+      "yolo": 16.21,
+      "bioclip": 34.05,
+      "liqe": 23.89,
+      "topiq_nr": 33.03,
+      "arniqa": 21.59,
+      "musiq-spaq": 34.79,
+      "musiq-ava": 34.84,
+      "clip": 25.78,
+      "blip": 330.44
+     },
+     "p95_ms": {
+      "yolo": 27.98,
+      "bioclip": 43.07,
+      "liqe": 29.84,
+      "topiq_nr": 55.6,
+      "arniqa": 32.83,
+      "musiq-spaq": 53.17,
+      "musiq-ava": 58.08,
+      "clip": 34.37,
+      "blip": 532.85
+     }
+    }
+   ]
+  },
+  "all_today": {
+   "models": [
+    "yolo",
+    "bioclip",
+    "liqe",
+    "topiq_nr",
+    "arniqa",
+    "spaq_tf",
+    "ava_tf",
+    "clip",
+    "blip"
+   ],
+   "runs": [
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "yolo": {
+       "load_s": 0.3,
+       "torch_allocated_mib": 10,
+       "card_used_mib": 1124
+      },
+      "bioclip": {
+       "load_s": 6.51,
+       "torch_allocated_mib": 1642,
+       "card_used_mib": 2792
+      },
+      "liqe": {
+       "load_s": 2.54,
+       "torch_allocated_mib": 2222,
+       "card_used_mib": 3404
+      },
+      "topiq_nr": {
+       "load_s": 1.03,
+       "torch_allocated_mib": 2395,
+       "card_used_mib": 3572
+      },
+      "arniqa": {
+       "load_s": 0.38,
+       "torch_allocated_mib": 2486,
+       "card_used_mib": 3670
+      },
+      "spaq_tf": {
+       "load_s": 8.88,
+       "torch_allocated_mib": 2486,
+       "card_used_mib": 3670
+      },
+      "ava_tf": {
+       "load_s": 181.21,
+       "torch_allocated_mib": 2486,
+       "card_used_mib": 3670
+      },
+      "clip": {
+       "load_s": 1.41,
+       "torch_allocated_mib": 3063,
+       "card_used_mib": 4278
+      },
+      "blip": {
+       "load_s": 0.61,
+       "torch_allocated_mib": 4008,
+       "card_used_mib": 5300
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 4008,
+      "torch_reserved_mib": 4206,
+      "tf_current_mib": 0,
+      "card_used_mib": 5300
+     },
+     "peak": {
+      "torch_allocated_mib": 4172,
+      "torch_reserved_mib": 4400,
+      "tf_peak_mib": 977,
+      "card_used_mib": 7451
+     },
+     "p50_ms": {
+      "yolo": 152.31,
+      "bioclip": 36.69,
+      "liqe": 24.87,
+      "topiq_nr": 34.79,
+      "arniqa": 21.81,
+      "spaq_tf": 28.8,
+      "ava_tf": 28.54,
+      "clip": 27.98,
+      "blip": 311.96
+     },
+     "p95_ms": {
+      "yolo": 636.82,
+      "bioclip": 52.07,
+      "liqe": 35.56,
+      "topiq_nr": 57.9,
+      "arniqa": 38.96,
+      "spaq_tf": 31.96,
+      "ava_tf": 33.2,
+      "clip": 41.43,
+      "blip": 603.16
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "yolo": {
+       "load_s": 0.26,
+       "torch_allocated_mib": 10,
+       "card_used_mib": 1124
+      },
+      "bioclip": {
+       "load_s": 5.42,
+       "torch_allocated_mib": 1642,
+       "card_used_mib": 2792
+      },
+      "liqe": {
+       "load_s": 2.36,
+       "torch_allocated_mib": 2222,
+       "card_used_mib": 3404
+      },
+      "topiq_nr": {
+       "load_s": 0.82,
+       "torch_allocated_mib": 2395,
+       "card_used_mib": 3572
+      },
+      "arniqa": {
+       "load_s": 0.32,
+       "torch_allocated_mib": 2486,
+       "card_used_mib": 3670
+      },
+      "spaq_tf": {
+       "load_s": 127.39,
+       "torch_allocated_mib": 2486,
+       "card_used_mib": 3670
+      },
+      "ava_tf": {
+       "load_s": 136.19,
+       "torch_allocated_mib": 2486,
+       "card_used_mib": 3670
+      },
+      "clip": {
+       "load_s": 1.03,
+       "torch_allocated_mib": 3063,
+       "card_used_mib": 4278
+      },
+      "blip": {
+       "load_s": 0.7,
+       "torch_allocated_mib": 4008,
+       "card_used_mib": 5300
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 4008,
+      "torch_reserved_mib": 4206,
+      "tf_current_mib": 0,
+      "card_used_mib": 5300
+     },
+     "peak": {
+      "torch_allocated_mib": 4172,
+      "torch_reserved_mib": 4400,
+      "tf_peak_mib": 977,
+      "card_used_mib": 7443
+     },
+     "p50_ms": {
+      "yolo": 13.55,
+      "bioclip": 29.25,
+      "liqe": 20.0,
+      "topiq_nr": 25.21,
+      "arniqa": 17.24,
+      "spaq_tf": 26.26,
+      "ava_tf": 26.31,
+      "clip": 19.89,
+      "blip": 242.6
+     },
+     "p95_ms": {
+      "yolo": 15.74,
+      "bioclip": 32.64,
+      "liqe": 21.47,
+      "topiq_nr": 33.38,
+      "arniqa": 22.64,
+      "spaq_tf": 28.03,
+      "ava_tf": 28.63,
+      "clip": 24.2,
+      "blip": 330.54
+     }
+    },
+    {
+     "card_used_before_mib": 1094,
+     "loads": {
+      "yolo": {
+       "load_s": 0.31,
+       "torch_allocated_mib": 10,
+       "card_used_mib": 1124
+      },
+      "bioclip": {
+       "load_s": 6.5,
+       "torch_allocated_mib": 1642,
+       "card_used_mib": 2792
+      },
+      "liqe": {
+       "load_s": 2.4,
+       "torch_allocated_mib": 2222,
+       "card_used_mib": 3404
+      },
+      "topiq_nr": {
+       "load_s": 0.94,
+       "torch_allocated_mib": 2395,
+       "card_used_mib": 3572
+      },
+      "arniqa": {
+       "load_s": 0.37,
+       "torch_allocated_mib": 2486,
+       "card_used_mib": 3670
+      },
+      "spaq_tf": {
+       "load_s": 92.34,
+       "torch_allocated_mib": 2486,
+       "card_used_mib": 3670
+      },
+      "ava_tf": {
+       "load_s": 86.79,
+       "torch_allocated_mib": 2486,
+       "card_used_mib": 3670
+      },
+      "clip": {
+       "load_s": 1.28,
+       "torch_allocated_mib": 3063,
+       "card_used_mib": 4278
+      },
+      "blip": {
+       "load_s": 0.56,
+       "torch_allocated_mib": 4008,
+       "card_used_mib": 5300
+      }
+     },
+     "loaded": {
+      "torch_allocated_mib": 4008,
+      "torch_reserved_mib": 4206,
+      "tf_current_mib": 0,
+      "card_used_mib": 5300
+     },
+     "peak": {
+      "torch_allocated_mib": 4172,
+      "torch_reserved_mib": 4400,
+      "tf_peak_mib": 977,
+      "card_used_mib": 7467
+     },
+     "p50_ms": {
+      "yolo": 14.73,
+      "bioclip": 32.19,
+      "liqe": 21.99,
+      "topiq_nr": 28.77,
+      "arniqa": 18.1,
+      "spaq_tf": 28.17,
+      "ava_tf": 27.93,
+      "clip": 22.42,
+      "blip": 242.17
+     },
+     "p95_ms": {
+      "yolo": 24.0,
+      "bioclip": 36.27,
+      "liqe": 27.14,
+      "topiq_nr": 38.36,
+      "arniqa": 24.67,
+      "spaq_tf": 31.23,
+      "ava_tf": 30.93,
+      "clip": 30.09,
+      "blip": 394.04
+     }
+    }
+   ]
+  }
+ },
+ "finished": "2026-12-17T00:36:34Z"
+}

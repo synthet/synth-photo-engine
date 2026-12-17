@@ -236,8 +236,11 @@ forbids running heavy ML in `webui` and `gpu-shell` at the same time. Within tha
    - then keywords: CLIP and BLIP.
 3. **Crop scoring adds no model loads.** It's a second forward pass through the models scoring
    already holds, which is why spec 04 puts it inside the scoring worker and not in a separate phase.
-4. Peak VRAM per model isn't known beyond YOLO; #416 measures it before anyone considers keeping
-   two phases' models loaded together.
+4. **Keeping two phases' models loaded is possible with PyTorch MUSIQ**
+   ([measured](../../reports/models-together-8gb-2026-12-16.md) for #416 on an RTX 3070). The nine
+   models of localization, species, scoring and keywords peak at 5.6 GB of card memory together. With
+   TensorFlow MUSIQ they peak at 7.3 GB, too close to 8. Culling's models and batches weren't
+   measured, so rule 2 stays until someone proposes a change.
 
 ### 4.3 Migration risk matrix
 
