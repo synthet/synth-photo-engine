@@ -338,11 +338,8 @@ def create_electron_runs_lifecycle_router() -> APIRouter:
             if not phases:
                 raise HTTPException(status_code=409, detail=f"Run {run_id} has no phase plan — cannot resume. Use retry instead.")
 
-            # Requeue the same row
+            # Requeue the same row; completed/skipped phases stay, incomplete ones are reset
             _, position = db.requeue_job(run_id)
-
-            # Preserve completed/skipped phases; reset incomplete ones
-            db.resume_job_phases(run_id)
 
             return {"success": True, "run_id": run_id, "queue_position": position}
         except HTTPException:

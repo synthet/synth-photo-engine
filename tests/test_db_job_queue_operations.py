@@ -148,6 +148,34 @@ def test_requeue_resets_execution_fields_and_returns_dense_position(queue, statu
     assert queue.conn.committed
 
 
+def _resets_before_commit(queue):
+    """Record whether the phase reset ran in the open transaction (af-h32d7)."""
+    seen = []
+    queue.resume.side_effect = lambda job_id, *, tx=None: seen.append(
+        (job_id, tx is queue.conn, queue.conn.committed)
+    )
+    return seen
+
+
+def test_requeue_resets_phases_before_the_job_is_visible_as_queued(queue):
+    queue.conn.query_one.side_effect = [
+        {"status": "interrupted", "parent_job_id": None},
+        {"count": 1},
+    ]
+    seen = _resets_before_commit(queue)
+    assert db.requeue_job(37) == (37, 1)
+    assert seen == [(37, True, False)]
+    assert queue.conn.committed
+
+
+def test_restart_failed_resets_phases_before_the_job_is_visible_as_queued(queue):
+    queue.conn.query_one.return_value = {"id": 37, "status": "failed", "parent_job_id": None}
+    seen = _resets_before_commit(queue)
+    assert db.restart_failed_job(37) == {"success": True}
+    assert seen == [(37, True, False)]
+    assert queue.conn.committed
+
+
 @pytest.mark.parametrize(
     "status", ["running", "completed", "cancelled", "queued", "unknown"]
 )
@@ -239,7 +267,7 @@ def test_failed_job_restart_resumes_phases_only_after_successful_write(queue, af
     assert "retry_count = COALESCE(retry_count, 0) + 1" in sql
     assert "WHERE id = ? AND status = 'failed'" in sql
     if affected:
-        queue.resume.assert_called_once_with(37)
+        queue.resume.assert_called_once_with(37, tx=queue.conn)
     else:
         queue.resume.assert_not_called()
 

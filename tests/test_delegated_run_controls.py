@@ -87,3 +87,18 @@ def test_resume_returns_conflict_if_delegated_child_has_finished(client, monkeyp
     response = client.post("/runs/5/resume")
     assert response.status_code == 409
     assert "fresh retry" in response.json()["detail"]
+
+
+@pytest.mark.parametrize("path,body", [("/runs/5/resume", None), ("/runs/5/force", {"confirm": True})])
+def test_resume_does_not_reset_phases_after_requeue(client, monkeypatch, path, body):
+    """requeue_job resets the phases itself; a later reset could undo a started phase (af-h32d7)."""
+    monkeypatch.setattr(lifecycle.db, "get_job", lambda jid: {"id": jid, "status": "interrupted", "queue_payload": "{}"})
+    monkeypatch.setattr(lifecycle.db, "get_job_phases", lambda jid: [{"phase_code": "scoring", "state": "interrupted"}])
+    monkeypatch.setattr(lifecycle.db, "update_job_payload", Mock())
+    requeue = Mock(return_value=(5, 1))
+    reset = Mock()
+    monkeypatch.setattr(lifecycle.db, "requeue_job", requeue)
+    monkeypatch.setattr(lifecycle.db, "resume_job_phases", reset)
+    assert client.post(path, json=body).status_code == 200
+    requeue.assert_called_once_with(5)
+    reset.assert_not_called()

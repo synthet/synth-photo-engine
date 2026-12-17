@@ -4417,6 +4417,7 @@ def requeue_job(job_id, *, tx=None):
 
     Resets started_at, finished_at, completed_at and bumps enqueued_at.
     Updates queue_position so it sorts after any already-queued jobs.
+    Resets incomplete ``job_phases`` rows in the same transaction.
     Returns (job_id, display_position).
     """
     from modules.db_operations import job_delegation
