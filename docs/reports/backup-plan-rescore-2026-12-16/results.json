@@ -1,0 +1,4274 @@
+{
+ "drives": [
+  {
+   "name": "WD (drive 1)",
+   "source": "saved scan 2026-12-16T04:54:24.071Z",
+   "drive": {
+    "ordinal": 1,
+    "size": 3,
+    "mirrorOnly": false,
+    "archiveRejected": false,
+    "capacityLimitBytes": null
+   },
+   "free": 2841378816,
+   "cap": 999926267904,
+   "cluster": 131072,
+   "other_version_kept": 2330,
+   "not_in_library": 28,
+   "residents": 39430
+  },
+  {
+   "name": "T9 (drive 2)",
+   "source": "saved scan 2026-12-16T05:02:34.070Z",
+   "drive": {
+    "ordinal": 2,
+    "size": 3,
+    "mirrorOnly": false,
+    "archiveRejected": false,
+    "capacityLimitBytes": null
+   },
+   "free": 8721530880,
+   "cap": 1000169668608,
+   "cluster": 131072,
+   "other_version_kept": 1663,
+   "not_in_library": 60,
+   "residents": 40231
+  },
+  {
+   "name": "SanDisk (drive 3)",
+   "source": "live 2026-12-17T01:15:26.443Z",
+   "drive": {
+    "ordinal": 3,
+    "size": 3,
+    "mirrorOnly": false,
+    "archiveRejected": true,
+    "capacityLimitBytes": null
+   },
+   "free": 40026243072,
+   "cap": 2000387309568,
+   "cluster": 1048576,
+   "other_version_kept": 228,
+   "not_in_library": 10,
+   "residents": 68823
+  }
+ ],
+ "library": {
+  "photos": 82277,
+  "contested_stacks": 6124,
+  "contested_photos": 38003
+ },
+ "sample": {
+  "sample-formula": {
+   "share_of_stacks_changed_by_size": {
+    "3-5": 0.013,
+    "6-12": 0.027,
+    "13-1000000": 0.005
+   },
+   "stacks_changed": {
+    "estimate": 96.1,
+    "ci95": [
+     46.2,
+     157.4
+    ]
+   },
+   "left_mirror": {
+    "estimate": 100.8,
+    "ci95": [
+     47.8,
+     164.1
+    ]
+   },
+   "left_gib": {
+    "estimate": 2.9,
+    "ci95": [
+     1.4,
+     4.6
+    ]
+   },
+   "entered_gib": {
+    "estimate": 2.9,
+    "ci95": [
+     1.4,
+     4.6
+    ]
+   },
+   "changed_drive": {
+    "estimate": 692.0,
+    "ci95": [
+     495.4,
+     935.9
+    ]
+   },
+   "changed_drive_gib": {
+    "estimate": 15.0,
+    "ci95": [
+     11.0,
+     19.8
+    ]
+   },
+   "flagged_picks_left": {
+    "estimate": 72.7,
+    "ci95": [
+     29.1,
+     128.7
+    ]
+   }
+  },
+  "sample-tf": {
+   "share_of_stacks_changed_by_size": {
+    "3-5": 0.32,
+    "6-12": 0.473,
+    "13-1000000": 0.41
+   },
+   "stacks_changed": {
+    "estimate": 2221.9,
+    "ci95": [
+     2004.2,
+     2441.2
+    ]
+   },
+   "left_mirror": {
+    "estimate": 2606.8,
+    "ci95": [
+     2353.1,
+     2872.9
+    ]
+   },
+   "left_gib": {
+    "estimate": 66.6,
+    "ci95": [
+     59.2,
+     74.0
+    ]
+   },
+   "entered_gib": {
+    "estimate": 66.8,
+    "ci95": [
+     59.3,
+     74.1
+    ]
+   },
+   "changed_drive": {
+    "estimate": 6608.4,
+    "ci95": [
+     6119.4,
+     7128.8
+    ]
+   },
+   "changed_drive_gib": {
+    "estimate": 164.8,
+    "ci95": [
+     151.8,
+     179.5
+    ]
+   },
+   "flagged_picks_left": {
+    "estimate": 1767.5,
+    "ci95": [
+     1548.8,
+     1978.0
+    ]
+   }
+  },
+  "sample-torch": {
+   "share_of_stacks_changed_by_size": {
+    "3-5": 0.343,
+    "6-12": 0.51,
+    "13-1000000": 0.51
+   },
+   "stacks_changed": {
+    "estimate": 2423.2,
+    "ci95": [
+     2198.8,
+     2653.5
+    ]
+   },
+   "left_mirror": {
+    "estimate": 2786.3,
+    "ci95": [
+     2525.1,
+     3057.6
+    ]
+   },
+   "left_gib": {
+    "estimate": 69.3,
+    "ci95": [
+     62.3,
+     76.8
+    ]
+   },
+   "entered_gib": {
+    "estimate": 69.6,
+    "ci95": [
+     62.6,
+     77.1
+    ]
+   },
+   "changed_drive": {
+    "estimate": 9986.4,
+    "ci95": [
+     9317.7,
+     10714.0
+    ]
+   },
+   "changed_drive_gib": {
+    "estimate": 223.1,
+    "ci95": [
+     208.3,
+     238.5
+    ]
+   },
+   "flagged_picks_left": {
+    "estimate": 1900.3,
+    "ci95": [
+     1686.9,
+     2132.9
+    ]
+   }
+  },
+  "formula_exact": {
+   "stacks_changed": 95.0,
+   "left_mirror": 96.0,
+   "left_gib": 2.4,
+   "entered_gib": 2.5,
+   "changed_drive": 577.0,
+   "changed_drive_gib": 12.8,
+   "flagged_picks_left": 65.0
+  }
+ },
+ "sample_by_score_version": {
+  "5.1.0": {
+   "contested_stacks": 4542,
+   "sampled": 564,
+   "changed_torch": 309,
+   "changed_tf": 305
+  },
+  "mixed": {
+   "contested_stacks": 80,
+   "sampled": 10,
+   "changed_torch": 6,
+   "changed_tf": 6
+  },
+  "5.2.0": {
+   "contested_stacks": 345,
+   "sampled": 46,
+   "changed_torch": 7,
+   "changed_tf": 1
+  },
+  "5.0.0": {
+   "contested_stacks": 627,
+   "sampled": 95,
+   "changed_torch": 22,
+   "changed_tf": 7
+  },
+  "0.0.0": {
+   "contested_stacks": 530,
+   "sampled": 85,
+   "changed_torch": 14,
+   "changed_tf": 1
+  }
+ },
+ "formula_only": {
+  "mirrored_before": {
+   "photos": 29563,
+   "gib": 669.96
+  },
+  "left_mirror": {
+   "photos": 96,
+   "gib": 2.45
+  },
+  "entered_mirror": {
+   "photos": 96,
+   "gib": 2.45
+  },
+  "stacks_with_mirror_change": 95,
+  "single_copy_photos": {
+   "photos": 25755,
+   "gib": 588.26
+  },
+  "single_copy_changed_drive": {
+   "photos": 577,
+   "gib": 12.76
+  },
+  "flagged_pick_left_mirror": 65,
+  "pick_or_label_left_mirror": 73,
+  "hand_edited_left_mirror": [],
+  "drives": {
+   "WD (drive 1)": {
+    "copies": {
+     "base": {
+      "photos": 2,
+      "gib": 0.06
+     },
+     "new": {
+      "photos": 261,
+      "gib": 5.89
+     },
+     "only_new": {
+      "photos": 260,
+      "gib": 5.86
+     },
+     "only_base": {
+      "photos": 1,
+      "gib": 0.03
+     }
+    },
+    "removals": {
+     "base": {
+      "photos": 3,
+      "gib": 0.06
+     },
+     "new": {
+      "photos": 261,
+      "gib": 5.89
+     },
+     "only_new": {
+      "photos": 258,
+      "gib": 5.83
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "omitted": {
+     "base": {
+      "photos": 16245,
+      "gib": 373.7
+     },
+     "new": {
+      "photos": 15986,
+      "gib": 367.87
+     },
+     "only_new": {
+      "photos": 1,
+      "gib": 0.03
+     },
+     "only_base": {
+      "photos": 260,
+      "gib": 5.86
+     }
+    },
+    "omittedWanted": {
+     "base": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "held_only_new": {
+     "photos": 260,
+     "gib": 5.86
+    },
+    "held_only_base": {
+     "photos": 259,
+     "gib": 5.86
+    }
+   },
+   "T9 (drive 2)": {
+    "copies": {
+     "base": {
+      "photos": 2,
+      "gib": 0.04
+     },
+     "new": {
+      "photos": 249,
+      "gib": 5.78
+     },
+     "only_new": {
+      "photos": 248,
+      "gib": 5.75
+     },
+     "only_base": {
+      "photos": 1,
+      "gib": 0.01
+     }
+    },
+    "removals": {
+     "base": {
+      "photos": 2,
+      "gib": 0.04
+     },
+     "new": {
+      "photos": 251,
+      "gib": 5.78
+     },
+     "only_new": {
+      "photos": 249,
+      "gib": 5.74
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "omitted": {
+     "base": {
+      "photos": 15456,
+      "gib": 352.56
+     },
+     "new": {
+      "photos": 15209,
+      "gib": 346.82
+     },
+     "only_new": {
+      "photos": 1,
+      "gib": 0.01
+     },
+     "only_base": {
+      "photos": 248,
+      "gib": 5.75
+     }
+    },
+    "omittedWanted": {
+     "base": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "held_only_new": {
+     "photos": 248,
+     "gib": 5.75
+    },
+    "held_only_base": {
+     "photos": 250,
+     "gib": 5.75
+    }
+   },
+   "SanDisk (drive 3)": {
+    "copies": {
+     "base": {
+      "photos": 1,
+      "gib": 0.01
+     },
+     "new": {
+      "photos": 260,
+      "gib": 5.99
+     },
+     "only_new": {
+      "photos": 260,
+      "gib": 5.99
+     },
+     "only_base": {
+      "photos": 1,
+      "gib": 0.01
+     }
+    },
+    "removals": {
+     "base": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "new": {
+      "photos": 259,
+      "gib": 5.97
+     },
+     "only_new": {
+      "photos": 259,
+      "gib": 5.97
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "omitted": {
+     "base": {
+      "photos": 13463,
+      "gib": 309.21
+     },
+     "new": {
+      "photos": 13204,
+      "gib": 303.23
+     },
+     "only_new": {
+      "photos": 1,
+      "gib": 0.01
+     },
+     "only_base": {
+      "photos": 260,
+      "gib": 5.99
+     }
+    },
+    "omittedWanted": {
+     "base": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "held_only_new": {
+     "photos": 260,
+     "gib": 5.99
+    },
+    "held_only_base": {
+     "photos": 260,
+     "gib": 5.98
+    }
+   }
+  },
+  "copies_after_next_backup": {
+   "base": {
+    "0": 0,
+    "1": 20777,
+    "2": 3615,
+    "3": 30926
+   },
+   "new": {
+    "0": 0,
+    "1": 20775,
+    "2": 3620,
+    "3": 30923
+   },
+   "photos_with_fewer_copies": {
+    "photos": 108,
+    "gib": 2.68
+   },
+   "flagged_picks_with_fewer_copies": 73,
+   "hand_edited_with_fewer_copies": [],
+   "left_with_no_copy": {
+    "photos": 0,
+    "gib": 0.0
+   }
+  }
+ },
+ "formula_and_labels": {
+  "mirrored_before": {
+   "photos": 29563,
+   "gib": 669.96
+  },
+  "left_mirror": {
+   "photos": 99,
+   "gib": 2.54
+  },
+  "entered_mirror": {
+   "photos": 111,
+   "gib": 2.85
+  },
+  "stacks_with_mirror_change": 104,
+  "single_copy_photos": {
+   "photos": 25755,
+   "gib": 588.26
+  },
+  "single_copy_changed_drive": {
+   "photos": 591,
+   "gib": 13.04
+  },
+  "flagged_pick_left_mirror": 65,
+  "pick_or_label_left_mirror": 73,
+  "hand_edited_left_mirror": [],
+  "drives": {
+   "WD (drive 1)": {
+    "copies": {
+     "base": {
+      "photos": 2,
+      "gib": 0.06
+     },
+     "new": {
+      "photos": 282,
+      "gib": 6.4
+     },
+     "only_new": {
+      "photos": 281,
+      "gib": 6.37
+     },
+     "only_base": {
+      "photos": 1,
+      "gib": 0.03
+     }
+    },
+    "removals": {
+     "base": {
+      "photos": 3,
+      "gib": 0.06
+     },
+     "new": {
+      "photos": 282,
+      "gib": 6.4
+     },
+     "only_new": {
+      "photos": 279,
+      "gib": 6.34
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "omitted": {
+     "base": {
+      "photos": 16245,
+      "gib": 373.7
+     },
+     "new": {
+      "photos": 15999,
+      "gib": 368.11
+     },
+     "only_new": {
+      "photos": 18,
+      "gib": 0.35
+     },
+     "only_base": {
+      "photos": 264,
+      "gib": 5.94
+     }
+    },
+    "omittedWanted": {
+     "base": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "held_only_new": {
+     "photos": 281,
+     "gib": 6.37
+    },
+    "held_only_base": {
+     "photos": 280,
+     "gib": 6.37
+    }
+   },
+   "T9 (drive 2)": {
+    "copies": {
+     "base": {
+      "photos": 2,
+      "gib": 0.04
+     },
+     "new": {
+      "photos": 276,
+      "gib": 6.43
+     },
+     "only_new": {
+      "photos": 275,
+      "gib": 6.4
+     },
+     "only_base": {
+      "photos": 1,
+      "gib": 0.01
+     }
+    },
+    "removals": {
+     "base": {
+      "photos": 2,
+      "gib": 0.04
+     },
+     "new": {
+      "photos": 281,
+      "gib": 6.43
+     },
+     "only_new": {
+      "photos": 279,
+      "gib": 6.39
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "omitted": {
+     "base": {
+      "photos": 15456,
+      "gib": 352.56
+     },
+     "new": {
+      "photos": 15218,
+      "gib": 346.96
+     },
+     "only_new": {
+      "photos": 16,
+      "gib": 0.26
+     },
+     "only_base": {
+      "photos": 254,
+      "gib": 5.86
+     }
+    },
+    "omittedWanted": {
+     "base": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "held_only_new": {
+     "photos": 275,
+     "gib": 6.4
+    },
+    "held_only_base": {
+     "photos": 280,
+     "gib": 6.4
+    }
+   },
+   "SanDisk (drive 3)": {
+    "copies": {
+     "base": {
+      "photos": 1,
+      "gib": 0.01
+     },
+     "new": {
+      "photos": 268,
+      "gib": 6.17
+     },
+     "only_new": {
+      "photos": 267,
+      "gib": 6.16
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "removals": {
+     "base": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "new": {
+      "photos": 267,
+      "gib": 6.16
+     },
+     "only_new": {
+      "photos": 267,
+      "gib": 6.16
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "omitted": {
+     "base": {
+      "photos": 13463,
+      "gib": 309.21
+     },
+     "new": {
+      "photos": 13196,
+      "gib": 303.05
+     },
+     "only_new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_base": {
+      "photos": 267,
+      "gib": 6.16
+     }
+    },
+    "omittedWanted": {
+     "base": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "held_only_new": {
+     "photos": 267,
+     "gib": 6.16
+    },
+    "held_only_base": {
+     "photos": 267,
+     "gib": 6.16
+    }
+   }
+  },
+  "copies_after_next_backup": {
+   "base": {
+    "0": 0,
+    "1": 20777,
+    "2": 3615,
+    "3": 30926
+   },
+   "new": {
+    "0": 0,
+    "1": 20796,
+    "2": 3647,
+    "3": 30909
+   },
+   "photos_with_fewer_copies": {
+    "photos": 145,
+    "gib": 3.56
+   },
+   "flagged_picks_with_fewer_copies": 97,
+   "hand_edited_with_fewer_copies": [],
+   "left_with_no_copy": {
+    "photos": 0,
+    "gib": 0.0
+   }
+  }
+ },
+ "rescore_measured_stacks_only": {
+  "mirrored_before": {
+   "photos": 29563,
+   "gib": 669.96
+  },
+  "left_mirror": {
+   "photos": 433,
+   "gib": 10.99
+  },
+  "entered_mirror": {
+   "photos": 433,
+   "gib": 11.01
+  },
+  "stacks_with_mirror_change": 358,
+  "single_copy_photos": {
+   "photos": 25755,
+   "gib": 588.26
+  },
+  "single_copy_changed_drive": {
+   "photos": 3052,
+   "gib": 67.13
+  },
+  "flagged_pick_left_mirror": 312,
+  "pick_or_label_left_mirror": 417,
+  "hand_edited_left_mirror": [],
+  "drives": {
+   "WD (drive 1)": {
+    "copies": {
+     "base": {
+      "photos": 2,
+      "gib": 0.06
+     },
+     "new": {
+      "photos": 1223,
+      "gib": 28.04
+     },
+     "only_new": {
+      "photos": 1222,
+      "gib": 28.02
+     },
+     "only_base": {
+      "photos": 1,
+      "gib": 0.03
+     }
+    },
+    "removals": {
+     "base": {
+      "photos": 3,
+      "gib": 0.06
+     },
+     "new": {
+      "photos": 1226,
+      "gib": 28.05
+     },
+     "only_new": {
+      "photos": 1224,
+      "gib": 28.0
+     },
+     "only_base": {
+      "photos": 1,
+      "gib": 0.02
+     }
+    },
+    "omitted": {
+     "base": {
+      "photos": 16245,
+      "gib": 373.7
+     },
+     "new": {
+      "photos": 15024,
+      "gib": 345.71
+     },
+     "only_new": {
+      "photos": 1,
+      "gib": 0.03
+     },
+     "only_base": {
+      "photos": 1222,
+      "gib": 28.02
+     }
+    },
+    "omittedWanted": {
+     "base": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "held_only_new": {
+     "photos": 1223,
+     "gib": 28.03
+    },
+    "held_only_base": {
+     "photos": 1225,
+     "gib": 28.03
+    }
+   },
+   "T9 (drive 2)": {
+    "copies": {
+     "base": {
+      "photos": 2,
+      "gib": 0.04
+     },
+     "new": {
+      "photos": 1211,
+      "gib": 27.47
+     },
+     "only_new": {
+      "photos": 1210,
+      "gib": 27.44
+     },
+     "only_base": {
+      "photos": 1,
+      "gib": 0.01
+     }
+    },
+    "removals": {
+     "base": {
+      "photos": 2,
+      "gib": 0.04
+     },
+     "new": {
+      "photos": 1214,
+      "gib": 27.47
+     },
+     "only_new": {
+      "photos": 1212,
+      "gib": 27.43
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "omitted": {
+     "base": {
+      "photos": 15456,
+      "gib": 352.56
+     },
+     "new": {
+      "photos": 14247,
+      "gib": 325.13
+     },
+     "only_new": {
+      "photos": 1,
+      "gib": 0.01
+     },
+     "only_base": {
+      "photos": 1210,
+      "gib": 27.44
+     }
+    },
+    "omittedWanted": {
+     "base": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "held_only_new": {
+     "photos": 1210,
+     "gib": 27.44
+    },
+    "held_only_base": {
+     "photos": 1213,
+     "gib": 27.44
+    }
+   },
+   "SanDisk (drive 3)": {
+    "copies": {
+     "base": {
+      "photos": 1,
+      "gib": 0.01
+     },
+     "new": {
+      "photos": 1059,
+      "gib": 23.82
+     },
+     "only_new": {
+      "photos": 1059,
+      "gib": 23.82
+     },
+     "only_base": {
+      "photos": 1,
+      "gib": 0.01
+     }
+    },
+    "removals": {
+     "base": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "new": {
+      "photos": 1072,
+      "gib": 23.78
+     },
+     "only_new": {
+      "photos": 1072,
+      "gib": 23.78
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "omitted": {
+     "base": {
+      "photos": 13463,
+      "gib": 309.21
+     },
+     "new": {
+      "photos": 12405,
+      "gib": 285.4
+     },
+     "only_new": {
+      "photos": 1,
+      "gib": 0.01
+     },
+     "only_base": {
+      "photos": 1059,
+      "gib": 23.82
+     }
+    },
+    "omittedWanted": {
+     "base": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_new": {
+      "photos": 0,
+      "gib": 0.0
+     },
+     "only_base": {
+      "photos": 0,
+      "gib": 0.0
+     }
+    },
+    "held_only_new": {
+     "photos": 1059,
+     "gib": 23.82
+    },
+    "held_only_base": {
+     "photos": 1073,
+     "gib": 23.8
+    }
+   }
+  },
+  "copies_after_next_backup": {
+   "base": {
+    "0": 0,
+    "1": 20777,
+    "2": 3615,
+    "3": 30926
+   },
+   "new": {
+    "0": 0,
+    "1": 20765,
+    "2": 3658,
+    "3": 30895
+   },
+   "photos_with_fewer_copies": {
+    "photos": 764,
+    "gib": 18.43
+   },
+   "flagged_picks_with_fewer_copies": 518,
+   "hand_edited_with_fewer_copies": [],
+   "left_with_no_copy": {
+    "photos": 0,
+    "gib": 0.0
+   }
+  }
+ },
+ "imputation_check": {
+  "mirrored_before": {
+   "photos": {
+    "mean": 29563.0,
+    "min": 29563,
+    "max": 29563
+   },
+   "gib": {
+    "mean": 670.0,
+    "min": 669.96,
+    "max": 669.96
+   }
+  },
+  "left_mirror": {
+   "photos": {
+    "mean": 438.3,
+    "min": 397,
+    "max": 479
+   },
+   "gib": {
+    "mean": 11.3,
+    "min": 10.2,
+    "max": 12.28
+   }
+  },
+  "entered_mirror": {
+   "photos": {
+    "mean": 438.3,
+    "min": 397,
+    "max": 479
+   },
+   "gib": {
+    "mean": 11.2,
+    "min": 10.16,
+    "max": 12.26
+   }
+  },
+  "stacks_with_mirror_change": {
+   "mean": 349.0,
+   "min": 323,
+   "max": 379
+  },
+  "single_copy_photos": {
+   "photos": {
+    "mean": 25755.0,
+    "min": 25755,
+    "max": 25755
+   },
+   "gib": {
+    "mean": 588.3,
+    "min": 588.26,
+    "max": 588.26
+   }
+  },
+  "single_copy_changed_drive": {
+   "photos": {
+    "mean": 2770.3,
+    "min": 2623,
+    "max": 2920
+   },
+   "gib": {
+    "mean": 63.3,
+    "min": 60.77,
+    "max": 66.66
+   }
+  },
+  "flagged_pick_left_mirror": {
+   "mean": 319.4,
+   "min": 292,
+   "max": 353
+  },
+  "pick_or_label_left_mirror": {
+   "mean": 423.7,
+   "min": 385,
+   "max": 460
+  },
+  "hand_edited_left_mirror": {
+   "mean": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "drives": {
+   "WD (drive 1)": {
+    "copies": {
+     "base": {
+      "photos": {
+       "mean": 2.0,
+       "min": 2,
+       "max": 2
+      },
+      "gib": {
+       "mean": 0.1,
+       "min": 0.06,
+       "max": 0.06
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 1167.5,
+       "min": 1100,
+       "max": 1235
+      },
+      "gib": {
+       "mean": 27.7,
+       "min": 26.46,
+       "max": 29.21
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 1166.5,
+       "min": 1099,
+       "max": 1234
+      },
+      "gib": {
+       "mean": 27.7,
+       "min": 26.43,
+       "max": 29.18
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 1.0,
+       "min": 1,
+       "max": 1
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.03,
+       "max": 0.03
+      }
+     }
+    },
+    "removals": {
+     "base": {
+      "photos": {
+       "mean": 3.0,
+       "min": 3,
+       "max": 3
+      },
+      "gib": {
+       "mean": 0.1,
+       "min": 0.06,
+       "max": 0.06
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 1179.1,
+       "min": 1110,
+       "max": 1258
+      },
+      "gib": {
+       "mean": 27.7,
+       "min": 26.46,
+       "max": 29.21
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 1176.6,
+       "min": 1107,
+       "max": 1255
+      },
+      "gib": {
+       "mean": 27.6,
+       "min": 26.42,
+       "max": 29.15
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 0.5,
+       "min": 0,
+       "max": 1
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.02
+      }
+     }
+    },
+    "omitted": {
+     "base": {
+      "photos": {
+       "mean": 16245.0,
+       "min": 16245,
+       "max": 16245
+      },
+      "gib": {
+       "mean": 373.7,
+       "min": 373.7,
+       "max": 373.7
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 15079.5,
+       "min": 15012,
+       "max": 15147
+      },
+      "gib": {
+       "mean": 346.1,
+       "min": 344.54,
+       "max": 347.3
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 1.0,
+       "min": 1,
+       "max": 1
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.03,
+       "max": 0.03
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 1166.5,
+       "min": 1099,
+       "max": 1234
+      },
+      "gib": {
+       "mean": 27.7,
+       "min": 26.43,
+       "max": 29.18
+      }
+     }
+    },
+    "omittedWanted": {
+     "base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     }
+    },
+    "held_only_new": {
+     "photos": {
+      "mean": 1167.0,
+      "min": 1099,
+      "max": 1234
+     },
+     "gib": {
+      "mean": 27.7,
+      "min": 26.45,
+      "max": 29.18
+     }
+    },
+    "held_only_base": {
+     "photos": {
+      "mean": 1177.6,
+      "min": 1108,
+      "max": 1256
+     },
+     "gib": {
+      "mean": 27.7,
+      "min": 26.45,
+      "max": 29.18
+     }
+    }
+   },
+   "T9 (drive 2)": {
+    "copies": {
+     "base": {
+      "photos": {
+       "mean": 2.0,
+       "min": 2,
+       "max": 2
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.04,
+       "max": 0.04
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 1102.5,
+       "min": 1047,
+       "max": 1154
+      },
+      "gib": {
+       "mean": 25.8,
+       "min": 24.93,
+       "max": 26.92
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 1101.5,
+       "min": 1046,
+       "max": 1153
+      },
+      "gib": {
+       "mean": 25.8,
+       "min": 24.9,
+       "max": 26.89
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 1.0,
+       "min": 1,
+       "max": 1
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.01,
+       "max": 0.01
+      }
+     }
+    },
+    "removals": {
+     "base": {
+      "photos": {
+       "mean": 2.0,
+       "min": 2,
+       "max": 2
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.04,
+       "max": 0.04
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 1111.7,
+       "min": 1051,
+       "max": 1176
+      },
+      "gib": {
+       "mean": 25.8,
+       "min": 24.93,
+       "max": 26.92
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 1109.7,
+       "min": 1049,
+       "max": 1174
+      },
+      "gib": {
+       "mean": 25.8,
+       "min": 24.9,
+       "max": 26.88
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     }
+    },
+    "omitted": {
+     "base": {
+      "photos": {
+       "mean": 15456.0,
+       "min": 15456,
+       "max": 15456
+      },
+      "gib": {
+       "mean": 352.6,
+       "min": 352.56,
+       "max": 352.56
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 14355.5,
+       "min": 14304,
+       "max": 14411
+      },
+      "gib": {
+       "mean": 326.8,
+       "min": 325.68,
+       "max": 327.67
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 1.0,
+       "min": 1,
+       "max": 1
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.01,
+       "max": 0.01
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 1101.5,
+       "min": 1046,
+       "max": 1153
+      },
+      "gib": {
+       "mean": 25.8,
+       "min": 24.9,
+       "max": 26.89
+      }
+     }
+    },
+    "omittedWanted": {
+     "base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     }
+    },
+    "held_only_new": {
+     "photos": {
+      "mean": 1101.5,
+      "min": 1046,
+      "max": 1153
+     },
+     "gib": {
+      "mean": 25.8,
+      "min": 24.9,
+      "max": 26.89
+     }
+    },
+    "held_only_base": {
+     "photos": {
+      "mean": 1110.7,
+      "min": 1050,
+      "max": 1175
+     },
+     "gib": {
+      "mean": 25.8,
+      "min": 24.91,
+      "max": 26.89
+     }
+    }
+   },
+   "SanDisk (drive 3)": {
+    "copies": {
+     "base": {
+      "photos": {
+       "mean": 1.0,
+       "min": 1,
+       "max": 1
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.01,
+       "max": 0.01
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 930.2,
+       "min": 872,
+       "max": 991
+      },
+      "gib": {
+       "mean": 21.9,
+       "min": 20.76,
+       "max": 23.09
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 930.2,
+       "min": 872,
+       "max": 991
+      },
+      "gib": {
+       "mean": 21.9,
+       "min": 20.76,
+       "max": 23.09
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 1.0,
+       "min": 1,
+       "max": 1
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.01,
+       "max": 0.01
+      }
+     }
+    },
+    "removals": {
+     "base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 946.7,
+       "min": 882,
+       "max": 1005
+      },
+      "gib": {
+       "mean": 21.8,
+       "min": 20.71,
+       "max": 23.06
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 946.7,
+       "min": 882,
+       "max": 1005
+      },
+      "gib": {
+       "mean": 21.8,
+       "min": 20.71,
+       "max": 23.06
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     }
+    },
+    "omitted": {
+     "base": {
+      "photos": {
+       "mean": 13463.0,
+       "min": 13463,
+       "max": 13463
+      },
+      "gib": {
+       "mean": 309.2,
+       "min": 309.21,
+       "max": 309.21
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 12533.8,
+       "min": 12473,
+       "max": 12592
+      },
+      "gib": {
+       "mean": 287.3,
+       "min": 286.13,
+       "max": 288.46
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 1.0,
+       "min": 1,
+       "max": 1
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.01,
+       "max": 0.01
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 930.2,
+       "min": 872,
+       "max": 991
+      },
+      "gib": {
+       "mean": 21.9,
+       "min": 20.76,
+       "max": 23.09
+      }
+     }
+    },
+    "omittedWanted": {
+     "base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     }
+    },
+    "held_only_new": {
+     "photos": {
+      "mean": 930.2,
+      "min": 872,
+      "max": 991
+     },
+     "gib": {
+      "mean": 21.9,
+      "min": 20.76,
+      "max": 23.09
+     }
+    },
+    "held_only_base": {
+     "photos": {
+      "mean": 947.7,
+      "min": 883,
+      "max": 1006
+     },
+     "gib": {
+      "mean": 21.9,
+      "min": 20.73,
+      "max": 23.08
+     }
+    }
+   }
+  },
+  "copies_after_next_backup": {
+   "base": {
+    "0": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0
+    },
+    "1": {
+     "mean": 20777.0,
+     "min": 20777,
+     "max": 20777
+    },
+    "2": {
+     "mean": 3615.0,
+     "min": 3615,
+     "max": 3615
+    },
+    "3": {
+     "mean": 30926.0,
+     "min": 30926,
+     "max": 30926
+    }
+   },
+   "new": {
+    "0": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0
+    },
+    "1": {
+     "mean": 20749.4,
+     "min": 20724,
+     "max": 20773
+    },
+    "2": {
+     "mean": 3707.7,
+     "min": 3671,
+     "max": 3778
+    },
+    "3": {
+     "mean": 30861.0,
+     "min": 30810,
+     "max": 30887
+    }
+   },
+   "photos_with_fewer_copies": {
+    "photos": {
+     "mean": 848.2,
+     "min": 749,
+     "max": 985
+    },
+    "gib": {
+     "mean": 20.5,
+     "min": 18.15,
+     "max": 23.39
+    }
+   },
+   "flagged_picks_with_fewer_copies": {
+    "mean": 576.6,
+    "min": 509,
+    "max": 668
+   },
+   "hand_edited_with_fewer_copies": {
+    "mean": 0.0,
+    "min": 0,
+    "max": 0
+   },
+   "left_with_no_copy": {
+    "photos": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0
+    },
+    "gib": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    }
+   }
+  }
+ },
+ "hand_edited": {
+  "65346": {
+   "in_plan": true,
+   "rejected": false,
+   "contested_stack": true,
+   "rescored": false,
+   "tier_stored": "drive3",
+   "tier_rescored": "drive3"
+  },
+  "71123": {
+   "in_plan": true,
+   "rejected": false,
+   "contested_stack": true,
+   "rescored": false,
+   "tier_stored": "drive1",
+   "tier_rescored": "drive1"
+  },
+  "155129": {
+   "in_plan": true,
+   "rejected": false,
+   "contested_stack": true,
+   "rescored": false,
+   "tier_stored": "drive3",
+   "tier_rescored": "drive3"
+  },
+  "195196": {
+   "in_plan": true,
+   "rejected": true,
+   "contested_stack": true,
+   "rescored": false,
+   "tier_stored": "rejected",
+   "tier_rescored": "rejected"
+  },
+  "195197": {
+   "in_plan": true,
+   "rejected": false,
+   "contested_stack": true,
+   "rescored": false,
+   "tier_stored": "drive2",
+   "tier_rescored": "drive2"
+  },
+  "198605": {
+   "in_plan": true,
+   "rejected": false,
+   "contested_stack": true,
+   "rescored": true,
+   "tier_stored": "drive3",
+   "tier_rescored": "drive3"
+  }
+ },
+ "no_copy_until_every_drive_is_updated": {
+  "formula_only": {
+   "WD (drive 1)": {
+    "photos": 190,
+    "gib": 4.13
+   },
+   "T9 (drive 2)": {
+    "photos": 193,
+    "gib": 4.35
+   },
+   "SanDisk (drive 3)": {
+    "photos": 185,
+    "gib": 4.09
+   },
+   "WD (drive 1) + T9 (drive 2)": {
+    "photos": 183,
+    "gib": 4.01
+   },
+   "WD (drive 1) + SanDisk (drive 3)": {
+    "photos": 194,
+    "gib": 4.37
+   },
+   "T9 (drive 2) + SanDisk (drive 3)": {
+    "photos": 191,
+    "gib": 4.18
+   }
+  },
+  "rescore_measured_stacks_only": {
+   "WD (drive 1)": {
+    "photos": 764,
+    "gib": 16.69
+   },
+   "T9 (drive 2)": {
+    "photos": 760,
+    "gib": 16.54
+   },
+   "SanDisk (drive 3)": {
+    "photos": 752,
+    "gib": 16.06
+   },
+   "WD (drive 1) + T9 (drive 2)": {
+    "photos": 787,
+    "gib": 17.17
+   },
+   "WD (drive 1) + SanDisk (drive 3)": {
+    "photos": 768,
+    "gib": 16.73
+   },
+   "T9 (drive 2) + SanDisk (drive 3)": {
+    "photos": 738,
+    "gib": 15.79
+   }
+  },
+  "imputation_check": {
+   "WD (drive 1)": {
+    "photos": {
+     "mean": 679.6,
+     "min": 645,
+     "max": 731
+    },
+    "gib": {
+     "mean": 15.5,
+     "min": 14.73,
+     "max": 16.64
+    }
+   },
+   "T9 (drive 2)": {
+    "photos": {
+     "mean": 656.7,
+     "min": 614,
+     "max": 687
+    },
+    "gib": {
+     "mean": 14.8,
+     "min": 13.86,
+     "max": 15.56
+    }
+   },
+   "SanDisk (drive 3)": {
+    "photos": {
+     "mean": 633.0,
+     "min": 594,
+     "max": 681
+    },
+    "gib": {
+     "mean": 14.2,
+     "min": 13.25,
+     "max": 15.22
+    }
+   },
+   "WD (drive 1) + T9 (drive 2)": {
+    "photos": {
+     "mean": 673.0,
+     "min": 640,
+     "max": 713
+    },
+    "gib": {
+     "mean": 15.3,
+     "min": 14.59,
+     "max": 16.01
+    }
+   },
+   "WD (drive 1) + SanDisk (drive 3)": {
+    "photos": {
+     "mean": 663.7,
+     "min": 619,
+     "max": 703
+    },
+    "gib": {
+     "mean": 15.0,
+     "min": 14.21,
+     "max": 15.82
+    }
+   },
+   "T9 (drive 2) + SanDisk (drive 3)": {
+    "photos": {
+     "mean": 649.7,
+     "min": 606,
+     "max": 696
+    },
+    "gib": {
+     "mean": 14.6,
+     "min": 13.47,
+     "max": 15.8
+    }
+   }
+  },
+  "rescore_imputed_library": {
+   "WD (drive 1)": {
+    "photos": {
+     "mean": 2381.7,
+     "min": 2304,
+     "max": 2461
+    },
+    "gib": {
+     "mean": 54.7,
+     "min": 52.62,
+     "max": 56.65
+    }
+   },
+   "T9 (drive 2)": {
+    "photos": {
+     "mean": 2339.4,
+     "min": 2260,
+     "max": 2414
+    },
+    "gib": {
+     "mean": 53.4,
+     "min": 50.9,
+     "max": 55.36
+    }
+   },
+   "SanDisk (drive 3)": {
+    "photos": {
+     "mean": 2279.7,
+     "min": 2196,
+     "max": 2358
+    },
+    "gib": {
+     "mean": 51.4,
+     "min": 48.98,
+     "max": 53.44
+    }
+   },
+   "WD (drive 1) + T9 (drive 2)": {
+    "photos": {
+     "mean": 2389.6,
+     "min": 2279,
+     "max": 2464
+    },
+    "gib": {
+     "mean": 54.7,
+     "min": 51.49,
+     "max": 56.9
+    }
+   },
+   "WD (drive 1) + SanDisk (drive 3)": {
+    "photos": {
+     "mean": 2373.6,
+     "min": 2293,
+     "max": 2445
+    },
+    "gib": {
+     "mean": 54.2,
+     "min": 52.11,
+     "max": 55.88
+    }
+   },
+   "T9 (drive 2) + SanDisk (drive 3)": {
+    "photos": {
+     "mean": 2330.0,
+     "min": 2242,
+     "max": 2390
+    },
+    "gib": {
+     "mean": 52.8,
+     "min": 50.89,
+     "max": 54.16
+    }
+   }
+  }
+ },
+ "scaled_from_sample": {
+  "share_of_stacks_changed_by_version": {
+   "0.0.0": {
+    "torch": 0.148,
+    "tf": 0.005
+   },
+   "5.0.0": {
+    "torch": 0.168,
+    "tf": 0.042
+   },
+   "5.1.0": {
+    "torch": 0.477,
+    "tf": 0.469
+   },
+   "5.2.0": {
+    "torch": 0.059,
+    "tf": 0.014
+   },
+   "mixed": {
+    "torch": 0.469,
+    "tf": 0.469
+   },
+   "current_versions": {
+    "torch": 0.136,
+    "tf": 0.023
+   }
+  },
+  "no_copy_until_every_drive_is_updated": {
+   "WD (drive 1)": {
+    "estimate": 2510,
+    "ci95": [
+     2295,
+     2745
+    ]
+   },
+   "T9 (drive 2)": {
+    "estimate": 2573,
+    "ci95": [
+     2346,
+     2822
+    ]
+   },
+   "SanDisk (drive 3)": {
+    "estimate": 2491,
+    "ci95": [
+     2251,
+     2748
+    ]
+   },
+   "WD (drive 1) + T9 (drive 2)": {
+    "estimate": 2620,
+    "ci95": [
+     2384,
+     2874
+    ]
+   },
+   "WD (drive 1) + SanDisk (drive 3)": {
+    "estimate": 2575,
+    "ci95": [
+     2342,
+     2830
+    ]
+   },
+   "T9 (drive 2) + SanDisk (drive 3)": {
+    "estimate": 2429,
+    "ci95": [
+     2200,
+     2669
+    ]
+   }
+  }
+ },
+ "only_copies_of_another_size": {
+  "no_rescore": 310,
+  "rescore_imputed_library": {
+   "mean": 345.4,
+   "min": 331,
+   "max": 361
+  }
+ },
+ "assignment": {
+  "formula_only": {
+   "drive1": {
+    "assigned_before": {
+     "photos": 8620,
+     "gib": 196.81
+    },
+    "assigned_after": {
+     "photos": 8620,
+     "gib": 196.79
+    },
+    "to_another_drive": {
+     "photos": 194,
+     "gib": 4.22
+    },
+    "from_another_drive": {
+     "photos": 195,
+     "gib": 4.26
+    }
+   },
+   "drive2": {
+    "assigned_before": {
+     "photos": 8605,
+     "gib": 196.52
+    },
+    "assigned_after": {
+     "photos": 8605,
+     "gib": 196.52
+    },
+    "to_another_drive": {
+     "photos": 195,
+     "gib": 4.4
+    },
+    "from_another_drive": {
+     "photos": 196,
+     "gib": 4.43
+    }
+   },
+   "drive3": {
+    "assigned_before": {
+     "photos": 8530,
+     "gib": 194.82
+    },
+    "assigned_after": {
+     "photos": 8530,
+     "gib": 194.83
+    },
+    "to_another_drive": {
+     "photos": 188,
+     "gib": 4.14
+    },
+    "from_another_drive": {
+     "photos": 186,
+     "gib": 4.06
+    }
+   }
+  },
+  "rescore_measured_stacks_only": {
+   "drive1": {
+    "assigned_before": {
+     "photos": 8620,
+     "gib": 196.81
+    },
+    "assigned_after": {
+     "photos": 8620,
+     "gib": 196.81
+    },
+    "to_another_drive": {
+     "photos": 1006,
+     "gib": 22.16
+    },
+    "from_another_drive": {
+     "photos": 1002,
+     "gib": 21.95
+    }
+   },
+   "drive2": {
+    "assigned_before": {
+     "photos": 8605,
+     "gib": 196.52
+    },
+    "assigned_after": {
+     "photos": 8605,
+     "gib": 196.53
+    },
+    "to_another_drive": {
+     "photos": 1025,
+     "gib": 22.57
+    },
+    "from_another_drive": {
+     "photos": 1027,
+     "gib": 22.59
+    }
+   },
+   "drive3": {
+    "assigned_before": {
+     "photos": 8530,
+     "gib": 194.82
+    },
+    "assigned_after": {
+     "photos": 8530,
+     "gib": 194.78
+    },
+    "to_another_drive": {
+     "photos": 1021,
+     "gib": 22.38
+    },
+    "from_another_drive": {
+     "photos": 1023,
+     "gib": 22.57
+    }
+   }
+  },
+  "rescore_imputed_library": {
+   "drive1": {
+    "assigned_before": {
+     "photos": {
+      "mean": 8620.0,
+      "min": 8620,
+      "max": 8620
+     },
+     "gib": {
+      "mean": 196.8,
+      "min": 196.81,
+      "max": 196.81
+     }
+    },
+    "assigned_after": {
+     "photos": {
+      "mean": 8620.0,
+      "min": 8620,
+      "max": 8620
+     },
+     "gib": {
+      "mean": 196.8,
+      "min": 196.73,
+      "max": 196.88
+     }
+    },
+    "to_another_drive": {
+     "photos": {
+      "mean": 3182.6,
+      "min": 3086,
+      "max": 3263
+     },
+     "gib": {
+      "mean": 72.1,
+      "min": 70.01,
+      "max": 74.09
+     }
+    },
+    "from_another_drive": {
+     "photos": {
+      "mean": 3178.6,
+      "min": 3074,
+      "max": 3255
+     },
+     "gib": {
+      "mean": 71.9,
+      "min": 69.43,
+      "max": 73.69
+     }
+    }
+   },
+   "drive2": {
+    "assigned_before": {
+     "photos": {
+      "mean": 8605.0,
+      "min": 8605,
+      "max": 8605
+     },
+     "gib": {
+      "mean": 196.5,
+      "min": 196.52,
+      "max": 196.52
+     }
+    },
+    "assigned_after": {
+     "photos": {
+      "mean": 8605.0,
+      "min": 8605,
+      "max": 8605
+     },
+     "gib": {
+      "mean": 196.6,
+      "min": 196.48,
+      "max": 196.65
+     }
+    },
+    "to_another_drive": {
+     "photos": {
+      "mean": 3213.6,
+      "min": 3103,
+      "max": 3311
+     },
+     "gib": {
+      "mean": 72.8,
+      "min": 70.04,
+      "max": 75.65
+     }
+    },
+    "from_another_drive": {
+     "photos": {
+      "mean": 3211.9,
+      "min": 3102,
+      "max": 3299
+     },
+     "gib": {
+      "mean": 72.7,
+      "min": 70.82,
+      "max": 74.69
+     }
+    }
+   },
+   "drive3": {
+    "assigned_before": {
+     "photos": {
+      "mean": 8530.0,
+      "min": 8530,
+      "max": 8530
+     },
+     "gib": {
+      "mean": 194.8,
+      "min": 194.82,
+      "max": 194.82
+     }
+    },
+    "assigned_after": {
+     "photos": {
+      "mean": 8530.0,
+      "min": 8530,
+      "max": 8530
+     },
+     "gib": {
+      "mean": 194.8,
+      "min": 194.7,
+      "max": 194.87
+     }
+    },
+    "to_another_drive": {
+     "photos": {
+      "mean": 3202.3,
+      "min": 3091,
+      "max": 3294
+     },
+     "gib": {
+      "mean": 72.4,
+      "min": 69.72,
+      "max": 74.52
+     }
+    },
+    "from_another_drive": {
+     "photos": {
+      "mean": 3207.9,
+      "min": 3078,
+      "max": 3314
+     },
+     "gib": {
+      "mean": 72.7,
+      "min": 69.2,
+      "max": 75.57
+     }
+    }
+   }
+  }
+ },
+ "leaving_mirror_ids": {
+  "formula_only": {
+   "flagged_picks": [
+    1281,
+    1462,
+    2347,
+    2418,
+    2470,
+    6387,
+    6888,
+    7295,
+    8137,
+    8429,
+    8507,
+    10068,
+    13416,
+    13701,
+    14592,
+    15517,
+    18414,
+    18475,
+    18550,
+    18559,
+    18579,
+    18844,
+    19745,
+    20066,
+    20402,
+    20474,
+    20696,
+    20712,
+    20854,
+    21023,
+    21105,
+    21223,
+    21332,
+    21702,
+    21900,
+    23043,
+    23051,
+    23641,
+    27634,
+    29185,
+    29985,
+    31370,
+    31820,
+    32267,
+    33993,
+    34032,
+    37472,
+    38464,
+    38493,
+    38509,
+    38514,
+    38571,
+    38599,
+    38629,
+    42333,
+    67622,
+    153396,
+    190572,
+    190600,
+    190612,
+    190634,
+    195872,
+    208487,
+    209226,
+    256193
+   ],
+   "sidecar_rating_differs": [
+    1019,
+    1281,
+    1462,
+    2021,
+    2347,
+    2418,
+    2470,
+    2518,
+    6387,
+    6445,
+    6888,
+    8137,
+    8429,
+    8507,
+    8817,
+    9338,
+    9776,
+    10068,
+    10104,
+    13416,
+    13701,
+    15517,
+    18381,
+    18550,
+    20435,
+    20696,
+    23043,
+    27532,
+    29185,
+    31820,
+    34032,
+    38464,
+    38493,
+    38509,
+    38571,
+    38599,
+    38629,
+    39572,
+    42333,
+    73181
+   ],
+   "sidecar_rating_unexplained": [
+    1019,
+    1281,
+    1462,
+    2021,
+    2347,
+    2418,
+    2470,
+    2518,
+    6387,
+    6445,
+    6888,
+    8137,
+    8429,
+    8507,
+    8817,
+    9338,
+    9776,
+    10068,
+    10104,
+    13416,
+    13701,
+    15517,
+    18381,
+    18550,
+    20696,
+    23043,
+    27532,
+    29185,
+    38464,
+    38493
+   ]
+  },
+  "rescore_measured_stacks_only": {
+   "flagged_picks": [
+    936,
+    981,
+    1060,
+    1423,
+    1462,
+    2062,
+    2405,
+    2486,
+    3256,
+    3621,
+    4041,
+    4160,
+    4167,
+    4186,
+    4187,
+    4355,
+    4386,
+    4388,
+    4450,
+    4610,
+    4620,
+    5052,
+    5303,
+    5884,
+    6254,
+    6495,
+    6652,
+    6758,
+    6802,
+    6876,
+    6908,
+    7134,
+    7218,
+    7542,
+    7568,
+    7587,
+    7707,
+    7709,
+    7971,
+    8041,
+    8203,
+    8801,
+    9090,
+    9099,
+    9257,
+    9383,
+    9719,
+    10203,
+    10388,
+    10454,
+    10573,
+    10781,
+    10962,
+    10970,
+    11053,
+    11060,
+    11076,
+    11250,
+    11254,
+    13106,
+    13107,
+    13149,
+    13167,
+    13256,
+    13315,
+    13316,
+    13423,
+    13738,
+    13761,
+    13865,
+    13871,
+    14012,
+    14393,
+    14402,
+    14460,
+    15948,
+    15970,
+    16471,
+    16896,
+    16984,
+    16985,
+    17063,
+    17125,
+    17132,
+    17217,
+    17325,
+    17326,
+    17739,
+    17741,
+    18464,
+    18706,
+    18731,
+    18971,
+    19002,
+    19014,
+    19045,
+    19051,
+    19055,
+    19426,
+    19784,
+    19898,
+    19935,
+    19952,
+    20152,
+    20409,
+    20529,
+    20531,
+    20866,
+    21260,
+    21287,
+    21338,
+    21851,
+    22069,
+    22145,
+    22154,
+    22156,
+    22263,
+    22558,
+    22768,
+    22930,
+    23423,
+    23559,
+    23568,
+    23752,
+    23806,
+    24471,
+    24946,
+    26466,
+    26561,
+    29204,
+    29581,
+    30268,
+    30707,
+    31125,
+    31717,
+    32247,
+    33762,
+    33878,
+    33954,
+    34046,
+    34819,
+    34898,
+    35436,
+    35503,
+    35618,
+    35620,
+    35932,
+    36108,
+    36217,
+    36633,
+    36636,
+    36713,
+    36974,
+    37087,
+    37119,
+    37257,
+    37292,
+    37371,
+    37372,
+    37591,
+    37717,
+    37799,
+    37817,
+    37853,
+    37908,
+    38015,
+    38048,
+    38101,
+    38102,
+    38215,
+    38326,
+    38327,
+    38453,
+    38464,
+    38493,
+    38802,
+    39270,
+    40638,
+    40647,
+    40663,
+    40820,
+    40926,
+    40927,
+    40938,
+    40944,
+    41234,
+    41686,
+    41745,
+    41754,
+    41757,
+    41758,
+    41856,
+    41860,
+    41964,
+    42115,
+    42138,
+    42258,
+    42259,
+    42897,
+    42907,
+    43180,
+    43459,
+    43533,
+    43625,
+    44751,
+    44830,
+    45265,
+    45774,
+    45783,
+    45960,
+    46555,
+    46965,
+    47126,
+    47576,
+    47822,
+    47942,
+    48073,
+    48102,
+    48337,
+    48404,
+    48560,
+    48696,
+    48729,
+    48873,
+    49036,
+    49642,
+    50304,
+    51171,
+    51220,
+    59447,
+    65426,
+    65821,
+    66689,
+    67852,
+    68478,
+    68936,
+    69685,
+    69899,
+    70264,
+    70267,
+    70708,
+    70928,
+    71129,
+    71523,
+    71963,
+    72187,
+    73257,
+    74182,
+    74273,
+    74282,
+    74722,
+    135107,
+    135138,
+    146907,
+    147000,
+    147069,
+    152431,
+    152614,
+    153049,
+    154454,
+    154509,
+    154830,
+    155094,
+    155125,
+    161385,
+    162672,
+    162751,
+    162781,
+    162997,
+    162998,
+    163183,
+    175460,
+    176933,
+    190600,
+    190612,
+    195449,
+    198595,
+    207436,
+    207847,
+    207913,
+    207931,
+    208471,
+    208487,
+    208937,
+    209295,
+    209495,
+    209594,
+    211935,
+    212634,
+    213349,
+    213401,
+    214741,
+    214797,
+    215235,
+    237476,
+    239013,
+    239316,
+    239319,
+    239350,
+    239376,
+    239411,
+    239793,
+    239860,
+    239967,
+    240075,
+    240214,
+    244090,
+    250789,
+    252087,
+    252611,
+    256193,
+    256218
+   ],
+   "sidecar_rating_differs": [
+    981,
+    1006,
+    1019,
+    1060,
+    1423,
+    1462,
+    1788,
+    1992,
+    2062,
+    2405,
+    2482,
+    2486,
+    3256,
+    5303,
+    5884,
+    6010,
+    6495,
+    6652,
+    6660,
+    6758,
+    6802,
+    6876,
+    6881,
+    6908,
+    6962,
+    6967,
+    8203,
+    8801,
+    8990,
+    9090,
+    9099,
+    9130,
+    9226,
+    9257,
+    9383,
+    9719,
+    10203,
+    10233,
+    10388,
+    10454,
+    10962,
+    10970,
+    11053,
+    11060,
+    11076,
+    11250,
+    11254,
+    11274,
+    13106,
+    13107,
+    13167,
+    13315,
+    13316,
+    13423,
+    13738,
+    13761,
+    13865,
+    13871,
+    14012,
+    15438,
+    15970,
+    16393,
+    16896,
+    17063,
+    17078,
+    17125,
+    17132,
+    17217,
+    18706,
+    19045,
+    19784,
+    19911,
+    19912,
+    20152,
+    20866,
+    21240,
+    21260,
+    22263,
+    22581,
+    22768,
+    22930,
+    23748,
+    23752,
+    24378,
+    24471,
+    25747,
+    26245,
+    26466,
+    30707,
+    30957,
+    31125,
+    31717,
+    32325,
+    32526,
+    32638,
+    32640,
+    33762,
+    34190,
+    34819,
+    34898,
+    35932,
+    36633,
+    36636,
+    36974,
+    37087,
+    37257,
+    37717,
+    37799,
+    37817,
+    38101,
+    38102,
+    38327,
+    38453,
+    38464,
+    38493,
+    39269,
+    39270,
+    39635,
+    40193,
+    40194,
+    40820,
+    40944,
+    41234,
+    41465,
+    42259,
+    42726,
+    44830,
+    45518,
+    45774,
+    48073,
+    48102,
+    51171,
+    51220,
+    65426,
+    67852,
+    68478,
+    68936,
+    73257,
+    74722,
+    154830
+   ],
+   "sidecar_rating_unexplained": [
+    981,
+    1006,
+    1019,
+    1060,
+    1423,
+    1462,
+    1788,
+    1992,
+    2062,
+    2405,
+    2482,
+    2486,
+    3256,
+    5303,
+    5884,
+    6010,
+    6495,
+    6652,
+    6660,
+    6758,
+    6802,
+    6876,
+    6881,
+    6908,
+    6962,
+    6967,
+    8203,
+    8801,
+    8990,
+    9090,
+    9099,
+    9130,
+    9226,
+    9257,
+    9383,
+    9719,
+    10203,
+    10233,
+    10388,
+    10454,
+    10962,
+    10970,
+    11053,
+    11060,
+    11076,
+    11250,
+    11254,
+    11274,
+    13107,
+    13167,
+    13315,
+    13423,
+    13738,
+    13761,
+    13865,
+    13871,
+    14012,
+    15438,
+    15970,
+    16896,
+    17063,
+    17078,
+    17125,
+    17132,
+    19045,
+    19911,
+    19912,
+    22263,
+    22581,
+    22768,
+    22930,
+    25747,
+    26245,
+    26466,
+    31717,
+    32325,
+    32526,
+    32638,
+    32640,
+    33762,
+    34819,
+    34898,
+    36633,
+    36636,
+    36974,
+    37087,
+    37717,
+    38453,
+    38464,
+    38493,
+    41234,
+    41465,
+    44830,
+    45518,
+    45774
+   ]
+  }
+ },
+ "leaving_mirror_counts_imputed": {
+  "flagged_picks": {
+   "mean": 1973.2,
+   "min": 1878,
+   "max": 2069
+  },
+  "sidecar_rating_differs": {
+   "mean": 872.8,
+   "min": 813,
+   "max": 927
+  },
+  "sidecar_rating_unexplained": {
+   "mean": 525.6,
+   "min": 488,
+   "max": 565
+  }
+ },
+ "checks": {
+  "stored_score_control": {
+   "photos": 82559,
+   "largest_difference": 0.0
+  },
+  "images_in_database": 82559,
+  "images_in_plans": 82277,
+  "tf_recompute_minus_stored_current_formula": {
+   "0.0.0": {
+    "n": 1265,
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0006,
+    "max": 0.0006
+   },
+   "5.0.0": {
+    "n": 1528,
+    "median": 0.0,
+    "mean": 0.0012,
+    "p95": 0.0006,
+    "max": 0.1304
+   },
+   "5.1.0": {
+    "n": 4561,
+    "median": 0.0274,
+    "mean": 0.0576,
+    "p95": 0.1884,
+    "max": 0.3751
+   },
+   "5.2.0": {
+    "n": 545,
+    "median": 0.0,
+    "mean": 0.0,
+    "p95": 0.0005,
+    "max": 0.0006
+   }
+  },
+  "5.1.0_drift_when_only_these_are_replaced": {
+   "spaq+ava+liqe": {
+    "n": 4561,
+    "median": 0.0145,
+    "mean": 0.0536,
+    "p95": 0.1949,
+    "max": 0.3477
+   },
+   "topiq+arniqa": {
+    "n": 4561,
+    "median": 0.0139,
+    "mean": 0.0153,
+    "p95": 0.0341,
+    "max": 0.0808
+   }
+  },
+  "torch_minus_tf": {
+   "0.0.0": {
+    "n": 1265,
+    "median": 0.0054,
+    "mean": 0.0081,
+    "p95": 0.0251,
+    "max": 0.0607
+   },
+   "5.0.0": {
+    "n": 1528,
+    "median": 0.0038,
+    "mean": 0.005,
+    "p95": 0.0136,
+    "max": 0.0438
+   },
+   "5.1.0": {
+    "n": 4561,
+    "median": 0.0043,
+    "mean": 0.0065,
+    "p95": 0.021,
+    "max": 0.0615
+   },
+   "5.2.0": {
+    "n": 545,
+    "median": 0.0033,
+    "mean": 0.0053,
+    "p95": 0.0183,
+    "max": 0.0327
+   }
+  },
+  "gap_between_second_and_third": {
+   "stacks": 6124,
+   "median": 0.0137
+  },
+  "recorded_input_hashes": {
+   "renditions": 7899,
+   "recorded": 559,
+   "identical": 559
+  },
+  "sample_torch_against_stored": {
+   "photos": 7899,
+   "star_rating_changes": 1301,
+   "colour_label_changes": 1758
+  },
+  "turn_red_without_pick_decision": {
+   "photos": 3472,
+   "turn_red": 5
+  },
+  "star_ratings_not_from_score": 6,
+  "sidecar_rating_differs": {
+   "photos": 20410,
+   "match_an_earlier_release": 7973,
+   "unexplained": 12437,
+   "capture_days": 269,
+   "largest_day": 1849
+  }
+ },
+ "rescore_imputed_library": {
+  "mirrored_before": {
+   "photos": {
+    "mean": 29563.0,
+    "min": 29563,
+    "max": 29563
+   },
+   "gib": {
+    "mean": 670.0,
+    "min": 669.96,
+    "max": 669.96
+   }
+  },
+  "left_mirror": {
+   "photos": {
+    "mean": 2861.8,
+    "min": 2735,
+    "max": 3006
+   },
+   "gib": {
+    "mean": 72.9,
+    "min": 69.43,
+    "max": 76.24
+   }
+  },
+  "entered_mirror": {
+   "photos": {
+    "mean": 2861.8,
+    "min": 2735,
+    "max": 3006
+   },
+   "gib": {
+    "mean": 72.9,
+    "min": 69.47,
+    "max": 76.23
+   }
+  },
+  "stacks_with_mirror_change": {
+   "mean": 2463.2,
+   "min": 2356,
+   "max": 2595
+  },
+  "single_copy_photos": {
+   "photos": {
+    "mean": 25755.0,
+    "min": 25755,
+    "max": 25755
+   },
+   "gib": {
+    "mean": 588.3,
+    "min": 588.26,
+    "max": 588.26
+   }
+  },
+  "single_copy_changed_drive": {
+   "photos": {
+    "mean": 9598.5,
+    "min": 9299,
+    "max": 9814
+   },
+   "gib": {
+    "mean": 217.4,
+    "min": 209.84,
+    "max": 223.27
+   }
+  },
+  "flagged_pick_left_mirror": {
+   "mean": 1973.2,
+   "min": 1878,
+   "max": 2069
+  },
+  "pick_or_label_left_mirror": {
+   "mean": 2741.6,
+   "min": 2616,
+   "max": 2875
+  },
+  "hand_edited_left_mirror": {
+   "mean": 0.0,
+   "min": 0,
+   "max": 0
+  },
+  "drives": {
+   "WD (drive 1)": {
+    "copies": {
+     "base": {
+      "photos": {
+       "mean": 2.0,
+       "min": 2,
+       "max": 2
+      },
+      "gib": {
+       "mean": 0.1,
+       "min": 0.06,
+       "max": 0.06
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 4810.8,
+       "min": 4626,
+       "max": 4941
+      },
+      "gib": {
+       "mean": 114.9,
+       "min": 111.3,
+       "max": 118.02
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 4809.4,
+       "min": 4625,
+       "max": 4940
+      },
+      "gib": {
+       "mean": 114.9,
+       "min": 111.24,
+       "max": 118.0
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 0.7,
+       "min": 0,
+       "max": 1
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.03
+      }
+     }
+    },
+    "removals": {
+     "base": {
+      "photos": {
+       "mean": 3.0,
+       "min": 3,
+       "max": 3
+      },
+      "gib": {
+       "mean": 0.1,
+       "min": 0.06,
+       "max": 0.06
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 4830.6,
+       "min": 4646,
+       "max": 4961
+      },
+      "gib": {
+       "mean": 114.9,
+       "min": 111.3,
+       "max": 118.03
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 4828.8,
+       "min": 4644,
+       "max": 4959
+      },
+      "gib": {
+       "mean": 114.9,
+       "min": 111.27,
+       "max": 117.98
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 1.2,
+       "min": 1,
+       "max": 2
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.02,
+       "max": 0.03
+      }
+     }
+    },
+    "omitted": {
+     "base": {
+      "photos": {
+       "mean": 16245.0,
+       "min": 16245,
+       "max": 16245
+      },
+      "gib": {
+       "mean": 373.7,
+       "min": 373.7,
+       "max": 373.7
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 11436.2,
+       "min": 11306,
+       "max": 11621
+      },
+      "gib": {
+       "mean": 258.8,
+       "min": 255.73,
+       "max": 262.46
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 0.7,
+       "min": 0,
+       "max": 1
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.03
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 4809.4,
+       "min": 4625,
+       "max": 4940
+      },
+      "gib": {
+       "mean": 114.9,
+       "min": 111.24,
+       "max": 118.0
+      }
+     }
+    },
+    "omittedWanted": {
+     "base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     }
+    },
+    "held_only_new": {
+     "photos": {
+      "mean": 4810.6,
+      "min": 4626,
+      "max": 4941
+     },
+     "gib": {
+      "mean": 114.9,
+      "min": 111.27,
+      "max": 118.01
+     }
+    },
+    "held_only_base": {
+     "photos": {
+      "mean": 4829.5,
+      "min": 4645,
+      "max": 4960
+     },
+     "gib": {
+      "mean": 114.9,
+      "min": 111.27,
+      "max": 118.01
+     }
+    }
+   },
+   "T9 (drive 2)": {
+    "copies": {
+     "base": {
+      "photos": {
+       "mean": 2.0,
+       "min": 2,
+       "max": 2
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.04,
+       "max": 0.04
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 4571.6,
+       "min": 4414,
+       "max": 4678
+      },
+      "gib": {
+       "mean": 108.3,
+       "min": 105.08,
+       "max": 110.75
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 4570.3,
+       "min": 4413,
+       "max": 4677
+      },
+      "gib": {
+       "mean": 108.3,
+       "min": 105.05,
+       "max": 110.72
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 0.7,
+       "min": 0,
+       "max": 1
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.01
+      }
+     }
+    },
+    "removals": {
+     "base": {
+      "photos": {
+       "mean": 2.0,
+       "min": 2,
+       "max": 2
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.04,
+       "max": 0.04
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 4589.9,
+       "min": 4429,
+       "max": 4693
+      },
+      "gib": {
+       "mean": 108.3,
+       "min": 105.08,
+       "max": 110.74
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 4588.5,
+       "min": 4428,
+       "max": 4691
+      },
+      "gib": {
+       "mean": 108.3,
+       "min": 105.07,
+       "max": 110.71
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 0.6,
+       "min": 0,
+       "max": 2
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.04
+      }
+     }
+    },
+    "omitted": {
+     "base": {
+      "photos": {
+       "mean": 15456.0,
+       "min": 15456,
+       "max": 15456
+      },
+      "gib": {
+       "mean": 352.6,
+       "min": 352.56,
+       "max": 352.56
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 10886.4,
+       "min": 10780,
+       "max": 11044
+      },
+      "gib": {
+       "mean": 244.3,
+       "min": 241.85,
+       "max": 247.52
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 0.7,
+       "min": 0,
+       "max": 1
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.01
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 4570.3,
+       "min": 4413,
+       "max": 4677
+      },
+      "gib": {
+       "mean": 108.3,
+       "min": 105.05,
+       "max": 110.72
+      }
+     }
+    },
+    "omittedWanted": {
+     "base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     }
+    },
+    "held_only_new": {
+     "photos": {
+      "mean": 4570.9,
+      "min": 4414,
+      "max": 4677
+     },
+     "gib": {
+      "mean": 108.3,
+      "min": 105.08,
+      "max": 110.72
+     }
+    },
+    "held_only_base": {
+     "photos": {
+      "mean": 4589.2,
+      "min": 4429,
+      "max": 4692
+     },
+     "gib": {
+      "mean": 108.3,
+      "min": 105.08,
+      "max": 110.71
+     }
+    }
+   },
+   "SanDisk (drive 3)": {
+    "copies": {
+     "base": {
+      "photos": {
+       "mean": 1.0,
+       "min": 1,
+       "max": 1
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.01,
+       "max": 0.01
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 3958.4,
+       "min": 3836,
+       "max": 4065
+      },
+      "gib": {
+       "mean": 94.4,
+       "min": 91.13,
+       "max": 97.0
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 3957.9,
+       "min": 3836,
+       "max": 4065
+      },
+      "gib": {
+       "mean": 94.4,
+       "min": 91.12,
+       "max": 97.0
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 0.6,
+       "min": 0,
+       "max": 1
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.01
+      }
+     }
+    },
+    "removals": {
+     "base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 4019.6,
+       "min": 3893,
+       "max": 4134
+      },
+      "gib": {
+       "mean": 94.3,
+       "min": 91.02,
+       "max": 96.85
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 4019.6,
+       "min": 3893,
+       "max": 4134
+      },
+      "gib": {
+       "mean": 94.3,
+       "min": 91.02,
+       "max": 96.85
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     }
+    },
+    "omitted": {
+     "base": {
+      "photos": {
+       "mean": 13463.0,
+       "min": 13463,
+       "max": 13463
+      },
+      "gib": {
+       "mean": 309.2,
+       "min": 309.21,
+       "max": 309.21
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 9505.6,
+       "min": 9399,
+       "max": 9628
+      },
+      "gib": {
+       "mean": 214.8,
+       "min": 212.22,
+       "max": 218.09
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 0.6,
+       "min": 0,
+       "max": 1
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.01
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 3957.9,
+       "min": 3836,
+       "max": 4065
+      },
+      "gib": {
+       "mean": 94.4,
+       "min": 91.12,
+       "max": 97.0
+      }
+     }
+    },
+    "omittedWanted": {
+     "base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "new": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "only_new": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     },
+     "only_base": {
+      "photos": {
+       "mean": 0.0,
+       "min": 0,
+       "max": 0
+      },
+      "gib": {
+       "mean": 0.0,
+       "min": 0.0,
+       "max": 0.0
+      }
+     }
+    },
+    "held_only_new": {
+     "photos": {
+      "mean": 3957.9,
+      "min": 3836,
+      "max": 4065
+     },
+     "gib": {
+      "mean": 94.4,
+      "min": 91.12,
+      "max": 97.0
+     }
+    },
+    "held_only_base": {
+     "photos": {
+      "mean": 4020.1,
+      "min": 3894,
+      "max": 4134
+     },
+     "gib": {
+      "mean": 94.3,
+      "min": 91.02,
+      "max": 96.87
+     }
+    }
+   }
+  },
+  "copies_after_next_backup": {
+   "base": {
+    "0": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0
+    },
+    "1": {
+     "mean": 20777.0,
+     "min": 20777,
+     "max": 20777
+    },
+    "2": {
+     "mean": 3615.0,
+     "min": 3615,
+     "max": 3615
+    },
+    "3": {
+     "mean": 30926.0,
+     "min": 30926,
+     "max": 30926
+    }
+   },
+   "new": {
+    "0": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0
+    },
+    "1": {
+     "mean": 20735.2,
+     "min": 20674,
+     "max": 20772
+    },
+    "2": {
+     "mean": 3798.1,
+     "min": 3731,
+     "max": 3881
+    },
+    "3": {
+     "mean": 30784.8,
+     "min": 30763,
+     "max": 30818
+    }
+   },
+   "photos_with_fewer_copies": {
+    "photos": {
+     "mean": 3927.4,
+     "min": 3775,
+     "max": 4098
+    },
+    "gib": {
+     "mean": 95.7,
+     "min": 91.76,
+     "max": 99.4
+    }
+   },
+   "flagged_picks_with_fewer_copies": {
+    "mean": 2556.2,
+    "min": 2444,
+    "max": 2646
+   },
+   "hand_edited_with_fewer_copies": {
+    "mean": 0.0,
+    "min": 0,
+    "max": 0
+   },
+   "left_with_no_copy": {
+    "photos": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0
+    },
+    "gib": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    }
+   }
+  }
+ }
+}
