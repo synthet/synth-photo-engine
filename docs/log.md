@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-16] created | #638 threshold T pre-registration (draft)
+
+Added [the draft protocol](planning/localization-threshold-t-preregistration.md) and its row in the planning index. It fixes bins, sample, labelling and the decision rule for T before any label, and lists the read-only count of `auto_select_rule` selections below each candidate T on 2026-12-16. The owner accepts it, sets T and approves any revoke. Documentation only.
+
 ## [2026-11-22] edit | #867 spec 09 implemented (off by default)
 
 Marked [spec 09](specs/pipeline-streamlining/09-automatic-selection.md) implemented: the rule `auto_select_rule/1` runs in `write_run` under a savepoint, with decline reasons in the new `image_localization_selection_decisions` table (migration 0050, recorded in [DB_SCHEMA.md](technical/DB_SCHEMA.md)). Turning it on and the backfill are the owner's go.
