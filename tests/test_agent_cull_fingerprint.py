@@ -74,9 +74,10 @@ def test_load_current_image_states_empty_short_circuits():
     assert load_current_image_states([]) == {}
 
 
+@patch("modules.agent_cull.fingerprint.has_withheld_removes", return_value=False)
 @patch("modules.agent_cull.fingerprint.load_current_image_states")
 @patch("modules.agent_cull.fingerprint.db.get_connector")
-def test_check_group_staleness_false_when_states_match(mock_get_connector, mock_load_current):
+def test_check_group_staleness_false_when_states_match(mock_get_connector, mock_load_current, _):
     mock_get_connector.return_value.query_one.return_value = {
         "request_json": json.dumps(_sample_packet()),
     }

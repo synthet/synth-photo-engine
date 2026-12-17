@@ -20,7 +20,7 @@ status: draft
 - **Consumer outcome:** correct species labels once species classification relies on selected boxes alone. A box that isn't on a bird can put a wrong species on the Birds page and can hold a photo back through the unique-species cull block.
 - **If no T passes:** the embedded detector stays on, and #638 stays blocked.
 - **Never a cull:** the photo must not be culled, rejected or deleted for having no bird box (owner rule, 2026-12-15). A revoke rejects nothing itself. It can change the stored box and, once species runs again, change or remove the species label.
-- **Protection that is kept:** agent cull turns a "remove" into "keep" when a photo holds the only one of its species in the group (`block_unique_species` in `modules/agent_cull/safety.py`). A photo can lose its species label because its box is below T. Agent cull then keeps it too, whether its selection was revoked or its newest run was declined (af-zccva). A "remove" recorded before the photo fell below T is stopped as well: apply, approve and delete return `stale_group_state` until that recommendation is rejected or the group is reviewed again. The owner delegated this choice to Jev on 2026-12-17 (0.91).
+- **Protection that is kept:** agent cull turns a "remove" into "keep" when a photo holds the only one of its species in the group (`block_unique_species` in `modules/agent_cull/safety.py`). A photo can lose its species label because its box is below T. Agent cull then keeps it too, whether its selection was revoked or its newest run was declined (af-zccva). A "remove" recorded earlier is checked again when it is applied, approved or deleted: if the photo is now below T and has no species label, that group returns `stale_group_state` until the recommendation is rejected. A new review starts a new group. A photo that still has its old label is treated as labelled, so it isn't covered until species runs again with overwrite, and nothing schedules that run. The owner delegated this choice to Jev on 2026-12-17 (0.91).
 
 ## What each T would revoke
 
@@ -169,7 +169,7 @@ All owner steps, in this order:
 1. Confirm that the running version has af-x4ej7, af-f1ws4 and af-zccva, so species ignores older boxes and agent cull keeps the photos that lose a label. This comes first because once T is recorded, re-detecting a photo below T revokes its selection automatically (`apply` in `modules/localization_auto_select.py`).
 2. Record T in `localization.auto_selection.min_confidence`, with a link to the labels.
 3. Run `auto_select_selections.py revoke --below-confidence T`. Without `--confirmed` it only prints the count; compare that with the table above.
-4. Approve the real revoke.
+4. Approve the real revoke. The revoked photos keep their old species label until species runs on them again with overwrite. Whether to add that run as a step here is open (af-zccva).
 5. Run `auto_select_selections.py check-638`. It must pass before the embedded detector is turned off.
 
 ## Revisions
