@@ -149,7 +149,7 @@ The table shows what the column goes back to. After a revoke below T, species ab
 
 **T is the lowest of 0.25, 0.40, 0.50, 0.60, 0.70 and 0.80 for which every bin at or above it has at most 10% off-bird boxes.** T = 0.25 means nothing is revoked.
 
-- The owner accepted the 10% limit on 2026-12-17, knowing its support is weak (see below). The number is borrowed from spec 03 AC-18, which limits a different measure: the cascade's false-positive rate on its independent strata.
+- The owner accepted the 10% limit on 2026-12-17. The number is borrowed from spec 03 AC-18, which limits a different measure: the cascade's false-positive rate on its independent strata.
 - At 120 labels, a bin at exactly 10% has a 95% Wilson interval of about 6% to 17%. Report the interval for each bin, plus one that resamples shoots.
 - Choose no T if a bin over the 10% limit has a higher off-bird share than at least one lower-confidence bin, with a one-sided Fisher exact p below 0.01. Test each such pair on its off-bird counts, with no correction for the number of pairs. A single result below 0.01 is enough. That would mean confidence does not order the boxes. Other reversals count as noise.
 - Earlier owner labels are background and don't enter the decision. #879 had 3 of 17 off-bird at 0.6 to 0.8, and 4 of 92 at 0.8 and above.
@@ -170,8 +170,9 @@ All owner steps, in this order:
 2. Record T in `localization.auto_selection.min_confidence`, with a link to the labels.
 3. Run `auto_select_selections.py revoke --below-confidence T`. Without `--confirmed` it only prints the count; compare that with the table above.
 4. Approve the real revoke. The revoked photos keep their old species label until species runs on them again (see "Protection that is kept").
-5. Run species with `overwrite` on the revoked photos, so they lose their old labels and agent cull keeps them (owner, 2026-12-17). No command yet limits that run to the revoked photos; plan it before step 4.
-6. Run `auto_select_selections.py check-638`. It must pass before the embedded detector is turned off.
+5. Run `auto_select_selections.py check-638`. It must pass before the embedded detector is turned off.
+6. Turn off the embedded detector.
+7. Run species with `overwrite` on the revoked photos (owner, 2026-12-17). Only now does it clear their old labels, so agent cull keeps them. While the detector is on, an overwrite run relabels from the detector's own box and clears a label only where it finds no bird (`modules/bird_species.py`). `POST /api/bird-species/start` takes `image_ids` with `overwrite: true`. `revoke` prints only counts, so take the ids from the selections revoked with reason `below_confidence`.
 
 ## Revisions
 
@@ -187,4 +188,4 @@ Before any label, on 2026-12-17, a review found steps that could be read two way
 
 The page also now states what happens to the cull protection, the later narrowing of the stop rule, and how af-x4ej7 and af-f1ws4 settled the older-box case. Bins, sample sizes, the 10% limit and the candidate values for T did not change.
 
-On 2026-12-17, still before any label, the owner decided three points (af-jtzyf): the 10% limit stands, agent judges label with the owner's 60-box check, and species runs with `overwrite` on the revoked photos after the revoke. Nothing else changed.
+On 2026-12-17, still before any label, the owner decided three points (af-jtzyf): the 10% limit stands, agent judges label with the owner's 60-box check, and species runs with `overwrite` on the revoked photos once the embedded detector is off. Nothing else changed.

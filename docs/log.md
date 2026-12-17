@@ -8,7 +8,7 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ## [2026-12-17] edit | Threshold T: three owner decisions recorded
 
-Recorded on [the threshold T page](planning/localization-threshold-t-preregistration.md) (af-jtzyf): the owner keeps the 10% limit, has agent judges label with a 60-box owner check, and adds a species run with overwrite after the revoke. The other proposals and the draft status are unchanged.
+Recorded on [the threshold T page](planning/localization-threshold-t-preregistration.md) (af-jtzyf): the owner keeps the 10% limit, has agent judges label with a 60-box owner check, and adds a species run with overwrite on the revoked photos once the embedded detector is off. The other proposals and the draft status are unchanged.
 
 ## [2026-12-17] edit | Resume resets phases in the requeue transaction
 
