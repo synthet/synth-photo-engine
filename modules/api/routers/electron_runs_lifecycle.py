@@ -529,9 +529,22 @@ def create_electron_runs_lifecycle_router() -> APIRouter:
     @router.post("/runs/{run_id}/stages/{stage_code}/retry", summary="Retry a specific stage")
     async def retry_run_stage(run_id: int, stage_code: str):
         from modules import db
+        from modules.job_dispatcher import JobDispatcher
         try:
+            job = db.get_job(run_id) or {}
+            stage_codes = {p.get("phase_code") for p in db.get_job_phases(run_id) or []} if job else set()
+            ended = (job.get("status") or "").lower() in ("completed", "failed", "interrupted")
+            if ended and stage_code in stage_codes:
+                payload = JobDispatcher._parse_queue_payload(job)
+                if not JobDispatcher.stage_has_work(payload, stage_code, job.get("input_path") or ""):
+                    raise HTTPException(
+                        status_code=409,
+                        detail=f"Nothing to re-run: stage '{stage_code}' has no stale or missing work",
+                    )
             db.rerun_job_phase(run_id, stage_code)
             return {"success": True}
+        except HTTPException:
+            raise
         except LookupError as e:
             raise HTTPException(status_code=404, detail=str(e))
         except ValueError as e:

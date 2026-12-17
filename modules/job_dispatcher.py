@@ -365,6 +365,30 @@ class JobDispatcher:
         return payload, scoped, skip_phase
 
     @staticmethod
+    def stage_has_work(payload: dict[str, Any], phase_code: str, input_path: str) -> bool:
+        """Whether dispatching this stage would hand its runner any image (af-9mm1m).
+
+        Read-only mirror of ``_dispatch_to_runner``'s choice: a saved stage list is reused,
+        otherwise the stage is planned again without claiming work.
+        """
+        from modules.run_phase_planner import plan_phase, scope_has_unregistered_files
+
+        queue_key = {"selection": "culling", "tagging": "keywords"}.get(phase_code, phase_code)
+        explicit = JobDispatcher._explicit_stage_resolved_ids(payload, queue_key)
+        if explicit is not None:
+            return bool(explicit)
+        scope_paths = payload.get("scope_paths")
+        if not isinstance(scope_paths, list) or not scope_paths:
+            scope_paths = [payload.get("input_path") or input_path]
+        scope_paths = [str(p) for p in scope_paths if p]
+        planned = plan_phase(scope_paths, queue_key, dry_run=True)
+        if queue_key == "localization":
+            planned = JobDispatcher._localization_auto_scope(planned)
+        if planned:
+            return True
+        return queue_key == "indexing" and scope_has_unregistered_files(scope_paths)
+
+    @staticmethod
     def _localization_auto_scope(planned: list[int]) -> list[int]:
         """Apply ``localization.new_images_only`` to planned (folder-scoped) work (#527)."""
         from modules.localization_policy import auto_scope
