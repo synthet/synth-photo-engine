@@ -1,30 +1,22 @@
-# Core ML / TensorFlow
-absl-py==2.3.1
-astunparse==1.6.3
-flatbuffers==25.9.23
-gast==0.6.0
-google-pasta==0.2.0
-grpcio==1.75.1
+# Keras .h5 weights for the torch MobileNetV2 (modules/engines/mobilenet_v2_torch.py)
 h5py==3.14.0
-keras==3.15.1
-libclang==18.1.1
+
+# pyiqa requires tensorboard; these are its dependencies
+absl-py==2.3.1
+grpcio==1.75.1
 Markdown==3.9
-ml_dtypes==0.5.3
-namex==0.1.0
-opt_einsum==3.4.0
-optree==0.17.0
-# TF 2.21 needs protobuf>=6.31.1; newest 6.x keeps firebird-base's 5.29 gencode one major away (#890).
-protobuf==6.33.6
 tensorboard==2.20.0
 tensorboard-data-server==0.7.2
-# 2.21: the MLIR elementwise kernels JIT-compile on sm_120 (RTX 5090); 2.20's fail there (#887, #890).
-tensorflow==2.21.0
-tensorflow-hub>=0.16.1,<0.17
-tf_keras==2.21.0
-termcolor==3.1.0
-wrapt==1.17.3
 
-# NVIDIA / CUDA (managed by torch + tensorflow)
+# onnxruntime and tensorboard
+flatbuffers==25.9.23
+# Newest 6.x keeps firebird-base's 5.29 gencode one major away (#890).
+protobuf==6.33.6
+
+# Tests run in this image (gpu-shell, Docker inference E2E); pyiqa 0.1.17 no longer brings pytest in
+pytest>=8,<10
+
+# NVIDIA / CUDA (managed by torch)
 cuda-bindings==12.9.4
 cuda-pathfinder==1.4.2
 nvidia-cublas-cu12==12.8.4.1
@@ -136,8 +128,6 @@ filelock==3.25.2
 fsspec==2026.2.0
 idna==3.10
 Jinja2==3.1.6
-kagglehub==1.0.0
-kagglesdk==0.1.16
 MarkupSafe==3.0.3
 packaging==25.0
 pycparser==3.0

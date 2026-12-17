@@ -31,6 +31,13 @@ def test_cpu_setting_hides_gpu_from_tensorflow(monkeypatch):
     assert calls == [("visible", [], "GPU")]
 
 
+def test_cpu_setting_is_ignored_without_tensorflow(monkeypatch, caplog):
+    monkeypatch.setitem(sys.modules, "tensorflow", None)  # import raises ModuleNotFoundError
+    monkeypatch.setenv("GPU_RUNNER_TF_DEVICE", "cpu")
+    assert configure_tensorflow_devices() is False
+    assert "GPU_RUNNER_TF_DEVICE" in caplog.text
+
+
 @pytest.mark.parametrize("value", [None, "", "gpu", "auto"])
 def test_default_leaves_tensorflow_alone(monkeypatch, value):
     # A None module makes any import fail, so this also proves TensorFlow is not imported.
