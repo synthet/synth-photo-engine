@@ -9,6 +9,10 @@ export WEBUI_OPEN_UI=0
 export IMAGE_SCORING_DOCKER_INFERENCE_E2E=1
 export RUN_POSTGRES_TESTS=1
 
+# The image carries no config.json. Without one, the cursor and claude scorers count as
+# production models and scoring fails on their missing API keys, so test the shipped example.
+[ -f config.json ] || cp config.example.json config.json
+
 # Ensure the test database is completely fresh
 echo "Recreating test database..."
 export PYTHONPATH=.

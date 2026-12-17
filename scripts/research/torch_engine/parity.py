@@ -193,7 +193,7 @@ def stage_tf(out: Path) -> None:
 
     from scripts.python.run_all_musiq_models import MultiModelMUSIQ
 
-    backend = MultiModelMUSIQ()
+    backend = MultiModelMUSIQ(musiq_engine="tensorflow")
     for m in PYIQA:
         if not backend.load_model(m):
             raise RuntimeError(f"TF Hub {m} failed to load")

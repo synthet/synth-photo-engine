@@ -12,9 +12,9 @@ To avoid stale docs and broken installs, treat requirement files as the canonica
 
 ## Python compatibility caveat
 
-`requirements.txt` currently uses a TensorFlow CPU constraint that is not compatible with Python 3.12.
+The Docker image uses Python 3.11. `requirements.txt` no longer installs TensorFlow, whose CPU build ruled out Python 3.12, but it has not been tested on 3.12.
 
-If you are on Python 3.12, use the WSL/Linux path with `requirements/requirements_wsl_gpu.txt`.
+TensorFlow is not part of the app requirements. Research scripts and tests that compare against it use `requirements/requirements_research.txt` or the `requirements/requirements_wsl_gpu_organized.txt` test environment.
 
 ## Documentation policy
 

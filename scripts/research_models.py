@@ -511,7 +511,7 @@ def main():
         # MUSIQ (TensorFlow)
         try:
             from run_all_musiq_models import MultiModelMUSIQ
-            musiq = MultiModelMUSIQ(skip_gpu=args.no_gpu)
+            musiq = MultiModelMUSIQ(skip_gpu=args.no_gpu, musiq_engine="tensorflow")
             for m in musiq.model_sources:
                 if musiq.model_sources[m].get("type") == "pyiqa":
                     continue

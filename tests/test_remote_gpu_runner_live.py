@@ -72,13 +72,12 @@ def test_keywords_and_caption(live, jpeg):
 
 def test_culling_embeddings(live, jpeg):
     from PIL import Image
-    from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
 
     from modules.remote_gpu.proxies import RemoteEmbeddingModel
 
     provider, client = live
     img = Image.open(jpeg).convert("RGB").resize((224, 224), Image.LANCZOS)
-    batch = np.array([preprocess_input(np.array(img, dtype=np.float32))])
+    batch = np.array([np.array(img, dtype=np.float32) / 127.5 - 1.0])  # Keras' MobileNetV2 preprocess_input
     local = provider.embedding_model().predict(batch, verbose=0)
     remote = RemoteEmbeddingModel(client).predict(batch, verbose=0)
     np.testing.assert_allclose(remote, local, atol=1e-5)

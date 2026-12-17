@@ -16,7 +16,7 @@ REM 1. Python version check (TF 2.15 needs 3.10-3.12)
 echo [1/6] Checking Python version...
 python -c "import sys; sys.exit(0 if sys.version_info >= (3,10) else 1)" 2>nul
 if errorlevel 1 (
-    echo ERROR: Python 3.10 or newer is required. TensorFlow 2.15 needs Python 3.10-3.12.
+    echo ERROR: Python 3.10 or newer is required.
     python --version 2>nul
     pause
     exit /b 1

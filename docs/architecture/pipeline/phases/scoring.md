@@ -4,7 +4,7 @@ title: Phase — Scoring
 description: Quality Analysis internals — the three-stage worker pipeline, model registry and load order, GPU handling, and the four-stage score normalisation and fusion math.
 resource: architecture/pipeline/phases/scoring.md
 tags: [pipeline, phases, scoring, models, musiq, liqe, topiq, arniqa]
-timestamp: 2026-09-01T00:00:00Z
+timestamp: 2026-12-16T00:00:00Z
 okf_version: 0.2
 ---
 
@@ -78,14 +78,16 @@ recorded and turns the whole phase into an immediate job failure.
 `_MODEL_LOAD_MAX_FAILURES = 3`. Once open it refuses further attempts until the WebUI restarts,
 so a broken model cannot burn the queue.
 
-The MUSIQ backend itself has a triple fallback per model — TF Hub, then Kaggle Hub, then a local
-`.npz` checkpoint. **The `.npz` path is unimplemented** and raises.
+MUSIQ SPAQ and AVA run on torch through pyiqa (`modules/engines/musiq_pyiqa.py`). With
+`scoring.musiq_engine: "tensorflow"` they load from TF Hub, then Kaggle Hub, then a local `.npz`
+checkpoint instead. **The `.npz` path is unimplemented** and raises.
 
 ### GPU handling
 
-- TensorFlow: `_setup_gpu` calls `set_memory_growth(gpu, True)` per device and falls back to
-  `/CPU:0` on `RuntimeError`. `gpu_available` is surfaced in every result payload.
-- Torch: LIQE, TOPIQ and ARNIQA wrappers default to `device="cuda"`.
+- `_setup_gpu` picks the MUSIQ and LIQE device from `torch.cuda.is_available()`. With the optional
+  TensorFlow engine it calls `set_memory_growth(gpu, True)` per device and falls back to `/CPU:0` on
+  `RuntimeError`. `gpu_available` is surfaced in every result payload.
+- TOPIQ and ARNIQA wrappers default to `device="cuda"`.
 - `ScoringWorker` calls `torch.cuda.empty_cache()` before **every** image.
 
 Do not run heavy inference in `webui` and `gpu-shell` simultaneously on an 8 GB card.
