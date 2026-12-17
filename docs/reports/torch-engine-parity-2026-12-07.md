@@ -27,7 +27,7 @@ Epic [#904](https://github.com/synthet/image-scoring-pipeline/issues/904), task 
 | Item | Value |
 |---|---|
 | Cohort | 1,170 photos: the 170 of the [timing baseline](timing-baseline-2026-10-18.md) (seed 416: 100 RAW with a bird, 50 RAW without, 20 JPEG) plus 1,000 drawn at random (seed 904) from images with a stored SPAQ and AVA score. No dropouts. Ids and strata: [cohort.json](torch-engine-parity-2026-12-07/cohort.json). |
-| Input | The production scoring input per photo: the 512 px padded JPEG from `MultiModelMUSIQ.preprocess_image(resolution_override=512)`, as `pipeline._prepare_registry_inputs` makes it. Both engines and the fixed models read the same file. |
+| Input | The production scoring input per photo: the 512 px padded JPEG from `MultiModelMUSIQ.preprocess_image(resolution_override=512)`, as `pipeline._prepare_registry_inputs` makes it. Both engines and the fixed models read the same file. **Correction (2026-12-16):** the script passed the RAW itself, so RAWs that rawpy can open were decoded with `rawpy_half`, while the pipeline scores the embedded JPEG ([details](stored-score-reproducibility-2026-12-16.md#what-this-means)). |
 | Reference | Production TF Hub MUSIQ (`MultiModelMUSIQ.predict_quality`, TF 2.21) recomputed in the same run. Stored scores are a control only. |
 | Candidate | pyiqa 0.1.16 `musiq-spaq` / `musiq-ava` on CUDA, torch 2.10 (`pyiqa.create_metric(...)(path)`). |
 | Held fixed | LIQE, TOPIQ and ARNIQA from the production scorers in the same run, so only SPAQ and AVA differ between arms. |
