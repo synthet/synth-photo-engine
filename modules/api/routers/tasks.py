@@ -364,8 +364,12 @@ def create_tasks_router() -> APIRouter:
     @router.post("/workflow-runs/{job_id}/restart", response_model=ApiResponse, summary="Restart workflow run")
     async def restart_workflow_run(job_id: int, request: LifecycleControlRequest):
         deps.control_job(job_id, "restarting", request.reason)
-        state = deps.control_job(job_id, "queued", request.reason)
-        return ApiResponse(success=True, message="Workflow restarting", data={"job": state})
+        try:
+            # requeue_job resets the stages in the same transaction, so the stopped stage runs next.
+            db.requeue_job(job_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+        return ApiResponse(success=True, message="Workflow restarting", data={"job": db.get_job_by_id(job_id)})
 
     @router.post("/stage-runs/{job_id}/{phase_code}/pause", response_model=ApiResponse, summary="Pause stage run")
     async def pause_stage_run(job_id: int, phase_code: str, request: LifecycleControlRequest):

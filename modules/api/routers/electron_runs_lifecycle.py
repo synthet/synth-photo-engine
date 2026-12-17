@@ -485,6 +485,8 @@ def create_electron_runs_lifecycle_router() -> APIRouter:
 
         except HTTPException:
             raise
+        except ValueError as e:
+            raise HTTPException(status_code=409, detail=str(e))
         except Exception as e:
             logger.exception("force_run failed for run_id=%s", run_id)
             raise HTTPException(status_code=500, detail=str(e))

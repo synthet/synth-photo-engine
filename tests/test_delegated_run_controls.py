@@ -48,6 +48,16 @@ def test_force_waiting_parent_returns_conflict(client, monkeypatch):
     assert response.status_code == 409
 
 
+def test_force_returns_conflict_when_requeue_is_refused(client, monkeypatch):
+    monkeypatch.setattr(lifecycle.db, "get_job", lambda jid: {"id": jid, "status": "interrupted", "queue_payload": "{}"})
+    monkeypatch.setattr(lifecycle.db, "update_job_payload", Mock())
+    monkeypatch.setattr(lifecycle.db, "get_job_phases", lambda jid: [{"phase_code": "scoring", "state": "interrupted"}])
+    monkeypatch.setattr(lifecycle.db, "requeue_job", Mock(side_effect=ValueError("Cannot requeue job from status 'queued'")))
+    response = client.post("/runs/5/force", json={"confirm": True})
+    assert response.status_code == 409
+    assert "Cannot requeue" in response.json()["detail"]
+
+
 def test_stage_read_preserves_delegated_child_id(client, monkeypatch):
     monkeypatch.setattr(lifecycle.db, "get_job", lambda jid: {"id": jid, "job_type": "selection"})
     monkeypatch.setattr(lifecycle.db, "get_job_phases", lambda jid: [{"phase_code": "keywords", "phase_order": 1, "state": "queued", "delegated_job_id": 6}])

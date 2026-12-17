@@ -228,7 +228,7 @@ run, a stage the run does not have, delegated work, or a stage with an unfinishe
 
 `modules/api/routers/tasks.py:354-396` exposes the same operations in run/stage/step language:
 
-- `POST /api/workflow-runs/{job_id}/{pause|resume|restart}`
+- `POST /api/workflow-runs/{job_id}/{pause|resume|restart}` (restart requeues through `db.requeue_job`, which resets the stages like Resume)
 - `POST /api/stage-runs/{job_id}/{phase_code}/{pause|resume|restart}`
 - `POST /api/step-runs/{image_id}/{phase_code}/{pause|resume|restart}`
 
