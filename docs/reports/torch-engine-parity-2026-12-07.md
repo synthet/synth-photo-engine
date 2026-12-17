@@ -164,7 +164,7 @@ Scripts: [`scripts/research/torch_engine/`](../../scripts/research/torch_engine/
 
 ```bash
 python scripts/research/torch_engine/parity.py --stage draw --ids-from docs/reports/torch-engine-parity-2026-12-07/cohort.json
-for s in renditions verify tf torch; do python scripts/research/torch_engine/parity.py --stage $s; done
+for s in renditions verify tf torch; do python scripts/research/torch_engine/parity.py --stage $s || break; done
 python scripts/research/torch_engine/analyze.py collect --scores <scores.json>
 python scripts/research/torch_engine/analyze.py report --scores <scores.json> --json <summary.json>
 python scripts/research/torch_engine/mem_profile.py --out <dir>

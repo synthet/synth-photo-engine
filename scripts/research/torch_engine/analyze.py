@@ -4,10 +4,10 @@ Two steps:
 
     # in image-scoring-gpu-shell (reads the stage outputs and the stored scores, read-only SQL)
     python scripts/research/torch_engine/analyze.py collect --out .agent/scratch/torch_engine/cohort_pipeline \
-        --scores docs/reports/torch-engine-parity-2026-12-07/scores.json
+        --scores docs/reports/torch-engine-parity-2026-12-07/pipeline-route/scores.json
     # anywhere modules.score_normalization imports (no DB, no GPU)
     python scripts/research/torch_engine/analyze.py report \
-        --scores docs/reports/torch-engine-parity-2026-12-07/scores.json --json summary.json
+        --scores docs/reports/torch-engine-parity-2026-12-07/pipeline-route/scores.json --json summary.json
 
 scores.json holds, per image: id, stratum, the TF Hub and pyiqa raw SPAQ/AVA scores of both passes,
 LIQE / TOPIQ / ARNIQA from the same run, and the stored SPAQ/AVA rows (control arm). No paths.
