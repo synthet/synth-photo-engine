@@ -239,8 +239,9 @@ forbids running heavy ML in `webui` and `gpu-shell` at the same time. Within tha
 4. **Keeping two phases' models loaded is possible with PyTorch MUSIQ**
    ([measured](../../reports/models-together-8gb-2026-12-16.md) for #416 on an RTX 3070). The nine
    models of localization, species, scoring and keywords peak at 5.6 GB of card memory together. With
-   TensorFlow MUSIQ they peak at 7.3 GB, too close to 8. Culling's models and batches weren't
-   measured, so rule 2 stays until someone proposes a change.
+   TensorFlow MUSIQ they peak at 7.3 GB, too close to 8. Culling's models, batches and
+   host RAM weren't measured, so rule 2 stays until someone proposes a change. The live WebUI doesn't
+   follow rule 2: it [kept every phase's models](../../reports/memory-profile-2026-11-29.md) loaded.
 
 ### 4.3 Migration risk matrix
 

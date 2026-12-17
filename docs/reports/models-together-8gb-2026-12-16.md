@@ -10,7 +10,7 @@ okf_version: 0.2
 
 # Which models fit together on an 8 GB GPU (2026-12-16)
 
-For [#416](https://github.com/synthet/synth-photo-engine/issues/416), ticket `af-g0fhh`. It follows the [RTX 3070 timing baseline](timing-baseline-rtx3070-2026-12-16.md), which ran each model alone. Research only: no database was used and no production code changed.
+For [#416](https://github.com/synthet/synth-photo-engine/issues/416), ticket `af-g0fhh`. It follows the [RTX 3070 timing baseline](timing-baseline-rtx3070-2026-12-16.md), which ran each model alone, and the [memory profile](memory-profile-2026-11-29.md) of 2026-11-29, which measured host RAM and card memory phase by phase on the RTX 4060 Laptop. Research only: no database was used and no production code changed.
 
 ## Findings
 
@@ -90,14 +90,15 @@ Median ms per photo, from the fastest of the three rounds, with the change again
 ## What this means
 
 - Keeping several phases' models loaded is possible on 8 GB once MUSIQ runs on PyTorch. It would avoid reloading models between phases, which took 4–8 s per phase here.
-- With TensorFlow MUSIQ, keep one phase's models loaded at a time, as today.
+- With TensorFlow MUSIQ, don't keep every phase's models loaded. The live WebUI did not release models between phases when the [memory profile](memory-profile-2026-11-29.md) traced it, so this is a real risk there until MUSIQ runs on PyTorch.
+- **Host RAM can be the tighter limit, and it was not measured here.** The memory profile found 7.5 GB of host RAM for TensorFlow MUSIQ alone, and that unloading models returns almost none of it.
 - This report does not change the sequencing rule.
 
 ## Limits
 
 - **Not included:** culling's MobileNetV2 and OpenCLIP L/14, the scene classifier, the keypoint model and batches larger than one photo. All of them need more memory.
 - **One process only.** The WebUI and a GPU runner in separate processes each need their own CUDA context and cache.
-- **An RTX 3070 with a light desktop.** A PC with more on its screen has less free memory. The RTX 4060 Laptop was not measured.
+- **An RTX 3070 with a light desktop.** A PC with more on its screen has less free memory. These combinations were not measured on the RTX 4060 Laptop.
 
 ## Reproduce
 
