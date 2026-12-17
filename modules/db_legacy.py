@@ -4905,6 +4905,11 @@ def pause_queue_job(job_id):
     )
 
 
+def rerun_job_phase(job_id, phase_code):
+    """Queue one stage again and, when its run has ended, the run with it."""
+    return _db_job_queue.rerun_job_phase(job_id, phase_code, get_connector=get_connector)
+
+
 def restart_failed_job(job_id):
     """Move failed job back to queued and increment retry_count.
 
