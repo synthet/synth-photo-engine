@@ -1,3 +1,9 @@
+# Fixed on purpose. Without it, Compose takes the project name from the folder, and a renamed
+# checkout starts with new, empty volumes. Every checkout and worktree now shares one project: "up"
+# in any of them replaces the live containers, and "down -v" deletes the live database volume.
+# If this PC's volumes have another prefix (docker volume ls), set COMPOSE_PROJECT_NAME to it.
+name: image-scoring-backend
+
 services:
   db:
     image: pgvector/pgvector:pg17
