@@ -1,10 +1,10 @@
 ---
 type: Report
 title: Which models fit together on an 8 GB GPU (2026-12-16)
-description: "#416 on an RTX 3070 (8 GB): every phase's models fit, and so do all nine measured models in one process. With PyTorch MUSIQ they peak at 5.6 GB of card memory including the desktop; with TensorFlow MUSIQ at 7.3 GB, which leaves about 0.7 GB. 3 runs, no out-of-memory failure. The timings were disturbed, so the cost in speed is not settled."
+description: "#416 on an RTX 3070 (8 GB): every phase's models fit, and so do all nine measured models in one process. With PyTorch MUSIQ they peak at 5.6 GB of card memory including the desktop; with TensorFlow MUSIQ at 7.3 GB, which leaves about 0.7 GB. 3 runs, no out-of-memory failure. Within a phase, sharing a process costs no measurable speed; alternating between all nine makes a photo about 16% slower."
 resource: reports/models-together-8gb-2026-12-16.md
 tags: [performance, vram, latency, scoring, research, report]
-timestamp: 2026-12-17T01:00:00Z
+timestamp: 2026-12-17T02:00:00Z
 okf_version: 0.2
 ---
 
@@ -17,10 +17,12 @@ For [#416](https://github.com/synthet/synth-photo-engine/issues/416), ticket `af
 - **All nine measured models fit in one process.** With PyTorch MUSIQ the whole card peaks at 5.6 GB of 8, desktop included.
 - **TensorFlow MUSIQ makes it tight.** The same set peaks at 7.3 GB and leaves about 0.7 GB, because TensorFlow keeps its own memory pool beside PyTorch's.
 - **Each phase on its own needs 2.4–3.7 GB.** Switching scoring to PyTorch MUSIQ lowers its peak from 3.7 to 2.4 GB.
-- **No out-of-memory failure** in 51 runs.
-- **The cost in speed is not settled.** Times moved too much between rounds. No model showed a large slowdown that repeated, so there is no sign of the card spilling into system memory.
+- **No out-of-memory failure** in the 51 runs of the memory test, or in the 65 of the later speed test.
+- **Sharing a process has no measurable cost within a phase.** Alternating between all nine PyTorch models makes one photo about 16% slower overall, and MUSIQ and CLIP about 30% slower.
 
 ## Method
+
+This describes the first run, which gave the memory and loading figures. The speed test was repeated later with five rounds; see [Speed](#speed).
 
 - **Photos:** 50 of the timing baseline's 200 prepared JPEGs (every fourth one, so each of the four cameras gives 12 or 13). Scorers read the 512 px squares, the other models the 1024 px JPEGs.
 - **Runs:** 17 model sets: 11 single models and 6 combinations. Each ran 3 times, in 3 full rounds, each time in a new process.
@@ -62,62 +64,49 @@ Each model alone, at its peak:
 
 ## Speed
 
-**These timings are too disturbed to give a cost for sharing a process.** Times moved a lot between rounds, probably because other programs were using the PC (their load was not recorded). No round was clean for every set:
+Measured again on 2026-12-17 (ticket `af-l8vev`), because the timings of the first run were too disturbed to use. PyTorch models only, 5 rounds, the same photos and script. The rules were written down before the run:
 
-- **Rounds 1 and 2** disturbed the single models most. ARNIQA alone took 51, 39 and 16 ms.
-- **Round 3** disturbed some combinations. In the set of nine with PyTorch MUSIQ, every model was slower than in round 2, and BLIP took 330 ms against 236.
+- **The figure:** the median of the five rounds, against the same median for the model alone.
+- **When it counts as settled:** at least 4 of the 5 rounds lie within 10% of that median, both alone and in the combination. No round is dropped.
 
-Median ms per photo in each round, with the change against the same model alone, worked out in two ways:
+All 18 comparisons (nine models, each with its phase and with all nine) are settled by this rule. Median ms per photo:
 
-| Model | Loaded with | Round 1 | Round 2 | Round 3 | Change, fastest round of each | Change, round 3 only |
-|---|---|---:|---:|---:|---:|---:|
-| Bird detector v1 (YOLO-640) | alone | 34.4 | 18.3 | 14.9 | | |
-| | localization + species | 15.9 | 14.9 | 14.5 | -3% | -3% |
-| | all nine, PyTorch MUSIQ | 14.3 | 13.5 | 16.2 | -9% | +9% |
-| | all nine, TensorFlow MUSIQ | 152.3 | 13.6 | 14.7 | -9% | -1% |
-| BioCLIP 2 | alone | 31.8 | 32.0 | 30.1 | | |
-| | localization + species | 32.6 | 33.7 | 30.9 | +3% | +3% |
-| | all nine, PyTorch MUSIQ | 30.2 | 29.5 | 34.0 | -2% | +13% |
-| | all nine, TensorFlow MUSIQ | 36.7 | 29.2 | 32.2 | -3% | +7% |
-| LIQE | alone | 27.4 | 22.6 | 20.0 | | |
-| | scoring, PyTorch MUSIQ | 20.4 | 19.4 | 21.6 | -3% | +8% |
-| | scoring, TensorFlow MUSIQ | 20.0 | 19.5 | 21.2 | -2% | +6% |
-| | all nine, PyTorch MUSIQ | 20.2 | 20.0 | 23.9 | 0% | +20% |
-| | all nine, TensorFlow MUSIQ | 24.9 | 20.0 | 22.0 | 0% | +10% |
-| TOPIQ-NR | alone | 39.4 | 26.7 | 20.0 | | |
-| | scoring, PyTorch MUSIQ | 27.5 | 25.8 | 25.4 | +27% | +27% |
-| | scoring, TensorFlow MUSIQ | 22.7 | 21.3 | 25.8 | +7% | +29% |
-| | all nine, PyTorch MUSIQ | 26.9 | 24.4 | 33.0 | +22% | +65% |
-| | all nine, TensorFlow MUSIQ | 34.8 | 25.2 | 28.8 | +26% | +44% |
-| ARNIQA | alone | 50.6 | 38.8 | 15.9 | | |
-| | scoring, PyTorch MUSIQ | 20.9 | 19.2 | 20.8 | +21% | +31% |
-| | scoring, TensorFlow MUSIQ | 17.5 | 17.0 | 18.8 | +7% | +18% |
-| | all nine, PyTorch MUSIQ | 18.6 | 16.6 | 21.6 | +5% | +36% |
-| | all nine, TensorFlow MUSIQ | 21.8 | 17.2 | 18.1 | +8% | +14% |
-| MUSIQ SPAQ (PyTorch) | alone | 27.6 | 25.8 | 19.5 | | |
-| | scoring, PyTorch MUSIQ | 24.8 | 23.3 | 24.7 | +19% | +27% |
-| | all nine, PyTorch MUSIQ | 28.9 | 26.2 | 34.8 | +35% | +78% |
-| MUSIQ AVA (PyTorch) | alone | 39.6 | 24.6 | 19.6 | | |
-| | scoring, PyTorch MUSIQ | 23.9 | 23.4 | 24.1 | +19% | +23% |
-| | all nine, PyTorch MUSIQ | 28.6 | 26.1 | 34.8 | +33% | +78% |
-| MUSIQ SPAQ (TensorFlow) | alone | 28.4 | 27.6 | 26.4 | | |
-| | scoring, TensorFlow MUSIQ | 25.9 | 25.3 | 27.1 | -4% | +3% |
-| | all nine, TensorFlow MUSIQ | 28.8 | 26.3 | 28.2 | 0% | +7% |
-| MUSIQ AVA (TensorFlow) | alone | 29.9 | 29.2 | 26.2 | | |
-| | scoring, TensorFlow MUSIQ | 26.4 | 25.7 | 27.2 | -2% | +4% |
-| | all nine, TensorFlow MUSIQ | 28.5 | 26.3 | 27.9 | 0% | +7% |
-| CLIP ViT-B/32 | alone | 23.3 | 18.9 | 17.4 | | |
-| | keywords | 16.1 | 15.0 | 23.0 | -14% | +32% |
-| | all nine, PyTorch MUSIQ | 21.5 | 19.9 | 25.8 | +15% | +49% |
-| | all nine, TensorFlow MUSIQ | 28.0 | 19.9 | 22.4 | +15% | +29% |
-| BLIP base | alone | 233.5 | 222.3 | 221.6 | | |
-| | keywords | 212.1 | 213.1 | 305.3 | -4% | +38% |
-| | all nine, PyTorch MUSIQ | 253.7 | 236.0 | 330.4 | +7% | +49% |
-| | all nine, TensorFlow MUSIQ | 312.0 | 242.6 | 242.2 | +9% | +9% |
+| Model | Loaded with | Rounds 1 to 5 | Median | Change |
+|---|---|---|---:|---:|
+| Bird detector v1 (YOLO-640) | alone | 46.6 / 12.8 / 12.9 / 13.3 / 12.9 | 12.9 | |
+| | localization + species | 12.8 / 13.9 / 12.7 / 16.1 / 13.6 | 13.6 | +6% |
+| | all nine | 13.3 / 13.3 / 13.3 / 13.1 / 16.3 | 13.3 | +3% |
+| BioCLIP 2 | alone | 30.0 / 30.1 / 29.6 / 29.9 / 29.8 | 29.9 | |
+| | localization + species | 28.9 / 29.6 / 29.1 / 30.6 / 30.1 | 29.6 | -1% |
+| | all nine | 28.9 / 29.0 / 29.0 / 29.0 / 34.3 | 29.0 | -3% |
+| LIQE | alone | 20.7 / 20.1 / 20.1 / 20.3 / 19.9 | 20.1 | |
+| | scoring | 19.1 / 19.1 / 19.1 / 19.1 / 19.2 | 19.1 | -5% |
+| | all nine | 19.6 / 19.7 / 19.9 / 19.5 / 23.4 | 19.7 | -2% |
+| TOPIQ-NR | alone | 19.2 / 25.6 / 20.0 / 20.6 / 22.1 | 20.6 | |
+| | scoring | 21.5 / 21.3 / 21.2 / 20.9 / 20.7 | 21.2 | +3% |
+| | all nine | 25.5 / 24.4 / 25.1 / 24.0 / 33.6 | 25.1 | +22% |
+| ARNIQA | alone | 16.4 / 16.7 / 15.9 / 15.9 / 15.3 | 15.9 | |
+| | scoring | 16.5 / 17.0 / 16.5 / 16.5 / 16.5 | 16.5 | +4% |
+| | all nine | 16.2 / 16.6 / 16.6 / 16.6 / 23.2 | 16.6 | +4% |
+| MUSIQ SPAQ (PyTorch) | alone | 19.6 / 19.9 / 19.4 / 20.2 / 19.9 | 19.9 | |
+| | scoring | 20.2 / 20.1 / 19.8 / 20.0 / 20.1 | 20.1 | +1% |
+| | all nine | 28.2 / 26.0 / 25.9 / 26.3 / 34.8 | 26.3 | +32% |
+| MUSIQ AVA (PyTorch) | alone | 20.5 / 19.8 / 20.6 / 19.3 / 20.7 | 20.5 | |
+| | scoring | 20.1 / 20.2 / 19.7 / 20.2 / 19.9 | 20.1 | -2% |
+| | all nine | 27.6 / 25.9 / 26.2 / 26.4 / 35.3 | 26.4 | +28% |
+| CLIP ViT-B/32 | alone | 15.3 / 16.7 / 16.4 / 16.4 / 16.8 | 16.4 | |
+| | keywords | 16.1 / 16.1 / 16.0 / 15.6 / 18.3 | 16.1 | -2% |
+| | all nine | 23.3 / 20.9 / 21.2 / 20.8 / 28.6 | 21.2 | +30% |
+| BLIP base | alone | 194.3 / 191.1 / 223.3 / 207.7 / 211.5 | 207.7 | |
+| | keywords | 199.1 / 194.0 / 205.4 / 225.1 / 222.8 | 205.4 | -1% |
+| | all nine | 247.3 / 243.3 / 239.3 / 235.3 / 295.4 | 243.3 | +17% |
 
-- **The two ways disagree.** For PyTorch MUSIQ in the set of nine, the change is about +35% one way and +78% the other. Comparing the fastest rounds was chosen after seeing the timings, and it mixes rounds: the fastest time alone is always from round 3, and the fastest time in a combination is mostly from round 2.
-- **What does hold:** no model became many times slower in a way that repeated. That would be the sign of the card spilling into system memory. The one large jump, the bird detector at 152 ms in round 1 of the set with TensorFlow MUSIQ, did not come back (14 and 15 ms).
-- **Open:** how much slower models run when they alternate, and why. That needs a rerun on a quiet PC.
+- **Within one phase, sharing a process costs nothing measurable.** Every model stays within 6% of its speed alone.
+- **Alternating between all nine costs some models time:** 28–32% for PyTorch MUSIQ, 30% for CLIP, 22% for TOPIQ and 17% for BLIP. The others change by 4% or less. Added up, one photo through all nine takes 421 ms instead of 364, or 16% more.
+- **The cause was not tested.** The run sends each photo through every model in turn, so it can't separate "many models are loaded" from "the models alternate". Memory is not the likely cause, with about 2.4 GB free.
+- **The PC was not idle.** Its CPU load, this test included, had a median of 41% and reached 99%. The fifth round of the set of nine was 18–39% slower than that set's median for every model, and the rule allows one such round.
+
+The first run's timings are in [`results.json`](models-together-8gb-2026-12-16/results.json) and are not used here. They include the TensorFlow MUSIQ sets, whose speed was not measured again.
 
 ## Loading
 
@@ -144,5 +133,7 @@ In `image-scoring-gpu-shell`, with no other GPU job. Run the timing baseline scr
 ```bash
 python docs/reports/models-together-8gb-2026-12-16/models_together.py --work /tmp/gpu416 --out results.json
 ```
+
+For the speed run, add `--repeats 5 --only yolo,bioclip,liqe,topiq_nr,arniqa,musiq-spaq,musiq-ava,clip,blip,localization+species,scoring_torch,keywords,all_torch`.
 
 Script and every per-run figure: [`models-together-8gb-2026-12-16/`](models-together-8gb-2026-12-16/).
