@@ -25,8 +25,6 @@ DETECTOR_KEY = "bird"
 
 #: Also the ``revoked_reason`` of a revoke below a threshold, which ``below_threshold`` reads.
 BELOW_CONFIDENCE = "below_confidence"
-#: The ``revoked_reason`` of a full rollback of this rule's selections.
-ROLLBACK = "auto_select_revoke"
 REASONS = ("other_selection_active", "not_v1", "scene_route_skip", "no_detection",
            "below_min_area", BELOW_CONFIDENCE)
 
@@ -45,7 +43,7 @@ _SCENE_SQL = (
 )
 #: Every select inserts a row, so the newest one is the active selection when there is one.
 _LAST_SELECTION_SQL = (
-    "SELECT localization_run_id, revoked_at, revoked_reason FROM image_localization_selections "
+    "SELECT localization_run_id, selected_by, revoked_at, revoked_reason FROM image_localization_selections "
     "WHERE image_id = ? AND detector_key = 'bird' ORDER BY id DESC LIMIT 1"
 )
 #: The newest run this rule declined, with its rank-0 region. Error runs never get a decision row.
@@ -133,7 +131,8 @@ def below_threshold(conn, image_id: int) -> bool:
     not use it. Either the newest selection was revoked below T (af-x4ej7), or the newest run this rule
     declined is still below T under today's settings (af-f1ws4). The run is evaluated again rather than
     trusting the stored reason, so a decline doesn't outlive a lowered T or a rule that was turned off.
-    An active selection always wins, and so does a full rollback of a selection on that run or a later one.
+    An active selection always wins. A decline also ends when this rule selected a newer run, even if
+    that selection was rolled back since: the newer run passed, so the image is no longer below T.
     """
     last = conn.query_one(_LAST_SELECTION_SQL, (int(image_id),)) or {}
     if last and last.get("revoked_at") is None:
@@ -143,7 +142,7 @@ def below_threshold(conn, image_id: int) -> bool:
     run = conn.query_one(_LAST_DECLINED_RUN_SQL, (int(image_id),))
     if not run:
         return False
-    if last.get("revoked_reason") == ROLLBACK and int(last["localization_run_id"]) >= int(run["run_id"]):
+    if is_own(last) and int(last["localization_run_id"]) > int(run["run_id"]):
         return False
     rule = settings()
     if not rule["enabled"]:

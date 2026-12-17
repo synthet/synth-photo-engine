@@ -200,7 +200,7 @@ def test_a_decline_does_not_outlive_a_lowered_threshold(monkeypatch):
     _threshold(monkeypatch, 0.3)
     assert _stored_input(iid)["mode"] == "stored_box"
     _select_rank0(iid, run_id)
-    revoke_selection(iid, auto.ROLLBACK)
+    revoke_selection(iid, "auto_select_revoke")
     assert _stored_input(iid)["mode"] == "stored_box"
 
 
@@ -213,15 +213,40 @@ def test_a_decline_does_not_outlive_turning_the_rule_off(monkeypatch):
     assert _stored_input(iid)["mode"] == "stored_box"
 
 
-def test_a_full_rollback_wins_over_an_older_decline_but_not_a_newer_one(monkeypatch):
+def test_a_rolled_back_selection_on_a_newer_run_ends_an_older_decline(monkeypatch):
     iid = _image()
     _old_box(iid)
     _threshold(monkeypatch, 0.6)
-    run_id = _run(iid, boxes=LOW)
-    _select_rank0(iid, run_id)
-    revoke_selection(iid, auto.ROLLBACK)
+    _run(iid, boxes=LOW)
+    _run(iid)
+    assert auto.is_own(active_selection(iid))
+    revoke_selection(iid, "auto_select_revoke")
     assert _stored_input(iid)["mode"] == "stored_box"
     _run(iid, boxes=LOW)
+    assert _stored_input(iid)["below_threshold"] is True
+
+
+def test_a_decline_after_a_rollback_on_the_same_run_is_honoured(monkeypatch):
+    iid = _image()
+    _old_box(iid)
+    run_id = _run(iid, boxes=LOW)
+    revoke_selection(iid, "auto_select_revoke")
+    assert _stored_input(iid)["mode"] == "stored_box"
+    _threshold(monkeypatch, 0.6)
+    run = db.get_connector().query_one("SELECT * FROM image_localization_runs WHERE id = ?", (run_id,))
+    db.get_connector().run_transaction(lambda tx: auto.apply(tx, run, run_id, min_confidence=0.6))
+    assert _decisions(iid) == [auto.BELOW_CONFIDENCE]
+    assert _stored_input(iid)["below_threshold"] is True
+
+
+def test_another_selectors_revoked_selection_does_not_end_a_decline(monkeypatch):
+    iid = _image()
+    _old_box(iid)
+    _threshold(monkeypatch, 0.6)
+    _run(iid, boxes=LOW)
+    _select_rank0(iid, _run(iid, publish=False))
+    assert _stored_input(iid)["mode"] == "stored_box"
+    revoke_selection(iid, "owner_revoke")
     assert _stored_input(iid)["below_threshold"] is True
 
 

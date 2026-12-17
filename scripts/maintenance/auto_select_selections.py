@@ -92,7 +92,7 @@ def check_638(threshold: float | None, own: list[dict]) -> tuple[bool, str]:
 
 def revoke_reason(below_confidence: float | None) -> str:
     """``below_confidence`` makes species ignore the restored older box; a full rollback does not."""
-    return auto.ROLLBACK if below_confidence is None else auto.BELOW_CONFIDENCE
+    return "auto_select_revoke" if below_confidence is None else auto.BELOW_CONFIDENCE
 
 
 def main() -> int:
