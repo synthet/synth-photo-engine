@@ -53,6 +53,21 @@ def _webui_lock_path() -> str:
     return (os.environ.get("WEBUI_LOCK_FILE") or "").strip() or "webui.lock"
 
 
+def _favicon_file(static_dir: str, name: str) -> tuple[str, str] | None:
+    """Pick the file for /favicon.ico or /favicon.png: the requested format first, the other as fallback.
+
+    The ICO carries the hand-tuned 16 px frame, so browser tabs should get it rather than a scaled PNG.
+    """
+    candidates = [("favicon.ico", "image/x-icon"), ("favicon.png", "image/png")]
+    if name == "favicon.png":
+        candidates.reverse()
+    for filename, media_type in candidates:
+        path = os.path.join(static_dir, filename)
+        if os.path.isfile(path):
+            return path, media_type
+    return None
+
+
 def _webui_rotation_from_config(app_config: dict) -> tuple[int, int]:
     """Return (max_bytes, backup_count) for RotatingFileHandler from system.* keys."""
     system = (app_config or {}).get("system") or {}
@@ -476,19 +491,22 @@ def main():
             logging.error(f"WebSocket error: {e}")
             await event_manager.disconnect(websocket)
 
-    _webui_root = os.path.dirname(os.path.abspath(__file__))
-    _favicon_png = os.path.join(_webui_root, "static", "favicon.png")
-    _favicon_ico = os.path.join(_webui_root, "static", "favicon.ico")
+    _webui_static = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+
+    def _favicon_response(name: str):
+        found = _favicon_file(_webui_static, name)
+        if found is None:
+            raise HTTPException(status_code=404, detail="favicon not found")
+        return FileResponse(found[0], media_type=found[1])
+
+    @app.get("/favicon.ico")
+    async def serve_root_favicon_ico():
+        """Serve app favicon at site root (avoids Gradio default + broken /ui/*/relative icon URLs)."""
+        return _favicon_response("favicon.ico")
 
     @app.get("/favicon.png")
-    @app.get("/favicon.ico")
-    async def serve_root_favicon():
-        """Serve app favicon at site root (avoids Gradio default + broken /ui/*/relative icon URLs)."""
-        if os.path.isfile(_favicon_png):
-            return FileResponse(_favicon_png, media_type="image/png")
-        if os.path.isfile(_favicon_ico):
-            return FileResponse(_favicon_ico, media_type="image/x-icon")
-        raise HTTPException(status_code=404, detail="favicon not found")
+    async def serve_root_favicon_png():
+        return _favicon_response("favicon.png")
 
     # Mount Gradio App onto FastAPI at /app (legacy fallback)
     app = gr.mount_gradio_app(app, demo, path="/app", allowed_paths=allowed_paths)
