@@ -17,10 +17,12 @@ For [#416](https://github.com/synthet/synth-photo-engine/issues/416), ticket `af
 - **All nine measured models fit in one process.** With PyTorch MUSIQ the whole card peaks at 5.6 GB of 8, desktop included.
 - **TensorFlow MUSIQ makes it tight.** The same set peaks at 7.3 GB and leaves about 0.7 GB, because TensorFlow keeps its own memory pool beside PyTorch's.
 - **Each phase on its own needs 2.4–3.7 GB.** Switching scoring to PyTorch MUSIQ lowers its peak from 3.7 to 2.4 GB.
-- **No out-of-memory failure** in 51 runs.
-- **Sharing a process is free within a phase, and costs some time across phases.** Alternating between all nine PyTorch models makes one photo about 16% slower overall, and MUSIQ and CLIP about 30% slower.
+- **No out-of-memory failure** in the 51 runs of the memory test, or in the 65 of the later speed test.
+- **Sharing a process has no measurable cost within a phase.** Alternating between all nine PyTorch models makes one photo about 16% slower overall, and MUSIQ and CLIP about 30% slower.
 
 ## Method
+
+This describes the first run, which gave the memory and loading figures. The speed test was repeated later with five rounds; see [Speed](#speed).
 
 - **Photos:** 50 of the timing baseline's 200 prepared JPEGs (every fourth one, so each of the four cameras gives 12 or 13). Scorers read the 512 px squares, the other models the 1024 px JPEGs.
 - **Runs:** 17 model sets: 11 single models and 6 combinations. Each ran 3 times, in 3 full rounds, each time in a new process.
@@ -67,7 +69,7 @@ Measured again on 2026-12-17 (ticket `af-l8vev`), because the timings of the fir
 - **The figure:** the median of the five rounds, against the same median for the model alone.
 - **When it counts as settled:** at least 4 of the 5 rounds lie within 10% of that median, both alone and in the combination. No round is dropped.
 
-All 21 comparisons passed. Median ms per photo:
+All 18 comparisons (nine models, each with its phase and with all nine) are settled by this rule. Median ms per photo:
 
 | Model | Loaded with | Rounds 1 to 5 | Median | Change |
 |---|---|---|---:|---:|
