@@ -96,19 +96,21 @@ def test_pyiqa_engine_scores_spaq_ava_and_liqe_without_tensorflow(fake_pyiqa, no
     assert backend.predict_quality("/x/r.jpg", "liqe") == pytest.approx(3.5)
 
 
-def test_engine_comes_from_config_and_defaults_to_tensorflow(monkeypatch):
-    monkeypatch.setattr(rmm, "_merged_app_config", lambda: {})
-    default = rmm.MultiModelMUSIQ(skip_gpu=True)
-    assert default.musiq_engine == "tensorflow"
-    assert default.VERSION == "5.2.0"
-    assert default.model_types["spaq"] == "musiq"
+@pytest.mark.parametrize("config", [{}, {"scoring": {"musiq_engine": None}}, {"scoring": {"musiq_engine": "pyiqa"}}])
+def test_pyiqa_is_the_default_without_tensorflow(no_tensorflow, monkeypatch, config):
+    monkeypatch.setattr(rmm, "_merged_app_config", lambda: config)
+    default = rmm.MultiModelMUSIQ()
+    assert default.musiq_engine == "pyiqa"
+    assert default.VERSION == "5.2.0-pyiqa"
+    assert default.model_types["spaq"] == default.model_types["ava"] == "pyiqa"
 
-    monkeypatch.setattr(rmm, "_merged_app_config", lambda: {"scoring": {"musiq_engine": "pyiqa"}})
+
+def test_tensorflow_engine_is_still_selectable(monkeypatch):
+    monkeypatch.setattr(rmm, "_merged_app_config", lambda: {"scoring": {"musiq_engine": "tensorflow"}})
     switched = rmm.MultiModelMUSIQ(skip_gpu=True)
-    assert switched.musiq_engine == "pyiqa"
-    assert switched.VERSION == "5.2.0-pyiqa"
-    assert switched.model_types["spaq"] == switched.model_types["ava"] == "pyiqa"
-    assert rmm.MultiModelMUSIQ.VERSION == "5.2.0"  # the class default is untouched
+    assert switched.musiq_engine == "tensorflow"
+    assert switched.VERSION == "5.2.0"
+    assert switched.model_types["spaq"] == "musiq"
 
 
 def test_unknown_engine_is_refused():
@@ -120,7 +122,7 @@ def test_production_host_writes_the_pyiqa_model_version(fake_pyiqa, no_tensorflo
     from modules.engines.factory import create_production_scoring_host
     from modules.engines.registry import ModelRegistry
 
-    monkeypatch.setattr(rmm, "_merged_app_config", lambda: {"scoring": {"musiq_engine": "pyiqa"}})
+    monkeypatch.setattr(rmm, "_merged_app_config", lambda: {})
     host = create_production_scoring_host(liqe_scorer=_FakeLiqe(), registry=ModelRegistry())
 
     assert host.VERSION == "5.2.0-pyiqa"
@@ -135,6 +137,20 @@ def test_validate_config_rejects_an_unknown_musiq_engine(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "load_config", lambda: {"scoring": {"musiq_engine": "onnx"}})
     issues = config.validate_config()["issues"]
     assert any("scoring.musiq_engine" in i for i in issues)
+
+
+@pytest.mark.parametrize("section, key", [("scoring", "musiq_engine"), ("processing", "mobilenet_engine")])
+@pytest.mark.parametrize("installed", [False, True])
+def test_validate_config_flags_a_tensorflow_engine_without_tensorflow(monkeypatch, tmp_path, section, key, installed):
+    from modules import config
+
+    cfg = tmp_path / "config.json"
+    cfg.write_text("{}")
+    monkeypatch.setattr(config, "CONFIG_FILE", cfg)
+    monkeypatch.setattr(config, "load_config", lambda: {section: {key: "tensorflow"}})
+    monkeypatch.setattr(config, "find_spec", lambda name: object() if installed else None)
+    issues = config.validate_config()["issues"]
+    assert any("TensorFlow is not installed" in i for i in issues) is not installed
 
 
 def test_host_loads_liqe_before_the_other_scorers():

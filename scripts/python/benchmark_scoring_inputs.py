@@ -41,7 +41,7 @@ def main() -> None:
     from modules.rendition_cache import get_inference_rendition
     from scripts.python.run_all_musiq_models import MultiModelMUSIQ
 
-    scorer = MultiModelMUSIQ(skip_gpu=True)
+    scorer = MultiModelMUSIQ(skip_gpu=True, musiq_engine="tensorflow")
     raw_config = scorer._get_raw_conversion_config()
     if raw_config['jpeg_quality'] != 85:
         raise RuntimeError('Pilot requires JPEG quality 85 for controlled comparisons')

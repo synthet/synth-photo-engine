@@ -4,6 +4,7 @@ import os
 import platform
 import string
 import time
+from importlib.util import find_spec
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -393,6 +394,10 @@ def validate_config() -> dict:
     mq = (data.get("scoring") or {}).get("musiq_engine")
     if mq is not None and mq not in ("tensorflow", "pyiqa"):
         issues.append(f"scoring.musiq_engine must be 'tensorflow' or 'pyiqa' (got {mq!r})")
+
+    for name, value in (("processing.mobilenet_engine", me), ("scoring.musiq_engine", mq)):
+        if value == "tensorflow" and find_spec("tensorflow") is None:
+            issues.append(f"{name} is 'tensorflow', but TensorFlow is not installed (the app image has none)")
 
     sjv = proc.get("strict_job_completion_verify")
     if sjv is not None and not isinstance(sjv, bool):

@@ -91,7 +91,7 @@ That's it! The default Compose flow uses **PostgreSQL (`db` service on `localhos
 
 3. **Verify GPU access**:
    ```bash
-   python -c "import tensorflow as tf; print('GPUs:', len(tf.config.list_physical_devices('GPU')))"
+   python -c "import torch; print('GPUs:', torch.cuda.device_count())"
    ```
 
 4. **Launch WebUI**:
@@ -153,7 +153,7 @@ run_webui_windows.bat
 ```
 
 **Limitations:**
-- CPU-only TensorFlow (no GPU)
+- CPU only (no GPU)
 - No VILA model
 - Slower than WSL2/Docker with GPU
 
@@ -165,13 +165,13 @@ After setup, verify your installation:
 
 ```bash
 # Docker
-docker exec -it image-scoring-webui python -c "import tensorflow as tf; print('Setup OK!')"
+docker exec -it image-scoring-webui python -c "import torch; print('Setup OK!')"
 
 # WSL2
-python -c "import tensorflow as tf; print('Setup OK!')"
+python -c "import torch; print('Setup OK!')"
 
 # Windows
-python -c "import tensorflow as tf; print('Setup OK!')"
+python -c "import torch; print('Setup OK!')"
 ```
 
 ## Usage
@@ -369,7 +369,9 @@ Based on Google's Multi-scale Image Quality Transformer:
 
 ## Model Loading & Reliability
 
-The tool uses a **triple fallback mechanism** for maximum reliability:
+All production models run on PyTorch and load through `pyiqa`, which downloads its weights on first use.
+
+With the optional `scoring.musiq_engine: "tensorflow"` setting (TensorFlow installed separately), MUSIQ uses a **triple fallback mechanism**:
 
 1. **TensorFlow Hub** (Primary) - Fast, no authentication required
 2. **Kaggle Hub** (Fallback) - Requires `kaggle.json` authentication
@@ -437,9 +439,9 @@ Use this only if you intentionally run legacy/Electron compatibility workflows.
    - Update NVIDIA drivers on Windows (not in WSL)
    - Restart WSL: `wsl --shutdown` then reopen
 
-2. **TensorFlow GPU not detected**:
+2. **GPU not detected by PyTorch**:
    ```bash
-   pip uninstall tensorflow
+   pip uninstall torch torchvision
    pip install -r requirements/requirements_wsl_gpu.txt
    ```
 
@@ -454,7 +456,7 @@ Use this only if you intentionally run legacy/Electron compatibility workflows.
 
 1. **Model download failures**:
    - Check internet connection
-   - Verify TensorFlow Hub access
+   - Verify access to Hugging Face and GitHub (model weights)
    - Try different model variant
 
 2. **Memory issues**:
@@ -567,7 +569,7 @@ Dependency versions are maintained in platform-specific requirements files.
 
 This tool uses a simplified approach for CPU-only inference:
 - Avoids heavy JAX/Flax dependencies from original implementation
-- Uses TensorFlow Hub for stable model loading
+- Loads its models through `pyiqa` on PyTorch
 - Handles multi-scale image processing automatically
 - Provides fallback to local checkpoints if available
 

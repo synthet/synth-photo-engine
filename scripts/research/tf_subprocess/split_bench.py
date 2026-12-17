@@ -158,7 +158,7 @@ def _load_tf_models():
     from scripts.python.run_all_musiq_models import MultiModelMUSIQ
 
     mark_serving()
-    backend = MultiModelMUSIQ()
+    backend = MultiModelMUSIQ(musiq_engine="tensorflow")
     for m in MUSIQ:
         if not backend.load_model(m):
             raise RuntimeError(f"TF Hub {m} failed to load")
@@ -203,7 +203,7 @@ def serve(port: int) -> None:
             def build():
                 from scripts.python.run_all_musiq_models import MultiModelMUSIQ
 
-                backend = MultiModelMUSIQ()
+                backend = MultiModelMUSIQ(musiq_engine="tensorflow")
                 registry = ModelRegistry()
                 for wrapper in make_musiq_wrappers(backend, names=list(MUSIQ)):
                     registry.register(wrapper)

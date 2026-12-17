@@ -5,9 +5,12 @@
                selection: the select count and the count per reason. Writes nothing.
   backfill     D5: apply the rule to those runs. Needs --confirmed (owner go).
   revoke       AC-9: revoke this rule's selections, optionally only those below a
-               confidence. Dry run unless --confirmed.
+               confidence. Dry run unless --confirmed. With --below-confidence, species later
+               abstains on those images instead of using the older box the revoke restores;
+               without it (a rollback of the rule), the older box is used again.
   check-638    AC-12: fails (exit 1) unless a threshold is recorded and no active rule
-               selection sits below it. Run before the embedded detector is turned off.
+               selection sits below it. Run before the embedded detector is turned off. Older
+               boxes restored by a revoke below T don't count: species ignores them (af-x4ej7).
 
 Usage (gpu-shell, project root):
   python scripts/maintenance/auto_select_selections.py dry-run
@@ -87,6 +90,11 @@ def check_638(threshold: float | None, own: list[dict]) -> tuple[bool, str]:
     return True, f"ok: {len(own)} active rule selections, none below {threshold}"
 
 
+def revoke_reason(below_confidence: float | None) -> str:
+    """``below_confidence`` makes species ignore the restored older box; a full rollback does not."""
+    return "auto_select_revoke" if below_confidence is None else auto.BELOW_CONFIDENCE
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="mode", required=True)
@@ -140,6 +148,8 @@ def main() -> int:
     if args.confirmed:
         from modules.localization_selection import revoke_selection
 
+        reason = revoke_reason(args.below_confidence)
+
         def _revoke(tx, sel: dict) -> str:
             # revoke_selection has no selector guard: revoke only if the rule's row is still the active one.
             active = tx.query_one(
@@ -148,7 +158,7 @@ def main() -> int:
                 (int(sel["image_id"]),))
             if not active or int(active["id"]) != int(sel["id"]):
                 return "changed_since_listing"
-            return revoke_selection(int(sel["image_id"]), "auto_select_revoke", transaction=tx)["status"]
+            return revoke_selection(int(sel["image_id"]), reason, transaction=tx)["status"]
 
         statuses = Counter(conn.run_transaction(lambda tx, s=s: _revoke(tx, s)) for s in targets)
         print(dict(statuses))

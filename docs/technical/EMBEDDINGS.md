@@ -4,7 +4,7 @@ title: Image Embeddings
 description: Embedding spaces stored in PostgreSQL (MobileNetV2, CLIP, BioCLIP full-frame and crop, BLIP, culling towers), their producers, config flags and backfill.
 resource: technical/EMBEDDINGS.md
 tags: [technical, embeddings, pgvector, bioclip]
-timestamp: 2026-10-17T00:00:00Z
+timestamp: 2026-12-16T00:00:00Z
 okf_version: 0.2
 ---
 
@@ -15,7 +15,7 @@ okf_version: 0.2
 - **Primary (PostgreSQL):** Registry table **`embedding_spaces`** plus **`image_embeddings`** — one row per `(image_id, embedding_space_id)` with `embedding vector(1280)`, optional `model_version`, and an HNSW index for cosine search. The default space code is **`mobilenet_v2_imagenet_gap`** (see [`modules/embedding_spaces.py`](../../modules/embedding_spaces.py)).
 - **Legacy column (deprecated):** **`images.image_embedding`** — optional dual-write while the column exists; set **`database.write_legacy_image_embedding_column`** to `false` to write only `image_embeddings`. Alembic **0024** drops the column; see [IMAGE_EMBEDDING_COLUMN_DEPRECATION.md](../planning/database/IMAGE_EMBEDDING_COLUMN_DEPRECATION.md).
 - **Firebird (Electron gallery):** Single BLOB on **`images.image_embedding`** only; multi-space storage is **PostgreSQL-first** until the gallery migrates off Firebird (see [DB_VECTORS_REFACTOR.md](../planning/database/DB_VECTORS_REFACTOR.md)).
-- **Model:** TensorFlow Keras **MobileNetV2**, ImageNet weights, `include_top=False`, global average pooling → **1280** floats.
+- **Model:** **MobileNetV2** with the Keras ImageNet weights, run on torch (`modules/engines/mobilenet_v2_torch.py`), `include_top=False`, global average pooling → **1280** floats.
 - **Semantics:** Coarse **visual similarity** features for clustering, near-duplicate-style retrieval, tag propagation neighbors, and similar-image search. They are **not** CLIP text–image aligned embeddings.
 
 ## When embeddings are written

@@ -4,7 +4,7 @@ title: Models Summary
 description: Scoring models, ranges, activation and runtime contracts.
 resource: technical/MODELS_SUMMARY.md
 tags: [docs, models, scoring]
-timestamp: 2026-10-23T00:00:00Z
+timestamp: 2026-12-16T00:00:00Z
 okf_version: 0.2
 ---
 
@@ -17,7 +17,7 @@ production vs. shadow membership is decided by `scoring.models` in `config.json`
 [Multi-model scoring](MULTI_MODEL_SCORING.md)). `GET /api/models` returns the live set.
 
 ## 1. Google MUSIQ (Multi-scale Image Quality Transformer)
-*TensorFlow Implementation*
+*PyTorch Implementation (via `pyiqa`); TensorFlow Hub optional, see `scoring.musiq_engine` in [CONFIG](CONFIG.md)*
 
 The backbone of the scoring system. Processing multi-scale inputs to capture global and local details.
 
