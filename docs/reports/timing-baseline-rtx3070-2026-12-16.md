@@ -24,6 +24,7 @@ For [#416](https://github.com/synthet/synth-photo-engine/issues/416), ticket `af
 - **Cohort:** 200 NEFs, 50 each from a Nikon D300, D90, Z6 II and Z8, drawn with seed 416. The bird detector found a box on 74 of them; those give the subject crops (padded by 10%).
 - **Inputs:** upright JPEGs prepared beforehand. Scorers read a 512 px padded square (frame or crop). The other models read a 1024 px JPEG.
 - **Timing:** one process per model. Load, one first call, 5 warm-up photos, then 3 passes over every photo. Each time runs from opening the prepared JPEG to the finished result, with a CUDA sync before the clock stops (PyTorch models).
+- **Load time** starts before the framework is imported, so it includes the library imports as well as the weights.
 - **Run-to-run spread** is the difference between the highest and lowest of the three per-run medians, as a share of the lowest.
 - **Setup:** `image-scoring-gpu-shell` with torch 2.10.0+cu128, TensorFlow 2.21.0, pyiqa 0.1.17 and transformers 5.3.0. The GPU also drove a display, and an idle GPU runner was up (about 0.8 GB in use before the run).
 
@@ -45,7 +46,9 @@ For [#416](https://github.com/synthet/synth-photo-engine/issues/416), ticket `af
 | CLIP ViT-B/32 (image tower) | 1024 px | 600 | 18.7 | 27.6 | 3.0% | 4.5 | 166 | 613 |
 | BLIP base (caption, up to 30 new tokens) | 1024 px | 600 | 244.6 | 354.1 | 0.9% | 4.2 | 867 | 1,035 |
 
-Peak VRAM is what the framework allocated for tensors. It leaves out the CUDA context and cached blocks, so a process takes more than this.
+- **Peak VRAM** is what the framework allocated for tensors. It is one figure per process, covering the load and every pass, so frames and crops have no separate peaks. It leaves out the CUDA context and cached blocks, so a process takes more than this.
+- **TOPIQ's 10.2% spread is unexplained.** Its first pass over the frames had a median of 23.1 ms and the next two 20.9 and 21.0 ms. No other model moved by more than 3%.
+- **CLIP and BLIP are slower here than in Exp 1C:** 18.7 against 12.3 ms, and 245 against 161 ms. Exp 1C read 512 px JPEGs and timed 10 photos; this run read 1024 px JPEGs and timed 200. Which difference causes the gap was not tested.
 
 ## NEF decode, per route
 
@@ -55,7 +58,7 @@ Peak VRAM is what the framework allocated for tensors. It leaves out the CUDA co
 | `raw_preview` (ExifTool) | 200 of 200 | 600 | 208 | 266 | 0.4% |
 | `rawpy`, full size | 30 of 40 | 90 | 642 | 1,474 | 2.3% |
 
-- `rawpy` was tried on 10 files per camera. It decoded none of the 10 Z8 files and all of the others.
+- `rawpy` was tried on 10 files per camera. It decoded none of the 10 Z8 files and all of the others. Its row therefore covers 30 files from three cameras, while the ExifTool rows cover 200 files from four, so the rows are not a like-for-like comparison.
 - Only files that decode are timed. The first full run also timed the Z8 failures, so this part was repeated with the corrected script. In that first run the two ExifTool routes were 4–8% faster (227 and 200 ms), which shows how much decode times move between sessions.
 - `raw_preview` is often a smaller image than `raw_jpgfromraw`, so the two are not interchangeable.
 
