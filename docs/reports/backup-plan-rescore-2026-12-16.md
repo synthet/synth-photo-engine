@@ -1,7 +1,7 @@
 ---
 type: Report
 title: What a library re-score would do to the Gallery backups (2026-12-16)
-description: "af-wipho: the Gallery fleet planner run on one frozen library with the stored and the new scores. A re-score would replace about 2,800 of 29,563 mirrored photos, mostly because the 5.1.0 scores are outdated, and about 2,300 photos would be on no backup drive until all three drives are updated."
+description: "af-wipho: the Gallery fleet planner run on one frozen library with the stored and the new scores. A re-score would replace about 2,800 of 29,563 mirrored photos, mostly because the 5.1.0 scores are outdated, and 2,300 to 2,700 photos would be on no backup drive until all three drives are updated."
 resource: reports/backup-plan-rescore-2026-12-16.md
 tags: [scoring, backup, gallery, rescore, musiq, research, report]
 timestamp: 2026-12-17T05:00:00Z
@@ -14,10 +14,11 @@ agent-flow `af-wipho`. The owner reads this before deciding on a library re-scor
 
 ## TL;DR
 
-- **No photo ends up without a backup, but only once all three drives are updated.** After a re-score, the first drive you update removes photos that now belong to another drive. Until that other drive is updated too, about **2,300 photos (54 GiB) are on no backup drive**, only in the library.
+- **No photo ends up without a backup, but only once all three drives are updated.** After a re-score, the first drive you update removes photos that now belong to another drive. Until that other drive is updated too, an estimated **2,300 to 2,700 photos are on no backup drive**, only in the library.
 - **About 2,800 of the 29,563 mirrored photos would be swapped** (95% CI 2,500–3,100). The best two photos of each stack go to every drive; a re-score changes that pair in about 2,400 stacks. Another 10,000 or so single-copy photos move to a different drive.
-- **Each drive would replace 4,000–4,800 photos** (94–115 GiB) at its next backup. Without a re-score, the next backup replaces at most 3.
-- **The cause is old scores, not the new engine.** Scores of version `5.1.0` (59,242 of 82,559 photos) don't match what today's models give. TensorFlow would change almost as many mirrored photos as torch does (2,600 against 2,800).
+- **Each drive would replace roughly 4,000–5,000 photos** (about 95–115 GiB) at its next backup. Without a re-score, the next backup removes at most 3.
+- **Old scores are the main cause.** Scores of version `5.1.0` (59,242 of 82,559 photos) don't match what today's models give. With TensorFlow, 2,600 mirrored photos would still change.
+- **The torch engine matters where the stored scores are current.** In those stacks it changes the best two in 43 of 226, TensorFlow in 9. It also moves about 3,400 more single-copy photos between drives.
 - **The PR #980 formula fix alone is small:** 96 mirrored photos swapped. This is an exact count for the whole library.
 
 ## What to do with it
@@ -26,9 +27,9 @@ If the library is re-scored:
 
 1. Finish the re-score before the next backup. A backup in the middle would move photos twice.
 2. Then update WD, T9 and SanDisk one after the other, and don't delete or move library photos until all three are done.
-3. Allow for the writes: about 115 GiB on WD, 109 GiB on T9 and 94 GiB on SanDisk.
+3. Allow for the writes: about 115 GiB on WD, 108 GiB on T9 and 94 GiB on SanDisk.
 
-The planner doesn't know what the other drives hold, so it can't warn about the gap in between. A Gallery ticket covers that.
+The planner doesn't know what the other drives hold, so it can't warn about the gap in between. Gallery ticket `isgal-w4kmq` covers that.
 
 ## Method
 
@@ -42,7 +43,7 @@ The Gallery planner itself decided every placement (`placeFleetPhotos` and `plan
 
 **Which photos count.** A score can change a photo's placement only in a stack with more than two photos that are not rejected: 6,124 stacks, 38,003 photos. All other photos keep their place.
 
-**New scores.** 800 of those stacks were drawn at random within three size groups, and all their 7,899 photos were scored again with the production models (RTX 4060): pyiqa MUSIQ on torch, and TF Hub MUSIQ for comparison. All 559 inputs that the pipeline had recorded a hash for are byte-identical.
+**New scores.** 800 of those stacks were drawn at random within three size groups, and all their 7,899 photos were scored again with the production models (RTX 4060): pyiqa MUSIQ on torch, and TF Hub MUSIQ for comparison. All 559 inputs that the pipeline had recorded a hash for are byte-identical. In this sample, torch changes 1,301 star ratings and 1,758 colour labels against the stored ones. That is far more than the 2.4% of the [engine comparison](torch-engine-parity-2026-12-07.md#repeat-on-the-pipeline-decode-route-2026-12-16), which changed only the engine.
 
 **Checks**
 
@@ -71,41 +72,66 @@ As many photos enter the mirrored set as leave it. Ranges are 95% bootstrap inte
 | `0.0.0` | 530 | 85 | 14 (16%) | 1 (1%) |
 | Mixed | 80 | 10 | 6 | 6 |
 
-The `5.1.0` rows combine older SPAQ, AVA and LIQE scores with the May TOPIQ and ARNIQA backfill, which was [scored from thumbnails](stored-score-reproducibility-2026-12-16.md). On a re-score their general score moves by 0.058 on average (TensorFlow, current formula). In half of the stacks that can change, the second and third photo are less than 0.014 apart.
+The `5.1.0` rows combine older SPAQ, AVA and LIQE scores with the May TOPIQ and ARNIQA backfill, which was [scored from thumbnails](stored-score-reproducibility-2026-12-16.md). On a re-score their general score moves by 0.058 on average (TensorFlow, current formula). The engine change moves it by 0.005 to 0.008, whatever the version. In half of the stacks that can change, the second and third photo are less than 0.014 apart.
 
 ## Each drive at its next backup
 
-A drive's plan depends on every photo, so the stacks that were not scored again borrowed the score changes of a similar scored stack. The table shows the mean of 20 such draws; they differ by less than 3%. Tested on the scored stacks, this method gives 451 photos leaving the mirrored set where 433 were measured, and 873 photos losing a copy where 764 were measured. So read the figures as slightly high.
+**What each drive is for.** The mirrored set is the same on all three drives, so the 2,800 photos above leave and enter it on each of them. The other photos belong to one drive. After a re-score:
+
+| | WD | T9 | SanDisk |
+|---|---:|---:|---:|
+| Single-copy photos it owns | 8,620 (197 GiB) | 8,605 (197 GiB) | 8,530 (195 GiB) |
+| Move to another drive | 3,183 (72 GiB) | 3,214 (73 GiB) | 3,202 (72 GiB) |
+| Move here from another drive | 3,179 (72 GiB) | 3,212 (73 GiB) | 3,208 (73 GiB) |
+
+**What the next backup does:**
 
 | | WD | T9 | SanDisk |
 |---|---:|---:|---:|
 | Removed, no re-score | 3 | 2 | 0 |
 | Removed, formula fix only | 261 (5.9 GiB) | 251 (5.8 GiB) | 259 (6.0 GiB) |
-| **Removed after a re-score** | **4,834 (115 GiB)** | **4,590 (109 GiB)** | **4,021 (94 GiB)** |
-| Copied after a re-score | 4,816 (115 GiB) | 4,573 (109 GiB) | 3,958 (94 GiB) |
-| Left out for lack of room, no re-score | 16,245 | 15,456 | 13,463 |
-| Left out for lack of room, after a re-score | 11,431 | 10,885 | 9,506 |
+| **Removed after a re-score** | **4,831 (115 GiB)** | **4,590 (108 GiB)** | **4,020 (94 GiB)** |
+| Copied after a re-score | 4,811 (115 GiB) | 4,572 (108 GiB) | 3,958 (94 GiB) |
+| Left out for lack of room, no re-score | 16,245 (374 GiB) | 15,456 (353 GiB) | 13,463 (309 GiB) |
+| Left out for lack of room, after a re-score | 11,436 (259 GiB) | 10,886 (244 GiB) | 9,506 (215 GiB) |
 
 Every photo left out for lack of room belongs to another drive, with and without a re-score. Copies whose size differs from the library file are never touched: 2,330 on WD, 1,663 on T9 and 228 on SanDisk.
 
 **Between drives.** Photos that are not rejected and on no backup drive after only some drives are updated:
 
-| Updated so far | Formula fix only | After a re-score |
-|---|---:|---:|
-| One drive | 185–193 | about 2,260–2,380 |
-| Two drives | 183–194 | about 2,320–2,390 |
-| All three | 0 | 0 |
+| Updated so far | Formula fix only (exact) | 800 scored stacks (measured) | Whole library, re-score (estimate) |
+|---|---:|---:|---:|
+| One drive | 185–193 | 752–764 | 2,280–2,380 |
+| Two drives | 183–194 | 738–787 | 2,330–2,390 |
+| All three | 0 | 0 | 0 |
 
 The formula fix is already in the code, but stored scores keep the old values until they are scored again. So this gap opens with a re-score, not before.
 
+**How far to trust the estimates.** A drive's plan depends on every photo, so the stacks that were not scored again borrowed the score changes of a similar scored stack. The figures are means of 40 draws, each from a fresh resample of the scored stacks; single draws differ from the mean by up to 5%. Tested on the scored stacks themselves, the method is off in both directions:
+
+| On the 800 scored stacks | Measured | Method |
+|---|---:|---:|
+| Photos leaving the mirrored set | 433 | 438 |
+| Removed from WD / T9 / SanDisk | 1,226 / 1,214 / 1,072 | 1,179 / 1,112 / 947 |
+| On no drive after one update | 752–764 | 633–680 |
+
+It underestimates the gap between drives by 11–16%, which is why the summary says 2,300 to 2,700.
+
 ## Picks and manual ratings
 
-- **The planner gives picks no protection.** It ranks by score only. Of the photos leaving the mirrored set, about 1,900 (1,690–2,130) are flagged as picks. The formula fix alone affects 65.
-- **Those flags come from automatic culling**, not from the owner. The audit log, which starts on 2026-05-31, records a hand edit of a pick or rating for six photos only.
-- **None of the six can lose a mirrored copy:** one is rejected and the other five are single-copy photos today.
-- **Other manual ratings can't be identified.** All stored star ratings follow from the stored score, except six that are 0. Edits made before the log began, or directly in the database, would not show.
+- **The planner gives picks no protection.** It ranks by score only. Of the photos leaving the mirrored set, about 1,900 (95% CI 1,690–2,130) are flagged as picks. The formula fix alone affects 65.
+- **The pick flags match automatic culling.** All 33,400 photos flagged as picks also carry the culling decision "pick". A hand pick that agreed with it would look the same.
+- **Six photos have a hand edit of a pick or rating in the audit log,** which starts on 2026-05-31. None can lose a mirrored copy: one is rejected and the other five are single-copy photos today. Six is a minimum, because edits the Gallery writes directly to the database leave no entry.
+- **The stored star ratings show no others.** All of them follow from the stored score, except six that are 0.
+- **Some sidecar ratings are of unknown origin.** For 20,410 photos the rating read from the sidecar differs from the stored one. The app's own earlier scoring formulas explain 7,973 of them. The other 12,437 come from 269 capture days, up to 1,849 photos in one day. That looks like software rather than hand rating, but it isn't proven.
 
-The ids of the affected picks are in `results.json` for the formula fix (65) and for the 800 scored stacks (312). A complete list needs the other 5,324 stacks scored too, about 30,000 photos and roughly 7 hours on the laptop.
+| Photos leaving the mirrored set | Formula fix only (exact) | 800 scored stacks (measured) | Whole library (estimate) |
+|---|---:|---:|---:|
+| Flagged as pick | 65 | 312 | about 1,970 |
+| Sidecar rating differs | 40 | 140 | about 870 |
+| … and unexplained | 30 | 95 | about 530 |
+
+The ids behind the first two columns are in `results.json` under `leaving_mirror_ids`. A complete list needs the other 5,324 stacks scored too, about 30,000 photos and roughly 7 hours on the laptop.
 
 ## Limits
 
@@ -113,9 +139,9 @@ The ids of the affected picks are in `results.json` for the formula fix (65) and
 - **Running culling again after the re-score would change picks and rejections** and move more photos. That was not measured.
 - WD and T9 were not connected. Their state is the scan from after their last backup; the session that ran those backups reports no later change.
 - About 3,000 photos from 2024 were added to the library folder on 2026-12-17 and are not in the database yet. They are in neither plan.
-- 312 database entries are in neither plan: 282 without a known camera or lens, 30 whose file is missing.
+- 282 of the 82,559 photos in the database are in neither plan, because their camera or lens is unknown.
 - A few `5.0.0` photos differ from the recompute by up to 0.13. The cause was not traced.
 
 ## Data and reproduction
 
-[results.json](backup-plan-rescore-2026-12-16/results.json) holds every figure above. [sample.json](backup-plan-rescore-2026-12-16/sample.json) holds the stored and new general score of each sampled photo. Both contain ids only. The frozen library and drive lists contain file names, so they are not committed. Steps: [scripts/research/backup_plan_compare/README.md](../../scripts/research/backup_plan_compare/README.md).
+[results.json](backup-plan-rescore-2026-12-16/results.json) holds the figures above, with the control and context figures under `checks`. [sample.json](backup-plan-rescore-2026-12-16/sample.json) holds the stored and new general score of each sampled photo. Both contain ids only. The frozen library and drive lists contain file names, so they are not committed. Steps: [scripts/research/backup_plan_compare/README.md](../../scripts/research/backup_plan_compare/README.md).

@@ -1,6 +1,6 @@
 """Put the plan comparisons of af-wipho into one results file. No GPU, no database.
 
-    python scripts/research/backup_plan_compare/summarize.py --dir <frozen> --draws 20 --out results.json
+    python scripts/research/backup_plan_compare/summarize.py --dir <frozen> --draws 40 --out results.json
 """
 from __future__ import annotations
 
@@ -44,15 +44,31 @@ def between_drives(folder: Path, photos: dict, arm: str) -> dict:
     return out
 
 
-def picks_losing_mirror(folder: Path, rows: dict, arm: str) -> list[int]:
+def leaving_mirror(folder: Path, arm: str, ids: set[int]) -> list[int]:
     was, now = (json.loads((folder / f"plan-{n}.json").read_text())["tiers"] for n in ("stored", arm))
-    return sorted(int(i) for i in was if was[i] == "mirror" != now[i] and rows[int(i)]["pick"] == 1)
+    return sorted(i for i in ids if was.get(str(i)) == "mirror" != now[str(i)])
+
+
+def assignment(folder: Path, photos: dict, arm: str) -> dict:
+    """Per drive: photos that only this drive should keep, before and after, and how they move."""
+    was, now = (json.loads((folder / f"plan-{n}.json").read_text())["tiers"] for n in ("stored", arm))
+
+    def size(ids: list[str]) -> dict:
+        return {"photos": len(ids), "gib": round(sum(photos[int(i)]["sourceSize"] for i in ids) / 2**30, 2)}
+
+    out = {}
+    for n in (1, 2, 3):
+        d = f"drive{n}"
+        out[d] = {"assigned_before": size([i for i in was if was[i] == d]), "assigned_after": size([i for i in was if now[i] == d]),
+                  "to_another_drive": size([i for i in was if was[i] == d and now[i] not in (d, "mirror")]),
+                  "from_another_drive": size([i for i in was if now[i] == d and was[i] not in (d, "mirror")])}
+    return out
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Put the plan comparisons of af-wipho into one results file")
     ap.add_argument("--dir", type=Path, required=True)
-    ap.add_argument("--draws", type=int, default=20)
+    ap.add_argument("--draws", type=int, default=40)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
 
@@ -78,6 +94,9 @@ def main() -> None:
         d["not_in_library"] = sum(k not in size for k in on_drive)
     edited = sorted({e[0] for e in json.loads((args.dir / "edits.json").read_text())})
     stacks = contested(photos)
+    sidecar = json.loads((args.dir / "sidecar.json").read_text())
+    groups = {"flagged_picks": {i for i in photos if rows[i]["pick"] == 1}, "sidecar_rating_differs": set(sidecar["differs"]),
+              "sidecar_rating_unexplained": set(sidecar["unexplained"])}
     results = {
         "drives": [{k: v for k, v in d.items() if k != "residents"} | {"residents": len(d["residents"])} for d in drives],
         "library": {"photos": len(photos), "contested_stacks": len(contested(photos)),
@@ -94,9 +113,16 @@ def main() -> None:
         "no_copy_until_every_drive_is_updated": {
             "formula_only": between_drives(args.dir, photos, "formula"),
             "rescore_measured_stacks_only": between_drives(args.dir, photos, "sample-torch"),
+            "imputation_check": merge([between_drives(args.dir, photos, f"check-{d}") for d in range(args.draws)]),
             "rescore_imputed_library": merge([between_drives(args.dir, photos, f"imputed-{d}") for d in range(args.draws)])},
-        "flagged_picks_losing_mirror_ids": {"formula_only": picks_losing_mirror(args.dir, rows, "formula"),
-                                            "rescore_measured_stacks_only": picks_losing_mirror(args.dir, rows, "sample-torch")},
+        "assignment": {"formula_only": assignment(args.dir, photos, "formula"),
+                       "rescore_measured_stacks_only": assignment(args.dir, photos, "sample-torch"),
+                       "rescore_imputed_library": merge([assignment(args.dir, photos, f"imputed-{d}") for d in range(args.draws)])},
+        "leaving_mirror_ids": {arm: {name: leaving_mirror(args.dir, plan, ids) for name, ids in groups.items()}
+                               for arm, plan in (("formula_only", "formula"), ("rescore_measured_stacks_only", "sample-torch"))},
+        "leaving_mirror_counts_imputed": merge([{name: len(leaving_mirror(args.dir, f"imputed-{d}", ids)) for name, ids in groups.items()}
+                                                for d in range(args.draws)]),
+        "checks": json.loads((args.dir / "checks.json").read_text()),
         "rescore_imputed_library": merge([compare(args.dir, "stored", f"imputed-{d}") for d in range(args.draws)]),
     }
     args.out.write_text(json.dumps(results, indent=1) + "\n")

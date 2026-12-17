@@ -3,7 +3,7 @@
     python .../estimate.py arms --dir <frozen> --scores <parity out dir>     # writes arm-sample-*.json
     (plan them with plans.ts)
     python .../estimate.py report --dir <frozen>                             # stratified totals, bootstrap 95% CI
-    python .../estimate.py impute --dir <frozen> --draws 20                  # full-library arms for the drive plans
+    python .../estimate.py impute --dir <frozen> --draws 40                  # full-library arms for the drive plans
 
 The planner decides every tier; this file only counts and scales. Stacks with fewer than three
 photos that are not rejected cannot change tier, so they count as exact zeros.
@@ -134,10 +134,10 @@ def impute(folder: Path, draws: int) -> None:
             donors[kind(members)].append((s, [scored[i] - stored[i] for i in ranked]))
             by_size[kind(members)[0]].append(donors[kind(members)][-1])
 
-    def borrow(s: int, members: list[int], rng: random.Random) -> dict[int, float]:
-        pool = [d for d in donors[kind(members)] if d[0] != s]
+    def borrow(s: int, members: list[int], rng: random.Random, lenders: dict, spare: dict) -> dict[int, float]:
+        pool = [d for d in lenders[kind(members)] if d[0] != s]
         if len(pool) < 5:
-            pool = [d for d in by_size[kind(members)[0]] if d[0] != s]
+            pool = [d for d in spare[kind(members)[0]] if d[0] != s]
         change = rng.choice(pool)[1]
         ranked = sorted(members, key=lambda i: -stored[i])
         step = (len(change) - 1) / (len(ranked) - 1)
@@ -145,13 +145,16 @@ def impute(folder: Path, draws: int) -> None:
 
     for d in range(draws):
         rng = random.Random(f"980-{d}")
+        # A fresh resample of the scored stacks per draw, so the spread includes the sampling error.
+        lenders = defaultdict(list, {k: rng.choices(v, k=len(v)) for k, v in donors.items()})
+        spare = {k: rng.choices(v, k=len(v)) for k, v in by_size.items()}
         full, check = dict(stored), dict(stored)
         for s, members in stacks.items():
             if all(i in scored for i in members):
                 full.update({i: scored[i] for i in members})
-                check.update(borrow(s, members, rng))
+                check.update(borrow(s, members, rng, lenders, spare))
             else:
-                full.update(borrow(s, members, rng))
+                full.update(borrow(s, members, rng, lenders, spare))
         write_arm(folder, f"imputed-{d}", full)
         write_arm(folder, f"check-{d}", check)
     print(json.dumps({str(k): len(v) for k, v in donors.items()}))
@@ -162,7 +165,7 @@ def main() -> None:
     ap.add_argument("stage", choices=("arms", "report", "impute"))
     ap.add_argument("--dir", type=Path, required=True)
     ap.add_argument("--scores", type=Path)
-    ap.add_argument("--draws", type=int, default=20)
+    ap.add_argument("--draws", type=int, default=40)
     args = ap.parse_args()
     if args.stage == "arms":
         arms(args.dir, args.scores)
