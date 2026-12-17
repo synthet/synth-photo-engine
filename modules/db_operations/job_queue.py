@@ -524,6 +524,69 @@ def restart_failed_job(
     return {"success": get_connector().run_transaction(_tx) > 0}
 
 
+def rerun_job_phase(job_id, phase_code, *, get_connector: Callable[[], Any]):
+    """Queue one stage again and, when its run has ended, the run with it (af-a60gw).
+
+    Finished stages after it keep their results; unfinished ones become pending and follow.
+    An active run keeps its status and picks the stage up itself.
+    Raises LookupError for an unknown run and ValueError when the re-run is refused.
+    """
+    from modules.db_operations import job_delegation
+
+    def _tx(tx):
+        job_delegation.lock_chain(tx, job_id)
+        job = tx.query_one("SELECT status FROM jobs WHERE id = ?", (job_id,))
+        if not job:
+            raise LookupError(f"Run {job_id} not found")
+        if job_delegation.child_for_parent(tx, job_id) is not None:
+            raise ValueError("Invalid manual reset of delegated work; control the child run")
+        status = (job["status"] or "").strip().lower()
+        if status in ("cancelled", "canceled"):
+            raise ValueError(f"Run {job_id} was cancelled; retry the run to start a new one")
+        phases = tx.query(
+            "SELECT phase_code, state FROM job_phases WHERE job_id = ? ORDER BY phase_order",
+            (job_id,),
+        )
+        codes = [p["phase_code"] for p in phases]
+        if phase_code not in codes:
+            raise ValueError(f"Run {job_id} has no stage '{phase_code}'")
+
+        if status in ("completed", "failed", "interrupted"):
+            unfinished = [
+                p["phase_code"]
+                for p in phases
+                if (p["state"] or "").strip().lower() not in ("completed", "skipped")
+            ]
+            # Stages advance in order only, so an unfinished earlier stage would never run.
+            earlier = [c for c in codes[: codes.index(phase_code)] if c in unfinished]
+            if earlier:
+                raise ValueError(f"Stage '{earlier[0]}' is unfinished; re-run it first")
+            for code in unfinished:
+                tx.execute(
+                    "UPDATE job_phases SET state = 'pending', started_at = NULL, completed_at = NULL, "
+                    "error_message = NULL WHERE job_id = ? AND phase_code = ?",
+                    (job_id, code),
+                )
+            tx.execute(
+                """
+                UPDATE jobs
+                SET status = 'queued', started_at = NULL, finished_at = NULL, completed_at = NULL,
+                    enqueued_at = ?, queue_position = id, runner_state = NULL, current_phase = NULL,
+                    cancel_requested = 0
+                WHERE id = ?
+                """,
+                (datetime.datetime.now(), job_id),
+            )
+        tx.execute(
+            "UPDATE job_phases SET state = 'queued', started_at = NULL, completed_at = NULL, "
+            "error_message = NULL WHERE job_id = ? AND phase_code = ?",
+            (job_id, phase_code),
+        )
+        return job_delegation.propagate(tx, job_id)
+
+    job_delegation.publish(get_connector().run_transaction(_tx))
+
+
 def request_cancel_job(job_id, *, get_connector: Callable[[], Any]):
     from modules.db_operations import job_delegation
 

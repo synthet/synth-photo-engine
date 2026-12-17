@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-17] edit | Stage retry queues an ended run
+
+Updated [the run lifecycle](architecture/pipeline/run-lifecycle.md): retrying one stage of a completed, failed or interrupted run now queues the run too (af-a60gw).
+
 ## [2026-12-17] edit | Resume resets phases in the requeue transaction
 
 Updated [the runs walkthrough](technical/RUNS_WALKTHROUGH.md): `db.requeue_job` now resets the phases itself, in the same transaction (af-h32d7).
