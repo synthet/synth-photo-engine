@@ -219,6 +219,7 @@ def requeue_job(
 
     Resets started_at, finished_at, completed_at and bumps enqueued_at.
     Updates queue_position so it sorts after any already-queued jobs.
+    Resets incomplete ``job_phases`` rows in the same transaction.
     Returns (job_id, display_position).
     """
     now = datetime.datetime.now()
@@ -261,7 +262,9 @@ def requeue_job(
         display_position = int(
             (pos_row.get("count") or pos_row.get("COUNT(*)") or 0) if pos_row else 0
         )
-        if row.get("parent_job_id") is not None and resume_job_phases is not None:
+        # Same transaction as the status: a job that is visible as queued with its old phase
+        # states is dispatched by job_type and re-runs indexing (af-h32d7).
+        if resume_job_phases is not None:
             resume_job_phases(job_id, tx=tx)
             if owns_transaction:
                 changes.extend(job_delegation.propagate(tx, job_id))
@@ -498,20 +501,27 @@ def restart_failed_job(
     multi-phase run can retry phases that were ``failed`` / ``pending`` instead of
     staying stuck with no ``running`` phase row after dequeue.
     """
+    from modules.db_operations import job_delegation
+
     now = datetime.datetime.now()
-    rowcount = get_connector().execute(
-        """
-        UPDATE jobs
-        SET status = 'queued', cancel_requested = 0, enqueued_at = ?, queue_position = id,
-            retry_count = COALESCE(retry_count, 0) + 1, paused_at = NULL,
-            started_at = NULL, finished_at = NULL, completed_at = NULL
-        WHERE id = ? AND status = 'failed'
-        """,
-        (now, job_id),
-    )
-    if rowcount > 0:
-        resume_job_phases(job_id)
-    return {"success": rowcount > 0}
+
+    def _tx(tx):
+        job_delegation.lock_chain(tx, job_id)
+        rowcount = tx.execute(
+            """
+            UPDATE jobs
+            SET status = 'queued', cancel_requested = 0, enqueued_at = ?, queue_position = id,
+                retry_count = COALESCE(retry_count, 0) + 1, paused_at = NULL,
+                started_at = NULL, finished_at = NULL, completed_at = NULL
+            WHERE id = ? AND status = 'failed'
+            """,
+            (now, job_id),
+        )
+        if rowcount > 0:
+            resume_job_phases(job_id, tx=tx)
+        return rowcount
+
+    return {"success": get_connector().run_transaction(_tx) > 0}
 
 
 def request_cancel_job(job_id, *, get_connector: Callable[[], Any]):

@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-17] edit | Resume resets phases in the requeue transaction
+
+Updated [the runs walkthrough](technical/RUNS_WALKTHROUGH.md): `db.requeue_job` now resets the phases itself, in the same transaction (af-h32d7).
+
 ## [2026-12-17] edit | Agent cull keeps photos that lose their species label below T
 
 Agent cull no longer removes a photo that has no species label because its bird box is below T, also when the "remove" was recorded earlier (af-zccva). Updated [the draft protocol](planning/localization-threshold-t-preregistration.md) and [spec 09](specs/pipeline-streamlining/09-automatic-selection.md). Nothing changes while T is not set.
