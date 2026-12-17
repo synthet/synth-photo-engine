@@ -18,9 +18,10 @@ firebird-driver>=2.0
 # NEF conversion (optional, exiftool fallback works without rawpy)
 rawpy>=0.21
 
-# MUSIQ models (TensorFlow)
+# MUSIQ models (TensorFlow); the engine imports both hubs
 tensorflow>=2.15
 tensorflow-hub>=0.16
+kagglehub>=0.3.4
 
 # LIQE model (PyTorch/PyIQA)
 pyiqa>=0.1.14

@@ -12,7 +12,7 @@ echo === Windows Native WebUI Setup ===
 echo Project root: %PROJECT_ROOT%
 echo.
 
-REM 1. Python version check (TF 2.15 needs 3.10-3.12)
+REM 1. Python version check (3.10 or newer)
 echo [1/6] Checking Python version...
 python -c "import sys; sys.exit(0 if sys.version_info >= (3,10) else 1)" 2>nul
 if errorlevel 1 (

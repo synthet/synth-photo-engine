@@ -1,3 +1,13 @@
+---
+type: Guide
+title: Python & Dependency Version Caveats
+description: Canonical requirements files by platform and the Python versions they support.
+resource: guides/setup/PYTHON_VERSION_CAVEATS.md
+tags: [setup, python, dependencies]
+timestamp: 2026-12-17T00:00:00Z
+okf_version: 0.2
+---
+
 # Python & Dependency Version Caveats
 
 This project supports multiple runtime targets (Docker/WSL2 GPU, WSL research, and Windows-native CPU workflows).
@@ -14,7 +24,7 @@ To avoid stale docs and broken installs, treat requirement files as the canonica
 
 The Docker image uses Python 3.11. `requirements.txt` no longer installs TensorFlow, whose CPU build ruled out Python 3.12, but it has not been tested on 3.12.
 
-TensorFlow is not part of the app requirements. Research scripts and tests that compare against it use `requirements/requirements_research.txt` or the `requirements/requirements_wsl_gpu_organized.txt` test environment.
+TensorFlow is not part of the app requirements. Research scripts that compare against it use `requirements/requirements_research.txt`. The WSL test environment (`scripts/wsl/setup_wsl_test_env.sh`) installs `requirements/requirements_wsl_gpu_organized.txt` and adds TensorFlow Hub and Kaggle Hub, which MUSIQ also needs.
 
 ## Documentation policy
 
