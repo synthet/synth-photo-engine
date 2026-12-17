@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-17] edit | Agent cull keeps photos that lose their species label below T
+
+Agent cull no longer removes a photo that has no species label because its bird box is below T (af-zccva). Updated [the draft protocol](planning/localization-threshold-t-preregistration.md) and [spec 09](specs/pipeline-streamlining/09-automatic-selection.md). Nothing changes while T is not set.
+
 ## [2026-12-17] edit | #638 threshold T protocol: review findings clarified, as proposals
 
 Clarified [the draft protocol](planning/localization-threshold-t-preregistration.md) (af-n7z7q): judge splits, the draw of controls and the owner's 60, and the stop rule's wording. It now says that losing a species label can end the unique-species protection in agent cull, and that af-x4ej7 settled the older-box case. Each choice is a proposal for the owner. Bins, sample sizes and the 10% limit are unchanged. Documentation only.

@@ -280,3 +280,22 @@ def test_a_rule_failure_rolls_back_only_the_rule(monkeypatch):
         "SELECT id FROM image_localization_runs WHERE image_id = ? AND is_current", (iid,))
     assert int(current["id"]) == run_id
     assert _decisions(iid) == [] and active_selection(iid) is None
+
+
+def test_agent_cull_keeps_unlabelled_photos_below_threshold(monkeypatch):
+    from modules.agent_cull.config import AgentCullConfig
+    from modules.agent_cull.service import species_withheld_ids
+
+    monkeypatch.setattr(auto, "settings", lambda: {"enabled": True, "min_confidence": 0.8})
+    revoked, declined, selected = _image(), _image(), _image()
+    _run(revoked)
+    assert revoke_selection(revoked, auto.BELOW_CONFIDENCE)["status"] == "revoked"
+    _run(declined, boxes=((0.1, 0.2, 0.5, 0.6, 0.5),))
+    _run(selected)
+    ids = (revoked, declined, selected)
+    validated = {"rejected_image_decisions": [{"image_id": i, "decision": "remove"} for i in ids]}
+    rows = {i: {"keywords": "birds"} for i in ids}
+    assert species_withheld_ids(AgentCullConfig(), validated, rows) == {revoked, declined}
+
+    rows[declined] = {"keywords": "species:Hawk"}
+    assert species_withheld_ids(AgentCullConfig(), validated, rows) == {revoked}
