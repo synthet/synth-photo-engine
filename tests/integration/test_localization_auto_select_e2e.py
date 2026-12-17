@@ -156,6 +156,86 @@ def test_species_uses_the_selected_box_after_a_run_declined_below_threshold(monk
     assert _stored_input(iid)["mode"] == "stored_box"
 
 
+def _threshold(monkeypatch, value, *, enabled=True) -> None:
+    monkeypatch.setattr(auto, "settings", lambda: {"enabled": enabled, "min_confidence": value})
+
+
+LOW = ((0.1, 0.2, 0.5, 0.6, 0.4),)
+
+
+def test_species_ignores_the_older_box_after_a_decline_below_threshold(monkeypatch):
+    iid = _image()
+    _old_box(iid)
+    _threshold(monkeypatch, 0.6)
+    _run(iid, boxes=LOW)
+    assert _decisions(iid) == [auto.BELOW_CONFIDENCE]
+    assert _stored_input(iid)["below_threshold"] is True
+
+
+def test_species_ignores_the_box_restored_when_a_newer_run_is_declined(monkeypatch):
+    iid = _image()
+    _old_box(iid)
+    _threshold(monkeypatch, 0.6)
+    _run(iid)
+    _run(iid, boxes=LOW)
+    assert active_selection(iid) is None
+    assert _stored_input(iid)["below_threshold"] is True
+
+
+@pytest.mark.parametrize("status", ["retryable_error", "terminal_error", "disabled"])
+def test_a_decline_below_threshold_survives_a_later_error_run(monkeypatch, status):
+    iid = _image()
+    _old_box(iid)
+    _threshold(monkeypatch, 0.6)
+    _run(iid, boxes=LOW)
+    _run(iid, status=status)
+    assert _stored_input(iid)["below_threshold"] is True
+
+
+def test_a_decline_does_not_outlive_a_lowered_threshold(monkeypatch):
+    iid = _image()
+    _old_box(iid)
+    _threshold(monkeypatch, 0.6)
+    run_id = _run(iid, boxes=LOW)
+    _threshold(monkeypatch, 0.3)
+    assert _stored_input(iid)["mode"] == "stored_box"
+    _select_rank0(iid, run_id)
+    revoke_selection(iid, auto.ROLLBACK)
+    assert _stored_input(iid)["mode"] == "stored_box"
+
+
+def test_a_decline_does_not_outlive_turning_the_rule_off(monkeypatch):
+    iid = _image()
+    _old_box(iid)
+    _threshold(monkeypatch, 0.6)
+    _run(iid, boxes=LOW)
+    _threshold(monkeypatch, 0.6, enabled=False)
+    assert _stored_input(iid)["mode"] == "stored_box"
+
+
+def test_a_full_rollback_wins_over_an_older_decline_but_not_a_newer_one(monkeypatch):
+    iid = _image()
+    _old_box(iid)
+    _threshold(monkeypatch, 0.6)
+    run_id = _run(iid, boxes=LOW)
+    _select_rank0(iid, run_id)
+    revoke_selection(iid, auto.ROLLBACK)
+    assert _stored_input(iid)["mode"] == "stored_box"
+    _run(iid, boxes=LOW)
+    assert _stored_input(iid)["below_threshold"] is True
+
+
+@pytest.mark.parametrize("kw", [{"version": V0, "boxes": LOW}, {"status": "no_detection"},
+                                {"boxes": ((0.1, 0.1, 0.12, 0.12, 0.4),)}])
+def test_other_decline_reasons_keep_the_stored_box(monkeypatch, kw):
+    iid = _image()
+    _old_box(iid)
+    _threshold(monkeypatch, 0.6)
+    _run(iid, **kw)
+    assert active_selection(iid) is None and auto.BELOW_CONFIDENCE not in _decisions(iid)
+    assert _stored_input(iid)["mode"] == "stored_box"
+
+
 def test_species_still_uses_a_stored_box_without_any_selection_history():
     iid = _image()
     _old_box(iid)

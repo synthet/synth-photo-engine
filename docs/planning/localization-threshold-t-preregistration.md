@@ -111,7 +111,7 @@ FROM t JOIN k ON k.c < t.v GROUP BY t.v ORDER BY 1;
 
 </details>
 
-Photos where "no bird" comes back abstain. Never-scanned photos are retried, not abstained. This comes from reading the code and counting rows; no revoke was run. **The older-box case must be settled before T is recorded or anything is revoked** (af-x4ej7).
+Photos where "no bird" comes back abstain. Never-scanned photos are retried, not abstained. This comes from reading the code and counting rows; no revoke was run. With af-x4ej7 and af-f1ws4, photos whose older box comes back abstain too; those two changes must be in place before T is recorded or anything is revoked.
 
 ## Labelling protocol
 
@@ -161,7 +161,7 @@ Tabulated on 2026-12-16, after the bins, the 10% proposal and the stop rule were
 
 All owner steps, in this order:
 
-1. Settle what species does with a restored older box (af-x4ej7). This comes first because once T is recorded, re-detecting a photo below T revokes its selection automatically (`apply` in `modules/localization_auto_select.py`).
+1. Confirm that the running version has af-x4ej7 and af-f1ws4, so species ignores a restored older box. This comes first because once T is recorded, re-detecting a photo below T revokes its selection automatically (`apply` in `modules/localization_auto_select.py`).
 2. Record T in `localization.auto_selection.min_confidence`, with a link to the labels.
 3. Run `auto_select_selections.py revoke --below-confidence T`. Without `--confirmed` it only prints the count; compare that with the table above.
 4. Approve the real revoke.

@@ -55,7 +55,7 @@ def test_no_box_outcome(choice, clf, expected):
 
 @pytest.fixture(autouse=True)
 def _not_below_threshold(monkeypatch):
-    monkeypatch.setattr("modules.localization_auto_select.revoked_below_threshold", lambda conn, image_id: False)
+    monkeypatch.setattr("modules.localization_auto_select.below_threshold", lambda conn, image_id: False)
 
 
 @pytest.mark.parametrize("stored", [
@@ -65,7 +65,7 @@ def _not_below_threshold(monkeypatch):
 ])
 def test_box_revoked_below_threshold_is_not_replaced_by_the_stored_one(monkeypatch, stored):
     """af-x4ej7: a revoke below T restores the older bird_bbox; species must not crop to it."""
-    monkeypatch.setattr("modules.localization_auto_select.revoked_below_threshold", lambda conn, image_id: True)
+    monkeypatch.setattr("modules.localization_auto_select.below_threshold", lambda conn, image_id: True)
     monkeypatch.setattr("modules.localization_legacy.read_bird_bbox",
                         lambda conn, image_id, prefer_normalized=None: stored)
     monkeypatch.setattr(bs.db, "get_connector", lambda: object())
@@ -78,7 +78,7 @@ def test_threshold_lookup_failure_is_retried(monkeypatch):
     def boom(conn, image_id):
         raise RuntimeError("db down")
 
-    monkeypatch.setattr("modules.localization_auto_select.revoked_below_threshold", boom)
+    monkeypatch.setattr("modules.localization_auto_select.below_threshold", boom)
     monkeypatch.setattr(bs.db, "get_connector", lambda: object())
     assert no_box_outcome(bs.stored_box_input(3, {"mode": "legacy"}), _Clf(None)) == "transient"
 
@@ -193,7 +193,7 @@ def test_retired_detector_with_stored_not_detected_abstains(monkeypatch, tmp_pat
 
 
 def test_retired_detector_abstains_on_a_box_below_the_threshold(monkeypatch, tmp_path):
-    monkeypatch.setattr("modules.localization_auto_select.revoked_below_threshold", lambda conn, image_id: True)
+    monkeypatch.setattr("modules.localization_auto_select.below_threshold", lambda conn, image_id: True)
     _, rec = _run(monkeypatch, tmp_path, last_bbox=None, detector_on=False, stored=dict(_BOX))
     assert rec["keywords"] == [] and rec["phase"] == []
     assert rec["exhausted"] == [(3, BIRD_SPECIES_NO_BOX_SKIP_REASON)]
