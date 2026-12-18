@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-17] edit | Stage re-run refuses when there is nothing to do
+
+Updated [the run lifecycle](architecture/pipeline/run-lifecycle.md): a stage re-run on an ended run is refused with 409 when the stage would get no images (af-9mm1m).
+
 ## [2026-12-17] edit | Workflow-run restart resets the stages
 
 Updated [the run lifecycle](architecture/pipeline/run-lifecycle.md): `POST /api/workflow-runs/{id}/restart` now requeues through `db.requeue_job`, so the stopped stage runs next (af-2i0od).
