@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Use synthet-agent-swarm MCP for external CLI reviews; review-only, no secrets, no raw codex/gemini shell by default."
+description: Use synthet-agent-swarm MCP for external CLI reviews; review-only, no secrets, no raw codex/gemini shell by default.
 ---
 
 # External CLI sub-agents
@@ -33,7 +33,7 @@ External CLI agents (Codex, Gemini, Claude) are **review and tie-breaker** tools
 
 Claude may appear in detection but **execution is stubbed in v0.1** — use Codex or Gemini for live reviews.
 
-## image-scoring-pipeline
+## synth-photo-engine
 
 - Never pass `secrets.json`, `.env`, or full `config.json` contents in `task` or `extraContext`.
 - Do not include large binaries, model weights, `FirebirdLinux/`, or personal image libraries in `files`.
