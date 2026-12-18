@@ -57,6 +57,7 @@ export function StagePanel({ runId, stage }: StagePanelProps) {
   useEffect(() => {
     setWorkItemsPage(0)
     setShowItems(false)
+    setActionError(null)
   }, [runId, stage.phase_code])
 
   useEffect(() => {
