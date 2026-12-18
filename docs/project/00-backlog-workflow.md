@@ -10,7 +10,8 @@ okf_version: 0.2
 
 # Backlog workflow — claiming work, tracking status, keeping the queue truthful
 
-The canonical task queue is the **GitHub Project board**:
+New work is tracked in agent-flow: see the Backlog section of [`AGENTS.md`](../../AGENTS.md). This page covers the
+**GitHub Project board**, which holds older and cross-repository items:
 
 **→ https://github.com/users/synthet/projects/1**
 

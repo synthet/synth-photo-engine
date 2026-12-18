@@ -27,8 +27,8 @@ passing.
 | `frontend/` | React page served at `/ui/` |
 | `docs/` | Project wiki |
 
-Pipeline phases are `indexing`, `metadata`, `scoring`, `culling` and `keywords`. Labels shown to users differ from
-the codes: see [`PIPELINE_TERMINOLOGY.md`](docs/technical/PIPELINE_TERMINOLOGY.md).
+Pipeline phases are `indexing`, `metadata`, `localization` (off by default), `scoring`, `culling`, `keywords` and
+`bird_species` (optional). Labels shown to users differ from the codes: see [`PIPELINE_TERMINOLOGY.md`](docs/technical/PIPELINE_TERMINOLOGY.md).
 
 ## Commands
 
@@ -49,9 +49,12 @@ More: [`.agent/COMMANDS.md`](.agent/COMMANDS.md).
 
 ## Tests
 
-- `tests/test_probe.py` opens the database on import, so the fast run must skip it.
+- `tests/test_probe.py` is a manual check that writes to the database, so the fast run leaves it out.
 - Tests only ever use the `image_scoring_test` database.
-- "E2E" can mean three suites. Ask which one if it isn't clear:
+
+### Pytest E2E vocabulary
+
+"E2E" can mean three suites. Ask which one if it isn't clear:
 
 | Suite | Where | Run |
 |-------|-------|-----|
@@ -89,6 +92,8 @@ GitHub issue also says `Closes #<N>`. Don't add tasks to `TODO.md`.
 - Change only what was asked, match the surrounding code, and use `logging`, not `print()`, in library code.
 - This repository is public. Keep photo inventories, machine paths, host names and private project names out of it.
 - Sending files to an external reviewer needs approval, and is review-only.
+- The owner keeps a list of restricted terms outside git, in `.agent/local/terminology.md`. Read it if it exists, apply
+  it everywhere, and never copy it into a tracked file.
 
 ## Agent files
 
