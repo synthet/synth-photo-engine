@@ -1,5 +1,7 @@
 import os
 import time
+from pathlib import Path
+
 import pytest
 
 # Skip if running locally without Docker E2E opt-in
@@ -26,7 +28,13 @@ def test_inference_via_live_api():
     """
     # httpx must be imported locally or as part of test suite dependencies
     httpx = pytest.importorskip("httpx")
-    from modules import db
+    from modules import db, score_normalization
+
+    # A copy made by scripts/docker_inference_e2e.sh: scoring writes into the files it scores.
+    samples_dir = os.environ["E2E_SAMPLES_DIR"]
+    # public/ holds the real photos; the NEFs in synthetic/ are 10x10 metadata stubs.
+    samples = sorted(str(p) for p in Path(samples_dir, "public").rglob("*") if p.suffix.lower() == ".nef")
+    assert samples, f"No sample NEFs under {samples_dir}/public; see tests/fixtures/testing_samples/README.md"
 
     base_url = os.environ.get("E2E_WEBUI_URL", "http://127.0.0.1:7860")
     
@@ -35,8 +43,7 @@ def test_inference_via_live_api():
         # Submit the job
         payload = {
             "scope_type": "folder_recursive",
-            # The test fixtures path mapped in the container
-            "scope_paths": ["/app/tests/fixtures/testing_samples"],
+            "scope_paths": [samples_dir],
             "stages": ["indexing", "metadata", "scoring"],
             "run_mode": "process_stale_or_missing",
             "generate_captions": False,
@@ -70,13 +77,21 @@ def test_inference_via_live_api():
         assert status == "completed", f"Job failed. Last status: {status}, Job: {job}"
         
         # Assert scores were written by checking the database directly
-        images = db.execute_readonly_sql_for_api("SELECT id, file_path, score_general, score_technical FROM images WHERE file_path LIKE ?", ['%testing_samples%'])
+        images = db.execute_readonly_sql_for_api("SELECT id, file_path, score_general, score_technical FROM images WHERE file_path LIKE ?", [f"{samples_dir}/%"])
         
         assert len(images) > 0, "No images found in the database after processing"
         
-        scored_images = [img for img in images if img.get("score_general") is not None]
-        assert len(scored_images) > 0, "No images have been scored"
-        
-        for img in scored_images:
-            assert float(img["score_general"]) > 0, f"Image {img['file_path']} has invalid score_general: {img['score_general']}"
-            assert float(img["score_technical"]) > 0, f"Image {img['file_path']} has invalid score_technical: {img['score_technical']}"
+        by_path = {img["file_path"]: img for img in images}
+        missing = [path for path in samples if path not in by_path]
+        assert not missing, f"Samples not in the database: {missing}"
+
+        required_models = set(score_normalization.get_required_scoring_models())
+        assert required_models, "No required scoring models configured"
+
+        for path in samples:
+            img = by_path[path]
+            assert float(img["score_general"] or 0) > 0, f"Image {path} has invalid score_general: {img['score_general']}"
+            assert float(img["score_technical"] or 0) > 0, f"Image {path} has invalid score_technical: {img['score_technical']}"
+            scores = db.get_image_model_scores(img["id"])
+            succeeded = {name for name, score in scores.items() if score["status"] == "success"}
+            assert required_models <= succeeded, f"Image {path} was not scored by {sorted(required_models - succeeded)}"

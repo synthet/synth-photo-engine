@@ -46,6 +46,13 @@ python3 /tmp/recreate_db.py
 echo "Initializing database schema..."
 python3 -c "from modules.db import init_db; init_db()"
 
+# Scoring writes ratings into the photos and their .xmp sidecars. /app/tests is the checkout,
+# so score a copy that goes away with the container.
+E2E_SAMPLES_DIR="$(mktemp -d)/testing_samples"
+cp -r tests/fixtures/testing_samples "$E2E_SAMPLES_DIR"
+export E2E_SAMPLES_DIR
+echo "Scoring a copy of the samples in $E2E_SAMPLES_DIR"
+
 # Start the WebUI in the background
 echo "Starting WebUI..."
 python3 webui.py > /app/webui_docker.log 2>&1 &
