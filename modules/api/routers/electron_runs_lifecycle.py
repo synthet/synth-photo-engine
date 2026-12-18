@@ -536,7 +536,16 @@ def create_electron_runs_lifecycle_router() -> APIRouter:
             ended = (job.get("status") or "").lower() in ("completed", "failed", "interrupted")
             if ended and stage_code in stage_codes:
                 payload = JobDispatcher._parse_queue_payload(job)
-                if not JobDispatcher.stage_has_work(payload, stage_code, job.get("input_path") or ""):
+                try:
+                    # Planning can scan a whole folder scope: keep it off the event loop.
+                    has_work = await asyncio.to_thread(
+                        JobDispatcher.stage_has_work, payload, stage_code, job.get("input_path") or "",
+                    )
+                except Exception:
+                    # Like the dispatcher, a failed check does not block the work itself.
+                    logger.warning("retry_run_stage: work check failed for run %s", run_id, exc_info=True)
+                    has_work = True
+                if not has_work:
                     raise HTTPException(
                         status_code=409,
                         detail=f"Nothing to re-run: stage '{stage_code}' has no stale or missing work",

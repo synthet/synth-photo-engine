@@ -133,6 +133,16 @@ def test_rerun_with_nothing_stale_is_refused(client):
     assert states(job) == ["completed", "completed", "completed"]
 
 
+def test_a_failed_work_check_does_not_block_the_rerun(client, monkeypatch):
+    def broken(*args):
+        raise ValueError("planner down")
+
+    monkeypatch.setattr(JobDispatcher, "stage_has_work", staticmethod(broken))
+    job = ended_run("completed", "completed", "completed", "completed", stage_images=())
+    assert client.post(f"/runs/{job}/stages/scoring/retry").status_code == 200
+    assert db.get_job(job)["status"] == "queued"
+
+
 def test_rerun_hands_the_saved_images_to_the_runner(client, monkeypatch):
     job = ended_run("completed", "completed", "completed", "completed", stage_images=(7, 8))
     assert client.post(f"/runs/{job}/stages/scoring/retry").status_code == 200
