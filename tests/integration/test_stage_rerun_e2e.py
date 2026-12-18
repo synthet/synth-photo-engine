@@ -31,13 +31,19 @@ def client():
         yield client
 
 
-def ended_run(status, *stage_states):
-    job = db.create_job("/rerun/test", phase_code="indexing", job_type="indexing", status="running")
+def ended_run(status, *stage_states, stage_images=(1,)):
+    """A run that ended; each stage keeps the image list it processed, as the dispatcher saves it."""
+    payload = {"input_path": "/rerun/test", "resolved_image_ids_by_stage": {s: list(stage_images) for s in STAGES}}
+    job = db.create_job(
+        "/rerun/test", phase_code="indexing", job_type="indexing", status="running", queue_payload=payload,
+    )
     db.create_job_phases(job, STAGES)
     conn = db.get_connector()
     for code, state in zip(STAGES, stage_states):
         conn.execute("UPDATE job_phases SET state = ? WHERE job_id = ? AND phase_code = ?", (state, job, code))
-    conn.execute("UPDATE jobs SET status = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?", (status, job))
+    conn.execute(
+        "UPDATE jobs SET status = ?, finished_at = CURRENT_TIMESTAMP, log = 'boom' WHERE id = ?", (status, job),
+    )
     return job
 
 
@@ -76,6 +82,7 @@ def test_rerun_starts_the_chosen_stage_of_an_ended_run(client, monkeypatch, stat
     assert client.post(f"/runs/{job}/stages/scoring/retry").status_code == 200
     row = db.get_job(job)
     assert (row["status"], row["finished_at"]) == ("queued", None)
+    assert row["log"] == "Re-running stage scoring"
     assert states(job) == after
     assert dispatch_next(monkeypatch) == (job, "scoring", "scoring")
 
@@ -114,6 +121,42 @@ def test_rerun_waits_for_an_unfinished_earlier_stage(client):
     assert "'scoring' is unfinished" in response.json()["detail"]
     assert db.get_job(job)["status"] == "failed"
     assert states(job) == ["completed", "failed", "completed"]
+
+
+def test_rerun_with_nothing_stale_is_refused(client):
+    """A stage that had no images is planned again; with nothing stale the runner would never start."""
+    job = ended_run("completed", "completed", "completed", "completed", stage_images=())
+    response = client.post(f"/runs/{job}/stages/scoring/retry")
+    assert response.status_code == 409
+    assert "nothing to re-run" in response.json()["detail"].lower()
+    assert db.get_job(job)["status"] == "completed"
+    assert states(job) == ["completed", "completed", "completed"]
+
+
+def test_a_failed_work_check_does_not_block_the_rerun(client, monkeypatch):
+    def broken(*args):
+        raise ValueError("planner down")
+
+    monkeypatch.setattr(JobDispatcher, "stage_has_work", staticmethod(broken))
+    job = ended_run("completed", "completed", "completed", "completed", stage_images=())
+    assert client.post(f"/runs/{job}/stages/scoring/retry").status_code == 200
+    assert db.get_job(job)["status"] == "queued"
+
+
+def test_rerun_hands_the_saved_images_to_the_runner(client, monkeypatch):
+    job = ended_run("completed", "completed", "completed", "completed", stage_images=(7, 8))
+    assert client.post(f"/runs/{job}/stages/scoring/retry").status_code == 200
+    seen = []
+    monkeypatch.setattr(
+        "modules.job_dispatcher.JobDispatcher._dispatch_to_runner",
+        lambda self, phase, runner, job_id, input_path, payload: seen.append(
+            JobDispatcher._explicit_stage_resolved_ids(JobDispatcher._fresh_payload(job_id, payload), "scoring")
+        ) or "Started",
+    )
+    job_row = db.dequeue_next_job()
+    dispatcher = JobDispatcher(scoring_runner=_Runner("scoring"), indexing_runner=_Runner("indexing"))
+    assert dispatcher._start_job(job_row, {}) == (True, None)
+    assert seen == [[7, 8]]
 
 
 def test_rerun_of_an_unknown_run_is_not_found(client):

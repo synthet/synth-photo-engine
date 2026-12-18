@@ -36,6 +36,8 @@ def test_pause_waiting_parent_uses_owned_child_control_only(client, monkeypatch)
 
 @pytest.mark.parametrize("action,method", [("skip", "set_job_phase_state"), ("retry", "rerun_job_phase")])
 def test_manual_delegated_stage_control_returns_conflict(client, monkeypatch, action, method):
+    monkeypatch.setattr(lifecycle.db, "get_job", lambda jid: {"id": jid, "status": "running"})
+    monkeypatch.setattr(lifecycle.db, "get_job_phases", lambda jid: [{"phase_code": "keywords"}])
     monkeypatch.setattr(lifecycle.db, method, Mock(side_effect=ValueError("Invalid manual transition of delegated work")))
     response = client.post(f"/runs/5/stages/keywords/{action}")
     assert response.status_code == 409

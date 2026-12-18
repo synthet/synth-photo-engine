@@ -572,10 +572,10 @@ def rerun_job_phase(job_id, phase_code, *, get_connector: Callable[[], Any]):
                 UPDATE jobs
                 SET status = 'queued', started_at = NULL, finished_at = NULL, completed_at = NULL,
                     enqueued_at = ?, queue_position = id, runner_state = NULL, current_phase = NULL,
-                    cancel_requested = 0
+                    cancel_requested = 0, paused_at = NULL, log = ?
                 WHERE id = ?
                 """,
-                (datetime.datetime.now(), job_id),
+                (datetime.datetime.now(), f"Re-running stage {phase_code}", job_id),
             )
         tx.execute(
             "UPDATE job_phases SET state = 'queued', started_at = NULL, completed_at = NULL, "

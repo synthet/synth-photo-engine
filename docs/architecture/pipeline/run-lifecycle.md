@@ -220,7 +220,9 @@ in_flight_to="not_started")` so partially-processed images are re-runnable rathe
 
 Retrying one stage of a `completed`, `failed` or `interrupted` run queues the run as well (`db.rerun_job_phase`).
 Finished stages after it keep their results and unfinished ones follow. The call is refused with 409 for a cancelled
-run, a stage the run does not have, delegated work, or a stage with an unfinished one before it.
+run, a stage the run does not have, delegated work, or a stage with an unfinished one before it. It is also refused
+when the stage would get no images: a stage reuses the image list it saved the first time, and a stage without one
+is planned again (`JobDispatcher.stage_has_work`).
 
 `/api/pipeline/phase/retry` supports only `scoring`, `keywords` and `culling`.
 
