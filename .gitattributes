@@ -5,3 +5,6 @@
 *.jpeg filter=lfs diff=lfs merge=lfs -text
 *.jpg filter=lfs diff=lfs merge=lfs -text
 .agent-flow/tickets.jsonl text eol=lf merge=union
+
+# Vite copies this file into static/app/index.html; CRLF there makes Windows rebuilds differ
+frontend/index.html text eol=lf
