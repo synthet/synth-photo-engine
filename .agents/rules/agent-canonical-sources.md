@@ -1,6 +1,6 @@
 ---
 trigger: always_on
-description: "Canonical sources and agent authority for image-scoring-pipeline"
+description: Canonical sources and agent authority for synth-photo-engine
 ---
 
 # Agent canonical sources (backend)
@@ -14,7 +14,7 @@ Before changing **APIs**, **database fields**, **phase names**, **`phase_code` v
 3. [docs/reference/api/openapi.yaml](../../docs/reference/api/openapi.yaml) — OpenAPI artifact
 4. [docs/technical/PIPELINE_TERMINOLOGY.md](../../docs/technical/PIPELINE_TERMINOLOGY.md) — UI labels vs `phase_code` vs API job types
 5. [docs/technical/DB_SCHEMA.md](../../docs/technical/DB_SCHEMA.md) — PostgreSQL-oriented reference
-6. [docs/technical/AGENT_COORDINATION.md](../../docs/technical/AGENT_COORDINATION.md) — cross-repo steps with **image-scoring-gallery**
+6. [docs/technical/AGENT_COORDINATION.md](../../docs/technical/AGENT_COORDINATION.md) — cross-repo steps with **synth-photo-gallery**
 
 ## Database and vectors
 

@@ -1,32 +1,18 @@
 ---
-description: Canonical task queue is the cross-repo GitHub Project board, not TODO.md. Forces every agent through claim → start → review → done transitions on Stage.
+description: agent-flow is the task queue, not TODO.md. Claim before you start, reference the ticket, and submit for review.
 alwaysApply: true
 ---
 
-# Backlog queue (rule)
+# Backlog queue
 
-The canonical task queue is the **GitHub Project board** spanning `image-scoring-pipeline` and `image-scoring-gallery`:
+Tickets live in **agent-flow** (`.agent-flow/`). Older and cross-repository items are on the
+[GitHub board](https://github.com/users/synthet/projects/1).
 
-**→ https://github.com/users/synthet/projects/1**
+1. **Pick** from `agent-flow ready`. If nothing is ready, ask the owner instead of inventing work.
+2. **Claim** it (`agent-flow claim <id>`) before you start.
+3. **If blocked**, mark it blocked and say what would unblock it.
+4. **Reference** it with `Refs <id>` in commits and the PR. A PR that finishes a GitHub issue also says `Closes #<N>`.
+5. **Submit** it with evidence for each criterion and a handoff note. Someone else reviews it.
 
-`TODO.md` is a pointer only. Never add tasks to it.
-
-## What every agent must do
-
-1. **Pick from `Stage = Ready`** on the board, sorted by `priority:p0..p3`.
-2. **Claim** via `/task-claim <N>` (preferred) or `gh` commands. Claiming assigns you and moves the card to `Stage = Claimed`.
-3. **Flip `Stage = In Progress`** on the first commit.
-4. **If blocked**, move to `Stage = Blocked` *and* comment with the reason + unblock condition. Do **not** silently drop a Claimed card.
-5. **PR description must include `Closes #<N>`**. Move card to `Stage = Review` when PR opens; merging flips `Status = Done`.
-
-Full contract, `gh` examples, and reference IDs: [`.cursor/skills/backlog-queue/SKILL.md`](mdc:.cursor/skills/backlog-queue/SKILL.md) and [`docs/project/00-backlog-workflow.md`](mdc:docs/project/00-backlog-workflow.md).
-
-## Filing new tasks
-
-Open a GitHub issue in the appropriate repo (cross-repo work → both, with `cross-repo` label). Add to the Project board. **Don't write tasks into `TODO.md`** — the file will be regenerated as a pointer and your edits will be lost.
-
-## Don'ts
-
-- Don't start work without an issue. Stop and file one first.
-- Don't skip Stage transitions — the queue must reflect reality.
-- Don't open a PR without `Closes #<N>`; the PR template enforces it.
+Never add tasks to `TODO.md`. For work on the GitHub board, follow
+[`00-backlog-workflow.md`](../../docs/project/00-backlog-workflow.md).

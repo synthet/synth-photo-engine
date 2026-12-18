@@ -350,9 +350,7 @@ models/*.manifest.json
 /.claude/settings.local.json
 /.agents/mcp_config.json
 
-# Agent instruction files
-AGENTS.md
-CLAUDE.md
+# Agent instruction files (AGENTS.md and CLAUDE.md are tracked)
 GEMINI.md
 
 # Generated source-command aliases (duplicates of tracked framework-* skills)
