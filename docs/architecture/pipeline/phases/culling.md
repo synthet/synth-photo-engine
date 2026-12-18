@@ -91,8 +91,10 @@ Per folder:
    image exceeds `time_gap_seconds`. Visual clustering only ever compares images **within** one
    batch, which is what keeps it tractable on a large folder.
 5. **Feature extraction** — prefers thumbnails, resizes to 224x224 LANCZOS, batches at
-   `processing.clustering_batch_size` (default 32), caches by `image_hash` plus `hash_version` in
-   `thumbnails/feature_cache/feature_cache.npz`.
+   `processing.clustering_batch_size` (default 32), caches in
+   `thumbnails/feature_cache/feature_cache.npz`. The key is `image_hash` plus `hash_version`, the
+   input recipe (`FEATURE_RECIPE`) and the embedded file's mtime and size, so a regenerated thumbnail
+   or a recipe change is computed again instead of served stale (af-v2kh6).
 6. **Persist embeddings** — `db.update_image_embeddings_batch`. This happens **even for
    single-image batches**, before any clustering decision. That detail is load-bearing: see below.
 7. **Cluster** — `AgglomerativeClustering(n_clusters=None, distance_threshold=..., metric='cosine', linkage='average')`.

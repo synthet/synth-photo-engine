@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-18] edit | Culling feature cache key
+
+[Culling phase](architecture/pipeline/phases/culling.md) step 5 now says the feature cache key includes the input recipe and the embedded file's mtime and size (af-v2kh6).
+
 ## [2026-12-17] edit | Stage re-run refuses when there is nothing to do
 
 Updated [the run lifecycle](architecture/pipeline/run-lifecycle.md): a stage re-run on an ended run is refused with 409 when the stage would get no images (af-9mm1m).
