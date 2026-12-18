@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
@@ -8,10 +8,25 @@ function inNodeModule(id: string, packageName: string): boolean {
   return id.includes(`node_modules/${packageName}/`)
 }
 
+/**
+ * Keep the favicon link at the site root. Vite prefixes `base` to it because frontend/public has a
+ * favicon.ico, but webui.py serves the app icon at /favicon.ico.
+ */
+function rootFavicon(): Plugin {
+  return {
+    name: 'root-favicon',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => html.replace(/href="\/ui\/(favicon\.(?:ico|png)[^"]*)"/g, 'href="/$1"'),
+    },
+  }
+}
+
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    rootFavicon(),
   ],
   base: '/ui/',
   resolve: {
