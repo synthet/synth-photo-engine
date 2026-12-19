@@ -1,15 +1,15 @@
 {
-  "_comment": "Multi-root workspace MCP template. Set folder names in image-scoring-pipeline.code-workspace to match. Build both mcp-server packages before enabling. Backend: vexlum (replaces is-be-mcp + is-be-live).",
+  "_comment": "Multi-root workspace MCP template. Set folder names in image-scoring-backend.code-workspace to match. Build both mcp-server packages before enabling. Backend: vexlum (replaces is-be-mcp + is-be-live).",
   "mcpServers": {
     "is-be-mcp": {
       "command": "node",
       "args": ["mcp-server/dist/compactIndex.js"],
-      "cwd": "${workspaceFolder:image-scoring-pipeline}"
+      "cwd": "${workspaceFolder:synth-photo-engine}"
     },
     "is-ui-mcp": {
       "command": "node",
       "args": ["mcp-server/dist/compactIndex.js"],
-      "cwd": "${workspaceFolder:image-scoring-gallery}"
+      "cwd": "${workspaceFolder:synth-photo-gallery}"
     },
     "is-ui-live": {
       "_comment": "Optional — Electron dev running only",
@@ -21,26 +21,26 @@
     "fff-be": {
       "_comment": "Requires git repo cwd — do NOT register at user ~/.cursor/mcp.json. Pass explicit PATH + cwd.",
       "command": "fff-mcp",
-      "args": ["${workspaceFolder:image-scoring-pipeline}"],
-      "cwd": "${workspaceFolder:image-scoring-pipeline}"
+      "args": ["${workspaceFolder:synth-photo-engine}"],
+      "cwd": "${workspaceFolder:synth-photo-engine}"
     },
     "fff-gallery": {
       "_comment": "Gallery repo index — separate from fff-be in multi-root workspaces.",
       "command": "fff-mcp",
-      "args": ["${workspaceFolder:image-scoring-gallery}"],
-      "cwd": "${workspaceFolder:image-scoring-gallery}"
+      "args": ["${workspaceFolder:synth-photo-gallery}"],
+      "cwd": "${workspaceFolder:synth-photo-gallery}"
     },
     "graphify-be": {
       "_comment": "Optional — graphify-mcp on PATH + graphify-out/graph.json (graphify . --code-only). Soft; see AGENTS.md § Graphify.",
       "command": "graphify-mcp",
       "args": ["graphify-out/graph.json"],
-      "cwd": "${workspaceFolder:image-scoring-pipeline}"
+      "cwd": "${workspaceFolder:synth-photo-engine}"
     },
     "graphify-gallery": {
       "_comment": "Optional — same for gallery after graphify . --code-only.",
       "command": "graphify-mcp",
       "args": ["graphify-out/graph.json"],
-      "cwd": "${workspaceFolder:image-scoring-gallery}"
+      "cwd": "${workspaceFolder:synth-photo-gallery}"
     },
     "llmwiki-ro-core": {
       "_comment": "Shared evidence-bound LLM Wiki. Skill: .cursor/skills/llm-wiki/SKILL.md",

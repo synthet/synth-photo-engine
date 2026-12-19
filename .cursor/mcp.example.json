@@ -6,16 +6,16 @@
       "args": [
         "mcp-server/dist/vexlum.js"
       ],
-      "cwd": "${workspaceFolder:image-scoring-pipeline}",
+      "cwd": "${workspaceFolder:synth-photo-engine}",
       "_comment": "Destructive actions (db.execute, DELETE API, prune, ...) also need env VEXLUM_ALLOW_ELEVATED=1 here."
     },
     "fff-be": {
       "_comment": "Fast file search \u2014 must launch inside a git repo (not user home or FS root). Install: see AGENTS.md \u00a7 fff.",
       "command": "fff-mcp",
       "args": [
-        "${workspaceFolder:image-scoring-pipeline}"
+        "${workspaceFolder:synth-photo-engine}"
       ],
-      "cwd": "${workspaceFolder:image-scoring-pipeline}"
+      "cwd": "${workspaceFolder:synth-photo-engine}"
     },
     "graphify-be": {
       "_comment": "Optional \u2014 requires graphify-mcp on PATH (uv tool install \"graphifyy[mcp]\") and graphify-out/graph.json (graphify . --code-only). Soft; see AGENTS.md \u00a7 Graphify and .cursor/skills/graphify/SKILL.md.",
@@ -23,7 +23,7 @@
       "args": [
         "graphify-out/graph.json"
       ],
-      "cwd": "${workspaceFolder:image-scoring-pipeline}"
+      "cwd": "${workspaceFolder:synth-photo-engine}"
     },
     "llmwiki-ro-core": {
       "_comment": "Shared evidence-bound LLM Wiki (read/search). Skill: .cursor/skills/llm-wiki/SKILL.md. Root: D:/Projects/synthet-llm-wiki",
