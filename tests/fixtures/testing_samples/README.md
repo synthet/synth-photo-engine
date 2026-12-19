@@ -31,6 +31,10 @@ python scripts/python/verify_nef_testing_samples.py
 python scripts/python/verify_nef_testing_samples.py --exiftool
 ```
 
+It fails when a file differs from its hash in `manifest.json`, or when it finds nothing to check.
+
+To rebuild `manifest.json` from the files on disk:
+
 ```text
 python scripts/python/build_nef_testing_manifest.py
 ```

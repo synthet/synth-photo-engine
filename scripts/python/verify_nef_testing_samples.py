@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """
-Verify Nikon NEF samples under tests/fixtures/testing_samples (exifread + rawpy).
+Verify Nikon NEF samples under tests/fixtures/testing_samples (SHA-256, exifread, rawpy).
+
+Exits 1 when a file differs from its SHA-256 in manifest.json, when its EXIF can't be read, or
+when no file could be checked. A root without a manifest is checked against the repo's.
 
 Optional --exiftool prints Make/Model/BitsPerSample/NEFCompression/Compression/ImageSize
 when the exiftool binary is on PATH.
@@ -32,6 +35,8 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 if str(_SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPT_DIR))
 
+from nef_testing_manifest import collect_nef_paths, load_manifest, sha256_file
+
 
 def verify_nef_exiftool(file_path: str) -> None:
     from nef_testing_manifest import exiftool_available, read_exiftool_tags
@@ -48,7 +53,13 @@ def verify_nef_exiftool(file_path: str) -> None:
             print(f"  [exiftool] {key}: {tags[key]}")
 
 
-def verify_nef(file_path: str, *, with_exiftool: bool) -> None:
+def recorded_hashes(root: Path) -> dict[str, str]:
+    manifest = load_manifest(root) or load_manifest(Path(default_testing_samples_root()))
+    return {entry["path"]: entry["sha256"] for entry in manifest["files"]} if manifest else {}
+
+
+def verify_nef(file_path: str, *, with_exiftool: bool) -> bool:
+    """Prints what the file holds. False when its EXIF can't be read."""
     print(f"--- Verifying: {file_path} ---")
     try:
         with open(file_path, "rb") as f:
@@ -60,7 +71,7 @@ def verify_nef(file_path: str, *, with_exiftool: bool) -> None:
     except Exception as e:
         print(f"  EXIF error: {e}")
         print()
-        return
+        return False
 
     try:
         with rawpy.imread(file_path) as raw:
@@ -74,6 +85,7 @@ def verify_nef(file_path: str, *, with_exiftool: bool) -> None:
     if with_exiftool:
         verify_nef_exiftool(file_path)
     print()
+    return True
 
 
 def default_root() -> str:
@@ -91,18 +103,33 @@ def main() -> int:
         print(f"Directory not found: {root_dir}", file=sys.stderr)
         return 1
 
-    found = 0
-    for subdir in sorted(os.listdir(root_dir)):
-        subdir_path = os.path.join(root_dir, subdir)
-        if not os.path.isdir(subdir_path):
-            continue
-        for nef_file in sorted(f for f in os.listdir(subdir_path) if f.lower().endswith(".nef")):
-            found += 1
-            verify_nef(os.path.join(subdir_path, nef_file), with_exiftool=args.exiftool)
+    root = Path(root_dir)
+    paths = collect_nef_paths(root)
+    if not paths:
+        print(f"No .NEF files under {root_dir}. Run download_nef_testing_samples.py first.", file=sys.stderr)
+        return 1
 
-    if found == 0:
-        print(f"No .NEF files under {root_dir}. Run download_nef_testing_samples.py first.")
-    return 0
+    recorded = recorded_hashes(root)
+    matched = 0
+    unlisted = 0
+    problems: list[str] = []
+    for path in paths:
+        rel = path.relative_to(root).as_posix()
+        if not verify_nef(str(path), with_exiftool=args.exiftool):
+            problems.append(f"{rel}: EXIF can't be read")
+        if rel not in recorded:
+            unlisted += 1
+        elif sha256_file(path) == recorded[rel]:
+            matched += 1
+        else:
+            problems.append(f"{rel}: SHA-256 differs from manifest.json")
+
+    print(f"{len(paths)} file(s): {matched} match manifest.json, {unlisted} not listed in it")
+    if unlisted == len(paths):
+        problems.append("No hash was checked. Pass the folder that holds public/.")
+    for problem in problems:
+        print(f"  {problem}", file=sys.stderr)
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":
