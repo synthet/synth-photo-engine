@@ -1,6 +1,6 @@
 ---
 trigger: always_on
-description: "Project memory \u2014 read approved memory at session start; log sessions instead of editing memory.md"
+description: Project memory — read approved memory at session start; log sessions instead of editing memory.md
 ---
 
 # Agent memory
@@ -20,5 +20,5 @@ Before modifying code, read **`.agent-memory/memory.md`** if present. Treat it a
 
 ## Reference
 
-- Operator guide: [`.agent-memory/CURSOR_USAGE.md`](../.agent-memory/CURSOR_USAGE.md)
+- Operator guide: [`.agent-memory/CURSOR_USAGE.md`](../../.agent-memory/CURSOR_USAGE.md)
 - Skill: `.cursor/skills/agent-memory/SKILL.md`

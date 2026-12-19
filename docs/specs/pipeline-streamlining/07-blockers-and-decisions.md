@@ -166,6 +166,24 @@ on `feat/414-localization-m0`; S4-1, S4-4 and S4-5 keep the current behavior.
 | YOLO-1280 | 194 ms | 388 ms |
 | RTMDet-tiny, CPU, ~800 px preview (research workstation, [comparison](../../reports/subject-detector-comparison-2026-09-24.md)) | 95 ms | 117 ms |
 
+**Measured for #416.** p50 in ms. The two runs used different photos, inputs and timing code, so
+don't read the gap between the columns as the difference between the cards:
+
+| Step | RTX 4060 Laptop, October ([report](../../reports/timing-baseline-2026-10-18.md)) | RTX 3070, December ([report](../../reports/timing-baseline-rtx3070-2026-12-16.md)) |
+|---|---:|---:|
+| Decode, production path | 801 | not measured |
+| Decode, `raw_jpgfromraw` only | 459 | 248 |
+| Decode, `raw_preview` only | 356 | 208 |
+| LIQE / TOPIQ / ARNIQA, full frame | 34 / 39 / 27 | 20 / 21 / 14 |
+| LIQE / TOPIQ / ARNIQA, subject crop | 66 / 83 / 53 | 20 / 21 / 15 |
+| MUSIQ SPAQ / AVA (TensorFlow) | 39 / 40 | 26 / 26 |
+| BioCLIP 2, image tower | 142 | 29 |
+| BLIP caption | 589 | 245 |
+| RTMDet-tiny, CPU | 184 | 64 |
+
+The October medians moved by 2–57% between repeats (CV). In the December run every file was already
+in the memory cache, so its decode times are a best case.
+
 **Decodes per RAW today** (code paths):
 1. Thumbnail generation (`generate_thumbnail`).
 2. Scoring prep (`convert_raw_to_jpeg` writes a temp JPEG per image).
@@ -175,14 +193,29 @@ on `feat/414-localization-m0`; S4-1, S4-4 and S4-5 keep the current behavior.
 Keywords and clustering read the thumbnail. That makes **4 decodes per bird RAW and 3 per other
 RAW**, which spec 01 reduces to one.
 
-**Estimate:** 2–3 avoided decodes × ~0.5 s ≈ **1.0–1.5 s saved per RAW**, or about **2.8–4.2
-hours per 10,000 RAWs**. This assumes every avoided decode costs about #377's p50; #416 replaces
-the assumption with per-route measurements.
+**Estimate:** 2–3 avoided decodes at the measured p50:
 
-**Crop backfill (spec 04) — estimate, illustrative only.** It is 41,001 boxes (the stage 2 survey) × 3
-models × *t*, where *t* is the per-crop latency, which isn't measured yet. At *t* = 100 ms that's
-about 3.4 GPU-hours; at *t* = 300 ms, about 10.3. Crops reuse the models already loaded for
-full-frame scoring, so there's no extra model-load cost.
+| Cost of one decode | Saved per RAW | Saved per 10,000 RAWs |
+|---|---:|---:|
+| 0.80 s (RTX 4060 Laptop, production path) | 1.6–2.4 s | 4.5–6.7 h |
+| 0.51 s (#377, RTX 4060 Laptop) | 1.0–1.5 s | 2.8–4.2 h |
+| 0.25 s (RTX 3070 PC, `raw_jpgfromraw` only, files in memory) | 0.5–0.7 s | 1.4–2.1 h |
+
+This assumes every avoided decode costs the p50. The p95 is much higher (2.8 s on the laptop's
+production path), so the real saving is probably larger.
+
+**Crop backfill (spec 04) — estimate.** It is 41,001 boxes (the stage 2 survey) × the time LIQE,
+TOPIQ and ARNIQA take together per crop:
+
+| Card | All three models, per crop | 41,001 crops |
+|---|---:|---:|
+| RTX 4060 Laptop (sum of p50s) | 202 ms | 2.3 h |
+| RTX 3070 (sum of means) | 61 ms | 0.7 h |
+
+The laptop report gives no means, and its p95s are 189–355 ms per model, so 2.3 h is a low figure.
+Decoding the photos again to cut the crops comes on top and costs more than the scoring: at the decode
+costs above, 41,001 decodes take about 9.1 h on the laptop and at least 2.8 h on the RTX 3070 PC.
+Crops reuse the models already loaded for full-frame scoring, so there's no extra model-load cost.
 
 **Rendition cache disk — estimate.** About 0.5–1 MB per 2048 px JPEG at quality 90, so roughly
 **50–100 GB per 100k images**. That's why the cache is bounded (`rendition.cache_max_gb`, default
@@ -193,8 +226,8 @@ full-frame scoring, so there's no extra model-load cost.
 Runs already execute phases one after another (`pipeline_orchestrator.py`), and the operator rule
 forbids running heavy ML in `webui` and `gpu-shell` at the same time. Within that model:
 
-1. **Keep RTMDet on CPU** (onnxruntime). At 95 ms p50 it doesn't need the GPU, and that leaves VRAM
-   free for YOLO and BioCLIP.
+1. **Keep RTMDet on CPU** (onnxruntime). At 64–184 ms p50 (§4.1) it costs less than one decode and
+   doesn't need the GPU, and that leaves VRAM free for YOLO and BioCLIP.
 2. **Only one phase's models resident at a time:**
    - localization: YOLO, which peaks at 59 MiB allocated at 640;
    - then species: BioCLIP;
@@ -203,8 +236,13 @@ forbids running heavy ML in `webui` and `gpu-shell` at the same time. Within tha
    - then keywords: CLIP and BLIP.
 3. **Crop scoring adds no model loads.** It's a second forward pass through the models scoring
    already holds, which is why spec 04 puts it inside the scoring worker and not in a separate phase.
-4. Peak VRAM per model isn't known beyond YOLO; #416 measures it before anyone considers keeping
-   two phases' models loaded together.
+4. **Keeping two phases' models loaded is possible with PyTorch MUSIQ**
+   ([measured](../../reports/models-together-8gb-2026-12-16.md) for #416 on an RTX 3070). All nine
+   models of localization, species, scoring and keywords peak at 5.6 GB of card memory together, so
+   any two phases fit too. With TensorFlow MUSIQ all nine peak at 7.3 GB, too close to 8. Alternating
+   between all nine makes a photo about 16% slower; within one phase there's no measurable cost. Culling's models, batches and
+   host RAM weren't measured, so rule 2 stays until someone proposes a change. The live WebUI doesn't
+   follow rule 2: it [kept every phase's models](../../reports/memory-profile-2026-11-29.md) loaded.
 
 ### 4.3 Migration risk matrix
 

@@ -63,7 +63,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     python3 -m pip install --retries 10 --timeout 120 --upgrade pip \
     && python3 -m pip install --retries 10 --timeout 120 -r /tmp/requirements.txt
 
-# Legacy Firebird driver without its protobuf~=5.29 pin, which conflicts with TensorFlow 2.21 (#890).
+# Legacy Firebird driver without its protobuf~=5.29 pin, which conflicts with the app's protobuf 6 (#890).
 COPY requirements/requirements_firebird_legacy.txt /tmp/requirements_firebird_legacy.txt
 RUN --mount=type=cache,target=/root/.cache/pip \
     python3 -m pip install --retries 10 --timeout 120 --no-deps -r /tmp/requirements_firebird_legacy.txt

@@ -93,6 +93,31 @@ def test_keras_weights_load_into_the_matching_layers(tmp_path):
     np.testing.assert_allclose(embedder.predict(batch, verbose=0), expected, rtol=1e-5, atol=1e-5)
 
 
+@pytest.mark.parametrize("before", [True, False])
+@pytest.mark.parametrize("fails", [False, True])
+def test_predict_runs_without_tf32_and_restores_it(monkeypatch, before, fails):
+    monkeypatch.setattr(torch.backends.cudnn, "allow_tf32", before)
+    seen = []
+
+    def model(x):
+        seen.append(torch.backends.cudnn.allow_tf32)
+        if fails:
+            raise RuntimeError("out of memory")
+        return x.mean(dim=(2, 3))
+
+    embedder = mnv2.TorchMobileNetV2Embedder.__new__(mnv2.TorchMobileNetV2Embedder)
+    embedder.device, embedder.model = "cpu", model
+    batch = np.zeros((1, 8, 8, 3), dtype=np.float32)
+    if fails:
+        with pytest.raises(RuntimeError, match="out of memory"):
+            embedder.predict(batch)
+    else:
+        assert embedder.predict(batch).shape == (1, 3)
+
+    assert seen == [False]
+    assert torch.backends.cudnn.allow_tf32 is before
+
+
 def test_tf_same_padding_on_stride_two():
     """TF 'same' pads stride-2 layers bottom/right only on even sizes, evenly on odd ones."""
     model = mnv2._build_model()
@@ -117,8 +142,12 @@ def test_missing_weights_are_downloaded_and_checked(tmp_path, monkeypatch):
     assert not target.exists()
 
 
-def test_clustering_engine_uses_the_torch_port_without_tensorflow(monkeypatch):
+@pytest.mark.parametrize("processing", [{}, {"mobilenet_engine": None}, {"mobilenet_engine": "torch"}])
+@pytest.mark.parametrize("on_runner", [False, True])
+def test_torch_port_is_the_default_without_tensorflow(monkeypatch, tmp_path, processing, on_runner):
     from modules import clustering, config
+
+    monkeypatch.setattr(clustering, "DEFAULT_CACHE_DIR", str(tmp_path))
 
     class Stub:
         device = "cpu"
@@ -127,7 +156,7 @@ def test_clustering_engine_uses_the_torch_port_without_tensorflow(monkeypatch):
 
     def section(name):
         if name == "processing":
-            return {"mobilenet_engine": "torch"}
+            return processing
         return real_section(name)
 
     real_import = builtins.__import__
@@ -142,11 +171,37 @@ def test_clustering_engine_uses_the_torch_port_without_tensorflow(monkeypatch):
     monkeypatch.setattr("modules.remote_gpu.client.phase_is_remote", lambda phase: False)
     monkeypatch.setattr(builtins, "__import__", no_tensorflow)
 
-    engine = clustering.ClusteringEngine.__new__(clustering.ClusteringEngine)
-    engine.model = None
+    if on_runner:
+        from modules.remote_gpu.server import ModelProvider
+
+        model = ModelProvider().embedding_model()
+    else:
+        engine = clustering.ClusteringEngine()
+        engine.load_model()
+        model = engine.model
+
+    assert isinstance(model, Stub)
+
+
+def test_tensorflow_engine_is_still_selectable(monkeypatch, tmp_path):
+    import sys
+    from types import ModuleType
+
+    from modules import clustering, config
+
+    keras_model = object()
+    applications = ModuleType("tensorflow.keras.applications")
+    applications.MobileNetV2 = lambda **kwargs: keras_model
+    for name in ("tensorflow", "tensorflow.keras"):
+        monkeypatch.setitem(sys.modules, name, ModuleType(name))
+    monkeypatch.setitem(sys.modules, "tensorflow.keras.applications", applications)
+    monkeypatch.setattr(config, "get_config_section", lambda name: {"mobilenet_engine": "tensorflow"})
+    monkeypatch.setattr("modules.remote_gpu.client.phase_is_remote", lambda phase: False)
+
+    engine = clustering.ClusteringEngine(cache_dir=str(tmp_path))
     engine.load_model()
 
-    assert isinstance(engine.model, Stub)
+    assert engine.model is keras_model
 
 
 def test_matches_keras_on_the_production_weights():

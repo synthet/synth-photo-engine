@@ -19,14 +19,11 @@ def rescale_percentile_torch(score, p02, p98):
 
     # Degenerate anchors → identity
     degenerate = p98_t <= p02_t
-    soft = torch.where(
-        p02_t <= 0,
-        torch.zeros_like(score),
-        torch.where(score >= 0, 0.15 * (score / p02_t), torch.zeros_like(score)),
-    )
+    knee = p02_t + 0.15 * (p98_t - p02_t)
+    soft = torch.clamp(0.15 * (score / knee), min=0.0)
     mid = (score - p02_t) / (p98_t - p02_t)
     mid = torch.clamp(mid, 0.0, 1.0)
-    out = torch.where(score <= p02_t, soft, mid)
+    out = torch.where((p02_t > 0) & (score <= knee), soft, mid)
     return torch.where(degenerate, score, out)
 
 

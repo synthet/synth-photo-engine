@@ -3,11 +3,11 @@
 Two steps:
 
     # in image-scoring-gpu-shell (reads the stage outputs and the stored scores, read-only SQL)
-    python scripts/research/torch_engine/analyze.py collect --out .agent/scratch/torch_engine/cohort \
-        --scores docs/reports/torch-engine-parity-2026-12-07/scores.json
+    python scripts/research/torch_engine/analyze.py collect --out .agent/scratch/torch_engine/cohort_pipeline \
+        --scores docs/reports/torch-engine-parity-2026-12-07/pipeline-route/scores.json
     # anywhere modules.score_normalization imports (no DB, no GPU)
     python scripts/research/torch_engine/analyze.py report \
-        --scores docs/reports/torch-engine-parity-2026-12-07/scores.json --json summary.json
+        --scores docs/reports/torch-engine-parity-2026-12-07/pipeline-route/scores.json --json summary.json
 
 scores.json holds, per image: id, stratum, the TF Hub and pyiqa raw SPAQ/AVA scores of both passes,
 LIQE / TOPIQ / ARNIQA from the same run, and the stored SPAQ/AVA rows (control arm). No paths.
@@ -153,6 +153,11 @@ def composite_stats(ref: list[dict], got: list[dict]) -> dict:
                      "max_step": max((abs(g["rating"] - r["rating"]) for r, g in zip(ref, got)), default=0),
                      "gate_upper_le_1pct": wilson(moved, n)[1] <= GATE_RATING}
     out["label"] = {"changed": labels, "rate": labels / n if n else 0.0, "rate_ci95": wilson(labels, n)}
+    # pairs whose order by the general score flips (ties in either arm are not reversals)
+    a, b = (np.round(np.array([s["general"] for s in arm]) * 1e4).astype(np.int64) for arm in (ref, got))
+    i, j = np.triu_indices(n, 1)
+    before, after = np.sign(a[i] - a[j]), np.sign(b[i] - b[j])
+    out["general_order"] = {"pairs_untied": int((before != 0).sum()), "reversed": int((before * after < 0).sum())}
     out["ref_rating_hist"] = {str(s): sum(r["rating"] == s for r in ref) for s in range(1, 6)}
     return out
 
@@ -280,7 +285,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("collect")
-    c.add_argument("--out", type=Path, default=Path(".agent/scratch/torch_engine/cohort"))
+    c.add_argument("--out", type=Path, default=Path(".agent/scratch/torch_engine/cohort_pipeline"))
     c.add_argument("--scores", type=Path, required=True)
     r = sub.add_parser("report")
     r.add_argument("--scores", type=Path, required=True)

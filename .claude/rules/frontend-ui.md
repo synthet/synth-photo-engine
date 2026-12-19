@@ -11,7 +11,7 @@ When editing files under **`frontend/`**, follow the UX/UI constitution and desi
 ## Read first
 
 - [docs/design/UX_UI_CONSTITUTION.md](../../docs/design/UX_UI_CONSTITUTION.md)
-- [image-scoring-ui UX_UI_CONSTITUTION.md](https://github.com/synthet/image-scoring-ui/blob/main/docs/UX_UI_CONSTITUTION.md)
+- [synth-photo-design UX_UI_CONSTITUTION.md](https://github.com/synthet/synth-photo-design/blob/main/docs/UX_UI_CONSTITUTION.md)
 - Skill: `.cursor/skills/backend-frontend-ui/SKILL.md`
 
 ## Rules

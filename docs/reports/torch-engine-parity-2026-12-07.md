@@ -15,6 +15,7 @@ Epic [#904](https://github.com/synthet/image-scoring-pipeline/issues/904), task 
 ## TL;DR
 
 - **pyiqa's MUSIQ is on the same scale as TF Hub's**, so it is a drop-in in form: SPAQ 0–100 and AVA 1–10, ranges and means match (SPAQ bias −0.40 points, AVA +0.009).
+- **Repeated on 2026-12-16 with the input production really scores** (`af-57xk6`): the conclusions below hold. 24 of 1,000 star ratings change, against 29 for the December scores under the same formula. See [the repeat](#repeat-on-the-pipeline-decode-route-2026-12-16).
 - **Rank agreement passes the proposed gate** (Spearman ≥ 0.98): on the 1,000 random photos SPAQ is 0.989 (95% CI 0.987–0.991) and AVA 0.993 (0.991–0.994).
 - **Star ratings fail the proposed gate** (≤ 1% changed): **28 of 1,000 (2.8%, 95% CI 1.9–4.0%)** move, every one by a single star (11 up, 17 down). Colour labels change on 3.9%. The `general` composite moves by 0.0066 on average and at most 0.044.
 - **Re-anchoring does not help.** A least-squares line per model (fitted on half the photos) is close to identity, and on the other half it changes 1.8% of ratings against 2.0% for the plain swap. The difference is per-image scatter, not a scale shift, so a new mapping cannot remove it; only re-scoring the library (accepting the moves once) can.
@@ -27,7 +28,7 @@ Epic [#904](https://github.com/synthet/image-scoring-pipeline/issues/904), task 
 | Item | Value |
 |---|---|
 | Cohort | 1,170 photos: the 170 of the [timing baseline](timing-baseline-2026-10-18.md) (seed 416: 100 RAW with a bird, 50 RAW without, 20 JPEG) plus 1,000 drawn at random (seed 904) from images with a stored SPAQ and AVA score. No dropouts. Ids and strata: [cohort.json](torch-engine-parity-2026-12-07/cohort.json). |
-| Input | The production scoring input per photo: the 512 px padded JPEG from `MultiModelMUSIQ.preprocess_image(resolution_override=512)`, as `pipeline._prepare_registry_inputs` makes it. Both engines and the fixed models read the same file. |
+| Input | The production scoring input per photo: the 512 px padded JPEG from `MultiModelMUSIQ.preprocess_image(resolution_override=512)`, as `pipeline._prepare_registry_inputs` makes it. Both engines and the fixed models read the same file. **Correction (2026-12-16):** the script passed the RAW itself, so RAWs that rawpy can open were decoded with `rawpy_half`, while the pipeline scores the embedded JPEG ([details](stored-score-reproducibility-2026-12-16.md#what-this-means)). |
 | Reference | Production TF Hub MUSIQ (`MultiModelMUSIQ.predict_quality`, TF 2.21) recomputed in the same run. Stored scores are a control only. |
 | Candidate | pyiqa 0.1.16 `musiq-spaq` / `musiq-ava` on CUDA, torch 2.10 (`pyiqa.create_metric(...)(path)`). |
 | Held fixed | LIQE, TOPIQ and ARNIQA from the production scorers in the same run, so only SPAQ and AVA differ between arms. |
@@ -86,6 +87,8 @@ On the evaluation half, ratings change for 9 of 512 photos with the line (1.8%, 
 
 Stored SPAQ and AVA already disagree with today's TF Hub recompute more than pyiqa does (Spearman 0.96 and 0.92 against 0.99), the same drift T-4 found for LIQE and the MobileNetV2 embeddings (`af-x5yty`). `legacy-backfill` rows are on another scale altogether. So the ratings in the library today were not all made from today's inputs; re-scoring with TF Hub alone would also move some of them (not counted here).
 
+**Correction (2026-12-16):** that disagreement came from the decode route of this study, not from the stored rows. On the pipeline route they reproduce; see [the repeat](#repeat-on-the-pipeline-decode-route-2026-12-16).
+
 ## Torch-only scoring stack memory
 
 T-1's step profiler ([`step_profile.py`](../../scripts/research/memory_profile/step_profile.py)), unchanged, with one added profile (`scoring_torch_musiq`) and T-1's `scoring_torch_only` rerun the same day as the control. Fresh process per profile, T-1's synthetic 1600 px input. Data: [memory/](torch-engine-parity-2026-12-07/memory/).
@@ -113,6 +116,31 @@ The default embedding space `mobilenet_v2_imagenet_gap` (1280-d) holds 82,239 ve
 
 A keeps everything the readers rely on and removes TensorFlow from culling and search; it is the option with evidence.
 
+## Repeat on the pipeline decode route (2026-12-16)
+
+`af-57xk6`. The study above passed each RAW to `preprocess_image`, which decodes with `rawpy_half` where rawpy is allowed. Production scores the JPEG embedded in the RAW ([why this matters](stored-score-reproducibility-2026-12-16.md)). `parity.py` now prepares inputs the production way. The same 1,170 photos were decoded and scored again with both engines on the same RTX 4060.
+
+**Input check:** the pipeline had recorded a hash of its model input for 57 of these photos, and all 57 new inputs are byte-identical. A second decode gave the same bytes for all 1,170 photos and recorded the route: the embedded JPEG for all 1,137 RAWs, with no fallback. The input changed for 451 of the 1,000 random photos.
+
+PR #980 also changed the low end of the percentile rescale on 2026-12-16, so the December scores are shown under both formulas. Compare the last two columns: they differ only in the decode route.
+
+| Random 1,000, pyiqa in place of TF Hub | December, as published | December scores, current formula | Pipeline route, current formula |
+|---|---|---|---|
+| Star ratings changed | 28 (11 up, 17 down) | 29 (13 up, 16 down) | **24 (10 up, 14 down)** |
+| Share, 95% CI | 2.8% (1.9–4.0%) | 2.9% (2.0–4.1%) | **2.4% (1.6–3.5%)** |
+| Colour labels changed | 39 | 37 | **33** |
+| General score, mean / max absolute change | 0.0066 / 0.044 | 0.0065 / 0.042 | **0.0064 / 0.046** |
+| Pairs whose general-score order flips | not counted | 6,908 of 499,412 (1.38%) | **7,300 of 499,405 (1.46%)** |
+| SPAQ Spearman (95% CI) | 0.989 (0.987–0.991) | same | **0.988 (0.985–0.990)** |
+| AVA Spearman (95% CI) | 0.993 (0.991–0.994) | same | **0.993 (0.991–0.994)** |
+
+- **The engine verdict does not change.** Rank agreement still passes. The star gate (at most 1%) still fails, with every move still a single star. Re-anchoring still does not help: 12 of 512 ratings change with and without it.
+- **The differences between the two routes are small** and within the intervals, so they are no evidence that one route is kinder to the swap.
+- **The route itself matters more than the engine.** With TF Hub and the same photos, 447 of 1,000 rate four or five stars on the pipeline route and 378 on the direct route. A re-score or comparison that decodes RAWs the wrong way would lower ratings for a reason unrelated to the engine.
+- **Stored SPAQ and AVA rows reproduce too.** Against the TF Hub recompute, the 409 photos with `5.x` rows have a median difference of 0.006 (SPAQ, 0–100) and 0.002 (AVA). Three `5.0.0` photos still differ, by up to 3.3 SPAQ points. Their decode route is the normal one; the cause was not traced.
+
+Data: [scores.json](torch-engine-parity-2026-12-07/pipeline-route/scores.json), [summary.json](torch-engine-parity-2026-12-07/pipeline-route/summary.json), [verify.json](torch-engine-parity-2026-12-07/pipeline-route/verify.json). `analyze.py report` on either `scores.json` rebuilds the last two columns.
+
 ## What this means for T-6
 
 | Gate (spec, proposed) | Result | Reading |
@@ -136,10 +164,10 @@ Scripts: [`scripts/research/torch_engine/`](../../scripts/research/torch_engine/
 
 ```bash
 python scripts/research/torch_engine/parity.py --stage draw --ids-from docs/reports/torch-engine-parity-2026-12-07/cohort.json
-for s in renditions tf torch; do python scripts/research/torch_engine/parity.py --stage $s; done
+for s in renditions verify tf torch; do python scripts/research/torch_engine/parity.py --stage $s || break; done
 python scripts/research/torch_engine/analyze.py collect --scores <scores.json>
 python scripts/research/torch_engine/analyze.py report --scores <scores.json> --json <summary.json>
 python scripts/research/torch_engine/mem_profile.py --out <dir>
 ```
 
-`analyze.py report` on the committed [scores.json](torch-engine-parity-2026-12-07/scores.json) rebuilds every number above without a GPU or database.
+`analyze.py report` on the committed [scores.json](torch-engine-parity-2026-12-07/scores.json) rebuilds the numbers above without a GPU or database, at a commit before the percentile change of PR #980. Since `af-57xk6` the renditions stage uses the pipeline decode route, so a new run reproduces [the repeat](#repeat-on-the-pipeline-decode-route-2026-12-16), not the December scores.

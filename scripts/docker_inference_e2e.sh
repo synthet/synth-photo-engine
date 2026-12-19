@@ -9,6 +9,10 @@ export WEBUI_OPEN_UI=0
 export IMAGE_SCORING_DOCKER_INFERENCE_E2E=1
 export RUN_POSTGRES_TESTS=1
 
+# The image carries no config.json. Without one, the cursor and claude scorers count as
+# production models and scoring fails on their missing API keys, so test the shipped example.
+[ -f config.json ] || cp config.example.json config.json
+
 # Ensure the test database is completely fresh
 echo "Recreating test database..."
 export PYTHONPATH=.
@@ -41,6 +45,28 @@ python3 /tmp/recreate_db.py
 
 echo "Initializing database schema..."
 python3 -c "from modules.db import init_db; init_db()"
+
+# Scoring writes ratings into the photos and their .xmp sidecars. /app/tests is the checkout,
+# so score a copy that goes away with the container.
+E2E_SAMPLES_DIR="$(mktemp -d)/testing_samples"
+cp -r tests/fixtures/testing_samples "$E2E_SAMPLES_DIR"
+export E2E_SAMPLES_DIR
+echo "Scoring a copy of the samples in $E2E_SAMPLES_DIR"
+
+# Load every scoring model once, so a first download doesn't use up the test's scoring time.
+# The weights stay in the e2e_model_cache volume; the process exits and frees the GPU.
+echo "Loading the scoring models..."
+python3 - <<'EOF'
+import logging
+import sys
+
+from modules.engines.factory import create_production_scoring_host, load_production_models
+
+logging.basicConfig(level=logging.INFO)
+ok, message = load_production_models(create_production_scoring_host())
+if not ok:
+    sys.exit(message)
+EOF
 
 # Start the WebUI in the background
 echo "Starting WebUI..."

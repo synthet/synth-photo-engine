@@ -15,7 +15,7 @@ def pair(i, shoot=None, **extra):
     return {
         "shoot": shoot or f"s{i}", "left": f"a{i}", "right": f"b{i}",
         "left_hash": f"L{i}", "right_hash": f"R{i}",
-        "delta": [1.0], "baseline": 1.0, "winner": 1, **extra,
+        "delta": [1.0], "baseline": 1.0, "winner": 1, "slice": "random", **extra,
     }
 
 
@@ -93,6 +93,32 @@ def test_bad_rows_are_refused(change, message):
     rows[0].update(change)
     with pytest.raises(ValueError, match=message):
         ppe.evaluate(rows, **FAST)
+
+
+def test_a_pair_without_a_slice_is_refused():
+    # The output of --sample has no slice. Scoring it would count the challenge pairs as random ones.
+    rows = signal_pairs()
+    del rows[5]["slice"]
+    with pytest.raises(ValueError, match="slice"):
+        ppe.evaluate(rows, **FAST)
+
+
+def test_evaluate_keeps_linked_pairs_in_one_fold(monkeypatch):
+    seen = []
+    held_out_margins = ppe._held_out_margins
+
+    def spy(x, winner, folds):
+        seen.append(folds)
+        return held_out_margins(x, winner, folds)
+
+    monkeypatch.setattr(ppe, "_held_out_margins", spy)
+    rows = noise_pairs(0, baseline_right=0.5, groups=8, per_group=4)
+    groups = ppe.linked_groups(rows)
+    ppe.evaluate(rows, **FAST)
+    assert len(seen) == 1 + FAST["shuffles"]
+    for folds in seen:
+        assert len(set(folds)) > 1
+        assert all(len(set(folds[groups == g])) == 1 for g in range(8))
 
 
 def test_challenge_pairs_train_but_are_not_scored():

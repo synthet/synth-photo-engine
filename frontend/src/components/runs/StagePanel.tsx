@@ -7,6 +7,7 @@ import {
   CheckCircle2, XCircle, Clock, Loader2, Circle, Square,
 } from 'lucide-react'
 import { runsApi } from '@/api/runs'
+import { formatToolError } from '@/api/tools'
 import { Button } from '@/components/ui/button'
 import { StageBadge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
@@ -27,6 +28,7 @@ interface StagePanelProps {
 export function StagePanel({ runId, stage }: StagePanelProps) {
   const [showItems, setShowItems] = useState(false)
   const [workItemsPage, setWorkItemsPage] = useState(0)
+  const [actionError, setActionError] = useState<string | null>(null)
   const qc = useQueryClient()
   const display = STAGE_DISPLAY[stage.phase_code as keyof typeof STAGE_DISPLAY]
   const liveProgress = useWsStore((s) => s.runProgress[runId])
@@ -55,6 +57,7 @@ export function StagePanel({ runId, stage }: StagePanelProps) {
   useEffect(() => {
     setWorkItemsPage(0)
     setShowItems(false)
+    setActionError(null)
   }, [runId, stage.phase_code])
 
   useEffect(() => {
@@ -65,13 +68,24 @@ export function StagePanel({ runId, stage }: StagePanelProps) {
     if (workItemsPage > maxPage) setWorkItemsPage(maxPage)
   }, [workItems, workItemsPage])
 
+  // Re-run and Skip can change the run's own status (an ended run is queued again), so
+  // refresh the run as well as its stages, and show the API's reason when it refuses.
+  const stageAction = {
+    onMutate: () => setActionError(null),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: runStagesQueryKey(runId) })
+      qc.invalidateQueries({ queryKey: runDetailQueryKey(runId) })
+      qc.invalidateQueries({ queryKey: RUNS_QUERY_ROOT })
+    },
+    onError: (e: unknown) => setActionError(formatToolError(e)),
+  }
   const retryMut = useMutation({
     mutationFn: () => runsApi.retryStage(runId, stage.phase_code),
-    onSuccess: () => qc.invalidateQueries({ queryKey: runStagesQueryKey(runId) }),
+    ...stageAction,
   })
   const skipMut = useMutation({
     mutationFn: () => runsApi.skipStage(runId, stage.phase_code),
-    onSuccess: () => qc.invalidateQueries({ queryKey: runStagesQueryKey(runId) }),
+    ...stageAction,
   })
   const cancelMut = useMutation({
     mutationFn: () => runsApi.cancel(runId),
@@ -140,6 +154,12 @@ export function StagePanel({ runId, stage }: StagePanelProps) {
           )}
         </div>
       </div>
+
+      {actionError && (
+        <p role="alert" className="px-4 py-2 text-xs text-[var(--color-danger)] border-b border-[var(--color-border-muted)]">
+          {actionError}
+        </p>
+      )}
 
       {/* Progress (running stage) */}
       {stage.state === 'running' && (

@@ -188,3 +188,13 @@ def test_report_script_writes_outputs(tmp_path):
     assert ms.CAVEAT in text
     assert "### culling" in text and "### general" in text
     assert (tmp_path / "charts" / "ablation_general.svg").read_text(encoding="utf-8").startswith("<svg")
+
+
+@pytest.mark.parametrize("model", sorted(sn.DEFAULT_PERCENTILE_ANCHORS))
+def test_rescale_matches_the_scalar_curve(model):
+    a = sn.DEFAULT_PERCENTILE_ANCHORS[model]
+    grid = np.append(np.linspace(-0.1, 1.1, 1201), [a["p02"], a["p98"], np.nan])
+    want = [sn.rescale_percentile(float(x), a["p02"], a["p98"]) for x in grid[:-1]]
+    got = ms.rescale(grid, a)
+    assert np.allclose(got[:-1], want, atol=1e-12)
+    assert np.isnan(got[-1])

@@ -9,7 +9,7 @@ Each line is one decided pair:
   delta      feature differences, left minus right
   baseline   the current ranking's margin, left minus right
   winner     1 when left won, -1 when right won
-  slice      optional, "random" or "challenge" (see --sample); only random pairs are scored
+  slice      "random" or "challenge", joined from the --key file; only random pairs are scored
   left_evidence, right_evidence   optional visual evidence payloads, for --subject
 
 Pairs that share a shoot, a photo or a rendition stay in one fold, and each such group counts once.
@@ -91,13 +91,13 @@ def evaluate(rows, *, groups=None, trials=1000, shuffles=199, seed=42) -> dict:
     x = np.asarray([r["delta"] for r in rows], dtype=float)
     winner = np.asarray([r["winner"] for r in rows], dtype=float)
     baseline = np.asarray([r["baseline"] for r in rows], dtype=float)
-    slices = [r.get("slice", "random") for r in rows]
+    slices = [r.get("slice") for r in rows]
     if x.ndim != 2 or not x.shape[1] or not np.isfinite(x).all() or not np.isfinite(baseline).all():
         raise ValueError("delta and baseline must be finite numbers")
     if not np.isin(winner, [-1, 1]).all():
         raise ValueError("winner must be 1 or -1")
     if not set(slices) <= {"random", "challenge"}:
-        raise ValueError("slice must be random or challenge")
+        raise ValueError("Every pair needs a slice, random or challenge; join the --key file")
     scored = np.asarray(slices) == "random"
     _, scored_groups = np.unique(groups[scored], return_inverse=True)
     if len(set(scored_groups)) < 3:

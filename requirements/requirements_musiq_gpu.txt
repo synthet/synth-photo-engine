@@ -6,7 +6,7 @@ tensorflow==2.21.0
 
 # Image processing libraries
 opencv-python==4.12.0.88
-pillow==11.3.0
+pillow==13.0.0
 scikit-image==0.25.2
 imageio==2.37.0
 
@@ -16,7 +16,7 @@ scipy==1.16.2
 
 # Development and utilities
 setuptools==80.9.0
-wheel==0.45.1
+wheel==0.46.2
 packaging==25.0
 
 # Optional: For advanced image formats

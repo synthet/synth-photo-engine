@@ -27,7 +27,7 @@ def main():
         try:
             sys.path.insert(0, str(project_root / "scripts" / "python"))
             from run_all_musiq_models import MultiModelMUSIQ
-            musiq = MultiModelMUSIQ(skip_gpu=True)
+            musiq = MultiModelMUSIQ(skip_gpu=True, musiq_engine="tensorflow")
             for m in ["spaq", "ava"]:
                 if m in musiq.model_sources and musiq.model_sources[m].get("type") != "pyiqa":
                     ok = musiq.load_model(m)

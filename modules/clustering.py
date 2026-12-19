@@ -29,6 +29,16 @@ os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
 # Default cache directory for persisted feature vectors
 DEFAULT_CACHE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'thumbnails', 'feature_cache')
 
+# Part of every feature cache key. Bump it when the input preparation or the MobileNetV2
+# weights change, so vectors cached under the old recipe are computed again (af-v2kh6).
+FEATURE_RECIPE = "mnv2-lanczos224-v1"
+
+
+def _is_current_cache_key(key) -> bool:
+    """Keys are image hash | recipe | input mtime_ns | input size; older formats never match."""
+    parts = str(key).split("|")
+    return len(parts) == 4 and parts[1] == FEATURE_RECIPE
+
 
 class ClusteringEngine(IClusteringEngine):
     def __init__(self, cache_dir=None):
@@ -67,8 +77,12 @@ class ClusteringEngine(IClusteringEngine):
                 data = np.load(cache_file, allow_pickle=True)
                 # Load the cache dict from the npz file
                 if 'cache' in data:
-                    self.feature_cache = data['cache'].item()
-                    logging.info(f"Loaded {len(self.feature_cache)} cached feature vectors from disk.")
+                    stored = data['cache'].item()
+                    self.feature_cache = {k: v for k, v in stored.items() if _is_current_cache_key(k)}
+                    logging.info(
+                        "Loaded %d cached feature vectors from disk; ignored %d from another recipe or key format.",
+                        len(self.feature_cache), len(stored) - len(self.feature_cache),
+                    )
                 data.close()
             except Exception as e:
                 logging.warning(f"Failed to load feature cache: {e}")
@@ -82,6 +96,17 @@ class ClusteringEngine(IClusteringEngine):
             logging.debug(f"Saved {len(self.feature_cache)} feature vectors to cache.")
         except Exception as e:
             logging.error(f"Failed to save feature cache: {e}")
+
+    def _cache_key(self, path, orig_path):
+        """Cache key for the file actually embedded: a changed thumbnail or recipe misses the cache."""
+        img_hash = self._get_image_hash(orig_path)
+        if not img_hash:
+            return None
+        try:
+            stat = os.stat(path)
+        except OSError:
+            return None
+        return f"{img_hash}|{FEATURE_RECIPE}|{stat.st_mtime_ns}|{stat.st_size}"
 
     def _get_image_hash(self, file_path):
         """Get cache key from DB (image_hash + hash_version when present)."""
@@ -231,7 +256,7 @@ class ClusteringEngine(IClusteringEngine):
 
             from modules import config
 
-            if config.get_config_section('processing').get('mobilenet_engine', 'tensorflow') == 'torch':
+            if config.get_config_section('processing').get('mobilenet_engine') != 'tensorflow':
                 # Same Keras weights on torch: same embedding space, no TensorFlow import (af-gtiww T-1).
                 from modules.engines.mobilenet_v2_torch import TorchMobileNetV2Embedder
 
@@ -275,8 +300,8 @@ class ClusteringEngine(IClusteringEngine):
                 logger.debug(f"[Clustering] File not found for feature extraction: {path}")
                 continue
 
-            # Get hash for cache lookup using original path (DB stores original paths)
-            img_hash = self._get_image_hash(orig_path)
+            # Hash from the original path (DB stores original paths), plus the recipe and the input file
+            img_hash = self._cache_key(path, orig_path)
             path_to_hash[path] = img_hash
             
             if img_hash and img_hash in self.feature_cache:

@@ -500,7 +500,7 @@ def _get_iqa_scorer(model_name: str):
     if model_name in ("spaq", "ava", "koniq"):
         from scripts.python.run_all_musiq_models import MultiModelMUSIQ
 
-        runner = MultiModelMUSIQ()
+        runner = MultiModelMUSIQ(musiq_engine="tensorflow")
         runner.load_model(model_name)
         return runner
     raise ValueError(model_name)

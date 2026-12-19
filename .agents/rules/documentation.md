@@ -1,10 +1,10 @@
 ---
 trigger: glob
-description: "Conventions for maintaining docs/ as an OKF-aligned wiki \u2014 metadata, categories, indexes, log, cross-references"
+description: Conventions for maintaining docs/ as an OKF-aligned wiki — metadata, categories, indexes, log, cross-references
 globs: "docs/**"
 ---
 
-# Documentation wiki (image-scoring-pipeline)
+# Documentation wiki (synth-photo-engine)
 
 Applies when creating, materially editing, renaming, or reorganizing files under `docs/`.
 
@@ -34,7 +34,7 @@ Applies when creating, materially editing, renaming, or reorganizing files under
 
 ## Rules
 
-- Use **relative** markdown links; cross-repo links to **image-scoring-gallery** use full GitHub URLs when needed.
+- Use **relative** markdown links; cross-repo links to **synth-photo-gallery** use full GitHub URLs when needed.
 - Prefer small linked concept pages over duplicated mega-docs; indexes should route readers rather than restate canonical content.
 - After additions or moves: update the nearest folder `INDEX.md`, root `docs/INDEX.md`, and `docs/README.md` when the hub changes.
 - Append one line to `docs/log.md` for significant wiki operations (see `WIKI_SCHEMA.md`).

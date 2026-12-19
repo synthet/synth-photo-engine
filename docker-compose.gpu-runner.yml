@@ -35,8 +35,7 @@ services:
       - hf_cache:/root/.cache/huggingface
       - torch_cache:/root/.cache/torch
       - keras_cache:/root/.keras
-      # CUDA JIT cache: TF 2.21 compiles its sm_120 kernels on first use; keeping them makes a
-      # recreated runner's first scoring call ~30% faster (#890).
+      # CUDA JIT cache: keeps kernels compiled on first use when the runner is recreated (#890).
       - nv_cache:/root/.nv
     # Not scripts/docker_entrypoint.sh: that initializes the database and starts the WebUI.
     entrypoint: ["python", "-m", "modules.remote_gpu.server"]

@@ -4417,6 +4417,7 @@ def requeue_job(job_id, *, tx=None):
 
     Resets started_at, finished_at, completed_at and bumps enqueued_at.
     Updates queue_position so it sorts after any already-queued jobs.
+    Resets incomplete ``job_phases`` rows in the same transaction.
     Returns (job_id, display_position).
     """
     from modules.db_operations import job_delegation
@@ -4902,6 +4903,11 @@ def pause_queue_job(job_id):
         job_id,
         get_connector=get_connector,
     )
+
+
+def rerun_job_phase(job_id, phase_code):
+    """Queue one stage again and, when its run has ended, the run with it."""
+    return _db_job_queue.rerun_job_phase(job_id, phase_code, get_connector=get_connector)
 
 
 def restart_failed_job(job_id):
@@ -10889,6 +10895,7 @@ def get_images_missing_embedding_for_space(
     limit=None,
     tool_key=None,
     image_ids=None,
+    raise_on_error=False,
 ):
     """Return image rows lacking a stored embedding for ``space_code``.
 
@@ -10896,6 +10903,8 @@ def get_images_missing_embedding_for_space(
     Postgres-only; returns ``[]`` on other engines. Rows are ordered by ``id``
     for stable resume (optional ``tool_key`` applies folder touch round-robin).
     When ``image_ids`` is set, restrict to that subset (stack-scoped JIT embed).
+    A database error is logged and returns ``[]``, the same as "nothing missing";
+    pass ``raise_on_error=True`` to re-raise it instead.
     """
     try:
         if _get_db_engine() != "postgres":
@@ -10956,6 +10965,8 @@ def get_images_missing_embedding_for_space(
         return db_postgres.execute_select(sql, tuple(params))
     except Exception as e:
         logger.error("Error loading images missing embeddings for %r: %s", space_code, e)
+        if raise_on_error:
+            raise
         return []
 
 

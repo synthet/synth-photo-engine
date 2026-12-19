@@ -1,10 +1,10 @@
 ---
 trigger: glob
-description: "Map user phrases (\"E2E\", \"docker E2E\") to pytest suites in image-scoring-pipeline"
+description: Map user phrases ("E2E", "docker E2E") to pytest suites in synth-photo-engine
 globs: "tests/**,pytest.ini,frontend/e2e/**"
 ---
 
-# Pytest E2E vocabulary (`image-scoring-pipeline`)
+# Pytest E2E vocabulary (`synth-photo-engine`)
 
 When the user asks to run **E2E tests**, do **not** assume one suite. Three different E2E stacks exist:
 

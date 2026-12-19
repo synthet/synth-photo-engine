@@ -6,6 +6,42 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-18] edit | Culling feature cache key
+
+[Culling phase](architecture/pipeline/phases/culling.md) step 5 now says the feature cache key includes the input recipe and the embedded file's mtime and size (af-v2kh6).
+
+## [2026-12-17] edit | Stage re-run refuses when there is nothing to do
+
+Updated [the run lifecycle](architecture/pipeline/run-lifecycle.md): a stage re-run on an ended run is refused with 409 when the stage would get no images (af-9mm1m).
+
+## [2026-12-17] edit | Workflow-run restart resets the stages
+
+Updated [the run lifecycle](architecture/pipeline/run-lifecycle.md): `POST /api/workflow-runs/{id}/restart` now requeues through `db.requeue_job`, so the stopped stage runs next (af-2i0od).
+
+## [2026-12-17] edit | Stage retry queues an ended run
+
+Updated [the run lifecycle](architecture/pipeline/run-lifecycle.md): retrying one stage of a completed, failed or interrupted run now queues the run too (af-a60gw).
+
+## [2026-12-17] edit | Threshold T: three owner decisions recorded
+
+Recorded on [the threshold T page](planning/localization-threshold-t-preregistration.md) (af-jtzyf): the owner keeps the 10% limit, has agent judges label with a 60-box owner check, and adds a species run with overwrite on the revoked photos once the embedded detector is off. The other proposals and the draft status are unchanged.
+
+## [2026-12-17] edit | Resume resets phases in the requeue transaction
+
+Updated [the runs walkthrough](technical/RUNS_WALKTHROUGH.md): `db.requeue_job` now resets the phases itself, in the same transaction (af-h32d7).
+
+## [2026-12-17] edit | Agent cull keeps photos that lose their species label below T
+
+Agent cull no longer removes a photo that has no species label because its bird box is below T, also when the "remove" was recorded earlier (af-zccva). Updated [the draft protocol](planning/localization-threshold-t-preregistration.md) and [spec 09](specs/pipeline-streamlining/09-automatic-selection.md). Nothing changes while T is not set.
+
+## [2026-12-17] edit | #638 threshold T protocol: review findings clarified, as proposals
+
+Clarified [the draft protocol](planning/localization-threshold-t-preregistration.md) (af-n7z7q): judge splits, the draw of controls and the owner's 60, and the stop rule's wording. It now says that losing a species label can end the unique-species protection in agent cull, and that af-x4ej7 settled the older-box case. Each choice is a proposal for the owner. Bins, sample sizes and the 10% limit are unchanged. Documentation only.
+
+## [2026-12-16] created | #638 threshold T pre-registration (draft)
+
+Added [the draft protocol](planning/localization-threshold-t-preregistration.md) and its row in the planning index. It fixes bins, sample, labelling and the decision rule for T before any label, and lists the read-only count of `auto_select_rule` selections below each candidate T on 2026-12-16. The owner accepts it, sets T and approves any revoke. Documentation only.
+
 ## [2026-11-22] edit | #867 spec 09 implemented (off by default)
 
 Marked [spec 09](specs/pipeline-streamlining/09-automatic-selection.md) implemented: the rule `auto_select_rule/1` runs in `write_run` under a savepoint, with decline reasons in the new `image_localization_selection_decisions` table (migration 0050, recorded in [DB_SCHEMA.md](technical/DB_SCHEMA.md)). Turning it on and the backfill are the owner's go.
@@ -1214,3 +1250,15 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 - 2026-12-14: updated - `reports/gpu-experiments-2026-12-14.md` (+ exp3/exp4 3070 result JSONs): Exps 3 and 4 re-run on the RTX 3070 with the merged scripts; identical results, latency comparison, exit codes recorded (af-xpo1x).
 - 2026-12-14: created - `reports/florence2-caption-shadow-2026-12-14.md` (+ script, result JSON with every caption, table printer): Florence-2-base caption shadow trial against BLIP-base on field_eye_v1, spot-check table for the owner (af-mfw3y, #421).
 - 2026-12-14: created - `reports/scoring-inputs-real-photos-2026-12-14.md` (+ script, result JSON, table printer): Exp 2b stratified real-photo scoring-input and NEF decode-route study on the RTX 3070 (af-wqe0r, #570). Updated - `reports/INDEX.md`.
+- 2026-12-15: updated - `guides/REMOTE_GPU_RUNNER.md` (new "Point the host at a runner" section: `/healthz` before changing a runner URL, `check_phase` per phase after, and why a successful scoring job is not evidence; af-9c6eb).
+- 2026-12-15: created - `reports/keyword-threshold-birds-2026-12-15.md` (+ script, result JSON): E6, calibrated threshold for the `birds` keyword on the #377 cohort, report-only (af-0guvh, #420).
+- 2026-12-16: updated - `technical/CONFIG.md`, `guides/REMOTE_GPU_RUNNER.md`, `architecture/pipeline/phases/culling.md`: the culling MobileNetV2 runs on torch by default, `processing.mobilenet_engine: "tensorflow"` goes back to Keras (af-087kp).
+- 2026-12-16: created - `reports/timing-baseline-rtx3070-2026-12-16.md` (+ script, result JSON): per-model latency and VRAM and per-route NEF decode on an RTX 3070 (af-f196h, #416). Updated - `reports/INDEX.md`.
+- 2026-12-16: created - `reports/stored-score-reproducibility-2026-12-16.md` (+ script, result JSON): why stored scores and some MobileNetV2 embeddings did not reproduce (af-x5yty). Updated - `reports/INDEX.md`, `reports/onnx-engines-2026-12-06.md`, `reports/torch-engine-parity-2026-12-07.md`, `technical/MODEL_INPUT_SPECIFICATIONS.md`.
+- 2026-12-16: updated - `architecture/pipeline/phases/scoring.md`, `specs/as-built/execution-and-scoring.md`: `rescale_percentile` has a continuous low tail (af-9sb6z).
+- 2026-12-16: updated - `reports/torch-engine-parity-2026-12-07.md` (+ result JSONs): repeated on the pipeline decode route (af-57xk6). Updated - `reports/stored-score-reproducibility-2026-12-16.md`, `reports/INDEX.md`.
+- 2026-12-16: updated - `technical/CONFIG.md`, `guides/REMOTE_GPU_RUNNER.md`, `architecture/pipeline/phases/scoring.md`, `technical/MODELS_SUMMARY.md`, `technical/EMBEDDINGS.md`, `guides/setup/PYTHON_VERSION_CAVEATS.md`: TensorFlow left the app image and requirements, `scoring.musiq_engine` defaults to `"pyiqa"` (af-vu2uu).
+- 2026-12-16: updated - `specs/pipeline-streamlining/07-blockers-and-decisions.md`: §4.1 uses the measured decode and per-crop times (#416); `reports/timing-baseline-rtx3070-2026-12-16.md`: five clarifications, no figure changed (af-61sbb).
+- 2026-12-16: created - `reports/models-together-8gb-2026-12-16.md` (+ script, result JSON): which models fit together on 8 GB (af-g0fhh, #416). Updated - `specs/pipeline-streamlining/07-blockers-and-decisions.md` §4.2, `reports/INDEX.md`.
+- 2026-12-17: updated - `reports/models-together-8gb-2026-12-16.md` (+ rerun JSON, host load): speed cost measured again and settled (af-l8vev, #416). Updated - `specs/pipeline-streamlining/07-blockers-and-decisions.md` §4.2, `reports/INDEX.md`.
+- 2026-12-16: created - `reports/backup-plan-rescore-2026-12-16.md` (+ scripts, result JSONs): Gallery backup plans under the stored and the new scores (af-wipho). Updated - `reports/INDEX.md`.

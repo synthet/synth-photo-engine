@@ -76,7 +76,6 @@ def resume_job_inplace(job: dict) -> tuple[int, int]:
         )
 
     _, position = db.requeue_job(run_id)
-    db.resume_job_phases(run_id)
     return run_id, position
 
 
