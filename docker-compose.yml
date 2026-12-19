@@ -117,6 +117,8 @@ services:
     volumes:
       - ./tests:/app/tests
       - ./scripts:/app/scripts
+      # Model weights, kept between runs. Only this service uses the volume.
+      - e2e_model_cache:/root/.cache
     entrypoint: ["/bin/bash", "scripts/docker_inference_e2e.sh"]
     gpus: all
     deploy:
@@ -183,6 +185,7 @@ services:
 volumes:
   postgres_data:
   postgres_e2e_data:
+  e2e_model_cache:
   gpu_shell_home:
   hf_cache:
   torch_cache:

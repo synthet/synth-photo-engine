@@ -77,7 +77,12 @@ def test_inference_via_live_api():
         assert status == "completed", f"Job failed. Last status: {status}, Job: {job}"
         
         # Assert scores were written by checking the database directly
-        images = db.execute_readonly_sql_for_api("SELECT id, file_path, score_general, score_technical FROM images WHERE file_path LIKE ?", [f"{samples_dir}/%"])
+        # Files with the same picture share one images row, so look each file up in file_paths.
+        images = db.execute_readonly_sql_for_api(
+            "SELECT i.id, fp.path AS file_path, i.score_general, i.score_technical "
+            "FROM file_paths fp JOIN images i ON i.id = fp.image_id WHERE fp.path LIKE ?",
+            [f"{samples_dir}/%"],
+        )
         
         assert len(images) > 0, "No images found in the database after processing"
         
