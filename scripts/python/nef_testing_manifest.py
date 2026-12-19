@@ -122,6 +122,25 @@ def build_manifest(root: Path, *, use_exiftool: bool) -> dict:
     }
 
 
+def load_manifest(root: Path) -> dict | None:
+    """root/manifest.json, or None if it is missing or holds no file entries."""
+    path = root / "manifest.json"
+    if not path.is_file():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return data if data.get("files") else None
+
+
+def _merge_into_recorded(recorded: dict, scanned: dict) -> dict:
+    """Add files the manifest doesn't list yet; keep every recorded entry as it is."""
+    known = {entry["path"] for entry in recorded["files"]}
+    new = [entry for entry in scanned["files"] if entry["path"] not in known]
+    if not new:
+        return recorded
+    files = sorted(recorded["files"] + new, key=lambda entry: entry["path"].lower())
+    return {**scanned, "files": files}
+
+
 def write_manifest_json(root: Path, data: dict) -> Path:
     root = root.resolve()
     out = root / "manifest.json"
@@ -147,11 +166,18 @@ def refresh_testing_samples_artifacts(
     use_exiftool: bool = True,
     write_readme_if_missing: bool = True,
     force_readme: bool = False,
+    keep_recorded: bool = False,
 ) -> tuple[Path, Path | None, dict]:
-    """Writes manifest.json; copies README from template if missing (or force)."""
+    """Writes manifest.json; copies README from template if missing (or force).
+
+    With keep_recorded, entries already in manifest.json stay, also for changed or absent files.
+    """
     root = root.resolve()
     root.mkdir(parents=True, exist_ok=True)
     data = build_manifest(root, use_exiftool=use_exiftool)
+    recorded = load_manifest(root) if keep_recorded else None
+    if recorded:
+        data = _merge_into_recorded(recorded, data)
     mp = write_manifest_json(root, data)
     rp: Path | None = None
     if write_readme_if_missing or force_readme:
