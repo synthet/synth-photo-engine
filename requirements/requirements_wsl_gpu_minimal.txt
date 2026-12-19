@@ -11,4 +11,4 @@ scikit-image==0.25.2
 
 # Development Tools
 setuptools==80.9.0
-wheel==0.45.1
+wheel==0.46.2
