@@ -49,7 +49,7 @@ This document lists all Python packages installed in the WSL2 Ubuntu TensorFlow 
 | **opt_einsum** | 3.4.0 | Optimized einsum function |
 | **optree** | 0.17.0 | Optimized tree operations |
 | **packaging** | 25.0 | Core utilities for Python packages |
-| **pillow** | 13.0.0 | Python Imaging Library (PIL) |
+| **pillow** | 11.3.0 | Python Imaging Library (PIL) |
 | **pip** | 25.2 | Python package installer |
 | **protobuf** | 5.29.5 | Protocol Buffers for Python |
 | **Pygments** | 2.19.2 | Python syntax highlighter |
@@ -91,7 +91,7 @@ This document lists all Python packages installed in the WSL2 Ubuntu TensorFlow 
 
 ### Image Processing
 - **opencv-python** (4.12.0.88) - Computer vision library
-- **pillow** (13.0.0) - Python Imaging Library
+- **pillow** (11.3.0) - Python Imaging Library
 - **scikit-image** (0.25.2) - Image processing algorithms
 - **imageio** (2.37.0) - Image I/O library
 - **tifffile** (2025.10.4) - TIFF file support
