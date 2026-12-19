@@ -53,6 +53,21 @@ cp -r tests/fixtures/testing_samples "$E2E_SAMPLES_DIR"
 export E2E_SAMPLES_DIR
 echo "Scoring a copy of the samples in $E2E_SAMPLES_DIR"
 
+# Load every scoring model once, so a first download doesn't use up the test's scoring time.
+# The weights stay in the e2e_model_cache volume; the process exits and frees the GPU.
+echo "Loading the scoring models..."
+python3 - <<'EOF'
+import logging
+import sys
+
+from modules.engines.factory import create_production_scoring_host, load_production_models
+
+logging.basicConfig(level=logging.INFO)
+ok, message = load_production_models(create_production_scoring_host())
+if not ok:
+    sys.exit(message)
+EOF
+
 # Start the WebUI in the background
 echo "Starting WebUI..."
 python3 webui.py > /app/webui_docker.log 2>&1 &
