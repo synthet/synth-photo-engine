@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BLIP embedding backfill**: `scripts/maintenance/backfill_blip_embeddings.py` fills missing `blip_vit_b16_image` vectors without writing captions, keywords or XMP.
 - **Tombstone capture key** (#821): `deleted_images.capture_key` records camera model, shutter count and capture second, so a deleted frame can be recognised at a new path. The import route checks it. A frame whose row was removed can no longer be imported at a different path until its tombstones are cleared.
 
+### Changed
+- **Gradio 6 and Pillow 13** (af-01294): the app now uses Gradio 6.34.0, Pillow 13.0.0 and Starlette 1.11.2, which fixes the 33 critical Pillow alerts. The `/app` page's styles and polling script are passed to `mount_gradio_app`, because Gradio 6 ignores them on `gr.Blocks`. The older requirement files move to Pillow 13 too, and `requirements/requirements_gpu.txt`, which could no longer be installed, is removed. Rebuild the app image to get the update.
+
 ### Fixed
 - **Docker inference E2E ran out of time on downloads** (af-nevpb): the test now loads the scoring models before the timed run and keeps them in the `e2e_model_cache` volume. Sample files with the same picture count as one photo, and each still needs its scores.
 - **Vulnerable dependencies** (af-35rwc): updated the npm lockfiles of `frontend/` and `mcp-server/`, rebuilt `static/app`, and raised `anyio`, `certifi`, `cryptography`, `fsspec`, `mcp`, `PyJWT`, `python-multipart`, `urllib3` and `wheel` in the Python requirements. Rebuild the app image to get the Python updates. Pillow stays at 11.3.0 because Gradio 5 does not allow Pillow 13.

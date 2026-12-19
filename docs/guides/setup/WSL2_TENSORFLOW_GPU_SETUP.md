@@ -144,7 +144,7 @@ Once setup is complete:
 
 3. **Install project dependencies:**
    ```bash
-   pip install -r requirements_gpu.txt
+   pip install -r requirements/requirements_musiq_gpu.txt
    ```
 
 4. **Test MUSIQ with GPU:**

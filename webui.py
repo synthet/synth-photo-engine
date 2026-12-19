@@ -21,6 +21,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 import uvicorn
 from modules.ui import app as app_module
+from modules.ui import status_gradio
 from modules.events import event_manager
 from modules.command_dispatcher import command_dispatcher
 
@@ -509,7 +510,9 @@ def main():
         return _favicon_response("favicon.png")
 
     # Mount Gradio App onto FastAPI at /app (legacy fallback)
-    app = gr.mount_gradio_app(app, demo, path="/app", allowed_paths=allowed_paths)
+    app = gr.mount_gradio_app(
+        app, demo, path="/app", allowed_paths=allowed_paths, **status_gradio.MOUNT_OPTIONS
+    )
 
     # Configure server endpoints using the FINAL FastAPI instance.
     #

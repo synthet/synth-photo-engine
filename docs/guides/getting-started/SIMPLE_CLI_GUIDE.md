@@ -84,7 +84,7 @@ MUSIQ score: 5.47
 ## Dependencies
 
 - **numpy==1.26.4**: Numerical computing
-- **Pillow==10.4.0**: Image processing
+- **Pillow==13.0.0**: Image processing
 - **scipy==1.16.2**: Scientific computing (for Laplacian operator)
 
 ## Production Use
