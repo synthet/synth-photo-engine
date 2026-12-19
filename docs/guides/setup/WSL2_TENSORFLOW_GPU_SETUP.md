@@ -1,4 +1,14 @@
-﻿# WSL2 + Ubuntu TensorFlow GPU Setup Guide
+---
+type: Guide
+title: WSL2 TensorFlow GPU Setup
+description: TensorFlow GPU setup in WSL2 Ubuntu for running MUSIQ outside the app container.
+resource: guides/setup/WSL2_TENSORFLOW_GPU_SETUP.md
+tags: [setup, gpu, wsl, tensorflow]
+timestamp: 2026-12-19T00:00:00Z
+okf_version: 0.2
+---
+
+# WSL2 + Ubuntu TensorFlow GPU Setup Guide
 
 This guide will help you set up TensorFlow GPU support using WSL2 + Ubuntu, which is the recommended approach for Windows users.
 
@@ -144,7 +154,7 @@ Once setup is complete:
 
 3. **Install project dependencies:**
    ```bash
-   pip install -r requirements_gpu.txt
+   pip install -r requirements/requirements_musiq_gpu.txt
    ```
 
 4. **Test MUSIQ with GPU:**

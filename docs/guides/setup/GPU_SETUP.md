@@ -40,7 +40,7 @@ See [install_cuda.md](install_cuda.md) for RTX 4060-specific instructions.
 ```bash
 python -m venv .venv
 . .venv/bin/activate  # On Windows: .venv\Scripts\activate
-pip install -r requirements_gpu.txt
+pip install -r requirements/requirements_wsl_gpu.txt
 ```
 
 For WSL2 with TensorFlow GPU, see [WSL2_TENSORFLOW_GPU_SETUP.md](WSL2_TENSORFLOW_GPU_SETUP.md).
