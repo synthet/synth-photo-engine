@@ -1,7 +1,7 @@
 {
 	"folders": [
 		{
-			"name": "image-scoring-pipeline",
+			"name": "synth-photo-engine",
 			"path": "."
 		},
 		{
@@ -14,7 +14,7 @@
 		}
 	],
 	"settings": {
-		"powershell.cwd": "image-scoring-pipeline"
+		"powershell.cwd": "synth-photo-engine"
 	},
 	"extensions": {
 		"recommendations": [
