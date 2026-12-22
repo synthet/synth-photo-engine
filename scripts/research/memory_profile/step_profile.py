@@ -450,14 +450,16 @@ PROFILES: dict[str, list] = {
         ("l14_load", s_l14_load), ("l14_infer", s_l14_infer), *_RELEASE,
     ],
     # The WebUI's own runners and release path, phase after phase. Torch memory should fall
-    # back after every "_end"; the second scoring step shows the reload time.
+    # back after every "_end". The repeated scoring cycles show the reload time and whether
+    # host RSS grows with every reload.
     "phase_release": _BASE + [
         ("local_inference", s_local_inference),
         ("scoring", s_phase_scoring), ("scoring_end", s_phase_end),
         ("culling", s_phase_culling), ("culling_end", s_phase_end),
         ("keywords", s_phase_keywords), ("keywords_end", s_phase_end),
         ("species", s_phase_species), ("species_end", s_phase_end),
-        ("scoring_again", s_phase_scoring), ("scoring_again_end", s_phase_end),
+        *[step for n in range(2, 8)
+          for step in ((f"scoring_{n}", s_phase_scoring), (f"scoring_{n}_end", s_phase_end))],
     ],
 }
 
