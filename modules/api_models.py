@@ -722,7 +722,7 @@ class MaintenanceStartRequest(BaseModel):
     action: str = Field(..., description="Maintenance action to perform (heal_thumbnails, backfill_exif, prune_missing, reconcile, backfill_index_meta).")
     input_path: str | None = Field(None, description="Optional folder path to narrow the scope.")
     limit: int | None = Field(None, description="Maximum items to process in this run.")
-    dry_run: bool = Field(False, description="Whether to simulate changes.")
+    dry_run: bool = Field(False, description="Whether to simulate changes. If omitted, prune_missing simulates and every other action applies its changes.")
     job_name: str | None = Field(
         None,
         description="Optional UI display name for this run (e.g. Tools tab label); stored as jobs.input_path.",
