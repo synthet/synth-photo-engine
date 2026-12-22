@@ -36,6 +36,7 @@ def export_bundle(
 
     meta = {
         "format": "vexlum_student_bundle_v1",
+        "bundle_kind": "trained" if weights_path and weights_path.is_file() else "reference",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "manifest_id": manifest_id,
         "protocol_id": protocol_id,
