@@ -1,3 +1,13 @@
+---
+type: Technical Reference
+title: Runs walkthrough
+description: How batch runs tie together the database, JobDispatcher and the runners, including pause, resume and retry.
+resource: technical/RUNS_WALKTHROUGH.md
+tags: [runs, queue, dispatcher]
+timestamp: 2026-12-17T00:00:00Z
+okf_version: 0.2
+---
+
 # Runs walkthrough
 
 Step-by-step view of how **batch runs** (the React **Runs** page at `/ui/runs`) tie together the database, **`JobDispatcher`**, and **runners** (scoring, tagging, clustering, selection).
@@ -107,8 +117,7 @@ Manual override: set **`priority`** on `queue_payload` or **`POST /api/jobs/{id}
 - **`POST /api/runs/{id}/resume`** is allowed for **`paused`** or **`interrupted`**.
 - It **does not** create a new run. It:
   1. Merges **`skip_done: true`** into **`queue_payload`** and saves it (**`db.update_job_payload`**).
-  2. Calls **`db.requeue_job(run_id)`** so the **same** row returns to **`queued`** with fresh queue ordering fields.
-  3. Calls **`db.resume_job_phases(run_id)`**:
+  2. Calls **`db.requeue_job(run_id)`** so the **same** row returns to **`queued`** with fresh queue ordering fields. In the same transaction it calls **`db.resume_job_phases`**, so the dispatcher never sees the queued run with its old phases:
      - **`completed`** and **`skipped`** phases are left as-is.
      - The **first incomplete** phase becomes **`queued`**; later incomplete phases become **`pending`**.
 - API response: **`{ "success": true, "run_id": <same id>, "queue_position": … }`**.

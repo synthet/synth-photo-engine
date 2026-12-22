@@ -4,7 +4,7 @@ title: Phase — Scoring
 description: Quality Analysis internals — the three-stage worker pipeline, model registry and load order, GPU handling, and the four-stage score normalisation and fusion math.
 resource: architecture/pipeline/phases/scoring.md
 tags: [pipeline, phases, scoring, models, musiq, liqe, topiq, arniqa]
-timestamp: 2026-09-01T00:00:00Z
+timestamp: 2026-12-16T00:00:00Z
 okf_version: 0.2
 ---
 
@@ -78,14 +78,16 @@ recorded and turns the whole phase into an immediate job failure.
 `_MODEL_LOAD_MAX_FAILURES = 3`. Once open it refuses further attempts until the WebUI restarts,
 so a broken model cannot burn the queue.
 
-The MUSIQ backend itself has a triple fallback per model — TF Hub, then Kaggle Hub, then a local
-`.npz` checkpoint. **The `.npz` path is unimplemented** and raises.
+MUSIQ SPAQ and AVA run on torch through pyiqa (`modules/engines/musiq_pyiqa.py`). With
+`scoring.musiq_engine: "tensorflow"` they load from TF Hub, then Kaggle Hub, then a local `.npz`
+checkpoint instead. **The `.npz` path is unimplemented** and raises.
 
 ### GPU handling
 
-- TensorFlow: `_setup_gpu` calls `set_memory_growth(gpu, True)` per device and falls back to
-  `/CPU:0` on `RuntimeError`. `gpu_available` is surfaced in every result payload.
-- Torch: LIQE, TOPIQ and ARNIQA wrappers default to `device="cuda"`.
+- `_setup_gpu` picks the MUSIQ and LIQE device from `torch.cuda.is_available()`. With the optional
+  TensorFlow engine it calls `set_memory_growth(gpu, True)` per device and falls back to `/CPU:0` on
+  `RuntimeError`. `gpu_available` is surfaced in every result payload.
+- TOPIQ and ARNIQA wrappers default to `device="cuda"`.
 - `ScoringWorker` calls `torch.cuda.empty_cache()` before **every** image.
 
 Do not run heavy inference in `webui` and `gpu-shell` simultaneously on an 8 GB card.
@@ -160,7 +162,7 @@ Four stages, in order.
 ```mermaid
 flowchart LR
     A["model-native score"] --> B["linear normalize to 0-1"]
-    B --> C["percentile rescale with soft floor"]
+    B --> C["percentile rescale with soft low tail"]
     C --> D["weighted fusion, re-normalised"]
     D --> E["rating and label thresholds"]
 ```
@@ -171,9 +173,13 @@ flowchart LR
 
 ### 2. Percentile rescale
 
-`rescale_percentile` (`modules/score_normalization.py:129-144`) maps `[p02, p98]` onto `[0,1]`.
-Below `p02` a **soft floor** maps `[0, p02]` onto `[0, 0.15]`, so genuinely poor images still
-produce a small non-zero composite instead of collapsing to exactly zero.
+`rescale_percentile` (`modules/score_normalization.py`) maps `[p02, p98]` onto `[0,1]`, except at
+the low end. Below the knee `k = p02 + 0.15 * (p98 - p02)`, where that line reaches 0.15, a **soft
+low tail** maps `[0, k]` onto `[0, 0.15]`. Genuinely poor images still produce a small non-zero
+composite, and a higher score never gets a lower value.
+
+Until 2026-12-16 the tail ended at `p02` instead, so the value fell from 0.15 to 0 just above it.
+Composites stored before that use the older curve until the images are re-scored.
 
 Default anchors (`DEFAULT_PERCENTILE_ANCHORS`, `:26-32`):
 

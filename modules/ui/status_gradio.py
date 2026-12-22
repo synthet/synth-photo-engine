@@ -3,7 +3,7 @@ Minimal operator status page for /app.
 
 Architecture (no-blink):
   - build_status_demo() returns a gr.Blocks with ONE static gr.HTML skeleton.
-  - A polling <script> injected via gr.Blocks(head=...) calls /api/status/data
+  - A polling <script> passed to gr.mount_gradio_app(head=...) calls /api/status/data
     every 2 s and updates individual <div> innerHTML in-place.
   - No gr.Timer, no Gradio component updates after initial render → zero flicker.
 
@@ -594,19 +594,20 @@ def render_status_data(
     }
 
 
+#: Page-level options for ``gr.mount_gradio_app``; without them /app is unstyled and never polls.
+MOUNT_OPTIONS = {"css": _DARK_CSS, "head": _POLL_HEAD}
+
+
 def build_status_demo(
     runner, tagging_runner, selection_runner, orchestrator, *, clustering_runner=None
 ) -> gr.Blocks:
     """Build and return the operator status Gradio Blocks app.
 
     The Blocks contain a single static HTML skeleton.  All live updates
-    are handled client-side by the polling script injected via head=.
+    are handled client-side by the polling script in ``MOUNT_OPTIONS``, which the
+    caller passes to ``gr.mount_gradio_app``: Gradio 6 ignores css/head set on Blocks there.
     """
-    with gr.Blocks(
-        title="Vexlum Scoring — Status",
-        css=_DARK_CSS,
-        head=_POLL_HEAD,
-    ) as demo:
+    with gr.Blocks(title="Vexlum Scoring — Status") as demo:
         gr.HTML(value=_skeleton_html())
 
     return demo

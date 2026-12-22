@@ -7,6 +7,9 @@ import json
 from typing import Any
 
 from modules import db
+from modules.agent_cull.config import load_agent_cull_config
+from modules.agent_cull.repository import list_recommendations_for_group
+from modules.agent_cull.service import withheld_among
 
 ImageState = tuple[int | None, str | None]
 
@@ -74,8 +77,32 @@ def load_current_image_states(image_ids: list[int]) -> dict[int, ImageState]:
     return out
 
 
+def has_withheld_removes(group_id: int) -> bool:
+    """True when a recorded "remove" is for a photo that has since lost its species label below T.
+
+    The safety gate checks this when the review runs; this repeats it on current labels, because the box
+    can fall below T afterwards (af-zccva). Rejecting that recommendation releases the rest of the group.
+    """
+    ids = [int(rec["image_id"]) for rec in list_recommendations_for_group(group_id)
+           if rec.get("final_decision") == "remove"
+           and rec.get("candidate_status") not in ("operator_rejected", "operator_deleted")]
+    if not ids:
+        return False
+    rows = db.get_connector().query(
+        f"""
+        SELECT i.id, COALESCE(
+            (SELECT string_agg(kd.keyword_display, ', ') FROM image_keywords ik
+             JOIN keywords_dim kd ON ik.keyword_id = kd.keyword_id WHERE ik.image_id = i.id),
+            i.keywords, '') AS keywords
+        FROM images i WHERE i.id IN ({",".join("?" * len(ids))})
+        """,
+        tuple(ids),
+    )
+    return bool(withheld_among(load_agent_cull_config(), ids, {int(r["id"]): r for r in rows or []}))
+
+
 def check_group_staleness(group_id: int) -> bool:
-    """Return True when live image state no longer matches the stored review packet."""
+    """Return True when the stored review no longer holds for the live images."""
     row = db.get_connector().query_one(
         "SELECT request_json FROM agent_cull_review_groups WHERE id = ?",
         (group_id,),
@@ -91,4 +118,6 @@ def check_group_staleness(group_id: int) -> bool:
     current = load_current_image_states(list(expected.keys()))
     if set(current.keys()) != set(expected.keys()):
         return True
-    return compute_state_fingerprint(expected) != compute_state_fingerprint(current)
+    if compute_state_fingerprint(expected) != compute_state_fingerprint(current):
+        return True
+    return has_withheld_removes(group_id)

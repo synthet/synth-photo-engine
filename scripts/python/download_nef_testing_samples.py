@@ -12,8 +12,9 @@ See NEF_TESTING_SAMPLES_URLS.md for full list (galleries / Google Drive = manual
 
 Root directory: NEF_TEST_SAMPLES_ROOT or repo ``tests/fixtures/testing_samples``
 
-After a successful run (unless --dry-run / --no-manifest), writes manifest.json
-and README.md (if missing) via nef_testing_manifest.refresh_testing_samples_artifacts.
+After a successful run (unless --dry-run / --no-manifest), adds new files to manifest.json
+and writes README.md (if missing) via nef_testing_manifest.refresh_testing_samples_artifacts.
+Entries already in manifest.json are kept; check the files with verify_nef_testing_samples.py.
 """
 
 from __future__ import annotations
@@ -36,7 +37,7 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 if str(_SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPT_DIR))
 
-from nef_testing_samples_sources import SAMPLES  # noqa: E402
+from nef_testing_samples_sources import source_url_by_relpath  # noqa: E402
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -112,9 +113,9 @@ def main() -> int:
     print(f"Root: {root.resolve()}")
 
     errs = 0
-    for sub, name, url in SAMPLES:
-        dest = root / sub / name
-        print(f"{sub}/{name}")
+    for rel, url in source_url_by_relpath().items():
+        dest = root / rel
+        print(rel)
         st = download_one(url, dest, dry_run=args.dry_run, force=args.force)
         if st == "err":
             errs += 1
@@ -131,6 +132,7 @@ def main() -> int:
                 use_exiftool=True,
                 write_readme_if_missing=True,
                 force_readme=False,
+                keep_recorded=True,
             )
             print(f"\nWrote {mp} ({len(data['files'])} .NEF entries, exiftool_used={data['exiftool_used']})")
             if rp:

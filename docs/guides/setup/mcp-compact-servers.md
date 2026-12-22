@@ -30,15 +30,15 @@ Copy [`.cursor/mcp.example.json`](../../../.cursor/mcp.example.json) → `.curso
     "is-be-mcp": {
       "command": "node",
       "args": ["mcp-server/dist/compactIndex.js"],
-      "cwd": "${workspaceFolder:image-scoring-pipeline}"
+      "cwd": "${workspaceFolder:synth-photo-engine}"
     }
   }
 }
 ```
 
-Gallery uses the same shape with `is-ui-mcp` and `"cwd": "${workspaceFolder:image-scoring-gallery}"`.
+Gallery uses the same shape with `is-ui-mcp` and `"cwd": "${workspaceFolder:synth-photo-gallery}"`.
 
-**Multi-root workspace:** name folders in `image-scoring-pipeline.code-workspace` (`image-scoring-pipeline`, `image-scoring-gallery`, …) so `${workspaceFolder:…}` resolves correctly. Pair template: [`.cursor/mcp.pair.example.json`](../../../.cursor/mcp.pair.example.json).
+**Multi-root workspace:** name folders in `image-scoring-backend.code-workspace` (`synth-photo-engine`, `synth-photo-gallery`, …) so `${workspaceFolder:…}` resolves correctly. Pair template: [`.cursor/mcp.pair.example.json`](../../../.cursor/mcp.pair.example.json).
 
 ## Build
 

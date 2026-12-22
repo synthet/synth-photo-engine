@@ -64,7 +64,7 @@ class Scorers:
                 if self.backend is None:
                     from scripts.python.run_all_musiq_models import MultiModelMUSIQ
 
-                    self.backend = MultiModelMUSIQ()
+                    self.backend = MultiModelMUSIQ(musiq_engine="tensorflow")
                 from modules.engines.musiq_model import make_musiq_wrappers
 
                 w = make_musiq_wrappers(self.backend, names=[name])[0]

@@ -1,3 +1,13 @@
+---
+type: Guide
+title: MUSIQ Simple CLI Tool
+description: Minimal CPU-only command-line tool that scores an image with a simplified MUSIQ-style algorithm.
+resource: guides/getting-started/SIMPLE_CLI_GUIDE.md
+tags: [getting-started, cli, musiq, cpu]
+timestamp: 2026-12-19T00:00:00Z
+okf_version: 0.2
+---
+
 # MUSIQ: Multi-scale Image Quality Transformer - Simple CLI Tool
 
 A minimal, CPU-only Python CLI tool for scoring image aesthetic/quality using a simplified MUSIQ-style algorithm.
@@ -84,7 +94,7 @@ MUSIQ score: 5.47
 ## Dependencies
 
 - **numpy==1.26.4**: Numerical computing
-- **Pillow==10.4.0**: Image processing
+- **Pillow==13.0.0**: Image processing
 - **scipy==1.16.2**: Scientific computing (for Laplacian operator)
 
 ## Production Use

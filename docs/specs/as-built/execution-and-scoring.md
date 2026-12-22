@@ -102,10 +102,11 @@ Mock transport parity is not proof of parity on real TF/PyTorch weights or remot
 then empirical anchors `(p02,p98)`: LIQE(.311,.998), AVA(.301,.524), SPAQ(.257,.760),
 TOPIQ(.390,.709), ARNIQA(.467,.746). Config anchors override these. For p98>p02:
 
-`s≤p02: 0.15*max(s,0)/p02` (0 when p02≤0); otherwise `clip((s−p02)/(p98−p02),0,1)`.
-When p98≤p02 the original score is returned. This formula has a downward discontinuity at p02;
-the intended “soft floor” does **not** make it monotonic. A versioned redesign comparison is required
-before changing stored-score semantics. Non-finite model payloads are also not uniformly rejected at this
+with `k = p02 + 0.15*(p98−p02)`, `s≤k: 0.15*max(s,0)/k` when p02>0; otherwise
+`clip((s−p02)/(p98−p02),0,1)`. When p98≤p02 the original score is returned. The curve is continuous and
+non-decreasing (af-9sb6z, owner choice 2026-12-16 after a comparison of four curves). Composites stored
+before that used a tail that ended at p02 and dropped from 0.15 to 0 there; they keep the old values until
+re-scored, and `model_version` does not change. Non-finite model payloads are also not uniformly rejected at this
 boundary; that remains a documented contract gap, not a verified natural-data incident.
 
 Fusion precedence: nonempty `scoring.fusion` → nonempty legacy `composite_weights` → defaults:

@@ -33,6 +33,7 @@ from scipy import stats as sps
 from modules.score_analytics import data, stacks
 from modules.score_analytics import suitability as su
 from modules.score_analytics.stats import finite_or_none
+from modules.score_normalization import LOW_TAIL_TOP
 
 PRODUCTION_MODELS = ("liqe", "spaq", "topiq", "arniqa", "ava")
 CULLING_ONLY_MODELS = ("clip_quality_v0",)
@@ -86,15 +87,17 @@ def role_of(key: str) -> str:
 
 
 def rescale(values: np.ndarray, anchor: dict[str, float]) -> np.ndarray:
-    """Vectorized ``rescale_percentile`` (soft floor below p02, clamp above p98); NaN preserved."""
+    """Vectorized ``rescale_percentile`` (soft low tail, clamp above p98); NaN preserved."""
     x = np.asarray(values, dtype=np.float64)
     p02, p98 = float(anchor["p02"]), float(anchor["p98"])
     if p98 <= p02:
         return x.copy()
-    with np.errstate(invalid="ignore", divide="ignore"):
-        out = np.clip((x - p02) / (p98 - p02), 0.0, 1.0)
-        soft = np.where(x >= 0, 0.15 * x / p02, 0.0) if p02 > 0 else np.zeros_like(x)
-    return np.where(x <= p02, soft, out)
+    out = np.clip((x - p02) / (p98 - p02), 0.0, 1.0)
+    if p02 <= 0:
+        return out
+    knee = p02 + LOW_TAIL_TOP * (p98 - p02)
+    with np.errstate(invalid="ignore"):
+        return np.where(x <= knee, np.maximum(0.0, LOW_TAIL_TOP * (x / knee)), out)
 
 
 def composite_score(series: dict[str, np.ndarray], weights: dict[str, float], anchors: dict[str, dict]) -> np.ndarray:

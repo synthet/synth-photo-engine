@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 # --- Percentile Anchors (empirical, from DB analysis of 61,350 images) ---
 # These define the effective range of each model on our corpus.
-# Scores below p02 map to 0.0, above p98 map to 1.0.
+# Scores above p98 map to 1.0; the low end follows a soft tail (LOW_TAIL_TOP).
 # Refreshed from the model-score quality report (May 2026); `topiq` added when
 # it was promoted into the live fusion. `arniqa` anchors come from the full-corpus
 # shadow backfill (61,350 images, p02≈0.467 / p98≈0.746, effective range ~0.28):
@@ -31,6 +31,9 @@ DEFAULT_PERCENTILE_ANCHORS = {
     "topiq":  {"p02": 0.390, "p98": 0.709},
     "arniqa": {"p02": 0.467, "p98": 0.746},
 }
+
+# Rescaled value where the low tail meets the p02-p98 line (see rescale_percentile).
+LOW_TAIL_TOP = 0.15
 
 # --- Composite (fusion) Weights ---
 # "Moderate" profile adopted May 2026 after the corpus quality analysis: `topiq`
@@ -165,17 +168,17 @@ def get_label_thresholds() -> dict:
 def rescale_percentile(score: float, p02: float, p98: float) -> float:
     """
     Rescale a 0-1 model score using empirical percentile anchors.
-    Maps [p02, p98] -> [0.0, 1.0], clamped.
-    Scores below p02 are linearly mapped to [0, 0.15] so composites stay visible
-    when all models are in the low tail (avoids "0% composite" with non-zero raw scores).
+    Maps [p02, p98] -> [0.0, 1.0], clamped, except for the low tail: scores below the
+    knee, where that line reaches LOW_TAIL_TOP, follow one straight line from 0 up to
+    LOW_TAIL_TOP. Composites stay visible when all models are in the low tail (avoids
+    "0% composite" with non-zero raw scores) and a higher score never maps lower.
     """
     if p98 <= p02:
         return score
-    if score <= p02:
-        # Soft floor: map [0, p02] -> [0, 0.15] so low scores still show a non-zero composite
-        if p02 <= 0:
-            return 0.0
-        return 0.15 * (score / p02) if score >= 0 else 0.0
+    if p02 > 0:
+        knee = p02 + LOW_TAIL_TOP * (p98 - p02)
+        if score <= knee:
+            return max(0.0, LOW_TAIL_TOP * (score / knee))
     rescaled = (score - p02) / (p98 - p02)
     return max(0.0, min(1.0, rescaled))
 

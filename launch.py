@@ -30,7 +30,7 @@ def main():
         import gradio
     except ImportError:
         print("Installing gradio...")
-        install("gradio>=5.0,<6.0")
+        install("gradio>=6.16.0,<7.0")
 
     try:
         import pydantic

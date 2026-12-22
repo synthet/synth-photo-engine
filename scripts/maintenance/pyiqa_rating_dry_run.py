@@ -141,7 +141,7 @@ def score_images(rows: list[dict]) -> dict[int, dict]:
     from modules.utils import convert_path_to_local
     from scripts.python.run_all_musiq_models import MultiModelMUSIQ
 
-    renderer = MultiModelMUSIQ(musiq_engine="pyiqa")  # the config default would load TensorFlow
+    renderer = MultiModelMUSIQ(musiq_engine="pyiqa")  # whatever config.json says
     scorers = {m: PyiqaMusiqScorer(m) for m in MUSIQ}
     if not all(s.available for s in scorers.values()):
         raise RuntimeError("pyiqa MUSIQ SPAQ/AVA failed to load")

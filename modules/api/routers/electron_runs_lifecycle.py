@@ -338,11 +338,8 @@ def create_electron_runs_lifecycle_router() -> APIRouter:
             if not phases:
                 raise HTTPException(status_code=409, detail=f"Run {run_id} has no phase plan — cannot resume. Use retry instead.")
 
-            # Requeue the same row
+            # Requeue the same row; completed/skipped phases stay, incomplete ones are reset
             _, position = db.requeue_job(run_id)
-
-            # Preserve completed/skipped phases; reset incomplete ones
-            db.resume_job_phases(run_id)
 
             return {"success": True, "run_id": run_id, "queue_position": position}
         except HTTPException:
@@ -488,6 +485,8 @@ def create_electron_runs_lifecycle_router() -> APIRouter:
 
         except HTTPException:
             raise
+        except ValueError as e:
+            raise HTTPException(status_code=409, detail=str(e))
         except Exception as e:
             logger.exception("force_run failed for run_id=%s", run_id)
             raise HTTPException(status_code=500, detail=str(e))
@@ -530,9 +529,33 @@ def create_electron_runs_lifecycle_router() -> APIRouter:
     @router.post("/runs/{run_id}/stages/{stage_code}/retry", summary="Retry a specific stage")
     async def retry_run_stage(run_id: int, stage_code: str):
         from modules import db
+        from modules.job_dispatcher import JobDispatcher
         try:
-            db.force_reset_job_phase_to_queued(run_id, stage_code)
+            job = db.get_job(run_id) or {}
+            stage_codes = {p.get("phase_code") for p in db.get_job_phases(run_id) or []} if job else set()
+            ended = (job.get("status") or "").lower() in ("completed", "failed", "interrupted")
+            if ended and stage_code in stage_codes:
+                payload = JobDispatcher._parse_queue_payload(job)
+                try:
+                    # Planning can scan a whole folder scope: keep it off the event loop.
+                    has_work = await asyncio.to_thread(
+                        JobDispatcher.stage_has_work, payload, stage_code, job.get("input_path") or "",
+                    )
+                except Exception:
+                    # Like the dispatcher, a failed check does not block the work itself.
+                    logger.warning("retry_run_stage: work check failed for run %s", run_id, exc_info=True)
+                    has_work = True
+                if not has_work:
+                    raise HTTPException(
+                        status_code=409,
+                        detail=f"Nothing to re-run: stage '{stage_code}' has no stale or missing work",
+                    )
+            db.rerun_job_phase(run_id, stage_code)
             return {"success": True}
+        except HTTPException:
+            raise
+        except LookupError as e:
+            raise HTTPException(status_code=404, detail=str(e))
         except ValueError as e:
             raise HTTPException(status_code=409, detail=str(e))
         except Exception as e:

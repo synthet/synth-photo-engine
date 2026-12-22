@@ -4,7 +4,7 @@ title: Run Lifecycle
 description: A run from HTTP submit through planning, dispatch, execution, stage auto-advance and completion — plus pause, resume, cancel, retry and restart paths.
 resource: architecture/pipeline/run-lifecycle.md
 tags: [pipeline, runs, jobs, dispatcher, lifecycle, api]
-timestamp: 2026-09-01T00:00:00Z
+timestamp: 2026-12-17T00:00:00Z
 okf_version: 0.2
 ---
 
@@ -218,13 +218,19 @@ in_flight_to="not_started")` so partially-processed images are re-runnable rathe
 | Restart from a stage | `POST /api/pipeline/phase/restart-from` |
 | Skip / retry by folder | `POST /api/pipeline/phase/skip`, `.../retry` |
 
+Retrying one stage of a `completed`, `failed` or `interrupted` run queues the run as well (`db.rerun_job_phase`).
+Finished stages after it keep their results and unfinished ones follow. The call is refused with 409 for a cancelled
+run, a stage the run does not have, delegated work, or a stage with an unfinished one before it. It is also refused
+when the stage would get no images: a stage reuses the image list it saved the first time, and a stage without one
+is planned again (`JobDispatcher.stage_has_work`).
+
 `/api/pipeline/phase/retry` supports only `scoring`, `keywords` and `culling`.
 
 ### Semantic three-tier aliases
 
 `modules/api/routers/tasks.py:354-396` exposes the same operations in run/stage/step language:
 
-- `POST /api/workflow-runs/{job_id}/{pause|resume|restart}`
+- `POST /api/workflow-runs/{job_id}/{pause|resume|restart}` (restart requeues through `db.requeue_job`, which resets the stages like Resume)
 - `POST /api/stage-runs/{job_id}/{phase_code}/{pause|resume|restart}`
 - `POST /api/step-runs/{image_id}/{phase_code}/{pause|resume|restart}`
 

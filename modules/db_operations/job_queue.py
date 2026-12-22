@@ -219,6 +219,7 @@ def requeue_job(
 
     Resets started_at, finished_at, completed_at and bumps enqueued_at.
     Updates queue_position so it sorts after any already-queued jobs.
+    Resets incomplete ``job_phases`` rows in the same transaction.
     Returns (job_id, display_position).
     """
     now = datetime.datetime.now()
@@ -261,7 +262,9 @@ def requeue_job(
         display_position = int(
             (pos_row.get("count") or pos_row.get("COUNT(*)") or 0) if pos_row else 0
         )
-        if row.get("parent_job_id") is not None and resume_job_phases is not None:
+        # Same transaction as the status: a job that is visible as queued with its old phase
+        # states is dispatched by job_type and re-runs indexing (af-h32d7).
+        if resume_job_phases is not None:
             resume_job_phases(job_id, tx=tx)
             if owns_transaction:
                 changes.extend(job_delegation.propagate(tx, job_id))
@@ -498,20 +501,90 @@ def restart_failed_job(
     multi-phase run can retry phases that were ``failed`` / ``pending`` instead of
     staying stuck with no ``running`` phase row after dequeue.
     """
+    from modules.db_operations import job_delegation
+
     now = datetime.datetime.now()
-    rowcount = get_connector().execute(
-        """
-        UPDATE jobs
-        SET status = 'queued', cancel_requested = 0, enqueued_at = ?, queue_position = id,
-            retry_count = COALESCE(retry_count, 0) + 1, paused_at = NULL,
-            started_at = NULL, finished_at = NULL, completed_at = NULL
-        WHERE id = ? AND status = 'failed'
-        """,
-        (now, job_id),
-    )
-    if rowcount > 0:
-        resume_job_phases(job_id)
-    return {"success": rowcount > 0}
+
+    def _tx(tx):
+        job_delegation.lock_chain(tx, job_id)
+        rowcount = tx.execute(
+            """
+            UPDATE jobs
+            SET status = 'queued', cancel_requested = 0, enqueued_at = ?, queue_position = id,
+                retry_count = COALESCE(retry_count, 0) + 1, paused_at = NULL,
+                started_at = NULL, finished_at = NULL, completed_at = NULL
+            WHERE id = ? AND status = 'failed'
+            """,
+            (now, job_id),
+        )
+        if rowcount > 0:
+            resume_job_phases(job_id, tx=tx)
+        return rowcount
+
+    return {"success": get_connector().run_transaction(_tx) > 0}
+
+
+def rerun_job_phase(job_id, phase_code, *, get_connector: Callable[[], Any]):
+    """Queue one stage again and, when its run has ended, the run with it (af-a60gw).
+
+    Finished stages after it keep their results; unfinished ones become pending and follow.
+    An active run keeps its status and picks the stage up itself.
+    Raises LookupError for an unknown run and ValueError when the re-run is refused.
+    """
+    from modules.db_operations import job_delegation
+
+    def _tx(tx):
+        job_delegation.lock_chain(tx, job_id)
+        job = tx.query_one("SELECT status FROM jobs WHERE id = ?", (job_id,))
+        if not job:
+            raise LookupError(f"Run {job_id} not found")
+        if job_delegation.child_for_parent(tx, job_id) is not None:
+            raise ValueError("Invalid manual reset of delegated work; control the child run")
+        status = (job["status"] or "").strip().lower()
+        if status in ("cancelled", "canceled"):
+            raise ValueError(f"Run {job_id} was cancelled; retry the run to start a new one")
+        phases = tx.query(
+            "SELECT phase_code, state FROM job_phases WHERE job_id = ? ORDER BY phase_order",
+            (job_id,),
+        )
+        codes = [p["phase_code"] for p in phases]
+        if phase_code not in codes:
+            raise ValueError(f"Run {job_id} has no stage '{phase_code}'")
+
+        if status in ("completed", "failed", "interrupted"):
+            unfinished = [
+                p["phase_code"]
+                for p in phases
+                if (p["state"] or "").strip().lower() not in ("completed", "skipped")
+            ]
+            # Stages advance in order only, so an unfinished earlier stage would never run.
+            earlier = [c for c in codes[: codes.index(phase_code)] if c in unfinished]
+            if earlier:
+                raise ValueError(f"Stage '{earlier[0]}' is unfinished; re-run it first")
+            for code in unfinished:
+                tx.execute(
+                    "UPDATE job_phases SET state = 'pending', started_at = NULL, completed_at = NULL, "
+                    "error_message = NULL WHERE job_id = ? AND phase_code = ?",
+                    (job_id, code),
+                )
+            tx.execute(
+                """
+                UPDATE jobs
+                SET status = 'queued', started_at = NULL, finished_at = NULL, completed_at = NULL,
+                    enqueued_at = ?, queue_position = id, runner_state = NULL, current_phase = NULL,
+                    cancel_requested = 0, paused_at = NULL, log = ?
+                WHERE id = ?
+                """,
+                (datetime.datetime.now(), f"Re-running stage {phase_code}", job_id),
+            )
+        tx.execute(
+            "UPDATE job_phases SET state = 'queued', started_at = NULL, completed_at = NULL, "
+            "error_message = NULL WHERE job_id = ? AND phase_code = ?",
+            (job_id, phase_code),
+        )
+        return job_delegation.propagate(tx, job_id)
+
+    job_delegation.publish(get_connector().run_transaction(_tx))
 
 
 def request_cancel_job(job_id, *, get_connector: Callable[[], Any]):
