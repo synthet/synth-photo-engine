@@ -23,6 +23,7 @@ def test_rejected_replacement_preserves_model(tmp_path, monkeypatch):
     bundle = _bundle(tmp_path, bundle_kind="trained")
     monkeypatch.setattr(svc, "_load_torch_model", lambda *a: object())
     svc.load_bundle(bundle)
+    working = svc._model
 
     def fail(*args):
         raise RuntimeError("bad keys")
@@ -30,10 +31,34 @@ def test_rejected_replacement_preserves_model(tmp_path, monkeypatch):
     monkeypatch.setattr(svc, "_load_torch_model", fail)
     with pytest.raises((RuntimeError, StudentScorerError)):
         svc.load_bundle(bundle)
-    assert svc.loaded
+    assert svc._model is working
     _bundle(tmp_path, bundle_kind="reference")
     with pytest.raises(StudentScorerError):
         svc.load_bundle(bundle)
+    assert svc._model is working
+
+
+def test_reference_bundle_without_weights_is_rejected(tmp_path, monkeypatch):
+    svc = StudentScorerService()
+    monkeypatch.setattr(svc, "_load_torch_model", lambda *a: object())
+    (tmp_path / "good").mkdir()
+    svc.load_bundle(_bundle(tmp_path / "good", bundle_kind="trained"))
+    working = svc._model
+
+    # The exporter writes this kind of bundle when it can't build a model.
+    placeholder = tmp_path / "reference"
+    placeholder.mkdir()
+    (placeholder / "weights_placeholder.json").write_text("{}")
+    meta = {
+        "weights_sha256": hashlib.sha256(b"{}").hexdigest(),
+        "manifest_id": "m",
+        "protocol_id": "p",
+        "bundle_kind": "reference",
+    }
+    (placeholder / "bundle.meta.json").write_text(json.dumps(meta))
+    with pytest.raises(StudentScorerError, match="reference"):
+        svc.load_bundle(placeholder)
+    assert svc._model is working
 
 
 def test_bundle_exported_before_bundle_kind_still_loads(tmp_path, monkeypatch):
