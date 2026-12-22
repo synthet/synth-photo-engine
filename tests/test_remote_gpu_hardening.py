@@ -19,6 +19,7 @@ from modules.remote_gpu.contract import (
     phase_fingerprint,
 )
 from modules.remote_gpu.server import GuardMiddleware, create_app
+from tests.support.runner_http import RunnerTestClient
 
 
 @pytest.mark.parametrize("length", [b"invalid", b"-1"])
@@ -138,7 +139,7 @@ def test_model_config_change_requires_worker_restart_before_inference():
             return ["bird"], {}, {}
 
     provider = SimpleNamespace(keyword_scorer=lambda: Scorer())
-    http = TestClient(create_app(provider=provider, config_loader=lambda: cfg))
+    http = RunnerTestClient(create_app(provider=provider, config_loader=lambda: cfg))
     host_cfg = copy.deepcopy(cfg)
     client = GpuRunnerClient("http://testserver", "", http=http, config_loader=lambda: host_cfg)
     assert client.call(KEYWORDS, {}, b"image")["keywords"] == ["bird"]
@@ -231,7 +232,7 @@ def test_accessibility_transport_preserves_ranking(monkeypatch, stored, tmp_path
 
     monkeypatch.setattr(ca, "_rank_prompts_from_image_path", image_rank)
     provider = SimpleNamespace(keyword_scorer=lambda: Scorer())
-    http = TestClient(create_app(provider=provider, config_loader=lambda: {}))
+    http = RunnerTestClient(create_app(provider=provider, config_loader=lambda: {}))
     client = GpuRunnerClient("http://testserver", "", http=http, config_loader=lambda: {})
     path = tmp_path / "a.jpg"
     path.write_bytes(b"image")

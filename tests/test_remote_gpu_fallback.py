@@ -292,13 +292,13 @@ def test_embedded_matches_http_worker_for_every_model_method(endpoint, monkeypat
     import json
 
     import numpy as np
-    from fastapi.testclient import TestClient
     from PIL import Image
 
     from modules import clip_accessibility as ca
     from modules.remote_gpu import contract as wire
     from modules.remote_gpu.runtime import InferenceRuntime
     from modules.remote_gpu.server import create_app
+    from tests.support.runner_http import RunnerTestClient
     from tests.test_remote_gpu_runner import CFG, FakeProvider, _fake_scene_classifier
 
     providers = [FakeProvider(), FakeProvider()]
@@ -307,7 +307,7 @@ def test_embedded_matches_http_worker_for_every_model_method(endpoint, monkeypat
         provider.scorer.load_model = lambda: None
         provider.scorer._score_prompts_from_embedding = lambda *args: ([0.5], [0.5], np.array([1.0, 0.0]))
     monkeypatch.setattr(ca, "_rank_prompts_from_image_path", lambda *args, **kwargs: (np.array([1.0, 0.0]), [("bird", 0.5)]))
-    http = TestClient(create_app(provider=providers[0], config_loader=lambda: CFG))
+    http = RunnerTestClient(create_app(provider=providers[0], config_loader=lambda: CFG))
     remote = clients.GpuRunnerClient("http://testserver", "", http=http, config_loader=lambda: CFG)
     embedded = clients.EmbeddedGpuClient(runtime_factory=lambda: InferenceRuntime(providers[1]), config_loader=lambda: CFG)
     png = wire.encode_png(Image.new("RGB", (32, 32), color=(30, 60, 90)))

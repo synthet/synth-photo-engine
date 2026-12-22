@@ -141,17 +141,17 @@ def test_remote_scoring_receives_model_specific_pixels_without_host_paths(tmp_pa
 
 
 def test_http_schema_preserves_selected_model_inputs(tmp_path):
-    from fastapi.testclient import TestClient
     from modules.remote_gpu.client import GpuRunnerClient
     from modules.remote_gpu.proxies import RemoteScoringHost
     from modules.remote_gpu.server import create_app
+    from tests.support.runner_http import RunnerTestClient
     models = [PixelModel(name) for name in ('spaq', 'ava')]
     local = host_for(models)
     config = {'scoring': {}}
     app = create_app(token='test', provider=SimpleNamespace(scoring_host=lambda: local),
                      config_loader=lambda: config)
     inputs = {'spaq': spec(tmp_path, 'spaq', 512, 'red'), 'ava': spec(tmp_path, 'ava', 224, 'blue')}
-    with TestClient(app) as http:
+    with RunnerTestClient(app) as http:
         client = GpuRunnerClient('http://testserver', 'test', http=http, config_loader=lambda: config)
         remote = RemoteScoringHost(client, local.backend, local.registry)
         result = remote.run_all_models(inputs['spaq']['path'], model_inputs=inputs,

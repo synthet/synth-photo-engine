@@ -31,13 +31,12 @@ NEF_WITH_BOX = SAMPLES / "D300_28_70mm_f2_8.NEF"
 
 @pytest.fixture(scope="module")
 def live():
-    from fastapi.testclient import TestClient
-
     from modules.remote_gpu.client import GpuRunnerClient
     from modules.remote_gpu.server import ModelProvider, create_app
+    from tests.support.runner_http import RunnerTestClient
 
     provider = ModelProvider()
-    client = GpuRunnerClient("http://testserver", "t", http=TestClient(create_app(token="t", provider=provider)))
+    client = GpuRunnerClient("http://testserver", "t", http=RunnerTestClient(create_app(token="t", provider=provider)))
     return provider, client
 
 
