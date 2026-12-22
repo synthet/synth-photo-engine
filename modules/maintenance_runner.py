@@ -335,8 +335,11 @@ class MaintenanceRunner:
 
     def _action_prune_missing(self, job_id: int, payload: dict[str, Any]):
         from modules import utils
+        from modules.mcp.tools.maintenance import _confirmed_absent
+
         limit = payload.get("limit", 5000)
-        dry_run = payload.get("dry_run", False)
+        # Deleting rows has to be asked for: anything but an explicit False is a dry run.
+        dry_run = payload.get("dry_run") is not False
         scope_path = (payload.get("input_path") or "").strip() or None
         logger.info(
             "Maintenance prune_missing: job_id=%s limit=%s dry_run=%s scope=%r",
@@ -356,6 +359,8 @@ class MaintenanceRunner:
 
         pruned = 0
         scanned = 0
+        unconfirmed = 0
+        failed = 0
 
         with db.connection() as conn:
             cur = conn.cursor()
@@ -387,12 +392,16 @@ class MaintenanceRunner:
 
                 resolved = utils.resolve_file_path(file_path, image_id=img_id)
                 if not resolved:
-                    if not dry_run:
-                        # db.delete_image expects file_path (not id) — passing id silently no-ops.
-                        db.delete_image(file_path)
-                    pruned += 1
-                    if pruned % 10 == 0:
-                        runner_emit(self.log_history, job_id, f"Pruned {pruned} images so far...", phase="maintenance")
+                    if not _confirmed_absent(file_path):
+                        # The drive, share or mount may be unavailable, or the row has no path.
+                        unconfirmed += 1
+                    # db.delete_image expects file_path (not id) — passing id silently no-ops.
+                    elif not dry_run and not db.delete_image(file_path)[0]:
+                        failed += 1
+                    else:
+                        pruned += 1
+                        if pruned % 10 == 0:
+                            runner_emit(self.log_history, job_id, f"Pruned {pruned} images so far...", phase="maintenance")
 
                 if i % 100 == 0:
                     db.update_job_progress(job_id, int((i/total)*100))
@@ -401,7 +410,8 @@ class MaintenanceRunner:
         runner_emit(
             self.log_history,
             job_id,
-            f"Pruning done: {verb} {pruned} record(s), {scanned} scanned{scope_label}.",
+            f"Pruning done: {verb} {pruned} record(s), {scanned} scanned{scope_label}. "
+            f"Skipped {unconfirmed} not confirmed missing; {failed} could not be deleted.",
             phase="maintenance",
         )
         db.update_job_progress(job_id, 100)

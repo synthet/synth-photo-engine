@@ -619,10 +619,14 @@ def create_maintenance_router() -> APIRouter:
         from modules.ui.security import _check_rate_limit
         _check_rate_limit(f"maintenance_{request.action}")
 
+        dry_run = request.dry_run
+        if request.action == "prune_missing" and "dry_run" not in request.model_fields_set:
+            dry_run = True  # deleting rows has to be asked for
+
         payload_dict = {
             "action": request.action,
             "limit": request.limit if request.limit is not None else 1000,
-            "dry_run": request.dry_run,
+            "dry_run": dry_run,
         }
         if request.input_path and str(request.input_path).strip():
             payload_dict["input_path"] = str(request.input_path).strip()
