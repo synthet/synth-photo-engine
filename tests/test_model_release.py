@@ -115,6 +115,19 @@ def test_models_are_freed_when_a_batch_fails(build, fake_torch):
     assert fake_torch.emptied == 1
 
 
+def test_culling_drops_the_clip_model_of_its_quality_score(monkeypatch):
+    from modules import similar_search
+
+    clip = Weights()
+    ref = weakref.ref(clip)
+    monkeypatch.setattr(similar_search, "_clip_model_cache", {"loaded": (clip, object(), "cuda")})
+    del clip
+    _run_batch(SelectionRunner(), lambda: None)
+    gc.collect()
+    assert ref() is None
+    assert similar_search._clip_model_cache == {}
+
+
 def test_models_are_freed_before_the_runner_reports_idle(monkeypatch):
     runner, refs = _tagger()
     runner.is_running = True

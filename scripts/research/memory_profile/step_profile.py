@@ -354,9 +354,11 @@ def s_phase_scoring(ctx):
 def s_phase_culling(ctx):
     import numpy as np
 
+    from modules import clip_quality
     from modules.selection_runner import SelectionRunner
 
     engine = _phase_start(ctx, SelectionRunner())._service._cluster_engine
+    clip_quality._prompt_matrices()  # loads CLIP through the text-search cache
     engine.load_model()
     return list(engine.model.predict(np.zeros((1, 224, 224, 3), dtype="float32"), verbose=0).shape)
 
