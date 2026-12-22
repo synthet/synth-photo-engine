@@ -78,6 +78,12 @@ recorded and turns the whole phase into an immediate job failure.
 `_MODEL_LOAD_MAX_FAILURES = 3`. Once open it refuses further attempts until the WebUI restarts,
 so a broken model cannot burn the queue.
 
+The scoring host is kept between runs, but a local host's models are released when a batch ends and
+loaded again by the next one, so the next phase starts with that GPU memory free. Every phase does
+this through `release_models_after` in `modules/model_release.py`, called by `safe_runner_thread`. A
+single-image request that is using the models delays the release until it finishes. Hosts on a GPU
+runner hold no local models and are left alone.
+
 MUSIQ SPAQ and AVA run on torch through pyiqa (`modules/engines/musiq_pyiqa.py`). With
 `scoring.musiq_engine: "tensorflow"` they load from TF Hub, then Kaggle Hub, then a local `.npz`
 checkpoint instead. **The `.npz` path is unimplemented** and raises.

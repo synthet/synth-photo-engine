@@ -13,6 +13,7 @@ from modules import config, db, utils
 from modules.engines.base import IClusteringEngine
 from modules.events import event_manager
 from modules.indexing_policy import filter_image_rows_for_nef_policy
+from modules.model_release import ModelLease
 from modules.phases import PhaseCode, PhaseStatus
 from modules.phases_policy import explain_phase_run_decision
 from modules.quality_ranking import parse_tie_tolerance, quality_tiebreak_sort_key_best_first
@@ -270,6 +271,11 @@ class ClusteringEngine(IClusteringEngine):
             # Load MobileNetV2, exclude top layer, use global average pooling
             self.model = MobileNetV2(weights='imagenet', include_top=False, pooling='avg', input_shape=(224, 224, 3))
             logging.info("Clustering Model (MobileNetV2) loaded.")
+
+    def release_model(self) -> None:
+        """Drop the local MobileNetV2; ``load_model`` loads it again. A GPU-runner proxy stays."""
+        if not getattr(type(self.model), "runs_remotely", False):
+            self.model = None
 
     def extract_features(self, image_paths, original_paths=None, progress_log=None, stop_event=None):
         """
@@ -1164,6 +1170,7 @@ class ClusteringRunner:
     """
     def __init__(self, clustering_engine=None):
         self.engine = clustering_engine if clustering_engine is not None else ClusteringEngine()
+        self.model_lease = ModelLease(self._drop_models)
         self.stop_event = threading.Event()
         self._thread = None
         
@@ -1174,6 +1181,10 @@ class ClusteringRunner:
         self.total_count = 0
         self.log_history = []
         
+    def _drop_models(self) -> None:
+        if isinstance(self.engine, ClusteringEngine):
+            self.engine.release_model()
+
     def get_status(self):
         """Returns (is_running, log_text, status_message, current, total)"""
         return self.is_running, "\n".join(self.log_history), self.status_message, self.current_count, self.total_count

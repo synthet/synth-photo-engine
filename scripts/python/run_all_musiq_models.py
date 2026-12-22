@@ -980,6 +980,10 @@ class MultiModelMUSIQ:
             self.gpu_available = False
             self.device = '/CPU:0'
     
+    def unload_model(self, model_name: str) -> None:
+        """Drop a loaded model; ``load_model`` loads it again."""
+        self.models.pop(model_name, None)
+
     def load_model(self, model_name: str) -> bool:
         """
         Load a model with triple fallback mechanism:

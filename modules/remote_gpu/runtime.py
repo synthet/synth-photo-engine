@@ -46,6 +46,10 @@ class InferenceRuntime:
         self.provider = provider
         self._lock = threading.Lock()
 
+    def release_models(self) -> None:
+        with self._lock:
+            self.provider.release()
+
     def execute(self, endpoint: str, params: dict, data: bytes | None = None, *, filename="input.bin"):
         from modules.remote_gpu.client import local_inference
 

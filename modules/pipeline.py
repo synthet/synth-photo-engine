@@ -14,6 +14,7 @@ from modules import config as app_config
 # Local imports
 from modules import db, thumbnails, xmp
 from modules import score_normalization as snorm
+from modules.model_release import release_models_after
 from modules.phases import (
     REQUIRED_MODEL_FAILED_SKIP_PREFIX,
     SCORING_EXECUTOR_VERSION,
@@ -115,6 +116,9 @@ def safe_runner_thread(runner_obj, job_id, run_func, *args, phase_code=None, **k
       runner can opt out of this fallback by leaving its ``_status_message``
       set to ``"stopped"`` (graceful pause/interrupt) — caller is expected to
       record the resumable terminal state (e.g. ``interrupted``) explicitly.
+
+    The models the run loaded are released before ``is_running`` clears, so the next
+    phase starts with their GPU memory free.
     """
     from modules.audit import audit_context
 
@@ -122,7 +126,7 @@ def safe_runner_thread(runner_obj, job_id, run_func, *args, phase_code=None, **k
     source = type(runner_obj).__name__
 
     def _run_with_audit():
-        with audit_context(run_id=job_id, phase_code=eff_phase, source=source):
+        with release_models_after(runner_obj), audit_context(run_id=job_id, phase_code=eff_phase, source=source):
             run_func(*args, **kwargs)
 
     terminal_phases_before = _terminal_phase_codes(job_id)
