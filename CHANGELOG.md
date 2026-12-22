@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Gradio 6 and Pillow 13** (af-01294): the app now uses Gradio 6.34.0, Pillow 13.0.0 and Starlette 1.11.2, which fixes the 33 critical Pillow alerts. The `/app` page's styles and polling script are passed to `mount_gradio_app`, because Gradio 6 ignores them on `gr.Blocks`. The older requirement files move to Pillow 13 too, and `requirements/requirements_gpu.txt`, which could no longer be installed, is removed. Rebuild the app image to get the update.
 
 ### Fixed
+- **Remaining critical and high alerts in the app image** (af-35rwc): `transformers` 5.27.1, `huggingface_hub` 2.8.0, `tokenizers` 0.23.3, `safetensors` 0.8.0, `filelock` 4.3.3 and `idna` 3.22, with `httpx2` pinned to 2.18.1. The unused `orjson` pin is gone; Gradio 6 uses `meteorjson`. Rebuild the app image to get the updates.
 - **Prune Missing Files job** (af-pb8n4): the maintenance job no longer deletes the rows of photos on a drive, share or mount that isn't available. It skips them and reports how many. `POST /api/maintenance/start` with `prune_missing` now does a dry run unless the request sets `dry_run` to false.
 - **Pruning missing files** (af-kdr76): `prune_missing_files` applies only with the token and count from a reviewed dry run, and skips files on a drive or share that isn't mounted. Rows without a path are reported and no longer removed.
 - **Student bundles** (af-u41mm): reference or incomplete weights are rejected, and a failed load keeps the current model.

@@ -12,7 +12,6 @@ import os
 import httpx
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
 from PIL import Image
 
 from modules.bird_detection import BirdDetector
@@ -21,6 +20,7 @@ from modules.remote_gpu.client import GpuRunnerClient, phase_is_remote
 from modules.remote_gpu.contract import KEYWORDS, RemoteGpuError
 from modules.remote_gpu.server import IdleExit, create_app, require_token
 from modules.tagging import CaptionGenerator
+from tests.support.runner_http import RunnerTestClient
 
 pytestmark = pytest.mark.filterwarnings(
     "ignore:You should not use the 'timeout' argument:DeprecationWarning"
@@ -164,7 +164,7 @@ class FakeProvider:
 def runner():
     provider = FakeProvider()
     app = create_app(token=TOKEN, provider=provider, config_loader=lambda: CFG, max_body_bytes=8 * 1024 * 1024)
-    http = TestClient(app)
+    http = RunnerTestClient(app)
     client = GpuRunnerClient("http://testserver", TOKEN, http=http, config_loader=lambda: CFG)
     return provider, client, http
 
@@ -704,7 +704,7 @@ def test_idle_exit_counts_inference_but_not_health(tmp_path):
     idle = IdleExit(60, clock=lambda: now[0], stop=lambda: None)
     app = create_app(token=TOKEN, provider=FakeProvider(), config_loader=lambda: CFG,
                      max_body_bytes=8 * 1024 * 1024, idle_exit=idle)
-    client = GpuRunnerClient("http://testserver", TOKEN, http=TestClient(app), config_loader=lambda: CFG)
+    client = GpuRunnerClient("http://testserver", TOKEN, http=RunnerTestClient(app), config_loader=lambda: CFG)
     client.health()
     now[0] = 500.0
     assert not idle.due()
