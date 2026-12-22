@@ -1,3 +1,13 @@
+---
+type: Technical Reference
+title: MCP debugging tools
+description: The Python MCP debugging tools, their configuration, Postgres query patterns, usage examples and the generated tool inventory.
+resource: docs/technical/MCP_DEBUGGING_TOOLS.md
+tags: [mcp, agents, diagnostics]
+timestamp: 2026-12-15T00:00:00Z
+okf_version: 0.2
+---
+
 # MCP Debugging Tools for Cursor
 
 This document describes the MCP (Model Context Protocol) server integration that provides remote debugging tools for Cursor IDE.
@@ -452,6 +462,19 @@ Get statistics about the processing pipeline and active jobs.
 
 **Use Case:** Monitor active processing, check queue configuration, track job progress in real-time.
 
+#### `prune_missing_files`
+Removes database rows for files that no longer exist. It needs a reviewed dry run:
+
+1. Call it with `dry_run=true`. It returns `to_prune_count`, up to 10 example paths, the rows it skipped
+   (`skipped_without_path`, `skipped_unconfirmed`) and a `preview_token`. The token is valid for ten minutes
+   and only for that exact set of rows.
+2. Call it with `dry_run=false`, that `preview_token` and `expected_count` set to `to_prune_count`.
+
+A file counts as missing only when a folder listing proves it. Files on a drive, share or mount that isn't
+available are skipped as unconfirmed. So are files in a folder that is now empty, because it may be an unmounted
+mount point; delete the empty folder to prune them. Through vexlum, run step 2 as a second dry run with both arguments to get
+the `confirm_token`, then confirm it.
+
 ## Usage Examples
 
 ### From Cursor Chat
@@ -580,7 +603,7 @@ Tool count: **54**
 | `check_stack_invariants` | `(limit: int = 20)` |
 | `rebase_file_paths` | `(old_root: str, new_root: str, dry_run: bool = True)` |
 | `set_image_metadata` | `(file_path: str, rating: Optional[int] = None, label: Optional[str] = None)` |
-| `prune_missing_files` | `(dry_run: bool = True)` |
+| `prune_missing_files` | `(dry_run: bool = True, preview_token: str \| None = None, expected_count: int \| None = None)` |
 | `verify_environment` | `()` |
 | `get_system_resources` | `()` |
 | `get_thread_dump` | `()` |
