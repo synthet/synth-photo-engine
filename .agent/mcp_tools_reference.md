@@ -195,7 +195,7 @@ ORDER BY p.code, action_count DESC, jia.action;
 |------|-------------|
 | **`rebase_file_paths`** | Batch path prefix update (`dry_run` default true) |
 | **`set_image_metadata`** | Rating/label for a `file_path` |
-| **`prune_missing_files`** | Remove DB rows for missing files (`dry_run` default true) |
+| **`prune_missing_files`** | Remove DB rows for missing files (dry run by default; applying needs its `preview_token` and `expected_count`) |
 
 ### Execute code (SSE + opt-in)
 
