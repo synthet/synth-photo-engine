@@ -14,7 +14,7 @@ This recount covers the second acceptance item of [#810](https://github.com/synt
 - the v0 runs were re-detected with v1 (#810);
 - the af-gd4fm backfill switched on automatic selection (`auto_select_rule/1`) on 2026-12-10.
 
-**Method.** Every query ran on the live `image_scoring` database (container `image-scoring-postgres`, ZEPHYR) inside `BEGIN TRANSACTION READ ONLY`, with `default_transaction_read_only=on`. `SHOW transaction_read_only` returned `on` before each query. Each transaction ended with `ROLLBACK`. Queries ran between 02:46:10 and 02:49:45 UTC. Nothing was written, and no config or flag changed.
+**Method.** Every query ran on the live `image_scoring` database (container `image-scoring-postgres`) inside `BEGIN TRANSACTION READ ONLY`, with `default_transaction_read_only=on`. `SHOW transaction_read_only` returned `on` before each query. Each transaction ended with `ROLLBACK`. Queries ran between 02:46:10 and 02:49:45 UTC. Nothing was written, and no config or flag changed.
 
 "Bird-tagged" uses the same definition as #694 and `scripts/research/species_parity_858.py`: an image with a keyword whose `keyword_norm` starts with `bird`.
 
