@@ -19,16 +19,18 @@ T-5 of the [single CUDA stack plan](../specs/single-cuda-stack-impl/tasks.md) (a
 | Images | 1,303 | 1,009 | |
 | Peak WebUI RSS | 9,672 MB | 6,887 MB | -2,785 MB |
 | Lowest VM free memory | 1,115 MB | 4,711 MB | +3,596 MB |
-| Peak GPU memory (whole device) | 6,697 MB | 3,913 MB | -2,784 MB |
-| WebUI RSS after the import | 8,835 MB | 4,033 MB | -4,802 MB |
+| Peak GPU memory (whole device), see the note | 6,697 MB | 3,913 MB | -2,784 MB |
+| WebUI RSS at the end of the trace | 8,835 MB | 4,033 MB | -4,802 MB |
 | Processes killed for lack of memory | no WebUI restart in the trace | 0 | |
 
 - **No process was OOM-killed.** The kernel's `oom_kill` counter was 0 before and after, the container's `OOMKilled` flag was false, and the WebUI never restarted.
 - **The gain has two causes that this run can't separate:** TensorFlow is gone, and each phase now releases its models.
 - **The run found a leak.** Culling left 577 MB of CLIP weights in GPU memory for the rest of the import. The import figures include it; the fix was checked separately.
-- **Host RAM still isn't returned to the VM** when models are dropped, as in November. RSS after the import stayed at 4.0 GB.
+- **Host RAM is only partly returned** when models are dropped. RSS fell from 3.5 GB to 2.6 GB after the first scoring batch, but it was still 4.0 GB after the import.
 
 The 2026-12-22 column is the second of two runs, which did all scoring, culling, keywords and species. See [Setup](#setup).
+
+**Note on peaks:** the figures are samples taken about once a second, for both dates. The kernel's own peak RSS counter (`VmHWM`) reached 7,017 MB in run 2. In run 1, device-wide GPU memory rose higher, to 7,838 MB, for a reason I couldn't confirm; see [Live trace per phase](#live-trace-per-phase).
 
 ## Setup
 
@@ -43,7 +45,7 @@ The 2026-12-22 column is the second of two runs, which did all scoring, culling,
 
 The import took two runs on the same data:
 
-- **Run 1** (04:07-05:45 UTC): indexing, metadata and localization of the 773-image folder. Its jobs then failed because another test run on the machine used the same test database. No memory limit was involved. The data was copied to a separate database.
+- **Run 1** (04:07-05:45 UTC): indexing and metadata of the 773-image folder. At 05:01 its jobs failed, because another test run on the machine used the same test database. No memory limit was involved. Localization of the same images then ran in its own automatic jobs, and the data was copied to a separate database.
 - **Run 2** (20:06-22:58 UTC): scoring, culling, keywords and species for the 773 images, then every phase for the 236. This run loaded every model in one process.
 
 At the end, all 1,009 images had finished indexing, metadata, scoring and culling.
@@ -70,8 +72,8 @@ Ranges are the peaks of the individual windows.
 | bird_species | 2 | 6 | 5,125-6,887 | 4,711 | 3,913 | 7,882 | 2,884 |
 
 - **Species sets the peak.** Loading BioCLIP 2 raised RSS to 6.9 GB for a short time, then it settled at about 5.1 GB. November's trace has only two samples of this phase.
-- **RSS grows with each new kind of model, then levels off.** It was 2.6 GB after the first scoring batch and 4.0 GB after the import.
-- **One GPU peak is unexplained.** In run 1, device-wide GPU memory reached 7,838 MB at 05:28-05:30 UTC during localization, while the WebUI's RSS stayed flat. The same phase peaked at 2,423 MB in run 2. The counter covers the whole device, so another program may have caused it. I couldn't confirm that.
+- **RSS rose over the run.** It was 2.6 GB after the first scoring batch, 3.8 GB after the second and 4.0 GB after the import. In the step profile below, six repeated scoring cycles added nothing, so reloading the same models doesn't explain the rise.
+- **Two GPU peaks in run 1 are unexplained.** Device-wide GPU memory rose to 6,117 MB at 05:18-05:21 UTC and to 7,838 MB at 05:27-05:31 UTC, both during localization, while the WebUI's RSS stayed below 2.9 GB. The same phase peaked at 2,423 MB in run 2. The counter covers the whole device, so another program may have caused it. I couldn't confirm that.
 
 ## GPU memory after each phase
 
@@ -107,6 +109,8 @@ The import wasn't repeated on the fix. It should lower GPU use by up to 577 MB f
 - An idle second WebUI (about 0.7 GB) and two databases ran in the same VM, so the VM free figures are on the cautious side.
 - The measured image has transformers 5.3.0. The project has since moved to 5.27.1, which wasn't measured.
 - GPU figures in the live trace are device-wide.
+- During the import, no two samples were more than 5 seconds apart.
+- In `phase-windows.json`, the end of run 1's metadata phase was set by hand to 05:01:37, the time the job failed. The API returned it in local time, before the phase's start.
 
 ## Reproduce
 
