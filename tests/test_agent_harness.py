@@ -486,6 +486,54 @@ def test_sync_cursor_to_claude_syncs_and_checks_agents_rules(tmp_path):
     assert sync.sync_cursor_to_claude(check=True, root=tmp_path) == 0
 
 
+def test_sync_check_reports_stale_agents_rule(tmp_path, capsys):
+    sync = _sync_module()
+    cursor_rules = tmp_path / ".cursor" / "rules"
+    cursor_rules.mkdir(parents=True)
+    (cursor_rules / "always.mdc").write_text("---\ndescription: d\nalwaysApply: true\n---\n\nA\n", encoding="utf-8")
+    assert sync.sync_cursor_to_claude(check=False, root=tmp_path) == 0
+    assert sync.sync_cursor_to_claude(check=True, root=tmp_path) == 0
+    capsys.readouterr()
+
+    # The stale file is the only difference, and --check leaves it in place.
+    stale = tmp_path / ".agents" / "rules" / "stale.md"
+    stale.write_text("stale\n", encoding="utf-8")
+    assert sync.sync_cursor_to_claude(check=True, root=tmp_path) == 1
+    reported = [line.strip() for line in capsys.readouterr().out.splitlines() if line.startswith("  ")]
+    assert reported == ["stale in .agents: rules/stale.md"]
+    assert stale.exists()
+
+
+@pytest.mark.parametrize("check", [True, False])
+@pytest.mark.parametrize(
+    "frontmatter",
+    [
+        "description: first line\n  second line\nalwaysApply: true",
+        "description: >\n  folded text\nalwaysApply: true",
+        "description: |\n  literal text\nalwaysApply: true",
+        "description: d\nglobs:\n  - a/**\n  - b/**\nalwaysApply: false",
+        "description: d\nglobs:\n- a/**\nalwaysApply: false",
+        'description: d\nglobs: ["a/**", "b/**"]\nalwaysApply: false',
+    ],
+    ids=["continued", "folded", "literal", "indented-list", "flush-list", "inline-list"],
+)
+def test_sync_rejects_multi_line_frontmatter(tmp_path, monkeypatch, capsys, frontmatter, check):
+    sync = _sync_module()
+    commands = tmp_path / ".cursor" / "commands"
+    rules = tmp_path / ".cursor" / "rules"
+    commands.mkdir(parents=True)
+    rules.mkdir()
+    (commands / "c.md").write_text("c\n", encoding="utf-8")
+    (rules / "bad.mdc").write_text(f"---\n{frontmatter}\n---\n\nB\n", encoding="utf-8")
+
+    real_sync = sync.sync_cursor_to_claude
+    monkeypatch.setattr(sync, "sync_cursor_to_claude", lambda check: real_sync(check=check, root=tmp_path))
+    monkeypatch.setattr(sys, "argv", ["sync_assistant_trees.py"] + (["--check"] if check else []))
+    assert sync.main() == 1
+    assert "error: .cursor/rules/bad.mdc: " in capsys.readouterr().err
+    assert not (tmp_path / ".claude").exists() and not (tmp_path / ".agents").exists()
+
+
 # -- MCP search rerank -------------------------------------------------------
 
 
