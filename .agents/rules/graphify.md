@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Soft Graphify guidance \u2014 architecture / cross-module connectivity via knowledge graph (not always-on)"
+description: Soft Graphify guidance — architecture / cross-module connectivity via knowledge graph (not always-on)
 ---
 
 # Graphify (soft — architecture map)

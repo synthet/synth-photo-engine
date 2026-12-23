@@ -438,6 +438,54 @@ def test_sync_translates_rule_frontmatter():
     assert sync.claude_rule_text("---\ndescription: d\nalwaysApply: false\n---\nbody\n") is None
 
 
+def test_sync_translates_agents_rule_frontmatter():
+    sync = _sync_module()
+    always = sync.agents_rule_text("---\ndescription: d\nalwaysApply: true\n---\n\nbody\n")
+    assert always == "---\ntrigger: always_on\ndescription: d\n---\n\nbody\n"
+
+    scoped = sync.agents_rule_text('---\ndescription: d\nglobs: "a/**,b/*.{ts,tsx}"\nalwaysApply: false\n---\nbody\n')
+    assert scoped == '---\ntrigger: glob\ndescription: d\nglobs: "a/**,b/*.{ts,tsx}"\n---\nbody\n'
+
+    intent = sync.agents_rule_text("---\ndescription: d\nalwaysApply: false\n---\nbody\n")
+    assert intent == "---\ntrigger: model_decision\ndescription: d\n---\nbody\n"
+
+
+def test_sync_cursor_to_claude_syncs_and_checks_agents_rules(tmp_path):
+    sync = _sync_module()
+    cursor_rules = tmp_path / ".cursor" / "rules"
+    cursor_rules.mkdir(parents=True)
+    (cursor_rules / "always.mdc").write_text("---\ndescription: Always\nalwaysApply: true\n---\n\nA\n", encoding="utf-8")
+    (cursor_rules / "scoped.mdc").write_text(
+        '---\ndescription: Scoped\nglobs: "a/**,b/*.{ts,tsx}"\nalwaysApply: false\n---\n\nS\n', encoding="utf-8"
+    )
+    (cursor_rules / "intent.mdc").write_text("---\ndescription: Intent\nalwaysApply: false\n---\n\nI\n", encoding="utf-8")
+    (cursor_rules / "mcp-schema-check.mdc").write_text(
+        "---\ndescription: MCP\nalwaysApply: true\n---\n\nM\n", encoding="utf-8"
+    )
+
+    # Initially out of sync (missing in both .claude and .agents).
+    assert sync.sync_cursor_to_claude(check=True, root=tmp_path) == 1
+
+    # Sync creates both mirrors; .agents/rules includes intent + cursor-only rules.
+    assert sync.sync_cursor_to_claude(check=False, root=tmp_path) == 0
+    assert sync.sync_cursor_to_claude(check=True, root=tmp_path) == 0
+
+    claude_names = sorted(p.name for p in (tmp_path / ".claude" / "rules").glob("*.md"))
+    agents_names = sorted(p.name for p in (tmp_path / ".agents" / "rules").glob("*.md"))
+    assert claude_names == ["always.md", "scoped.md"]
+    assert agents_names == ["always.md", "intent.md", "mcp-schema-check.md", "scoped.md"]
+
+    # Drift in .agents/rules is caught by --check.
+    (tmp_path / ".agents" / "rules" / "intent.md").write_text("drifted\n", encoding="utf-8")
+    assert sync.sync_cursor_to_claude(check=True, root=tmp_path) == 1
+
+    # Re-sync repairs drift and removes stale files in .agents/rules.
+    (tmp_path / ".agents" / "rules" / "stale.md").write_text("stale\n", encoding="utf-8")
+    assert sync.sync_cursor_to_claude(check=False, root=tmp_path) == 0
+    assert not (tmp_path / ".agents" / "rules" / "stale.md").exists()
+    assert sync.sync_cursor_to_claude(check=True, root=tmp_path) == 0
+
+
 # -- MCP search rerank -------------------------------------------------------
 
 

@@ -98,6 +98,5 @@ GitHub issue also says `Closes #<N>`. Don't add tasks to `TODO.md`.
 ## Agent files
 
 `.cursor/` is the source for commands, skills, agents and rules. Edit there, then run
-`python scripts/sync_assistant_trees.py` and commit the generated `.claude/` files with it. The sync doesn't cover
-`.agents/rules/`, so update a changed rule there by hand. More:
+`python scripts/sync_assistant_trees.py` and commit the generated `.claude/` and `.agents/rules/` files with it. More:
 [`.agent/SAFETY.md`](.agent/SAFETY.md) and [`docs/WIKI_SCHEMA.md`](docs/WIKI_SCHEMA.md).

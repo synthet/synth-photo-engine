@@ -6,21 +6,25 @@ on:
       - '.cursor/**'
       - '.claude/**'
       - '.agent/**'
+      - '.agents/**'
       - 'scripts/sync_assistant_trees.py'
       - 'scripts/validate_cli_hub_skills.py'
       - 'scripts/ci/check_agent_frontmatter.py'
       - 'scripts/ci/check_secrets.py'
+      - 'tests/test_agent_harness.py'
       - '.github/workflows/agent-infra.yml'
   push:
-    branches: [main]
+    branches: [master]
     paths:
       - '.cursor/**'
       - '.claude/**'
       - '.agent/**'
+      - '.agents/**'
       - 'scripts/sync_assistant_trees.py'
       - 'scripts/validate_cli_hub_skills.py'
       - 'scripts/ci/check_agent_frontmatter.py'
       - 'scripts/ci/check_secrets.py'
+      - 'tests/test_agent_harness.py'
       - '.github/workflows/agent-infra.yml'
 
 jobs:
@@ -46,3 +50,13 @@ jobs:
 
       - name: Committed secrets scan
         run: python scripts/ci/check_secrets.py
+
+      - name: Install test tools
+        # Same Ruff pin as lint-f821.yml.
+        run: pip install pytest 'ruff==0.15.5'
+
+      - name: Lint the sync script and its tests
+        run: ruff check scripts/sync_assistant_trees.py tests/test_agent_harness.py
+
+      - name: Agent harness tests
+        run: python -m pytest -q -p no:cacheprovider tests/test_agent_harness.py

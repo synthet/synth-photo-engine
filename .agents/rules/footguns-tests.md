@@ -1,6 +1,6 @@
 ---
 trigger: glob
-description: "Test-triage footguns \u2014 host path artifacts, shared global state, harmless 5433 refusals"
+description: Test-triage footguns — host path artifacts, shared global state, harmless 5433 refusals
 globs: "tests/**,pytest.ini"
 ---
 

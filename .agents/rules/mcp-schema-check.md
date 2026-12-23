@@ -1,6 +1,6 @@
 ---
 trigger: always_on
-description: "Check MCP tool schema before calling to ensure correct parameters and reduce failed calls"
+description: Check MCP tool schema before calling to ensure correct parameters and reduce failed calls
 ---
 
 # MCP Schema Check
