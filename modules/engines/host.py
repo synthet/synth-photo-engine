@@ -87,6 +87,14 @@ class MultiModelHost(IScoringEngine):
             results[model.name] = ok
         return results
 
+    def unload_models(self) -> None:
+        """Drop every registered model. The registry outlives the host, so dropping the host frees nothing."""
+        for model in self._registry.all_registered():
+            try:
+                model.unload()
+            except Exception as exc:
+                logger.error("Model %s unload() raised: %s", model.name, exc)
+
     def run_all_models(
         self,
         image_path: str,

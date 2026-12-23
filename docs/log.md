@@ -6,6 +6,14 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-22] create | Memory profile with models released between phases
+
+Added [the report](reports/memory-profile-2026-12-22.md) on a 1,009-image import, and its row in [the reports index](reports/INDEX.md) (af-vgjkd).
+
+## [2026-12-21] edit | Models are released when a phase ends
+
+[Scoring phase](architecture/pipeline/phases/scoring.md) and [the GPU runner guide](guides/REMOTE_GPU_RUNNER.md) now say that locally loaded models are released at the end of each phase (af-vgjkd).
+
 ## [2026-12-18] edit | Culling feature cache key
 
 [Culling phase](architecture/pipeline/phases/culling.md) step 5 now says the feature cache key includes the input recipe and the embedded file's mtime and size (af-v2kh6).

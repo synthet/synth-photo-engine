@@ -16,6 +16,7 @@ from pathlib import Path
 
 from modules import db
 from modules.localization_selection import write_legacy_bird_bbox
+from modules.model_release import ModelLease
 
 logger = logging.getLogger(__name__)
 
@@ -542,6 +543,7 @@ class BirdSpeciesRunner:
     def __init__(self):
         self.stop_event = threading.Event()
         self.classifier: BioCLIPClassifier | None = None
+        self.model_lease = ModelLease(self._drop_models)
 
         self.is_running = False
         self.log_history: list[str] = []
@@ -549,6 +551,11 @@ class BirdSpeciesRunner:
         self._thread: threading.Thread | None = None
         self.current_count = 0
         self.total_count = 0
+
+    def _drop_models(self) -> None:
+        """Forget a local BioCLIP (its bird detector goes with it). A GPU-runner proxy stays."""
+        if isinstance(self.classifier, BioCLIPClassifier) and not getattr(type(self.classifier), "runs_remotely", False):
+            self.classifier = None
 
     def get_status(self):
         """Return (is_running, log_text, status_message, current_count, total_count)."""

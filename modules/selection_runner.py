@@ -11,6 +11,7 @@ import threading
 from modules import db, utils
 from modules.events import event_manager
 from modules.job_description import augment_queue_payload_for_audit
+from modules.model_release import ModelLease
 from modules.phases import PhaseCode, PhaseStatus, culling_requires_scoring
 from modules.phases_policy import explain_phase_run_decision
 from modules.run_log import runner_emit
@@ -29,6 +30,7 @@ class SelectionRunner:
 
     def __init__(self):
         self._service = SelectionService()
+        self.model_lease = ModelLease(self._service.release_models)
         self._lock = threading.Lock()
         self.is_running = False
         self._log_history: list[str] = []

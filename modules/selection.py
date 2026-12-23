@@ -325,6 +325,14 @@ class SelectionService:
             except Exception:
                 pass
 
+    def release_models(self) -> None:
+        """Drop the models loaded by ``run``: clustering, and the CLIP that ``clip_quality`` encodes prompts with."""
+        from modules.similar_search import release_clip_text_model
+
+        if isinstance(self._cluster_engine, clustering.ClusteringEngine):
+            self._cluster_engine.release_model()
+        release_clip_text_model()
+
     def _check_stop(self) -> bool:
         return self._stop_requested.is_set()
 

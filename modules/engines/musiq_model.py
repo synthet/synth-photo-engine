@@ -74,6 +74,14 @@ class MusiqModelWrapper(IScoringModel):
         self.load_status = "loaded" if ok else "failed"
         return ok
 
+    def unload(self) -> None:
+        unload_model = getattr(self._backend, "unload_model", None)
+        if unload_model is None:
+            return
+        unload_model(self.name)
+        self._loaded = False
+        self.load_status = "unknown"
+
     def predict(self, image_path: str) -> dict[str, Any]:
         if not self._loaded:
             return {"score": None, "status": "not_loaded", "error": "Model not loaded"}

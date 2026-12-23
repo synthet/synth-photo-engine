@@ -123,6 +123,14 @@ class ModelProvider:
                 self._models[name] = build()
             return self._models[name]
 
+    def release(self) -> None:
+        """Drop every model; each is built again on its next use."""
+        with self._lock:
+            host = self._models.pop("scoring", None)
+            if host is not None:
+                host.unload_models()
+            self._models.clear()
+
     def scoring_host(self):
         def build():
             from modules.engines.factory import create_production_scoring_host, load_production_models

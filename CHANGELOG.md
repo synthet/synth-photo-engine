@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Tombstone capture key** (#821): `deleted_images.capture_key` records camera model, shutter count and capture second, so a deleted frame can be recognised at a new path. The import route checks it. A frame whose row was removed can no longer be imported at a different path until its tombstones are cleared.
 
 ### Changed
+- **Models are released when a phase ends** (af-vgjkd): scoring, culling, keywords and bird species models loaded in the WebUI process no longer stay in GPU memory during the next phase. Each batch loads its models again, so many small jobs of one phase take longer. The first text search after a culling batch also loads CLIP again. Phases on a GPU runner are unchanged.
 - **Gradio 6 and Pillow 13** (af-01294): the app now uses Gradio 6.34.0, Pillow 13.0.0 and Starlette 1.11.2, which fixes the 33 critical Pillow alerts. The `/app` page's styles and polling script are passed to `mount_gradio_app`, because Gradio 6 ignores them on `gr.Blocks`. The older requirement files move to Pillow 13 too, and `requirements/requirements_gpu.txt`, which could no longer be installed, is removed. Rebuild the app image to get the update.
 
 ### Fixed

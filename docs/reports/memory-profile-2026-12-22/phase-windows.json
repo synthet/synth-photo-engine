@@ -1,0 +1,218 @@
+[
+ {
+  "run": 1,
+  "job": 129,
+  "phase": "indexing",
+  "state": "completed",
+  "started_at": "2026-12-22T04:07:55.801384",
+  "completed_at": "2026-12-22T04:26:58.622396"
+ },
+ {
+  "run": 1,
+  "job": 129,
+  "phase": "metadata",
+  "state": "failed",
+  "started_at": "2026-12-22T04:26:58.622396",
+  "completed_at": "2026-12-22T05:01:37"
+ },
+ {
+  "run": 1,
+  "job": 129,
+  "phase": "scoring",
+  "state": "pending",
+  "started_at": null,
+  "completed_at": null
+ },
+ {
+  "run": 1,
+  "job": 129,
+  "phase": "culling",
+  "state": "pending",
+  "started_at": null,
+  "completed_at": null
+ },
+ {
+  "run": 1,
+  "job": 129,
+  "phase": "keywords",
+  "state": "pending",
+  "started_at": null,
+  "completed_at": null
+ },
+ {
+  "run": 1,
+  "job": 129,
+  "phase": "bird_species",
+  "state": "pending",
+  "started_at": null,
+  "completed_at": null
+ },
+ {
+  "run": 1,
+  "job": 132,
+  "phase": "localization",
+  "state": "completed",
+  "started_at": "2026-12-22T05:17:57.535201",
+  "completed_at": "2026-12-22T05:36:36.505219"
+ },
+ {
+  "run": 1,
+  "job": 133,
+  "phase": "localization",
+  "state": "completed",
+  "started_at": "2026-12-22T05:36:40.028941",
+  "completed_at": "2026-12-22T05:44:56.180773"
+ },
+ {
+  "run": 2,
+  "job": 137,
+  "phase": "scoring",
+  "state": "completed",
+  "started_at": "2026-12-22T20:06:54.456419",
+  "completed_at": "2026-12-22T20:43:44.877117"
+ },
+ {
+  "run": 2,
+  "job": 137,
+  "phase": "culling",
+  "state": "completed",
+  "started_at": "2026-12-22T20:43:44.877117",
+  "completed_at": "2026-12-22T20:51:56.259182"
+ },
+ {
+  "run": 2,
+  "job": 137,
+  "phase": "keywords",
+  "state": "completed",
+  "started_at": "2026-12-22T21:12:39.297166",
+  "completed_at": "2026-12-22T22:09:28.666587"
+ },
+ {
+  "run": 2,
+  "job": 138,
+  "phase": "indexing",
+  "state": "completed",
+  "started_at": "2026-12-22T20:51:57.549261",
+  "completed_at": "2026-12-22T20:54:50.798089"
+ },
+ {
+  "run": 2,
+  "job": 138,
+  "phase": "metadata",
+  "state": "completed",
+  "started_at": "2026-12-22T20:54:50.798089",
+  "completed_at": "2026-12-22T21:00:31.505177"
+ },
+ {
+  "run": 2,
+  "job": 138,
+  "phase": "scoring",
+  "state": "completed",
+  "started_at": "2026-12-22T21:00:31.505177",
+  "completed_at": "2026-12-22T21:10:11.827427"
+ },
+ {
+  "run": 2,
+  "job": 138,
+  "phase": "culling",
+  "state": "completed",
+  "started_at": "2026-12-22T21:10:11.827427",
+  "completed_at": "2026-12-22T21:12:38.383278"
+ },
+ {
+  "run": 2,
+  "job": 138,
+  "phase": "keywords",
+  "state": "completed",
+  "started_at": "2026-12-22T22:09:33.436870",
+  "completed_at": "2026-12-22T22:30:01.050535"
+ },
+ {
+  "run": 2,
+  "job": 138,
+  "phase": "bird_species",
+  "state": "completed",
+  "started_at": "2026-12-22T22:30:01.050535",
+  "completed_at": "2026-12-22T22:34:08.003107"
+ },
+ {
+  "run": 2,
+  "job": 139,
+  "phase": "keywords",
+  "state": "completed",
+  "started_at": "2026-12-22T21:12:39.297166",
+  "completed_at": "2026-12-22T22:09:28.666587"
+ },
+ {
+  "run": 2,
+  "job": 140,
+  "phase": "keywords",
+  "state": "completed",
+  "started_at": "2026-12-22T22:09:33.436870",
+  "completed_at": "2026-12-22T22:30:01.050535"
+ },
+ {
+  "run": 2,
+  "job": 140,
+  "phase": "bird_species",
+  "state": "completed",
+  "started_at": "2026-12-22T22:30:01.050535",
+  "completed_at": "2026-12-22T22:34:08.003107"
+ },
+ {
+  "run": 2,
+  "job": 141,
+  "phase": "localization",
+  "state": "completed",
+  "started_at": "2026-12-22T22:34:11.816054",
+  "completed_at": "2026-12-22T22:39:30.396786"
+ },
+ {
+  "run": 2,
+  "job": 142,
+  "phase": "localization",
+  "state": "completed",
+  "started_at": "2026-12-22T22:39:32.013714",
+  "completed_at": "2026-12-22T22:41:18.956874"
+ },
+ {
+  "run": 2,
+  "job": 143,
+  "phase": "bird_species",
+  "state": "completed",
+  "started_at": "2026-12-22T22:41:20.549125",
+  "completed_at": "2026-12-22T22:45:23.951653"
+ },
+ {
+  "run": 2,
+  "job": 144,
+  "phase": "bird_species",
+  "state": "completed",
+  "started_at": "2026-12-22T22:45:25.671221",
+  "completed_at": "2026-12-22T22:49:31.148990"
+ },
+ {
+  "run": 2,
+  "job": 145,
+  "phase": "bird_species",
+  "state": "completed",
+  "started_at": "2026-12-22T22:49:32.795982",
+  "completed_at": "2026-12-22T22:53:36.995556"
+ },
+ {
+  "run": 2,
+  "job": 146,
+  "phase": "bird_species",
+  "state": "completed",
+  "started_at": "2026-12-22T22:53:38.944006",
+  "completed_at": "2026-12-22T22:57:45.404922"
+ },
+ {
+  "run": 2,
+  "job": 147,
+  "phase": "bird_species",
+  "state": "completed",
+  "started_at": "2026-12-22T22:57:47.051827",
+  "completed_at": "2026-12-22T22:58:01.048194"
+ }
+]
