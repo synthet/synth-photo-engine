@@ -1,6 +1,6 @@
 ---
 trigger: glob
-description: "Tests use only scoring_history_test.fdb; never production SCORING_HISTORY.FDB"
+description: Tests use only scoring_history_test.fdb; never production SCORING_HISTORY.FDB
 globs: "tests/**/*"
 ---
 

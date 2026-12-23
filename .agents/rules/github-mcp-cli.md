@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Use GitHub MCP tools and gh CLI for issues, PRs, branches, and repo operations"
+description: Use GitHub MCP tools and gh CLI for issues, PRs, branches, and repo operations
 ---
 
 # GitHub MCP and CLI

@@ -1,6 +1,6 @@
 ---
 trigger: glob
-description: "DB/SQL footguns \u2014 real column names, Postgres alias/regex limits, pooled read-only connections, phantom scores"
+description: DB/SQL footguns — real column names, Postgres alias/regex limits, pooled read-only connections, phantom scores
 globs: "modules/db*.py,modules/db/**,modules/db_postgres.py,sql/**,scripts/maintenance/**"
 ---
 

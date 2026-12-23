@@ -1,6 +1,6 @@
 ---
 trigger: glob
-description: "Implementation discipline \u2014 match codebase style and minimize diff noise"
+description: Implementation discipline — match codebase style and minimize diff noise
 globs: "**/modules/**,**/tests/**,**/scripts/**,**/migrations/**,webui.py,launch.py"
 ---
 

@@ -1,6 +1,6 @@
 ---
 trigger: glob
-description: "Which Python environment to use for app, scripts, and tests; run dependency-using scripts in image-scoring-gpu-shell"
+description: Which Python environment to use for app, scripts, and tests; run dependency-using scripts in image-scoring-gpu-shell
 globs: "scripts/**,modules/**,tests/**,**/*.py,docker-compose*.yml"
 ---
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync assistant trees between `.cursor/` and `.claude/`.
+"""Sync assistant trees from `.cursor/` to `.claude/` and `.agents/rules/`.
 
 image-scoring-pipeline uses **`.cursor/` as canonical** (default direction: cursor-to-claude).
 synthet-code-framework uses `.claude/` as canonical (direction: claude-to-cursor).
@@ -8,26 +8,35 @@ Mappings (cursor-to-claude):
   .cursor/commands/*.md        -> .claude/commands/*.md       (verbatim)
   .cursor/skills/<n>/**        -> .claude/skills/<n>/**       (verbatim, whole dir)
   .cursor/agents/*.md          -> .claude/agents/*.md         (verbatim)
-  .cursor/rules/<n>.mdc        -> .claude/rules/<n>.md          (frontmatter translated)
+  .cursor/rules/<n>.mdc        -> .claude/rules/<n>.md        (frontmatter translated)
+  .cursor/rules/<n>.mdc        -> .agents/rules/<n>.md        (Antigravity frontmatter)
 
-Rule frontmatter is translated, because Claude Code ignores Cursor's keys and
-would load every mirrored rule on every turn:
+Rule frontmatter is translated for `.claude/rules/`, because Claude Code ignores Cursor's
+keys and would load every mirrored rule on every turn:
   alwaysApply: true            -> always-on (no ``paths``)
   globs: "a,b"                 -> ``paths:`` list (loaded when matching files are read)
   alwaysApply: false, no globs -> not mirrored; intent-only rules are served per
                                   request by the Jev harness UserPromptSubmit hook
                                   (scripts/agent_harness), not loaded every turn.
-Rules in CURSOR_ONLY_RULES are never mirrored. Anything else in .claude/rules
-(including stale ``*.mdc`` copies) is removed on sync and reported by --check.
+Rules in CURSOR_ONLY_RULES are never mirrored to `.claude/rules/`.
 
-Hand-authored files (mcp.example.json, Cursor-only skills) are left untouched.
+For `.agents/rules/` (Antigravity), all `.cursor/rules/*.mdc` rules are mirrored with
+explicit ``trigger:`` frontmatter:
+  alwaysApply: true            -> ``trigger: always_on``
+  globs: "a,b"                 -> ``trigger: glob`` + ``globs: "a,b"``
+  alwaysApply: false, no globs -> ``trigger: model_decision``
+
+Anything else in `.claude/rules/` or `.agents/rules/` (including stale ``*.mdc`` copies)
+is removed on sync and reported by --check.
+
+Hand-authored files (mcp.example.json, Cursor-only skills, `.agents/skills/`,
+`.agents/agents/`) are left untouched.
 """
 
 from __future__ import annotations
 
 import argparse
 import shutil
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,19 +71,27 @@ def _split_globs(value: str) -> list[str]:
     return [g.strip().strip("\"'") for g in out if g.strip().strip("\"'")]
 
 
-def claude_rule_text(mdc_text: str) -> str | None:
-    """Translate a Cursor rule into a Claude Code rule; ``None`` = do not mirror."""
+def _parse_frontmatter(mdc_text: str) -> tuple[dict[str, str], str] | None:
+    """Split leading YAML frontmatter into ``(meta, body)``, or ``None`` if absent."""
     if not mdc_text.startswith("---"):
-        return mdc_text
+        return None
     end = mdc_text.find("\n---", 3)
     if end == -1:
-        return mdc_text
+        return None
     meta: dict[str, str] = {}
     for line in mdc_text[3:end].splitlines():
         if ":" in line and not line.startswith((" ", "-")):
             key, _, val = line.partition(":")
             meta[key.strip()] = val.strip()
-    body = mdc_text[end + 4 :]
+    return meta, mdc_text[end + 4 :]
+
+
+def claude_rule_text(mdc_text: str) -> str | None:
+    """Translate a Cursor rule into a Claude Code rule; ``None`` = do not mirror."""
+    parsed = _parse_frontmatter(mdc_text)
+    if parsed is None:
+        return mdc_text
+    meta, body = parsed
     always = meta.get("alwaysApply", "").lower() == "true"
     globs = _split_globs(meta.get("globs", "").strip().strip("\"'"))
     header = ["---"]
@@ -91,6 +108,29 @@ def claude_rule_text(mdc_text: str) -> str | None:
     return "\n".join(header) + body
 
 
+def agents_rule_text(mdc_text: str) -> str:
+    """Translate a Cursor rule into an Antigravity ``.agents/rules/*.md`` rule."""
+    parsed = _parse_frontmatter(mdc_text)
+    if parsed is None:
+        return mdc_text
+    meta, body = parsed
+    always = meta.get("alwaysApply", "").lower() == "true"
+    globs = _split_globs(meta.get("globs", "").strip().strip("\"'"))
+    if always:
+        trigger = "always_on"
+    elif globs:
+        trigger = "glob"
+    else:
+        trigger = "model_decision"
+    header = ["---", f"trigger: {trigger}"]
+    if meta.get("description"):
+        header.append(f"description: {meta['description']}")
+    if trigger == "glob":
+        header.append(f'globs: "{",".join(globs)}"')
+    header.append("---")
+    return "\n".join(header) + body
+
+
 def _expected_claude_rules(src: Path) -> dict[str, str]:
     expected: dict[str, str] = {}
     for mdc in sorted(src.glob("*.mdc")):
@@ -100,6 +140,39 @@ def _expected_claude_rules(src: Path) -> dict[str, str]:
         if text is not None:
             expected[f"{mdc.stem}.md"] = text
     return expected
+
+
+def _expected_agents_rules(src: Path) -> dict[str, str]:
+    expected: dict[str, str] = {}
+    for mdc in sorted(src.glob("*.mdc")):
+        expected[f"{mdc.stem}.md"] = agents_rule_text(mdc.read_text(encoding="utf-8"))
+    return expected
+
+
+def _sync_rules_dir(
+    dst: Path,
+    expected: dict[str, str],
+    label: str,
+    check: bool,
+    changes: list[str],
+) -> None:
+    existing = {p.name for p in dst.iterdir() if p.is_file()} if dst.is_dir() else set()
+    if check:
+        for name, text in expected.items():
+            target = dst / name
+            if not target.exists():
+                changes.append(f"missing in {label}: rules/{name}")
+            elif target.read_text(encoding="utf-8") != text:
+                changes.append(f"differs in {label}: rules/{name}")
+        for name in sorted(existing - set(expected)):
+            changes.append(f"stale in {label}: rules/{name}")
+        return
+    dst.mkdir(parents=True, exist_ok=True)
+    for name in sorted(existing - set(expected)):
+        (dst / name).unlink()
+    for name, text in expected.items():
+        (dst / name).write_text(text, encoding="utf-8")
+    print(f"synced rules ({len(expected)} mirrored) -> {label}/rules")
 
 
 def _reset_dir(path: Path) -> None:
@@ -116,10 +189,11 @@ def _copy_tree(src: Path, dst: Path) -> None:
             shutil.copy2(child, dst / child.name)
 
 
-def sync_cursor_to_claude(check: bool = False) -> int:
+def sync_cursor_to_claude(check: bool = False, root: Path = ROOT) -> int:
     changes: list[str] = []
-    src_root = ROOT / ".cursor"
-    dst_root = ROOT / ".claude"
+    src_root = root / ".cursor"
+    dst_root = root / ".claude"
+    agents_root = root / ".agents"
 
     for src_name, dst_name, mode in SUBDIRS:
         src = src_root / src_name
@@ -128,24 +202,8 @@ def sync_cursor_to_claude(check: bool = False) -> int:
             continue
 
         if mode == "rules":
-            expected = _expected_claude_rules(src)
-            existing = {p.name for p in dst.iterdir() if p.is_file()} if dst.is_dir() else set()
-            if check:
-                for name, text in expected.items():
-                    target = dst / name
-                    if not target.exists():
-                        changes.append(f"missing in .claude: rules/{name}")
-                    elif target.read_text(encoding="utf-8") != text:
-                        changes.append(f"differs: rules/{name}")
-                for name in sorted(existing - set(expected)):
-                    changes.append(f"stale in .claude: rules/{name}")
-                continue
-            dst.mkdir(parents=True, exist_ok=True)
-            for name in sorted(existing - set(expected)):
-                (dst / name).unlink()
-            for name, text in expected.items():
-                (dst / name).write_text(text, encoding="utf-8")
-            print(f"synced rules ({len(expected)} mirrored) -> .claude/rules")
+            _sync_rules_dir(dst, _expected_claude_rules(src), ".claude", check, changes)
+            _sync_rules_dir(agents_root / "rules", _expected_agents_rules(src), ".agents", check, changes)
             continue
 
         if check:
@@ -162,7 +220,7 @@ def sync_cursor_to_claude(check: bool = False) -> int:
 
     if check:
         if changes:
-            print("OUT OF SYNC (.cursor/ canonical vs .claude/ mirror):")
+            print("OUT OF SYNC (.cursor/ canonical vs .claude/ and .agents/rules/ mirrors):")
             for c in changes:
                 print(f"  {c}")
             return 1
@@ -197,7 +255,7 @@ def sync_claude_to_cursor(check: bool = False) -> int:
                 (dst / f"{md.stem}.mdc").write_text(
                     md.read_text(encoding="utf-8"), encoding="utf-8"
                 )
-            print(f"synced rules -> .cursor/rules")
+            print("synced rules -> .cursor/rules")
             continue
 
         if check:
@@ -261,7 +319,7 @@ def _diff(src: Path, dst: Path, mode: str, dst_label: str, rules_ext: str = ".md
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Sync .cursor/ and .claude/ assistant trees")
+    ap = argparse.ArgumentParser(description="Sync .cursor/ assistant trees to .claude/ and .agents/rules/")
     ap.add_argument(
         "--direction",
         choices=("cursor-to-claude", "claude-to-cursor"),
