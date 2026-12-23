@@ -1,3 +1,13 @@
+---
+type: Documentation Hub
+title: Testing
+description: Hub page for backend test commands, marker usage, and status references.
+resource: TESTING.md
+tags: [docs, testing, pytest]
+timestamp: 2026-12-23T00:00:00Z
+okf_version: 0.2
+---
+
 # Testing
 
 Hub page for backend test commands, marker usage, and status references.
