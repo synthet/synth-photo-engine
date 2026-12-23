@@ -1271,3 +1271,4 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 - 2026-12-17: updated - `reports/models-together-8gb-2026-12-16.md` (+ rerun JSON, host load): speed cost measured again and settled (af-l8vev, #416). Updated - `specs/pipeline-streamlining/07-blockers-and-decisions.md` §4.2, `reports/INDEX.md`.
 - 2026-12-16: created - `reports/backup-plan-rescore-2026-12-16.md` (+ scripts, result JSONs): Gallery backup plans under the stored and the new scores (af-wipho). Updated - `reports/INDEX.md`.
 - 2026-12-23: created - `reports/bird-species-prompt-gate-2026-12-23.md`: classification-plus-common-name BioCLIP 2 prompt judged on 5,764 stored crops; it failed two of five rules, so the prompt is unchanged (af-q9qu4). Updated - `reports/INDEX.md`.
+- 2026-12-23: created - `planning/bird-species-tag-refresh-plan.md`: proposed refresh of outdated bird species tags, nothing run (af-6cpk3). Updated - `planning/INDEX.md`.
