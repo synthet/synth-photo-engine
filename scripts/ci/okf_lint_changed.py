@@ -40,8 +40,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="OKF-lint changed docs/ markdown files")
     parser.add_argument(
         "--base",
-        default="origin/main",
-        help="Git base ref for diff (default: origin/main)",
+        default="origin/master",
+        help="Git base ref for diff (default: origin/master)",
     )
     parser.add_argument("--head", default="HEAD", help="Git head ref (default: HEAD)")
     parser.add_argument(
