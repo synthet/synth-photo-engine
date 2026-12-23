@@ -77,10 +77,10 @@ export function Shell() {
         </button>
 
         <div className="flex items-center gap-2 mr-4">
-          {/* Vexlum Scoring mark, 16 px simplification (synthet/synth-brand icons/projects/vexlum-scoring/mark-16.svg) */}
+          {/* Synth Photo Engine mark, 16 px simplification (synthet/synth-brand icons/projects/synth-photo-engine/mark-16.svg) */}
           <svg width={20} height={20} viewBox="64 64 896 896" aria-hidden="true" className="shrink-0">
             <rect x="64" y="64" width="896" height="896" rx="184" fill="#101014" />
-            <path d="M 224,224 H 384 L 512,576 L 640,224 H 800 L 576,800 H 448 Z" fill="#A9B7C6" />
+            <path d="M 448,192 H 576 V 256 H 448 Z M 256,256 H 384 V 320 H 256 Z M 448,256 H 576 V 320 H 448 Z M 640,256 H 768 V 320 H 640 Z M 256,320 H 768 V 384 H 256 Z M 320,384 H 704 V 448 H 320 Z M 192,448 H 448 V 512 H 192 Z M 576,448 H 832 V 512 H 576 Z M 192,512 H 448 V 576 H 192 Z M 576,512 H 832 V 576 H 576 Z M 320,576 H 704 V 640 H 320 Z M 256,640 H 768 V 704 H 256 Z M 256,704 H 384 V 768 H 256 Z M 448,704 H 576 V 768 H 448 Z M 640,704 H 768 V 768 H 640 Z M 448,768 H 576 V 832 H 448 Z" fill="#A9B7C6" />
           </svg>
           <span className="text-sm font-semibold text-[var(--color-text-primary)]">Vexlum Scoring</span>
         </div>
