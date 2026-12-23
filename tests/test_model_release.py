@@ -298,6 +298,37 @@ def test_scoring_unloads_when_the_phase_moves_to_the_gpu_runner(scoring_host, mo
     assert runner.shared_scorer is remote and model.weights is None
 
 
+def test_a_mode_change_keeps_the_models_of_a_running_batch(scoring_host, monkeypatch):
+    _, model, _ = scoring_host
+    runner = scoring.ScoringRunner()
+    remote = SimpleNamespace()
+    during = []
+
+    def batch():
+        runner._init_shared_scorer(_log)
+        monkeypatch.setattr("modules.remote_gpu.client.phase_is_remote", lambda phase: True)
+        monkeypatch.setattr("modules.remote_gpu.proxies.create_remote_scoring_host", lambda: remote)
+        with runner.model_lease.use():  # a single-image request on another thread
+            runner._init_shared_scorer(_log)
+            during.append(model.weights is not None)
+        during.append(model.weights is not None)
+
+    _run_batch(runner, batch)
+    assert during == [True, True]
+    assert runner.shared_scorer is remote and model.weights is None
+
+
+def test_concurrent_requests_load_the_models_once(scoring_host):
+    _, model, _ = scoring_host
+    runner = scoring.ScoringRunner()
+    threads = [threading.Thread(target=runner._init_shared_scorer, args=(_log,)) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(5)
+    assert model.loads == 1
+
+
 def test_a_failed_load_leaves_no_partial_models(scoring_host):
     host, model, _ = scoring_host
     broken = CountingModel(ok=False)

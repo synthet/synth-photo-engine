@@ -41,7 +41,9 @@ class ScoringRunner:
         # local host are dropped when a batch ends and loaded again by the next one.
         self.shared_scorer = scoring_engine
         self._local_host = None  # shared_scorer, when this runner built it for local inference
+        self._retired_hosts = []  # local hosts replaced after a gpu_runner mode change; a batch may still use one
         self._models_released = False
+        self._init_lock = threading.Lock()  # one model load at a time
         self.model_lease = ModelLease(self._drop_models)
         self.liqe_scorer = liqe_scorer
         # We keep a ref to the current processor to stop it
@@ -69,13 +71,19 @@ class ScoringRunner:
         return self.is_running, "\n".join(self.log_history), self.status_message, self.current_count, self.total_count, depth
 
     def _drop_models(self) -> None:
-        """Unload the local host's models. Injected engines and GPU-runner hosts are left alone."""
+        """Unload the local hosts' models. Injected engines and GPU-runner hosts are left alone."""
+        while self._retired_hosts:
+            self._retired_hosts.pop().unload_models()
         if self._local_host is not None and self._local_host is self.shared_scorer:
             self._models_released = True
             self._local_host.unload_models()
 
     def _init_shared_scorer(self, log) -> bool:
         """Lazy-load ``MultiModelHost`` (registry-driven). Returns False on fatal load failure."""
+        with self._init_lock:
+            return self._load_shared_scorer(log)
+
+    def _load_shared_scorer(self, log) -> bool:
         from modules.engines.host import MultiModelHost
         from modules.remote_gpu.client import current_mode_or_none
 
@@ -83,8 +91,12 @@ class ScoringRunner:
             self.shared_scorer, PhaseCode.SCORING, MultiModelHost,
         ) is None:
             log("gpu_runner mode for scoring changed; rebuilding the scoring host.")
-            self._drop_models()
+            old_host = self.shared_scorer
             self.shared_scorer = None
+            if old_host is self._local_host:
+                self._local_host = None
+                self._retired_hosts.append(old_host)
+                self.model_lease.release()  # waits for a batch that still uses it
         reload_host = self.shared_scorer is not None and self.shared_scorer is self._local_host and self._models_released
         if self.shared_scorer is not None and not reload_host:
             log("Using injected scoring engine (no lazy model load).")

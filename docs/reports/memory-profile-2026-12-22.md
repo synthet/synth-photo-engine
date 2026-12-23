@@ -26,7 +26,7 @@ T-5 of the [single CUDA stack plan](../specs/single-cuda-stack-impl/tasks.md) (a
 - **No process was OOM-killed.** The kernel's `oom_kill` counter was 0 before and after, the container's `OOMKilled` flag was false, and the WebUI never restarted.
 - **The gain has two causes that this run can't separate:** TensorFlow is gone, and each phase now releases its models.
 - **The run found a leak.** Culling left 577 MB of CLIP weights in GPU memory for the rest of the import. The import figures include it; the fix was checked separately.
-- **Host RAM is only partly returned** when models are dropped. RSS fell from 3.5 GB to 2.6 GB after the first scoring batch, but it was still 4.0 GB after the import.
+- **Host RAM is only partly returned** when models are dropped. RSS fell from 2.9 GB to 2.6 GB when the first scoring batch released its models, and it was still 4.0 GB after the import.
 
 The 2026-12-22 column is the second of two runs, which did all scoring, culling, keywords and species. See [Setup](#setup).
 

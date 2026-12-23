@@ -47,6 +47,14 @@ class ModelLease:
             if dropped and not release_after:
                 free_gpu_memory("a single-image request")
 
+    def release(self) -> None:
+        """Drop the models now, or as soon as the last current user finishes."""
+        with self._lock:
+            if self._users:
+                self._release_pending = True
+            else:
+                self._drop()
+
 
 def free_gpu_memory(after: str) -> None:
     """Return unused GPU memory to the device. Never imports torch or starts CUDA."""
