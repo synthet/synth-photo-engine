@@ -1,5 +1,6 @@
 # MUSIQ: Multi-scale Image Quality Transformer - Minimal Dependencies
 # CPU-only installation for production use
+# Dependabot reads requirements/*.txt from here too. If only those files change, their alerts can stay open until this file changes.
 
 # Image processing
 Pillow>=13.0.0,<14.0
