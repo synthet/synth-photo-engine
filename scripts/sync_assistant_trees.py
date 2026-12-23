@@ -26,6 +26,9 @@ explicit ``trigger:`` frontmatter:
   globs: "a,b"                 -> ``trigger: glob`` + ``globs: "a,b"``
   alwaysApply: false, no globs -> ``trigger: model_decision``
 
+Rule frontmatter must keep each value on one line. A rule with a multi-line value or a
+YAML list stops the sync and --check with an error that names the file.
+
 Anything else in `.claude/rules/` or `.agents/rules/` (including stale ``*.mdc`` copies)
 is removed on sync and reported by --check.
 
@@ -37,6 +40,8 @@ from __future__ import annotations
 
 import argparse
 import shutil
+import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +55,10 @@ SUBDIRS = [
     ("agents", "agents", "files"),
     ("rules", "rules", "rules"),
 ]
+
+
+class RuleFormatError(ValueError):
+    """A rule's frontmatter uses YAML that this script does not translate."""
 
 
 def _split_globs(value: str) -> list[str]:
@@ -72,7 +81,10 @@ def _split_globs(value: str) -> list[str]:
 
 
 def _parse_frontmatter(mdc_text: str) -> tuple[dict[str, str], str] | None:
-    """Split leading YAML frontmatter into ``(meta, body)``, or ``None`` if absent."""
+    """Split leading YAML frontmatter into ``(meta, body)``, or ``None`` if absent.
+
+    Only one-line ``key: value`` pairs are supported; anything else raises ``RuleFormatError``.
+    """
     if not mdc_text.startswith("---"):
         return None
     end = mdc_text.find("\n---", 3)
@@ -80,9 +92,13 @@ def _parse_frontmatter(mdc_text: str) -> tuple[dict[str, str], str] | None:
         return None
     meta: dict[str, str] = {}
     for line in mdc_text[3:end].splitlines():
-        if ":" in line and not line.startswith((" ", "-")):
-            key, _, val = line.partition(":")
-            meta[key.strip()] = val.strip()
+        if not line.strip() or line.startswith("#"):
+            continue
+        key, sep, val = line.partition(":")
+        val = val.strip()
+        if not sep or line.startswith((" ", "\t", "-")) or val.startswith(("|", ">", "[")):
+            raise RuleFormatError(f"write each frontmatter value on one line, without a YAML list: {line.strip()!r}")
+        meta[key.strip()] = val
     return meta, mdc_text[end + 4 :]
 
 
@@ -131,12 +147,19 @@ def agents_rule_text(mdc_text: str) -> str:
     return "\n".join(header) + body
 
 
+def _translate(mdc: Path, translate: Callable[[str], str | None]) -> str | None:
+    try:
+        return translate(mdc.read_text(encoding="utf-8"))
+    except RuleFormatError as exc:
+        raise RuleFormatError(f"{mdc.parent.parent.name}/{mdc.parent.name}/{mdc.name}: {exc}") from None
+
+
 def _expected_claude_rules(src: Path) -> dict[str, str]:
     expected: dict[str, str] = {}
     for mdc in sorted(src.glob("*.mdc")):
         if mdc.stem in CURSOR_ONLY_RULES:
             continue
-        text = claude_rule_text(mdc.read_text(encoding="utf-8"))
+        text = _translate(mdc, claude_rule_text)
         if text is not None:
             expected[f"{mdc.stem}.md"] = text
     return expected
@@ -145,7 +168,9 @@ def _expected_claude_rules(src: Path) -> dict[str, str]:
 def _expected_agents_rules(src: Path) -> dict[str, str]:
     expected: dict[str, str] = {}
     for mdc in sorted(src.glob("*.mdc")):
-        expected[f"{mdc.stem}.md"] = agents_rule_text(mdc.read_text(encoding="utf-8"))
+        text = _translate(mdc, agents_rule_text)
+        if text is not None:
+            expected[f"{mdc.stem}.md"] = text
     return expected
 
 
@@ -195,6 +220,11 @@ def sync_cursor_to_claude(check: bool = False, root: Path = ROOT) -> int:
     dst_root = root / ".claude"
     agents_root = root / ".agents"
 
+    # Translate the rules first, so an unsupported rule stops the sync before any file changes.
+    rules_src = src_root / "rules"
+    claude_rules = _expected_claude_rules(rules_src)
+    agents_rules = _expected_agents_rules(rules_src)
+
     for src_name, dst_name, mode in SUBDIRS:
         src = src_root / src_name
         dst = dst_root / dst_name
@@ -202,8 +232,8 @@ def sync_cursor_to_claude(check: bool = False, root: Path = ROOT) -> int:
             continue
 
         if mode == "rules":
-            _sync_rules_dir(dst, _expected_claude_rules(src), ".claude", check, changes)
-            _sync_rules_dir(agents_root / "rules", _expected_agents_rules(src), ".agents", check, changes)
+            _sync_rules_dir(dst, claude_rules, ".claude", check, changes)
+            _sync_rules_dir(agents_root / "rules", agents_rules, ".agents", check, changes)
             continue
 
         if check:
@@ -330,7 +360,11 @@ def main() -> int:
     args = ap.parse_args()
 
     if args.direction == "cursor-to-claude":
-        return sync_cursor_to_claude(check=args.check)
+        try:
+            return sync_cursor_to_claude(check=args.check)
+        except RuleFormatError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
     return sync_claude_to_cursor(check=args.check)
 
 
