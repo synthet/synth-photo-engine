@@ -70,20 +70,26 @@ redo keywords is **not confirmed**. It also removes tags on abstention. Use a de
 2. **Check the host:** the live values of `bird_species.use_regions`, `embedded_detector` and `min_confidence` (not readable through the
    API), the 379-name list hash, the photo drive mounted, and dispatch stopped (the dry run creates no job, so the dispatcher
    cannot see that the GPU is busy). Then dry-run 200 images that are already current (`freeze --kind current --sample 200`):
-   `report` must find no difference.
+   `report` must list nothing under `different`. The one tolerated case, fixed now: a stored tag at 0.52 or below that turns into an
+   abstention. No tag may change to another species. This check covers selected regions only, not images with just a stored box.
 3. **Dry run.** Freeze the image ids with their tags, box and selection. Classify them and save predictions and crop vectors to files.
    The database session is read-only. A missing original is listed, never replaced by its thumbnail.
 4. **Judge a sample.** Before looking at any photo, write the pass rules and pick random changed images by burst. Two blind judges.
    Minimum rules, weighted by burst: more right and fewer wrong than the stored tags, and no species that is mostly wrong where it
-   gains several bursts. A species that fails is left out of `apply`.
+   gains several bursts. A species that fails is left out with `apply --exclude-species`. Judge the 2,162 images that have a stored
+   box but no selection as their own group: they take a different path, which may run the older detector again.
 5. **Owner decision** on the dry-run table: counts, biggest species changes, sample result and the abstention list.
 6. **Backup.** A full `Backup-Postgres.ps1` dump, restored into the test database to prove it. Copy it outside the rotating folder,
    which keeps only three dumps. Rehearse `apply` and `undo` there.
 7. **Apply 500 images,** verify, and let the owner look. Then the rest in batches, with a log line per image.
-   - It writes from the frozen predictions, so it needs no GPU.
+   - It writes from the frozen predictions, so it needs no GPU. It requires the predictions file's SHA-256 from the approved report,
+     because a dry run repeated later can add names nobody has reviewed.
    - It skips any image whose tags, box or selection changed since the dry run.
    - It stops at the first unexpected difference in anything but species tags.
 8. **Verify and report:** counts before and after, skipped images, and the review list. Restart the web app, which caches folder lists.
+
+Existing culling decisions do not change (9,846 images in the group are rejects), but the agent cull protects a species' only
+image, so a later cull run can decide differently with new tags.
 
 Do not bump `BIRD_SPECIES_RUNNER_VERSION`: it feeds the re-run decision and could queue other images.
 

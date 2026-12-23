@@ -9,7 +9,7 @@ import pytest
 
 pytestmark = [pytest.mark.postgres]
 
-from modules import db, db_postgres
+from modules import db
 from scripts.maintenance import refresh_old_species_tags as cli
 
 BOX = {"x1": 0.1, "y1": 0.1, "x2": 0.6, "y2": 0.6}
@@ -144,6 +144,8 @@ def test_undo_keeps_a_later_edit(tmp_path):
 
 def test_read_only_session_refuses_writes(tmp_path, monkeypatch):
     import psycopg2
+
+    from modules import db_postgres
 
     iid = _old_image()
     original = _dump(iid)

@@ -33,6 +33,8 @@ if str(_ROOT) not in sys.path:
 OLD_SOURCES = ("auto", "bioclip", "phase4a_remediation", "repair_legacy_keywords_junction")
 FINAL_OUTCOMES = ("named", "abstain", "no_box")
 MAX_MISSING_IN_A_ROW = 25
+# Host check: a stored tag this close above the 0.5 floor may turn into an abstention.
+PARITY_MARGIN = 0.02
 
 # Outdated: only old sources, a usable box or selection, and no stored crop vector (those are current).
 _OLD_SQL = """
@@ -142,6 +144,8 @@ def planned_changes(cohort: list[dict], predictions: dict[int, dict]) -> list[tu
 
 def report(cohort: list[dict], predictions: dict[int, dict]) -> dict:
     by_source: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+    by_mode: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+    routes: collections.Counter = collections.Counter()
     changes: collections.Counter = collections.Counter()
     review = collections.defaultdict(list)
     for before in cohort:
@@ -150,12 +154,16 @@ def report(cohort: list[dict], predictions: dict[int, dict]) -> dict:
         outcome = "change" if change else (prediction or {}).get("outcome", "not_run")
         outcome = "same" if outcome == "named" else outcome
         by_source["+".join(sorted({r["source"] for r in before["rows"]}))][outcome] += 1
+        if prediction and "mode" in prediction:
+            by_mode[prediction["mode"]][outcome] += 1
+            routes[str(prediction.get("route"))] += 1
         if change:
             old = " + ".join(sorted(r["name"][8:] for r in before["rows"]))
             changes[f"{old} -> {change['keyword'][8:].lower()}"] += 1
         elif outcome != "same":
             review[outcome].append(before["id"])
     return {"by_source": {k: dict(v) for k, v in by_source.items()},
+            "by_mode": {k: dict(v) for k, v in by_mode.items()}, "decode_routes": dict(routes),
             "top_changes": changes.most_common(40), "not_changed": dict(review)}
 
 
@@ -217,11 +225,11 @@ def predict(before: dict, classifier, names: list[str], threshold: float) -> dic
         choice = bs.stored_box_input(before["id"], choice)
     found = classifier.classify(before["file_path"], names, threshold=threshold, top_k=1,
                                 region=choice.get("region"), use_detector=choice["mode"] == "legacy")
-    if classifier.last_error is not None:
-        return {"outcome": "error", "detail": classifier.last_error}
-    out = {"mode": choice["mode"], "route": getattr(classifier, "last_decode_route", None)}
-    if classifier.last_image_embedding is not None:
-        out["vector_f32"] = base64.b64encode(classifier.last_image_embedding.astype("<f4").tobytes()).decode()
+    # An empty result without a vector means the model did not run; it is not an abstention.
+    if classifier.last_error is not None or classifier.last_image_embedding is None:
+        return {"outcome": "error", "detail": classifier.last_error or "no image vector"}
+    out = {"mode": choice["mode"], "route": classifier.last_decode_route,
+           "vector_f32": base64.b64encode(classifier.last_image_embedding.astype("<f4").tobytes()).decode()}
     no_box = bs.no_box_outcome(choice, classifier)
     if no_box:
         return {**out, "outcome": no_box}
@@ -261,10 +269,26 @@ def dry_run(cohort_path: Path, out: Path, classifier, header: dict, names: list[
 
 
 def parity(cohort: list[dict], predictions: dict[int, dict]) -> dict:
-    """For a ``--kind current`` list: images whose stored tag the dry run did not reproduce."""
-    wrong = [b["id"] for b in cohort
-             if f"species:{predictions.get(b['id'], {}).get('species')}".lower() != b["rows"][0]["name"]]
-    return {"images": len(cohort), "different": wrong}
+    """For a ``--kind current`` list: stored tags the dry run did not reproduce."""
+    near_floor, different = [], []
+    for before in cohort:
+        old, new = before["rows"][0], predictions.get(before["id"], {})
+        if f"species:{new.get('species')}".lower() == old["name"]:
+            continue
+        found = {"id": before["id"], "old": old["name"], "old_confidence": old["confidence"],
+                 "outcome": new.get("outcome"), "new": new.get("species"), "new_confidence": new.get("confidence")}
+        close = new.get("outcome") == "abstain" and old["confidence"] <= 0.5 + PARITY_MARGIN
+        (near_floor if close else different).append(found)
+    return {"images": len(cohort), "near_floor": near_floor, "different": different}
+
+
+def exclude_species(changes: list[tuple[dict, dict]], names: list[str]) -> list[tuple[dict, dict]]:
+    """Drop changes to these new species; a name no change uses is an error, not a silent no-op."""
+    excluded = {f"species:{name}".lower() for name in names}
+    unknown = excluded - {c["keyword"].lower() for _, c in changes}
+    if unknown:
+        raise SystemExit(f"no planned change uses: {', '.join(sorted(unknown))}")
+    return [(b, c) for b, c in changes if c["keyword"].lower() not in excluded]
 
 
 def _lock(tx, image_id: int) -> dict | None:
@@ -378,6 +402,9 @@ def main(argv=None) -> int:
         if name == "apply":
             p.add_argument("--backup", type=Path, required=True, help="the verified database dump")
             p.add_argument("--limit", type=int, required=True, help="total planned changes to reach, not extra ones")
+            p.add_argument("--predictions-sha256", required=True, help="from the approved report")
+            p.add_argument("--exclude-species", action="append", default=[], metavar="NAME",
+                           help="new species to leave out, because its sample failed")
             p.add_argument("--source", action="append", choices=OLD_SOURCES,
                            help="only images whose old tags all come from these sources")
     args = parser.parse_args(argv)
@@ -407,7 +434,7 @@ def main(argv=None) -> int:
             result = parity(cohort, predictions)
             print(json.dumps(result))
             return 1 if result["different"] else 0
-        print(json.dumps(report(cohort, predictions), indent=1))
+        print(json.dumps({"predictions_sha256": _sha256(args.predictions), **report(cohort, predictions)}, indent=1))
         return 0
 
     changes = planned_changes(cohort, predictions)
@@ -427,6 +454,9 @@ def main(argv=None) -> int:
         raise SystemExit("--backup must be the verified, non-empty database dump")
     if args.backup.stat().st_mtime < args.cohort.stat().st_mtime:
         raise SystemExit("the backup is older than the frozen image list")
+    if _sha256(args.predictions) != args.predictions_sha256:
+        raise SystemExit("the predictions file is not the one in the approved report")
+    changes = exclude_species(changes, args.exclude_species)
     if args.source:
         changes = [(b, c) for b, c in changes if {r["source"] for r in b["rows"]} <= set(args.source)]
     from modules.db_legacy import _write_legacy_keywords_column
