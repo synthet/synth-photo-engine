@@ -13,7 +13,7 @@ on:
       - 'scripts/generate_mcp_tool_inventory.py'
       - '.github/workflows/mcp-tool-doc-sync.yml'
   push:
-    branches: [main]
+    branches: [master]
     paths:
       - 'modules/mcp_server.py'
       - 'modules/mcp/**'
