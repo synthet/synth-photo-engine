@@ -26,8 +26,9 @@ explicit ``trigger:`` frontmatter:
   globs: "a,b"                 -> ``trigger: glob`` + ``globs: "a,b"``
   alwaysApply: false, no globs -> ``trigger: model_decision``
 
-Rule frontmatter must keep each value on one line. A rule with a multi-line value or a
-YAML list stops the sync and --check with an error that names the file.
+Rule frontmatter must be one-line ``key: value`` pairs with unquoted keys. A multi-line
+value, a YAML list, map, tag or anchor, an ``alwaysApply`` other than true or false, or a
+comment after ``globs`` stops the sync and --check with an error that names the file.
 
 Anything else in `.claude/rules/` or `.agents/rules/` (including stale ``*.mdc`` copies)
 is removed on sync and reported by --check.
@@ -83,7 +84,7 @@ def _split_globs(value: str) -> list[str]:
 def _parse_frontmatter(mdc_text: str) -> tuple[dict[str, str], str] | None:
     """Split leading YAML frontmatter into ``(meta, body)``, or ``None`` if absent.
 
-    Only one-line ``key: value`` pairs are supported; anything else raises ``RuleFormatError``.
+    Raises ``RuleFormatError`` for the forms that the module docstring lists as unsupported.
     """
     if not mdc_text.startswith("---"):
         return None
@@ -95,10 +96,19 @@ def _parse_frontmatter(mdc_text: str) -> tuple[dict[str, str], str] | None:
         if not line.strip() or line.startswith("#"):
             continue
         key, sep, val = line.partition(":")
-        val = val.strip()
-        if not sep or line.startswith((" ", "\t", "-")) or val.startswith(("|", ">", "[")):
-            raise RuleFormatError(f"write each frontmatter value on one line, without a YAML list: {line.strip()!r}")
-        meta[key.strip()] = val
+        key, val = key.strip(), val.strip()
+        if (
+            not sep
+            or line.startswith((" ", "\t", "-", '"', "'"))
+            or val.startswith(("|", ">", "[", "{", "!", "&"))
+            or (key == "alwaysApply" and val.lower() not in ("", "true", "false"))
+            or (key == "globs" and " #" in val)
+        ):
+            raise RuleFormatError(
+                "unsupported frontmatter, write one-line `key: value` pairs without YAML lists, maps or"
+                f" comments, and quote a value that starts with a special character: {line.strip()!r}"
+            )
+        meta[key] = val
     return meta, mdc_text[end + 4 :]
 
 
@@ -149,7 +159,7 @@ def agents_rule_text(mdc_text: str) -> str:
 
 def _translate(mdc: Path, translate: Callable[[str], str | None]) -> str | None:
     try:
-        return translate(mdc.read_text(encoding="utf-8"))
+        return translate(mdc.read_text(encoding="utf-8-sig"))  # a BOM would hide the frontmatter
     except RuleFormatError as exc:
         raise RuleFormatError(f"{mdc.parent.parent.name}/{mdc.parent.name}/{mdc.name}: {exc}") from None
 

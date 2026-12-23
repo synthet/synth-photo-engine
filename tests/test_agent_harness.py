@@ -514,10 +514,35 @@ def test_sync_check_reports_stale_agents_rule(tmp_path, capsys):
         "description: d\nglobs:\n  - a/**\n  - b/**\nalwaysApply: false",
         "description: d\nglobs:\n- a/**\nalwaysApply: false",
         'description: d\nglobs: ["a/**", "b/**"]\nalwaysApply: false',
+        "description: first\n  note: second\nalwaysApply: true",
+        "description: d\nglobs:\n  - a: b\nalwaysApply: false",
+        "description: d\nglobs:\n- a: b\nalwaysApply: false",
+        "description: d\nglobs: {a: 1}\nalwaysApply: false",
+        'description: d\nglobs: !!seq ["a/**"]\nalwaysApply: false',
+        'description: d\nglobs: &g ["a/**"]\nalwaysApply: false',
+        'description: d\nglobs: "a/**" # note\nalwaysApply: false',
+        "description: d\nalwaysApply: true # yes",
+        '"description": d\nalwaysApply: true',
     ],
-    ids=["continued", "folded", "literal", "indented-list", "flush-list", "inline-list"],
+    ids=[
+        "continued",
+        "folded",
+        "literal",
+        "indented-list",
+        "flush-list",
+        "inline-list",
+        "continued-with-colon",
+        "indented-list-with-colon",
+        "flush-list-with-colon",
+        "inline-map",
+        "tagged-list",
+        "anchored-list",
+        "globs-comment",
+        "always-apply-comment",
+        "quoted-key",
+    ],
 )
-def test_sync_rejects_multi_line_frontmatter(tmp_path, monkeypatch, capsys, frontmatter, check):
+def test_sync_rejects_unsupported_frontmatter(tmp_path, monkeypatch, capsys, frontmatter, check):
     sync = _sync_module()
     commands = tmp_path / ".cursor" / "commands"
     rules = tmp_path / ".cursor" / "rules"
@@ -532,6 +557,20 @@ def test_sync_rejects_multi_line_frontmatter(tmp_path, monkeypatch, capsys, fron
     assert sync.main() == 1
     assert "error: .cursor/rules/bad.mdc: " in capsys.readouterr().err
     assert not (tmp_path / ".claude").exists() and not (tmp_path / ".agents").exists()
+
+
+def test_sync_translates_rule_with_bom(tmp_path):
+    sync = _sync_module()
+    rules = tmp_path / ".cursor" / "rules"
+    rules.mkdir(parents=True)
+    text = '---\ndescription: d\nglobs: "a/**"\nalwaysApply: false\n---\n\nB\n'
+    (rules / "plain.mdc").write_text(text, encoding="utf-8")
+    (rules / "bom.mdc").write_text(text, encoding="utf-8-sig")
+    assert sync.sync_cursor_to_claude(check=False, root=tmp_path) == 0
+    assert sync.sync_cursor_to_claude(check=True, root=tmp_path) == 0
+    for mirror in (tmp_path / ".claude" / "rules", tmp_path / ".agents" / "rules"):
+        assert (mirror / "bom.md").read_bytes() == (mirror / "plain.md").read_bytes()
+        assert "a/**" in (mirror / "bom.md").read_text(encoding="utf-8")
 
 
 # -- MCP search rerank -------------------------------------------------------
