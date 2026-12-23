@@ -13,7 +13,7 @@ on:
       - 'tests/test_okf_lint.py'
       - '.github/workflows/docs-lint.yml'
   push:
-    branches: [main]
+    branches: [master]
     paths:
       - 'docs/**'
       - 'scripts/okf_bundle.py'
