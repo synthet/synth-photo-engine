@@ -121,6 +121,17 @@ def test_apply_skips_an_image_that_changed(tmp_path, edit):
         assert cli.verify(db.get_connector(), changes) == {"neither": [iid]}
 
 
+def test_apply_leaves_managed_images_to_their_own_writer(tmp_path):
+    iid = _old_image()
+    changes = _changes(tmp_path)
+    db.get_connector().execute(
+        "INSERT INTO localization_discovery_state (image_id, legacy_positive, selection_only, species_managed) "
+        "VALUES (?, TRUE, FALSE, TRUE) ON CONFLICT (image_id) DO UPDATE SET species_managed = TRUE", (iid,))
+    original = _dump(iid)
+    assert _apply(tmp_path, changes) == {"managed": 1}
+    assert _dump(iid) == original
+
+
 def test_undo_keeps_a_later_edit(tmp_path):
     iid = _old_image()
     changes = _changes(tmp_path)
