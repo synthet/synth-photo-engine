@@ -11,6 +11,7 @@ on:
       - 'docs/technical/MCP_DEBUGGING_TOOLS.md'
       - 'docs/technical/VEXLUM_MCP.md'
       - 'scripts/generate_mcp_tool_inventory.py'
+      - 'scripts/lint_mcp_doc_vocabulary.py'
       - '.github/workflows/mcp-tool-doc-sync.yml'
   push:
     branches: [master]
@@ -23,6 +24,7 @@ on:
       - 'docs/technical/MCP_DEBUGGING_TOOLS.md'
       - 'docs/technical/VEXLUM_MCP.md'
       - 'scripts/generate_mcp_tool_inventory.py'
+      - 'scripts/lint_mcp_doc_vocabulary.py'
       - '.github/workflows/mcp-tool-doc-sync.yml'
 
 jobs:
