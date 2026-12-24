@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-24] edit | When a stored CLIP embedding is reused
+
+[Configuration](technical/CONFIG.md), [culling analytics](technical/CULLING_ANALYTICS.md) and [the keywords phase](architecture/pipeline/phases/keywords.md) now say that a keyword run reuses a stored CLIP vector only if it has the current model version (af-hwbw9).
+
 ## [2026-12-22] create | Memory profile with models released between phases
 
 Added [the report](reports/memory-profile-2026-12-22.md) on a 1,009-image import, and its row in [the reports index](reports/INDEX.md) (af-vgjkd).

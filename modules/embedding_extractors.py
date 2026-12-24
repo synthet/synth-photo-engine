@@ -34,6 +34,7 @@ from modules.embedding_spaces import (
     OPENAI_CLIP_L14_IMAGE_SPACE_CODE,
     OPENCLIP_L14_IMAGE_SPACE_CODE,
     SIGLIP2_BASE_IMAGE_SPACE_CODE,
+    clip_image_model_version,
 )
 
 logger = logging.getLogger(__name__)
@@ -129,6 +130,14 @@ class CullingEmbedder:
     def __init__(self, space_code: str, device: str | None = None, fp16: bool = True):
         self.spec = get_spec(space_code)
         self.code = self.spec.code
+        self.model_name = self.spec.model_name
+        if self.spec.loader == "hf_clip":
+            # Same model as KeywordScorer and similar_search, so image and text towers match.
+            from modules import config
+
+            self.model_name = config.get_config_section("tagging").get(
+                "clip_model", self.spec.model_name
+            )
         self._device = device
         self._fp16 = fp16
         self._model = None
@@ -166,7 +175,7 @@ class CullingEmbedder:
             "CullingEmbedder loaded space=%s loader=%s model=%s device=%s fp16=%s",
             self.code,
             self.spec.loader,
-            self.spec.model_name,
+            self.model_name,
             self.device,
             self.fp16,
         )
@@ -209,21 +218,16 @@ class CullingEmbedder:
     def _load_hf_clip(self) -> None:
         """HF ``CLIPModel`` image tower (ViT-B/32, 512-d).
 
-        Resolves the model id from ``tagging.clip_model`` (falling back to the spec)
+        ``self.model_name`` comes from ``tagging.clip_model`` (falling back to the spec)
         so the image embeddings match the text tower used by
         ``similar_search._get_clip_text_embedding`` and ``KeywordScorer``.
         """
         import torch
         from transformers import CLIPModel, CLIPProcessor
 
-        from modules import config
-
-        model_id = config.get_config_section("tagging").get(
-            "clip_model", self.spec.model_name
-        )
         dtype = torch.float16 if self.fp16 else torch.float32
-        self._processor = CLIPProcessor.from_pretrained(model_id)
-        model = CLIPModel.from_pretrained(model_id, torch_dtype=dtype)
+        self._processor = CLIPProcessor.from_pretrained(self.model_name)
+        model = CLIPModel.from_pretrained(self.model_name, torch_dtype=dtype)
         self._model = model.to(self.device).eval()
 
     def unload(self) -> None:
@@ -414,7 +418,12 @@ def generate_and_persist(
 
     own_embedder = embedder is None
     emb = embedder or CullingEmbedder(space_code)
-    version = model_version or f"{emb.spec.loader}:{emb.spec.model_name}"
+    if model_version:
+        version = model_version
+    elif space_code == CLIP_IMAGE_SPACE_CODE:
+        version = clip_image_model_version(emb.model_name)
+    else:
+        version = f"{emb.spec.loader}:{emb.spec.model_name}"
 
     import time
 

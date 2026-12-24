@@ -943,10 +943,13 @@ class TaggingRunner:
         try:
             import numpy as np
 
-            from modules.embedding_spaces import CLIP_IMAGE_DIM, CLIP_IMAGE_SPACE_CODE
+            from modules.embedding_spaces import (
+                CLIP_IMAGE_DIM,
+                CLIP_IMAGE_SPACE_CODE,
+                clip_image_model_version,
+            )
 
-            versions = (_cfg.get_config_section("embeddings") or {}).get("model_versions") or {}
-            version = versions.get(CLIP_IMAGE_SPACE_CODE) or getattr(self.scorer, "model_name", None)
+            version = clip_image_model_version(getattr(self.scorer, "model_name", None))
             if not version:
                 return None
             raw = db.get_image_embeddings_batch_for_space(
@@ -973,6 +976,7 @@ class TaggingRunner:
         from modules.embedding_spaces import (
             BLIP_IMAGE_SPACE_CODE,
             CLIP_IMAGE_SPACE_CODE,
+            clip_image_model_version,
         )
 
         emb_section = {}
@@ -990,7 +994,7 @@ class TaggingRunner:
                 try:
                     db.update_image_embeddings_batch_for_space(
                         CLIP_IMAGE_SPACE_CODE,
-                        [(image_id, vec, versions.get(CLIP_IMAGE_SPACE_CODE) or getattr(self.scorer, "model_name", None))],
+                        [(image_id, vec, clip_image_model_version(getattr(self.scorer, "model_name", None)))],
                     )
                 except Exception as exc:  # noqa: BLE001 — best-effort
                     logger.warning(

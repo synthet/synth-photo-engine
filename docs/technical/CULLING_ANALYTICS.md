@@ -123,7 +123,11 @@ keeper-vs-reject **concordance 0.986**.
   phase (after culling). When `culling.clip_quality.enabled`, culling JIT-generates it
   for stacked images via `ensure_embeddings_for_space` (same pattern as two-level
   level-2); the keywords phase then **reuses** that vector
-  (`embeddings.reuse_clip_image_for_keywords`, default true) instead of re-encoding.
+  (`embeddings.reuse_clip_image_for_keywords`, default true) instead of re-encoding,
+  if it was stored with the current CLIP model version
+  ([CONFIG.md](CONFIG.md#embeddings)). Vectors that culling stored with an
+  `hf_clip:` version are not reused; the next keyword run encodes those photos
+  once more and replaces them.
 - **Use in culling:** blended into the within-stack `sort_key` at
   `culling.clip_quality.weight` (default 0.15), with an optional conservative
   `reject_below` floor. Default-off; `score_general` is left untouched. Config keys:
