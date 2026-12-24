@@ -1,5 +1,8 @@
+import json
 import os
+import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -79,6 +82,183 @@ def test_read_only_sidecar_is_left_alone(tmp_path):
         assert [p.name for p in tmp_path.iterdir()] == [side.name]
     finally:
         side.chmod(0o644)
+
+
+def _rewrite_like_exiftool(side):
+    """exiftool writes one description per namespace and turns every attribute into an element."""
+    rdf = f"{{{xmp.NAMESPACES['rdf']}}}"
+    root = xmp.ET.parse(side).getroot()
+    parent = xmp._get_rdf(root)
+    groups = {}
+    for desc in parent.findall("rdf:Description", xmp.NAMESPACES):
+        for name, value in desc.attrib.items():
+            if not name.startswith(rdf):
+                prop = xmp.ET.Element(name)
+                prop.text = value
+                groups.setdefault(name.split("}")[0], []).append(prop)
+        for prop in desc:
+            groups.setdefault(prop.tag.split("}")[0], []).append(prop)
+        parent.remove(desc)
+    for _, props in sorted(groups.items()):  # dc:subject is not in the first description
+        desc = xmp.ET.SubElement(parent, rdf + "Description", {rdf + "about": ""})
+        desc.extend(props)
+    xmp.ET.ElementTree(root).write(side, encoding="utf-8", xml_declaration=True)
+
+
+def _subjects_and_markers(side):
+    top = xmp._get_rdf(xmp.ET.parse(side).getroot()).findall("rdf:Description", xmp.NAMESPACES)
+    subjects = [s for d in top for s in d.findall("dc:subject", xmp.NAMESPACES)]
+    markers = [d.get(xmp._OWNER) for d in top if xmp._OWNER in d.attrib]
+    markers += [m.text for d in top for m in d.findall(xmp._OWNER)]
+    return [[e.text for e in s.findall(".//rdf:li", xmp.NAMESPACES)] for s in subjects], markers
+
+
+def test_retagging_after_exiftool_replaces_only_generated_keywords(tmp_path, monkeypatch):
+    path = str(tmp_path / "bird.nef")
+    side = Path(xmp.get_xmp_path(path))
+    embedded = []
+    monkeypatch.setattr(
+        xmp, "_write_metadata_embedded", lambda *a, **kw: embedded.append(a[3]) or True
+    )
+    assert xmp.write_metadata_unified(path, keywords=["mine"], rating=3)
+    for word in ("heron", "river", "lake"):
+        assert xmp.write_metadata_unified(path, keywords=[word], use_embedded=True, automatic=True)
+        subjects, markers = _subjects_and_markers(side)
+        assert subjects == [["mine", word]]
+        assert [json.loads(m)["keywords"] for m in markers] == [[word]]
+        assert embedded[-1] == ["mine", word]
+        _rewrite_like_exiftool(side)
+        assert _subjects_and_markers(side) == (subjects, markers)
+        assert xmp.read_xmp_full(path)["keywords"] == ["mine", word]
+
+
+@pytest.mark.parametrize("left", [["mine"], []])
+def test_removed_keyword_stays_removed_after_exiftool(tmp_path, left):
+    path = str(tmp_path / "bird.nef")
+    side = Path(xmp.get_xmp_path(path))
+    assert xmp.write_metadata_unified(path, keywords=["mine"], rating=3)
+    assert xmp.write_metadata_unified(path, keywords=["heron"], automatic=True)
+    _rewrite_like_exiftool(side)
+    tree = xmp.ET.parse(side)
+    for desc in xmp._get_rdf(tree.getroot()):
+        for subject in desc.findall("dc:subject", xmp.NAMESPACES):
+            if not left:
+                desc.remove(subject)
+            for bag in subject:
+                for item in bag.findall("rdf:li", xmp.NAMESPACES):
+                    if item.text not in left:
+                        bag.remove(item)
+    tree.write(side, encoding="utf-8", xml_declaration=True)
+    for _ in range(2):
+        assert xmp.write_metadata_unified(path, keywords=["heron", "river"], automatic=True)
+        subjects, markers = _subjects_and_markers(side)
+        assert subjects == [left + ["river"]]
+        assert len(markers) == 1
+        _rewrite_like_exiftool(side)
+
+
+def test_copies_of_the_generated_marker_are_joined(tmp_path):
+    path = str(tmp_path / "bird.nef")
+    side = Path(xmp.get_xmp_path(path))
+    assert xmp.write_metadata_unified(path, keywords=["heron", "river"], automatic=True)
+    tree = xmp.ET.parse(side)
+    rdf = xmp._get_rdf(tree.getroot())
+    rdf[0].set(xmp._OWNER, '{"version":1,"keywords":["river"],"suppressed":["fog"]}')
+    other = xmp.ET.SubElement(rdf, rdf[0].tag)
+    xmp.ET.SubElement(other, xmp._OWNER).text = '{"version":1,"keywords":["heron"],"suppressed":["mud"]}'
+    tree.write(side, encoding="utf-8", xml_declaration=True)
+    assert xmp.write_metadata_unified(path, keywords=["lake", "fog", "mud"], automatic=True)
+    subjects, markers = _subjects_and_markers(side)
+    assert subjects == [["lake"]]
+    assert [json.loads(m) for m in markers] == [
+        {"version": 1, "suppressed": ["fog", "mud"], "keywords": ["lake"]}
+    ]
+
+
+def test_unknown_marker_version_in_an_element_is_refused(tmp_path):
+    path = str(tmp_path / "bird.nef")
+    side = Path(xmp.get_xmp_path(path))
+    assert xmp.write_metadata_unified(path, keywords=["heron"], automatic=True)
+    _rewrite_like_exiftool(side)
+    side.write_text(side.read_text(encoding="utf-8").replace('"version":1', '"version":2'), encoding="utf-8")
+    before = side.read_bytes()
+    assert '"version":2' in before.decode()
+    assert not xmp.write_metadata_unified(path, keywords=["lake"], automatic=True)
+    assert side.read_bytes() == before
+
+
+@pytest.mark.parametrize("fields, argument", [
+    ({"alt_text": "a heron"}, "-XMP-iptcCore:AltTextAccessibility=a heron"),
+    ({"extended_description": "a heron at dusk"}, "-XMP-iptcCore:ExtDescrAccessibility=a heron at dusk"),
+    ({}, None),
+])
+def test_embedded_write_of_a_single_field(tmp_path, monkeypatch, fields, argument):
+    image = tmp_path / "bird.jpg"
+    image.touch()
+    calls = []
+    monkeypatch.setattr(
+        "subprocess.run", lambda cmd, **kw: calls.append(cmd) or SimpleNamespace(returncode=0, stderr="")
+    )
+    assert xmp._write_metadata_embedded(str(image), **fields)
+    assert [cmd[2:-1] for cmd in calls] == ([[argument]] if argument else [])
+
+
+def _in_use():
+    return PermissionError(13, "in use")
+
+
+def test_sidecar_write_waits_for_another_reader(tmp_path, monkeypatch):
+    path = str(tmp_path / "bird.nef")
+    assert xmp.write_metadata_unified(path, rating=1)
+    replace, failures = os.replace, [_in_use(), _in_use()]
+
+    def busy_twice(*args):
+        if failures:
+            raise failures.pop()
+        replace(*args)
+
+    monkeypatch.setattr(xmp.os, "replace", busy_twice)
+    assert xmp.write_metadata_unified(path, rating=2)
+    assert not failures
+    assert xmp.read_xmp(path)["rating"] == 2
+
+
+@pytest.mark.skipif(os.name != "nt", reason="only Windows locks open files")
+def test_sidecar_open_in_another_reader_is_written_on_windows(tmp_path):
+    path = str(tmp_path / "bird.nef")
+    assert xmp.write_metadata_unified(path, rating=1)
+    with open(xmp.get_xmp_path(path), "rb") as reader:
+        timer = threading.Timer(0.3, reader.close)
+        timer.start()
+        assert xmp.write_metadata_unified(path, rating=2)
+        timer.join()
+    assert xmp.read_xmp(path)["rating"] == 2
+
+
+@pytest.mark.parametrize("changed", [False, True])
+def test_sidecar_that_stays_in_use_or_changes_is_left_alone(tmp_path, monkeypatch, changed):
+    path = str(tmp_path / "bird.nef")
+    assert xmp.write_metadata_unified(path, rating=1)
+    side = Path(xmp.get_xmp_path(path))
+    before = side.read_bytes()
+    replace, attempts = os.replace, []
+
+    def busy(*args):
+        attempts.append(args)
+        if changed and len(attempts) > 1:
+            return replace(*args)
+        raise _in_use()
+
+    def wait(seconds):
+        if changed:  # another program saves the sidecar in the meantime
+            side.write_bytes(before + b"\n")
+
+    monkeypatch.setattr(xmp.os, "replace", busy)
+    monkeypatch.setattr("time.sleep", wait)
+    assert not xmp.write_metadata_unified(path, rating=2)
+    assert side.read_bytes() == before + (b"\n" if changed else b"")
+    assert len(attempts) == 1 if changed else len(attempts) > 2
+    assert [p.name for p in tmp_path.iterdir()] == [side.name]
 
 
 @pytest.mark.parametrize("subject, kept", [

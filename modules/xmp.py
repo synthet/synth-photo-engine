@@ -11,6 +11,7 @@ import json
 import logging
 import os
 import stat
+import time
 import unicodedata
 import uuid
 from dataclasses import dataclass
@@ -266,10 +267,29 @@ def _create_xmp_template() -> ET.Element:
 
 _OWNER = "{urn:synthet:synth-photo:metadata:1}Generated"
 
+# Waits between attempts to replace a sidecar that another program has open.
+_REPLACE_WAITS = (0.05, 0.1, 0.2, 0.4, 0.8)
+
+
+def _replace_sidecar(temp, path, before):
+    """Move temp over path. Windows refuses while another program has the sidecar open."""
+    for wait in _REPLACE_WAITS:
+        try:
+            os.replace(temp, path)
+            return
+        except PermissionError:
+            time.sleep(wait)
+        # Don't overwrite what the other program saved in the meantime.
+        now = path.stat() if path.exists() else None
+        if (now and (now.st_mtime_ns, now.st_size)) != (before and (before.st_mtime_ns, before.st_size)):
+            raise OSError(f"Sidecar changed while waiting to write it: {path}")
+    os.replace(temp, path)
+
 
 def _publish_xmp(tree, path):
     path = Path(path)
-    mode = path.stat().st_mode if path.exists() else None
+    before = path.stat() if path.exists() else None
+    mode = before.st_mode if before else None
     if mode is not None and not os.access(path, os.W_OK):
         raise PermissionError(f"Sidecar is read-only: {path}")
     temp = path.with_name(f"{path.name}.{uuid.uuid4().hex}.tmp")
@@ -280,7 +300,7 @@ def _publish_xmp(tree, path):
             os.fsync(written.fileno())
         if mode is not None:
             os.chmod(temp, stat.S_IMODE(mode))
-        os.replace(temp, path)
+        _replace_sidecar(temp, path, before)
     finally:
         temp.unlink(missing_ok=True)
 
@@ -289,19 +309,47 @@ def _key(text):
     return unicodedata.normalize("NFC", text.strip()).casefold()
 
 
-def _merge_generated(desc, keywords):
-    """Merge generated keywords; keywords written by anyone else are kept."""
+def _top_descriptions(root):
+    """The descriptions of the photo; nested ones belong to other properties, such as a camera look."""
+    rdf = _get_rdf(root)
+    return rdf.findall('rdf:Description', NAMESPACES) if rdf is not None else []
+
+
+def _markers(desc):
+    """Ownership markers of a description. exiftool turns the attribute into an element."""
+    found = [desc.get(_OWNER)] if _OWNER in desc.attrib else []
+    return found + [element.text or "" for element in desc.findall(_OWNER)]
+
+
+def _take_ownership(root):
+    """Remove every ownership marker from the sidecar and return them as one state."""
+    descriptions = _top_descriptions(root)
+    state = {"version": 1}
+    for text in [text for desc in descriptions for text in _markers(desc)]:
+        copy = json.loads(text)
+        if not isinstance(copy, dict) or copy.get("version", 1) != 1:
+            raise ValueError("Unknown metadata ownership format")
+        for name in ("keywords", "suppressed"):
+            values = copy.pop(name, [])
+            if not isinstance(values, list) or not all(isinstance(v, str) for v in values):
+                raise ValueError("Invalid keyword ownership")
+            copy[name] = list(dict.fromkeys(state.get(name, []) + values))
+        state.update(copy)
+    for desc in descriptions:
+        desc.attrib.pop(_OWNER, None)
+        for element in desc.findall(_OWNER):
+            desc.remove(element)
+    return state
+
+
+def _merge_generated(root, desc, keywords):
+    """Merge generated keywords into desc; keywords written by anyone else are kept."""
     # A pre-existing keyword belongs to its author, even on a spelling match.
-    state = json.loads(desc.get(_OWNER, "{}"))
-    if not isinstance(state, dict) or state.get("version", 1) != 1:
-        raise ValueError("Unknown metadata ownership format")
-    state["version"] = 1
+    state = _take_ownership(root)
     if keywords is not None:
         subject = desc.find("dc:subject", NAMESPACES)
         current = [el.text or "" for el in desc.findall("dc:subject//rdf:li", NAMESPACES)]
         owned = state.get("keywords", [])
-        if not isinstance(owned, list) or not all(isinstance(v, str) for v in owned):
-            raise ValueError("Invalid keyword ownership")
         removed = set(state.get("suppressed", []))
         removed.update(_key(v) for v in owned if _key(v) not in {_key(w) for w in current})
         removed.difference_update(_key(v) for v in current)
@@ -360,14 +408,12 @@ def _get_description(root: ET.Element) -> ET.Element:
 
 def _get_keyword_description(root: ET.Element) -> ET.Element:
     """Get the description that holds the keywords; a sidecar can have several."""
-    rdf = _get_rdf(root)
-    # Nested descriptions belong to other properties, such as a camera look.
-    found = rdf.findall('rdf:Description', NAMESPACES) if rdf is not None else []
+    found = _top_descriptions(root)
     for desc in found:
         if desc.find('dc:subject', NAMESPACES) is not None:
             return desc
     for desc in found:
-        if _OWNER in desc.attrib:
+        if _markers(desc):
             return desc
     return _get_description(root)
 
@@ -603,7 +649,7 @@ def read_xmp_full(image_path: str) -> dict:
         
         # dc:subject (rdf:Bag with rdf:li)
         dc_ns = NAMESPACES['dc']
-        subject = desc.find(f'.//{{{dc_ns}}}subject')
+        subject = _get_keyword_description(root).find(f'.//{{{dc_ns}}}subject')
         if subject is not None:
             li_elems = subject.findall('.//rdf:li', NAMESPACES)
             if not li_elems:
@@ -777,7 +823,7 @@ def write_metadata_result(image_path: str,
             
             keyword_desc = _get_keyword_description(root)
             if automatic:
-                keywords = _merge_generated(keyword_desc, keywords)
+                keywords = _merge_generated(root, keyword_desc, keywords)
             if rating is not None and 0 <= rating <= 5:
                 desc.set(f'{{{NAMESPACES["xmp"]}}}Rating', str(rating))
             
@@ -897,6 +943,7 @@ def _write_metadata_embedded(image_path: str,
         return False
     
     cmd = ['exiftool', '-overwrite_original']
+    base_length = len(cmd)
     
     # Build command arguments
     if rating is not None and 0 <= rating <= 5:
@@ -930,7 +977,7 @@ def _write_metadata_embedded(image_path: str,
         cmd.append(f'-XMP-iptcCore:ExtDescrAccessibility={extended_description}')
     
     # Only run if we have something to write
-    if len(cmd) <= 3:
+    if len(cmd) == base_length:
         logger.debug("No metadata to write")
         return True
     
