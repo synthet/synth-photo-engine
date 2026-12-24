@@ -4,6 +4,7 @@ import threading
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from modules import xmp
@@ -337,3 +338,101 @@ def test_version_stamp_only_for_numeric_floors(floor, stamped):
     from modules.tagging import TAGGER_VERSION, tagger_version_for
 
     assert (tagger_version_for(floor) != TAGGER_VERSION) is stamped
+
+
+def _floor_scorer(monkeypatch):
+    from modules.tagging import KeywordScorer
+
+    scorer = KeywordScorer.__new__(KeywordScorer)
+    scorer.load_model = lambda: None
+    # "water" loses the softmax to "bird" although its own similarity is high.
+    monkeypatch.setattr(
+        scorer, "_score_prompts_from_embedding", lambda emb, prompts: ([0.9, 0.08, 0.02], [0.35, 0.3, 0.1], emb)
+    )
+    return scorer
+
+
+WORDS = ["bird", "water", "city"]
+
+
+@pytest.mark.parametrize("options, expected", [
+    ({}, ["bird"]),
+    ({"cosine_floor": 0.25}, ["bird", "water"]),
+    ({"cosine_floor": 0}, ["bird", "water", "city"]),
+    ({"cosine_floor": 0.25, "top_k": 1}, ["bird"]),
+    ({"cosine_floor": 0.25, "keyword_floors": {"bird": 0.5, "city": 0.05}}, ["water", "city"]),
+])
+def test_keywords_are_accepted_on_their_own_score(monkeypatch, options, expected):
+    scorer = _floor_scorer(monkeypatch)
+    words, confidence, relevance = scorer.predict(
+        "/fake.jpg", keywords=WORDS, image_embedding=[1.0], return_scores=True, **options
+    )
+    assert words == expected
+    assert scorer.predict("/fake.jpg", keywords=WORDS, image_embedding=[1.0], **options) == expected
+    # Confidence stays the softmax value, whichever way a keyword was accepted.
+    assert confidence == {w: dict(zip(WORDS, [0.9, 0.08, 0.02]))[w] for w in expected}
+    assert set(relevance) == set(expected)
+
+
+@pytest.mark.parametrize("with_scores", [True, False])
+@pytest.mark.parametrize("floor, expected", [(0.25, ["bird", "water"]), (None, ["bird"]), ("0.25", ["bird"])])
+def test_a_run_passes_its_keyword_floor_to_the_scorer(monkeypatch, floor, expected, with_scores):
+    from modules import tagging_image_processor
+
+    monkeypatch.setattr(tagging_image_processor, "_embedding_persistence_flags", lambda: (True, False))
+    runner = SimpleNamespace(
+        tagging_engine=None, scorer=_floor_scorer(monkeypatch), keyword_cosine_floor=floor,
+        _reuse_clip_embedding=lambda image_id: [1.0], _persist_tagging_embeddings=lambda *a: None,
+    )
+    result = tagging_image_processor._run_inference(
+        runner, {"id": 1}, inference_path="/fake.jpg", custom_keywords=WORDS,
+        generate_captions=False, write_keyword_relevance=with_scores,
+    )
+    assert result.tags == expected
+
+
+@pytest.mark.parametrize("configured, model, version", [
+    ("pinned", "clip-model", "pinned"),
+    (None, "clip-model", "clip-model"),
+    (None, None, None),
+])
+def test_only_embeddings_of_the_current_model_are_reused(monkeypatch, configured, model, version):
+    from modules import config, tagging
+    from modules.embedding_spaces import CLIP_IMAGE_DIM, CLIP_IMAGE_SPACE_CODE
+
+    section = {"model_versions": {CLIP_IMAGE_SPACE_CODE: configured}}
+    monkeypatch.setattr(config, "get_config_section", lambda name: section)
+    stored = {}
+    asked = []
+
+    def lookup(space, ids, *, model_version=None):
+        asked.append((space, ids, model_version))
+        return stored
+
+    monkeypatch.setattr(tagging.db, "get_image_embeddings_batch_for_space", lookup)
+    runner = tagging.TaggingRunner()
+    runner.scorer = SimpleNamespace(model_name=model)
+    assert runner._reuse_clip_embedding(7) is None
+    assert asked == ([(CLIP_IMAGE_SPACE_CODE, [7], version)] if version else [])
+    for value, usable in ((1.0, True), (0.0, False), (float("nan"), False)):
+        stored[7] = np.full(CLIP_IMAGE_DIM, value, dtype=np.float32).tobytes()
+        assert (runner._reuse_clip_embedding(7) is not None) is bool(usable and version)
+
+
+@pytest.mark.parametrize("version", [None, "clip-model"])
+def test_embedding_lookup_filters_by_model_version(monkeypatch, version):
+    from modules import db_legacy, embedding_spaces
+
+    queries = []
+    monkeypatch.setattr(db_legacy, "_get_db_engine", lambda: "postgres")
+    monkeypatch.setattr(embedding_spaces, "get_embedding_space_id", lambda code: 3)
+    monkeypatch.setattr(
+        db_legacy, "db_postgres",
+        SimpleNamespace(execute_select=lambda sql, params: queries.append((sql, params)) or []),
+    )
+    space = embedding_spaces.CLIP_IMAGE_SPACE_CODE
+    assert db_legacy.get_image_embeddings_batch_for_space(space, [7, 8], model_version=version) == {}
+    [(sql, params)] = queries
+    assert ("e.model_version = %s" in sql) is bool(version)
+    assert params == ((3, 7, 8, version) if version else (3, 7, 8))
+    assert sql.count("%s") == len(params)

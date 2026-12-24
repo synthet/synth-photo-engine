@@ -202,9 +202,12 @@ class RemoteKeywordScorer(KeywordScorer):
         top_k: int = 5,
         return_scores: bool = False,
         image_embedding=None,
+        cosine_floor: float | None = None,
+        keyword_floors: dict[str, float] | None = None,
     ):
         self.last_image_embedding = None
         data, filename = _read(image_path)
+        floors = {} if cosine_floor is None else {"cosine_floor": cosine_floor, "keyword_floors": keyword_floors}
         out = self._client.call(
             KEYWORDS,
             {
@@ -212,10 +215,14 @@ class RemoteKeywordScorer(KeywordScorer):
                 "threshold": threshold,
                 "top_k": top_k,
                 "image_embedding": image_embedding,
+                **floors,
             },
             data,
             filename=filename,
         )
+        # An older runner ignores the floor and would return ordinary softmax keywords.
+        if floors and out.get("cosine_floor") != cosine_floor:
+            raise RemoteGpuError("GPU runner does not support keyword_cosine_floor; upgrade the runner")
         self.last_image_embedding = as_vector(out.get("last_image_embedding"))
         tags = list(out.get("keywords") or [])
         if return_scores:

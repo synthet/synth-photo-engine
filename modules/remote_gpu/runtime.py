@@ -99,13 +99,17 @@ class InferenceRuntime:
                         )
                 if endpoint == KEYWORDS:
                     scorer = self.provider.keyword_scorer()
+                    floor = params.get("cosine_floor")
+                    options = {} if floor is None else {
+                        "cosine_floor": floor, "keyword_floors": params.get("keyword_floors"),
+                    }
                     tags, confidence, relevance = scorer.predict(
                         path, keywords=params.get("keywords"), threshold=float(params.get("threshold", 0.2)),
                         top_k=int(params.get("top_k", 5)), return_scores=True,
-                        image_embedding=as_vector(params.get("image_embedding")),
+                        image_embedding=as_vector(params.get("image_embedding")), **options,
                     )
                     return {"keywords": tags, "confidence_map": confidence, "relevance_map": relevance,
-                            "last_image_embedding": scorer.last_image_embedding}
+                            "last_image_embedding": scorer.last_image_embedding, "cosine_floor": floor}
                 if endpoint == CAPTION:
                     captioner = self.provider.captioner()
                     caption = captioner.generate(path, extract_embedding=bool(params.get("extract_embedding")))

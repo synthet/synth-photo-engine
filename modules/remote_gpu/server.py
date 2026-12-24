@@ -267,6 +267,8 @@ class KeywordParams(BaseModel):
     threshold: FiniteFloat = Field(default=0.2, ge=0, le=1)
     top_k: int = Field(default=5, ge=1)
     image_embedding: list[FiniteFloat] | None = None
+    cosine_floor: FiniteFloat | None = None
+    keyword_floors: dict[str, FiniteFloat] | None = None
 
 
 class CaptionParams(BaseModel):

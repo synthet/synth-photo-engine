@@ -8,6 +8,7 @@ transport or host-side handling fails here rather than in the database.
 from __future__ import annotations
 
 import os
+from types import SimpleNamespace
 
 import httpx
 import numpy as np
@@ -425,6 +426,40 @@ def test_keywords_parity(runner, tmp_path):
     assert cap_remote.generate(path, extract_embedding=True) == cap_local.generate(path, extract_embedding=True)
     np.testing.assert_array_equal(cap_remote.last_image_embedding, cap_local.last_image_embedding)
     assert cap_remote.model_name == CaptionGenerator(device="cpu").model_name
+
+
+def test_keyword_floor_reaches_the_runner(runner, tmp_path, monkeypatch):
+    from modules.remote_gpu.proxies import RemoteKeywordScorer
+
+    provider, client, _http = runner
+    path = _image(tmp_path / "k.jpg")
+    seen = []
+    predict = provider.scorer.predict
+    monkeypatch.setattr(
+        provider.scorer, "predict",
+        lambda *args, cosine_floor=None, keyword_floors=None, **kw:
+            seen.append((cosine_floor, keyword_floors)) or predict(*args, **kw),
+    )
+    remote = RemoteKeywordScorer(client, model_name="m")
+    assert remote.predict(path, keywords=["a"], cosine_floor=0.25, keyword_floors={"a": 0.3}) == ["a"]
+    assert remote.predict(path, keywords=["a"], cosine_floor=0) == ["a"]
+    assert remote.predict(path, keywords=["a"]) == ["a"]
+    assert seen == [(0.25, {"a": 0.3}), (0, None), (None, None)]
+
+
+def test_runner_that_ignores_the_keyword_floor_is_refused(tmp_path):
+    from modules.remote_gpu.proxies import RemoteKeywordScorer
+
+    sent = []
+    old_runner = SimpleNamespace(
+        call=lambda endpoint, params, data, filename: sent.append(params) or {"keywords": ["a"]}
+    )
+    remote = RemoteKeywordScorer(old_runner, model_name="m")
+    path = _image(tmp_path / "k.jpg")
+    assert remote.predict(path) == ["a"]
+    assert not {"cosine_floor", "keyword_floors"} & set(sent[0])
+    with pytest.raises(RemoteGpuError, match="keyword_cosine_floor"):
+        remote.predict(path, cosine_floor=0.25)
 
 
 def test_culling_embedding_parity(runner):
