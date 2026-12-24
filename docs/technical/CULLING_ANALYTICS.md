@@ -1,3 +1,13 @@
+---
+type: Technical Reference
+title: Culling and stack analytics
+description: Stack and culling statistics exposed over REST, and the CLIP prompt-quality signal used in culling.
+resource: technical/CULLING_ANALYTICS.md
+tags: [culling, analytics, reference]
+timestamp: 2026-12-24T00:00:00Z
+okf_version: 0.2
+---
+
 # Culling and stack analytics
 
 Technical reference for stack/culling statistics exposed via REST (`GET /api/analytics/culling`, session and per-stack variants).
