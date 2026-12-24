@@ -83,10 +83,12 @@ class StudentScorerService:
         else:
             raise StudentScorerError(f"no weights.pt in {path}")
 
+        # Bundles exported before bundle_kind existed have no field and still load.
+        if meta.get("bundle_kind", "trained") != "trained":
+            raise StudentScorerError("the bundle must hold a trained checkpoint, not reference weights")
         if weights.is_file():
-            # Bundles exported before bundle_kind existed have no field and still load.
-            if meta.get("bundle_kind", "trained") != "trained" or "mock_vector" in meta:
-                raise StudentScorerError("weights.pt must be a trained checkpoint")
+            if "mock_vector" in meta:
+                raise StudentScorerError("weights.pt can't be combined with mock_vector")
             candidate = self._load_torch_model(weights, meta, device)
         else:
             candidate = None

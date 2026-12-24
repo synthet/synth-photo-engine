@@ -6,6 +6,14 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-22] create | Memory profile with models released between phases
+
+Added [the report](reports/memory-profile-2026-12-22.md) on a 1,009-image import, and its row in [the reports index](reports/INDEX.md) (af-vgjkd).
+
+## [2026-12-21] edit | Models are released when a phase ends
+
+[Scoring phase](architecture/pipeline/phases/scoring.md) and [the GPU runner guide](guides/REMOTE_GPU_RUNNER.md) now say that locally loaded models are released at the end of each phase (af-vgjkd).
+
 ## [2026-12-18] edit | Culling feature cache key
 
 [Culling phase](architecture/pipeline/phases/culling.md) step 5 now says the feature cache key includes the input recipe and the embedded file's mtime and size (af-v2kh6).
@@ -1262,3 +1270,5 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 - 2026-12-16: created - `reports/models-together-8gb-2026-12-16.md` (+ script, result JSON): which models fit together on 8 GB (af-g0fhh, #416). Updated - `specs/pipeline-streamlining/07-blockers-and-decisions.md` §4.2, `reports/INDEX.md`.
 - 2026-12-17: updated - `reports/models-together-8gb-2026-12-16.md` (+ rerun JSON, host load): speed cost measured again and settled (af-l8vev, #416). Updated - `specs/pipeline-streamlining/07-blockers-and-decisions.md` §4.2, `reports/INDEX.md`.
 - 2026-12-16: created - `reports/backup-plan-rescore-2026-12-16.md` (+ scripts, result JSONs): Gallery backup plans under the stored and the new scores (af-wipho). Updated - `reports/INDEX.md`.
+- 2026-12-23: created - `reports/bird-species-prompt-gate-2026-12-23.md`: classification-plus-common-name BioCLIP 2 prompt judged on 5,764 stored crops; it failed two of five rules, so the prompt is unchanged (af-q9qu4). Updated - `reports/INDEX.md`.
+- 2026-12-23: created - `planning/bird-species-tag-refresh-plan.md`: proposed refresh of outdated bird species tags, nothing run (af-6cpk3). Updated - `planning/INDEX.md`.

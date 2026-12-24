@@ -1,6 +1,6 @@
 ---
 trigger: glob
-description: "Spec-first planning, acceptance criteria, and design notes"
+description: Spec-first planning, acceptance criteria, and design notes
 globs: "**/specs/**,docs/planning/**,docs/features/planned/**,docs/CANONICAL_SOURCES.md,docs/technical/**/*SPEC*.md,docs/technical/**/*_SPEC*.md"
 ---
 

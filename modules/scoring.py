@@ -8,6 +8,7 @@ from modules import score_normalization as snorm
 from modules.engine import BatchImageProcessor
 from modules.events import event_manager
 from modules.indexing_policy import passes_nikon_nef_policy
+from modules.model_release import ModelLease, release_models_after
 from modules.phases import PhaseCode, normalize_phase_codes
 from modules.run_log import runner_emit
 
@@ -36,8 +37,14 @@ class ScoringRunner:
     liqe_scorer: optional LIQE backend; None uses default LiqeScorer in the pipeline worker.
     """
     def __init__(self, scoring_engine=None, liqe_scorer=None):
-        # We hold the shared scorer here to persist it across runs (None = lazy MultiModelHost)
+        # The scoring host is kept across runs (None = lazy MultiModelHost); the models of a
+        # local host are dropped when a batch ends and loaded again by the next one.
         self.shared_scorer = scoring_engine
+        self._local_host = None  # shared_scorer, when this runner built it for local inference
+        self._retired_hosts = []  # local hosts replaced after a gpu_runner mode change; a batch may still use one
+        self._models_released = False
+        self._init_lock = threading.Lock()  # one model load at a time
+        self.model_lease = ModelLease(self._drop_models)
         self.liqe_scorer = liqe_scorer
         # We keep a ref to the current processor to stop it
         self.current_processor = None
@@ -63,8 +70,20 @@ class ScoringRunner:
         depth = processor.get_pipeline_depth() if processor else 0
         return self.is_running, "\n".join(self.log_history), self.status_message, self.current_count, self.total_count, depth
 
+    def _drop_models(self) -> None:
+        """Unload the local hosts' models. Injected engines and GPU-runner hosts are left alone."""
+        while self._retired_hosts:
+            self._retired_hosts.pop().unload_models()
+        if self._local_host is not None and self._local_host is self.shared_scorer:
+            self._models_released = True
+            self._local_host.unload_models()
+
     def _init_shared_scorer(self, log) -> bool:
         """Lazy-load ``MultiModelHost`` (registry-driven). Returns False on fatal load failure."""
+        with self._init_lock:
+            return self._load_shared_scorer(log)
+
+    def _load_shared_scorer(self, log) -> bool:
         from modules.engines.host import MultiModelHost
         from modules.remote_gpu.client import current_mode_or_none
 
@@ -72,8 +91,14 @@ class ScoringRunner:
             self.shared_scorer, PhaseCode.SCORING, MultiModelHost,
         ) is None:
             log("gpu_runner mode for scoring changed; rebuilding the scoring host.")
+            old_host = self.shared_scorer
             self.shared_scorer = None
-        if self.shared_scorer is not None:
+            if old_host is self._local_host:
+                self._local_host = None
+                self._retired_hosts.append(old_host)
+                self.model_lease.release()  # waits for a batch that still uses it
+        reload_host = self.shared_scorer is not None and self.shared_scorer is self._local_host and self._models_released
+        if self.shared_scorer is not None and not reload_host:
             log("Using injected scoring engine (no lazy model load).")
             return True
 
@@ -86,7 +111,7 @@ class ScoringRunner:
             self.status_message = "Error loading models (circuit breaker open)"
             return False
 
-        log("Initializing models first (this happens once)...")
+        log("Loading scoring models...")
         try:
             from modules.engines.factory import (
                 create_production_scoring_host,
@@ -94,22 +119,26 @@ class ScoringRunner:
             )
             from modules.remote_gpu.client import phase_is_remote
 
-            if phase_is_remote(PhaseCode.SCORING):
+            remote = not reload_host and phase_is_remote(PhaseCode.SCORING)
+            if remote:
                 from modules.remote_gpu.proxies import create_remote_scoring_host
 
                 host = create_remote_scoring_host()
                 ok, msg = True, ""
                 log("Scoring models run on the GPU runner (gpu_runner.phases.scoring = remote).")
             else:
-                host = create_production_scoring_host(liqe_scorer=self.liqe_scorer)
+                host = self.shared_scorer if reload_host else create_production_scoring_host(liqe_scorer=self.liqe_scorer)
                 ok, msg = load_production_models(host, log=log)
             if not ok:
+                host.unload_models()  # the models that did load
                 self._model_load_failures += 1
                 log(msg, "ERROR")
                 self.status_message = "Error loading models"
                 return False
 
             self.shared_scorer = host
+            self._local_host = None if remote else host
+            self._models_released = False
             self._model_load_failures = 0
             log("Models initialized successfully.")
             return True
@@ -477,7 +506,8 @@ class ScoringRunner:
         
         def target():
             try:
-                self._fix_db_internal(job_id)
+                with release_models_after(self):
+                    self._fix_db_internal(job_id)
             except Exception:
                 logger.exception("ScoringRunner fix_db thread crashed (job_id=%s)", job_id)
                 self.status_message = "Failed"
@@ -801,6 +831,10 @@ class ScoringRunner:
         Runs full scoring pipeline for a single image, blocking.
         Returns: success (bool), message (str)
         """
+        with self.model_lease.use():
+            return self._run_single_image(file_path)
+
+    def _run_single_image(self, file_path):
         import uuid
         job_id = f"manual_{uuid.uuid4().hex[:8]}"
 

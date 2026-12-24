@@ -35,6 +35,13 @@ class IScoringModel(ABC):
         """
         ...
 
+    def unload(self) -> None:
+        """Drop the loaded model so its memory can be freed; ``load()`` rebuilds it.
+
+        Default: do nothing, for models that hold no GPU memory.
+        """
+        return None
+
     def normalize(self, raw_score: float) -> float:
         """Map a raw score into [0, 1]. Default: linear over `score_range`."""
         lo, hi = self.score_range

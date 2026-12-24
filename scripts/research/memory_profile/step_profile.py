@@ -320,6 +320,72 @@ def s_release(ctx):
     gc.collect()
 
 
+def s_local_inference(ctx):
+    """Keep every phase on this GPU, whatever ``gpu_runner`` says."""
+    from modules.remote_gpu.client import mark_serving
+
+    mark_serving()
+
+
+def _phase_start(ctx, runner):
+    """Load models the way a batch does: inside the scope that releases them (af-vgjkd)."""
+    from modules.model_release import release_models_after
+
+    ctx["phase"] = release_models_after(runner)
+    ctx["phase"].__enter__()
+    return runner
+
+
+def s_phase_scoring(ctx):
+    from modules.scoring import ScoringRunner
+
+    # The same runner twice, as in the WebUI: the second load is the cost of releasing.
+    ctx.setdefault("scoring_runner", ScoringRunner())
+    runner = _phase_start(ctx, ctx["scoring_runner"])
+    if not runner._init_shared_scorer(lambda *a, **k: None):
+        raise RuntimeError(runner.status_message)
+    ctx["host"] = runner.shared_scorer
+    try:
+        return s_host_infer(ctx)
+    finally:
+        del ctx["host"]
+
+
+def s_phase_culling(ctx):
+    import numpy as np
+
+    from modules import clip_quality
+    from modules.selection_runner import SelectionRunner
+
+    engine = _phase_start(ctx, SelectionRunner())._service._cluster_engine
+    clip_quality._prompt_matrices()  # loads CLIP through the text-search cache
+    engine.load_model()
+    return list(engine.model.predict(np.zeros((1, 224, 224, 3), dtype="float32"), verbose=0).shape)
+
+
+def s_phase_keywords(ctx):
+    from modules.tagging import CaptionGenerator, KeywordScorer, TaggingRunner
+
+    runner = _phase_start(ctx, TaggingRunner())
+    runner.scorer, runner.captioner = KeywordScorer(), CaptionGenerator()
+    runner.scorer.load_model()
+    runner.captioner.load_model()
+    return len(runner.scorer.predict(_image(ctx)) or []) + len(runner.captioner.generate(_image(ctx)) or "")
+
+
+def s_phase_species(ctx):
+    from modules.bird_species import BioCLIPClassifier, BirdSpeciesRunner
+
+    runner = _phase_start(ctx, BirdSpeciesRunner())
+    runner.classifier = BioCLIPClassifier()
+    runner.classifier.load_model()
+    runner.classifier._ensure_detector()
+
+
+def s_phase_end(ctx):
+    ctx.pop("phase").__exit__(None, None, None)
+
+
 _TORCH_SCORING = [
     ("liqe_load", s_liqe_load), ("liqe_infer", s_liqe_infer),
     ("topiq_load", s_topiq_load), ("topiq_infer", s_topiq_infer),
@@ -384,6 +450,18 @@ PROFILES: dict[str, list] = {
         ("mobilenet_load", s_mobilenet_load), ("mobilenet_infer", s_mobilenet_infer),
         ("torch_import", s_torch_import), ("torch_cuda_init", s_torch_cuda_init),
         ("l14_load", s_l14_load), ("l14_infer", s_l14_infer), *_RELEASE,
+    ],
+    # The WebUI's own runners and release path, phase after phase. Torch memory should fall
+    # back after every "_end". The repeated scoring cycles show the reload time and whether
+    # host RSS grows with every reload.
+    "phase_release": _BASE + [
+        ("local_inference", s_local_inference),
+        ("scoring", s_phase_scoring), ("scoring_end", s_phase_end),
+        ("culling", s_phase_culling), ("culling_end", s_phase_end),
+        ("keywords", s_phase_keywords), ("keywords_end", s_phase_end),
+        ("species", s_phase_species), ("species_end", s_phase_end),
+        *[step for n in range(2, 8)
+          for step in ((f"scoring_{n}", s_phase_scoring), (f"scoring_{n}_end", s_phase_end))],
     ],
 }
 

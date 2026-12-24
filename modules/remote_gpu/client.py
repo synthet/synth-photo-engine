@@ -343,6 +343,22 @@ class EmbeddedGpuClient:
     def detector_info(self):
         return self.call(DETECTOR_INFO, {})
 
+    def release_models(self) -> None:
+        """Drop the models; the next call loads them again. Skipped while a call is running."""
+        if not self._lock.acquire(blocking=False):
+            return
+        try:
+            if self._runtime is not None:
+                self._runtime.release_models()
+        finally:
+            self._lock.release()
+
+
+def release_embedded_models() -> None:
+    """Drop the models the embedded fallback loaded in this process, if any."""
+    if _embedded_client is not None:
+        _embedded_client.release_models()
+
 
 def _backend_label(backend):
     """Never log userinfo, query strings, or fragments from a configured URL."""

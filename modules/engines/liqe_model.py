@@ -30,6 +30,7 @@ class LiqeModelWrapper(IScoringModel):
         lazily on first `load()`.
         """
         self._scorer = scorer
+        self._scorer_injected = scorer is not None
         self._device = device
         self._loaded = scorer is not None and getattr(scorer, "available", False)
         if self._loaded:
@@ -55,6 +56,13 @@ class LiqeModelWrapper(IScoringModel):
         self._loaded = bool(getattr(self._scorer, "available", False))
         self.load_status = "loaded" if self._loaded else "failed"
         return self._loaded
+
+    def unload(self) -> None:
+        if self._scorer_injected:
+            return  # belongs to the caller, and load() could not rebuild it
+        self._scorer = None
+        self._loaded = False
+        self.load_status = "unknown"
 
     def predict(self, image_path: str) -> dict[str, Any]:
         if not self._loaded or self._scorer is None:

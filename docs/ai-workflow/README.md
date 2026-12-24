@@ -25,7 +25,7 @@ okf_version: 0.2
 | Workflow playbooks | `.agent/workflows/*.md` | spec / plan / implement / pr-ready / test-and-fix / … |
 
 **Single source of truth:** edit assets under **`.cursor/`** + **`.agent/`**, then run
-`python scripts/sync_assistant_trees.py` to regenerate the `.claude/` mirror.
+`python scripts/sync_assistant_trees.py` to regenerate the `.claude/` mirror and the Antigravity rules in `.agents/rules/`.
 
 **Upstream:** Generic patterns originate from [synthet-code-framework](https://github.com/synthet/synthet-code-framework); this repo is a domain fork (see **AGENTS.md**). Framework ships a **flat 13-skill** CLI layout; this backend uses the **consolidated hub** (7 skills) aligned with sibling gallery — see [`.agent/cli-tools-skills-spec.md`](../../.agent/cli-tools-skills-spec.md).
 
@@ -45,7 +45,7 @@ Upstream: [synthet-code-framework](https://github.com/synthet/synthet-code-frame
 
 | Framework pattern | This repo |
 |-------------------|-----------|
-| Single SOT + mirror | `.cursor/` canonical → `.claude/` via `sync_assistant_trees.py` |
+| Single SOT + mirror | `.cursor/` canonical → `.claude/` and `.agents/rules/` via `sync_assistant_trees.py` |
 | CLI tooling | 7-skill hub (not 13 flat skills) — content-equivalent map in port manifest |
 | CI agent-infra | [`.github/workflows/agent-infra.yml`](../../.github/workflows/agent-infra.yml) |
 

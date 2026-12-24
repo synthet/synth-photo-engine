@@ -1,6 +1,6 @@
 ---
 trigger: glob
-description: "PR hygiene, CI interpretation, and merge readiness"
+description: PR hygiene, CI interpretation, and merge readiness
 globs: "**/.github/**"
 ---
 

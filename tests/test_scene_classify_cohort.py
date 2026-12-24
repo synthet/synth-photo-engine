@@ -26,7 +26,7 @@ class FakeRunner:
 
 
 def _fallback_route(monkeypatch, runner_fails=False):
-    runner = FakeRunner("http://tridentx:7870", fail=runner_fails)
+    runner = FakeRunner("http://gpu-runner:7870", fail=runner_fails)
     embedded = FakeRunner("embedded")
     monkeypatch.setattr("modules.remote_gpu.client.get_client",
                         lambda: FallbackGpuClient([runner, embedded]))

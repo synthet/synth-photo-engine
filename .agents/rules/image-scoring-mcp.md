@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Use image-scoring MCP tools for app-level diagnostics, job monitoring, and Gradio debugging"
+description: Use image-scoring MCP tools for app-level diagnostics, job monitoring, and Gradio debugging
 ---
 
 # Vexlum Scoring MCP

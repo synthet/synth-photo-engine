@@ -5,6 +5,7 @@ import threading
 from modules import db, xmp
 from modules.events import event_manager
 from modules.indexing_policy import filter_image_rows_for_nef_policy
+from modules.model_release import ModelLease
 from modules.phases import PhaseCode
 from modules.phases_policy import explain_phase_run_decision
 from modules.version import APP_VERSION
@@ -534,6 +535,11 @@ def new_caption_generator():
     return CaptionGenerator()
 
 
+def _is_local_model(model, base_cls: type) -> bool:
+    """True for a model this process loaded; False for GPU-runner proxies and injected stand-ins."""
+    return isinstance(model, base_cls) and not getattr(type(model), "runs_remotely", False)
+
+
 def _drop_models_from_other_mode(runner) -> None:
     """Forget cached CLIP/BLIP built for the other ``gpu_runner`` keywords mode."""
     from modules.remote_gpu.client import current_mode_or_none
@@ -552,6 +558,7 @@ class TaggingRunner:
         self.tagging_engine = tagging_engine
         self.scorer = None
         self.captioner = None
+        self.model_lease = ModelLease(self._drop_models)
         
         # State persistence
         self.is_running = False
@@ -561,6 +568,12 @@ class TaggingRunner:
         self.current_count = 0
         self.total_count = 0
         
+    def _drop_models(self) -> None:
+        if _is_local_model(self.scorer, KeywordScorer):
+            self.scorer = None
+        if _is_local_model(self.captioner, CaptionGenerator):
+            self.captioner = None
+
     def get_status(self):
         return self.is_running, "\n".join(self.log_history), self.status_message, self.current_count, self.total_count
         
@@ -1050,6 +1063,10 @@ class TaggingRunner:
         Runs tagging/captioning for a single image, blocking.
         Returns: success (bool), message (str)
         """
+        with self.model_lease.use():
+            return self._run_single_image(file_path, custom_keywords, generate_captions, generate_accessibility)
+
+    def _run_single_image(self, file_path, custom_keywords, generate_captions, generate_accessibility):
         if not os.path.exists(file_path):
             return False, f"File not found: {file_path}"
 

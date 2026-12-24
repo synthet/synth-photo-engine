@@ -572,21 +572,21 @@ Tool count: **54**
 | Tool | Signature |
 |---|---|
 | `get_database_stats` | `()` |
-| `query_images` | `(limit: int = 20, offset: int = 0, sort_by: str = 'created_at', order: str = 'desc', min_score: float \| None = None, max_score: float \| None = None, rating: int \| None = None, label: str \| None = None, keyword: str \| None = None, folder_path: str \| None = None)` |
+| `query_images` | `(limit: int = 20, offset: int = 0, sort_by: str = 'created_at', order: str = 'desc', min_score: Optional[float] = None, max_score: Optional[float] = None, rating: Optional[int] = None, label: Optional[str] = None, keyword: Optional[str] = None, folder_path: Optional[str] = None)` |
 | `get_image_details` | `(file_path: str)` |
-| `search_images_by_hash` | `(image_hash: str, hash_version: int \| None = None)` |
-| `get_db_schema` | `(table_name_prefix: str \| None = None, max_tables: int = 200, max_column_rows: int = 8000)` |
+| `search_images_by_hash` | `(image_hash: str, hash_version: Optional[int] = None)` |
+| `get_db_schema` | `(table_name_prefix: Optional[str] = None, max_tables: int = 200, max_column_rows: int = 8000)` |
 | `execute_sql` | `(query: str, params: list = None)` |
-| `get_folder_tree` | `(root_path: str \| None = None)` |
-| `get_newly_imported_folders` | `(days: int = 7, min_images: int = 1, path_pattern: str \| None = None)` |
-| `process_newly_imported_folders` | `(days: int = 7, job_type: str = 'scoring', path_pattern: str \| None = None)` |
-| `get_stacks_summary` | `(folder_path: str \| None = None)` |
+| `get_folder_tree` | `(root_path: Optional[str] = None)` |
+| `get_newly_imported_folders` | `(days: int = 7, min_images: int = 1, path_pattern: Optional[str] = None)` |
+| `process_newly_imported_folders` | `(days: int = 7, job_type: str = 'scoring', path_pattern: Optional[str] = None)` |
+| `get_stacks_summary` | `(folder_path: Optional[str] = None)` |
 | `get_incomplete_images` | `(limit: int = 100)` |
 | `get_failed_images` | `(limit: int = 50, offset: int = 0)` |
 | `get_error_summary` | `()` |
 | `check_database_health` | `()` |
-| `validate_file_paths` | `(limit: int = 100, folder_path: str \| None = None, missing_only: bool = False)` |
-| `diagnose_phase_consistency` | `(image_id: int, folder_path: str \| None = None)` |
+| `validate_file_paths` | `(limit: int = 100, folder_path: Optional[str] = None, missing_only: bool = False)` |
+| `diagnose_phase_consistency` | `(image_id: int, folder_path: Optional[str] = None)` |
 | `get_stale_running_phase_status` | `(min_age_seconds: int = 3600, limit: int = 50)` |
 | `get_recent_jobs` | `(limit: int = 10)` |
 | `get_job_details` | `(job_id: int)` |
@@ -594,15 +594,15 @@ Tool count: **54**
 | `get_job_stage_images` | `(job_id: int, phase_code: str, limit: int = 50, offset: int = 0, include_steps: bool = False)` |
 | `get_run_diagnostics` | `(run_id: int)` |
 | `get_drive_diagnostics` | `()` |
-| `get_job_execution_report` | `(run_id: int, phase_code: str \| None = None, action: str \| None = None, offset: int = 0, limit: int = 20)` |
-| `get_image_pipeline_failures` | `(image_id: int \| None = None, file_path: str \| None = None, limit: int = 50)` |
+| `get_job_execution_report` | `(run_id: int, phase_code: Optional[str] = None, action: Optional[str] = None, offset: int = 0, limit: int = 20)` |
+| `get_image_pipeline_failures` | `(image_id: Optional[int] = None, file_path: Optional[str] = None, limit: int = 50)` |
 | `get_location_stats` | `()` |
-| `export_debug_bundle` | `(output_path: str \| None = None)` |
-| `get_embedding_stats` | `(folder_path: str \| None = None, embedding_space: str \| None = None)` |
+| `export_debug_bundle` | `(output_path: Optional[str] = None)` |
+| `get_embedding_stats` | `(folder_path: Optional[str] = None, embedding_space: Optional[str] = None)` |
 | `get_database_engine_info` | `()` |
 | `check_stack_invariants` | `(limit: int = 20)` |
 | `rebase_file_paths` | `(old_root: str, new_root: str, dry_run: bool = True)` |
-| `set_image_metadata` | `(file_path: str, rating: int \| None = None, label: str \| None = None)` |
+| `set_image_metadata` | `(file_path: str, rating: Optional[int] = None, label: Optional[str] = None)` |
 | `prune_missing_files` | `(dry_run: bool = True, preview_token: str \| None = None, expected_count: int \| None = None)` |
 | `verify_environment` | `()` |
 | `get_system_resources` | `()` |
@@ -619,10 +619,10 @@ Tool count: **54**
 | `read_debug_log` | `(lines: int = 100)` |
 | `get_server_log_tail` | `(sources: str = 'all', lines: int = 100)` |
 | `search_logs` | `(pattern: str, sources: str = 'all', context_lines: int = 2, max_lines_scan: int = 25000, max_matches_per_file: int = 40, case_insensitive: bool = True)` |
-| `search_similar_images` | `(example_path: str \| None = None, example_image_id: int \| None = None, limit: int = 20, folder_path: str \| None = None, min_similarity: float \| None = None, embedding_space: str \| None = None)` |
-| `search_images_by_text` | `(query: str, limit: int = 20, folder_path: str \| None = None, folder_ids: list[int] \| None = None, min_similarity: float \| None = None, min_rating: int \| None = None, color_label: str \| None = None, keyword: str \| None = None, captured_date: str \| None = None, sort_by: str \| None = None, order: str \| None = None)` |
-| `find_near_duplicates` | `(threshold: float \| None = None, folder_path: str \| None = None, limit: int \| None = None)` |
-| `propagate_tags` | `(folder_path: str \| None = None, dry_run: bool = True, k: int \| None = None, min_similarity: float \| None = None, min_keyword_confidence: float \| None = None)` |
-| `find_outliers` | `(folder_path: str = '', z_threshold: float \| None = None, k: int \| None = None, limit: int \| None = None)` |
+| `search_similar_images` | `(example_path: Optional[str] = None, example_image_id: Optional[int] = None, limit: int = 20, folder_path: Optional[str] = None, min_similarity: Optional[float] = None, embedding_space: Optional[str] = None)` |
+| `search_images_by_text` | `(query: str, limit: int = 20, folder_path: Optional[str] = None, folder_ids: Optional[list[int]] = None, min_similarity: Optional[float] = None, min_rating: Optional[int] = None, color_label: Optional[str] = None, keyword: Optional[str] = None, captured_date: Optional[str] = None, sort_by: Optional[str] = None, order: Optional[str] = None)` |
+| `find_near_duplicates` | `(threshold: Optional[float] = None, folder_path: Optional[str] = None, limit: Optional[int] = None)` |
+| `propagate_tags` | `(folder_path: Optional[str] = None, dry_run: bool = True, k: Optional[int] = None, min_similarity: Optional[float] = None, min_keyword_confidence: Optional[float] = None)` |
+| `find_outliers` | `(folder_path: str = '', z_threshold: Optional[float] = None, k: Optional[int] = None, limit: Optional[int] = None)` |
 | `execute_code` | `(code: str)` |
 <!-- END MCP TOOL INVENTORY -->

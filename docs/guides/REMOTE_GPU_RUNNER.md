@@ -12,7 +12,7 @@ okf_version: 0.3
 
 The GPU runner is a stateless HTTP service (`modules/remote_gpu/server.py`) in a Docker container on a machine with a GPU. A host phase routed to it keeps its normal flow (preprocessing, skip checks, persistence, XMP), and only the model forward pass crosses the network.
 
-If the configured runner becomes unavailable, the host tries a runner on this machine, then (only when `fallback.embedded` is true) embedded inference in the host process. Both HTTP and embedded execution use `modules/remote_gpu/runtime.py`, so they run the same methods and return the same contract. Models for embedded fallback load only when it is first used; embedded inference is serialized across phases.
+If the configured runner becomes unavailable, the host tries a runner on this machine, then (only when `fallback.embedded` is true) embedded inference in the host process. Both HTTP and embedded execution use `modules/remote_gpu/runtime.py`, so they run the same methods and return the same contract. Models for embedded fallback load only when first used and are released when a phase ends; embedded inference is serialized across phases.
 
 It is separate from the lease-worker design in [specs/remote-gpu-worker](../specs/remote-gpu-worker/INDEX.md) (#435). That design has the worker pull work and write Postgres itself; the runner opens no database at all.
 

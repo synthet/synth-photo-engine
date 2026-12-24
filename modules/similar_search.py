@@ -277,19 +277,25 @@ def search_similar_images(example_path=None, example_image_id=None,
 
 # ── Free-text (semantic) search via CLIP ───────────────────────────
 
-# Module-level cache for the CLIP model / processor (loaded lazily once).
+# Module-level cache for the CLIP model / processor: {"loaded": (model, processor, device)}.
 _clip_model_cache: dict = {}
+
+
+def release_clip_text_model() -> None:
+    """Drop the cached CLIP model; the next text search loads it again. A running search keeps its own."""
+    _clip_model_cache.clear()
 
 
 def _get_clip_text_embedding(query: str) -> np.ndarray:
     """Encode *query* with the CLIP ViT-B/32 text tower → L2-normalized 512-d float32 vector.
 
-    The model is lazy-loaded on first call and cached for the process lifetime
+    The model is lazy-loaded on first call and cached until ``release_clip_text_model``
     (same ``openai/clip-vit-base-patch32`` weights used by ``KeywordScorer``).
     """
     import torch
 
-    if "model" not in _clip_model_cache:
+    loaded = _clip_model_cache.get("loaded")
+    if loaded is None:
         from transformers import CLIPModel, CLIPProcessor
 
         from modules import config
@@ -297,14 +303,15 @@ def _get_clip_text_embedding(query: str) -> np.ndarray:
         tagging_cfg = config.get_config_section("tagging")
         model_name = tagging_cfg.get("clip_model", "openai/clip-vit-base-patch32")
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        _clip_model_cache["model"] = CLIPModel.from_pretrained(model_name).to(device)
-        _clip_model_cache["processor"] = CLIPProcessor.from_pretrained(model_name)
-        _clip_model_cache["device"] = device
+        loaded = (
+            CLIPModel.from_pretrained(model_name).to(device),
+            CLIPProcessor.from_pretrained(model_name),
+            device,
+        )
+        _clip_model_cache["loaded"] = loaded
         logger.info("CLIP model loaded for text search (device=%s, model=%s)", device, model_name)
 
-    model = _clip_model_cache["model"]
-    processor = _clip_model_cache["processor"]
-    device = _clip_model_cache["device"]
+    model, processor, device = loaded
 
     inputs = processor(text=[query], return_tensors="pt", padding=True, truncation=True)
     inputs = {k: v.to(device) for k, v in inputs.items()}

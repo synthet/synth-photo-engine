@@ -438,6 +438,141 @@ def test_sync_translates_rule_frontmatter():
     assert sync.claude_rule_text("---\ndescription: d\nalwaysApply: false\n---\nbody\n") is None
 
 
+def test_sync_translates_agents_rule_frontmatter():
+    sync = _sync_module()
+    always = sync.agents_rule_text("---\ndescription: d\nalwaysApply: true\n---\n\nbody\n")
+    assert always == "---\ntrigger: always_on\ndescription: d\n---\n\nbody\n"
+
+    scoped = sync.agents_rule_text('---\ndescription: d\nglobs: "a/**,b/*.{ts,tsx}"\nalwaysApply: false\n---\nbody\n')
+    assert scoped == '---\ntrigger: glob\ndescription: d\nglobs: "a/**,b/*.{ts,tsx}"\n---\nbody\n'
+
+    intent = sync.agents_rule_text("---\ndescription: d\nalwaysApply: false\n---\nbody\n")
+    assert intent == "---\ntrigger: model_decision\ndescription: d\n---\nbody\n"
+
+
+def test_sync_cursor_to_claude_syncs_and_checks_agents_rules(tmp_path):
+    sync = _sync_module()
+    cursor_rules = tmp_path / ".cursor" / "rules"
+    cursor_rules.mkdir(parents=True)
+    (cursor_rules / "always.mdc").write_text("---\ndescription: Always\nalwaysApply: true\n---\n\nA\n", encoding="utf-8")
+    (cursor_rules / "scoped.mdc").write_text(
+        '---\ndescription: Scoped\nglobs: "a/**,b/*.{ts,tsx}"\nalwaysApply: false\n---\n\nS\n', encoding="utf-8"
+    )
+    (cursor_rules / "intent.mdc").write_text("---\ndescription: Intent\nalwaysApply: false\n---\n\nI\n", encoding="utf-8")
+    (cursor_rules / "mcp-schema-check.mdc").write_text(
+        "---\ndescription: MCP\nalwaysApply: true\n---\n\nM\n", encoding="utf-8"
+    )
+
+    # Initially out of sync (missing in both .claude and .agents).
+    assert sync.sync_cursor_to_claude(check=True, root=tmp_path) == 1
+
+    # Sync creates both mirrors; .agents/rules includes intent + cursor-only rules.
+    assert sync.sync_cursor_to_claude(check=False, root=tmp_path) == 0
+    assert sync.sync_cursor_to_claude(check=True, root=tmp_path) == 0
+
+    claude_names = sorted(p.name for p in (tmp_path / ".claude" / "rules").glob("*.md"))
+    agents_names = sorted(p.name for p in (tmp_path / ".agents" / "rules").glob("*.md"))
+    assert claude_names == ["always.md", "scoped.md"]
+    assert agents_names == ["always.md", "intent.md", "mcp-schema-check.md", "scoped.md"]
+
+    # Drift in .agents/rules is caught by --check.
+    (tmp_path / ".agents" / "rules" / "intent.md").write_text("drifted\n", encoding="utf-8")
+    assert sync.sync_cursor_to_claude(check=True, root=tmp_path) == 1
+
+    # Re-sync repairs drift and removes stale files in .agents/rules.
+    (tmp_path / ".agents" / "rules" / "stale.md").write_text("stale\n", encoding="utf-8")
+    assert sync.sync_cursor_to_claude(check=False, root=tmp_path) == 0
+    assert not (tmp_path / ".agents" / "rules" / "stale.md").exists()
+    assert sync.sync_cursor_to_claude(check=True, root=tmp_path) == 0
+
+
+def test_sync_check_reports_stale_agents_rule(tmp_path, capsys):
+    sync = _sync_module()
+    cursor_rules = tmp_path / ".cursor" / "rules"
+    cursor_rules.mkdir(parents=True)
+    (cursor_rules / "always.mdc").write_text("---\ndescription: d\nalwaysApply: true\n---\n\nA\n", encoding="utf-8")
+    assert sync.sync_cursor_to_claude(check=False, root=tmp_path) == 0
+    assert sync.sync_cursor_to_claude(check=True, root=tmp_path) == 0
+    capsys.readouterr()
+
+    # The stale file is the only difference, and --check leaves it in place.
+    stale = tmp_path / ".agents" / "rules" / "stale.md"
+    stale.write_text("stale\n", encoding="utf-8")
+    assert sync.sync_cursor_to_claude(check=True, root=tmp_path) == 1
+    reported = [line.strip() for line in capsys.readouterr().out.splitlines() if line.startswith("  ")]
+    assert reported == ["stale in .agents: rules/stale.md"]
+    assert stale.exists()
+
+
+@pytest.mark.parametrize("check", [True, False])
+@pytest.mark.parametrize(
+    "frontmatter",
+    [
+        "description: first line\n  second line\nalwaysApply: true",
+        "description: >\n  folded text\nalwaysApply: true",
+        "description: |\n  literal text\nalwaysApply: true",
+        "description: d\nglobs:\n  - a/**\n  - b/**\nalwaysApply: false",
+        "description: d\nglobs:\n- a/**\nalwaysApply: false",
+        'description: d\nglobs: ["a/**", "b/**"]\nalwaysApply: false',
+        "description: first\n  note: second\nalwaysApply: true",
+        "description: d\nglobs:\n  - a: b\nalwaysApply: false",
+        "description: d\nglobs:\n- a: b\nalwaysApply: false",
+        "description: d\nglobs: {a: 1}\nalwaysApply: false",
+        'description: d\nglobs: !!seq ["a/**"]\nalwaysApply: false',
+        'description: d\nglobs: &g ["a/**"]\nalwaysApply: false',
+        'description: d\nglobs: "a/**" # note\nalwaysApply: false',
+        "description: d\nalwaysApply: true # yes",
+        '"description": d\nalwaysApply: true',
+    ],
+    ids=[
+        "continued",
+        "folded",
+        "literal",
+        "indented-list",
+        "flush-list",
+        "inline-list",
+        "continued-with-colon",
+        "indented-list-with-colon",
+        "flush-list-with-colon",
+        "inline-map",
+        "tagged-list",
+        "anchored-list",
+        "globs-comment",
+        "always-apply-comment",
+        "quoted-key",
+    ],
+)
+def test_sync_rejects_unsupported_frontmatter(tmp_path, monkeypatch, capsys, frontmatter, check):
+    sync = _sync_module()
+    commands = tmp_path / ".cursor" / "commands"
+    rules = tmp_path / ".cursor" / "rules"
+    commands.mkdir(parents=True)
+    rules.mkdir()
+    (commands / "c.md").write_text("c\n", encoding="utf-8")
+    (rules / "bad.mdc").write_text(f"---\n{frontmatter}\n---\n\nB\n", encoding="utf-8")
+
+    real_sync = sync.sync_cursor_to_claude
+    monkeypatch.setattr(sync, "sync_cursor_to_claude", lambda check: real_sync(check=check, root=tmp_path))
+    monkeypatch.setattr(sys, "argv", ["sync_assistant_trees.py"] + (["--check"] if check else []))
+    assert sync.main() == 1
+    assert "error: .cursor/rules/bad.mdc: " in capsys.readouterr().err
+    assert not (tmp_path / ".claude").exists() and not (tmp_path / ".agents").exists()
+
+
+def test_sync_translates_rule_with_bom(tmp_path):
+    sync = _sync_module()
+    rules = tmp_path / ".cursor" / "rules"
+    rules.mkdir(parents=True)
+    text = '---\ndescription: d\nglobs: "a/**"\nalwaysApply: false\n---\n\nB\n'
+    (rules / "plain.mdc").write_text(text, encoding="utf-8")
+    (rules / "bom.mdc").write_text(text, encoding="utf-8-sig")
+    assert sync.sync_cursor_to_claude(check=False, root=tmp_path) == 0
+    assert sync.sync_cursor_to_claude(check=True, root=tmp_path) == 0
+    for mirror in (tmp_path / ".claude" / "rules", tmp_path / ".agents" / "rules"):
+        assert (mirror / "bom.md").read_bytes() == (mirror / "plain.md").read_bytes()
+        assert "a/**" in (mirror / "bom.md").read_text(encoding="utf-8")
+
+
 # -- MCP search rerank -------------------------------------------------------
 
 

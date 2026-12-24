@@ -1,3 +1,13 @@
+---
+type: Documentation Hub
+title: Testing
+description: Hub page for backend test commands, marker usage, and status references.
+resource: TESTING.md
+tags: [docs, testing, pytest]
+timestamp: 2026-12-23T00:00:00Z
+okf_version: 0.2
+---
+
 # Testing
 
 Hub page for backend test commands, marker usage, and status references.
@@ -48,7 +58,7 @@ From **image-scoring-pipeline** repo root:
 ```bash
 python -m pytest tests/test_okf_lint.py -q
 python scripts/okf_lint.py ../image-scoring-gallery/docs --profile vexlum --bundle-name docs --fail-on error
-python scripts/ci/okf_lint_changed.py --base origin/main --profile vexlum --fail-on error
+python scripts/ci/okf_lint_changed.py --base origin/master --profile vexlum --fail-on error
 ```
 
 CI: [`.github/workflows/docs-lint.yml`](../.github/workflows/docs-lint.yml) (backend) and gallery `test-and-contract.yml`. See [OKF_ADOPTION.md](OKF_ADOPTION.md).
