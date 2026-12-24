@@ -63,7 +63,7 @@ def _bbox_mask(h: int, w: int, bbox: dict[str, Any] | None) -> np.ndarray | None
         if xb > xa and yb > ya:
             mask[ya:yb, xa:xb] = True
         return mask
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, TypeError, ValueError, OverflowError):
         return None
 
 
@@ -77,6 +77,8 @@ def _rendition_hash(thumbnail_path: str | None, w: int, h: int) -> str:
 
 def build_evidence_for_image(image_id: int) -> EvidencePayload:
     """Build evidence for `image_id`; uses DB thumbnail + bird_bbox when present."""
+    if image_id <= 0:
+        raise KeyError(image_id)
     conn = db.get_db()
     try:
         c = conn.cursor()
@@ -135,10 +137,12 @@ def build_evidence_for_image(image_id: int) -> EvidencePayload:
         values_normalized=noise_norm,
     )
 
+    inside, outside, ratio = grids.separation_metrics(grey, _bbox_mask(h, w, bbox))
     separation = EvidenceSeparation(
-        subject_sharpness_mean=None,
-        background_sharpness_mean=None,
-        ratio=None,
+        mask_label="preview_bbox",
+        subject_sharpness_mean=inside,
+        background_sharpness_mean=outside,
+        ratio=ratio,
         noise_sigma_mean=float(np.mean(noise_vals)) if noise_vals else None,
     )
 

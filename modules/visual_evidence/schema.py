@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 # Bump when response fields or semantics change.
 EVIDENCE_SCHEMA_VERSION = 1
 # Bump when grid cell math, noise estimator, or mask downsample changes.
-EVIDENCE_EXTRACTOR_VERSION = "visual_evidence_extractors_v1"
+EVIDENCE_EXTRACTOR_VERSION = "visual_evidence_extractors_v2"
 
 CriterionCode = Literal["focus", "eye", "exposure", "composition", "noise", "context"]
 BandCode = str

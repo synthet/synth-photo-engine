@@ -58,3 +58,14 @@ def cosine_to_relevance(
     # Keep strictly inside (0, 1) so NOT NULL DOUBLE rows never store 0/1 edges
     # that downstream callers might treat as "unset".
     return min(1.0 - 1e-6, max(1e-6, value))
+
+
+def accept_independent(labels, cosines, floor, thresholds=None):
+    """Return labels above absolute similarity floors before the display cap."""
+    if len(labels) != len(cosines):
+        raise ValueError("Missing keyword similarity")
+    best = {}
+    for label, value in zip(labels, cosines):
+        if math.isfinite(value) and value >= (thresholds or {}).get(label, floor):
+            best[label] = max(value, best.get(label, -math.inf))
+    return sorted(best, key=lambda label: (-best[label], label))

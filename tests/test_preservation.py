@@ -1,0 +1,438 @@
+import json
+import os
+import threading
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from modules import xmp
+
+
+def _keywords(path):
+    desc = xmp._get_description(xmp._get_or_create_xmp(path)[0])
+    return [e.text for e in desc.findall("dc:subject/rdf:Bag/rdf:li", xmp.NAMESPACES)]
+
+
+def test_generated_keywords_keep_keywords_written_by_others(tmp_path):
+    path = str(tmp_path / "bird.nef")
+    write = xmp.write_metadata_unified
+    assert write(path, keywords=["Field, note", "Heron"], rating=5)
+    assert write(path, keywords=["Heron", "water"], rating=2, automatic=True)
+    assert write(path, keywords=["sky"], automatic=True)
+    # "water" was generated and is replaced; the earlier keywords were not.
+    assert _keywords(path) == ["Field, note", "Heron", "sky"]
+    # Review fields are written as before: automatic mode only merges keywords.
+    desc = xmp._get_description(xmp._get_or_create_xmp(path)[0])
+    assert desc.get("{{{}}}Rating".format(xmp.NAMESPACES["xmp"])) == "2"
+
+
+def test_external_keyword_removal_survives_rescan(tmp_path):
+    path = str(tmp_path / "bird.jpg")
+    assert xmp.write_metadata_unified(path, keywords=["flying"], automatic=True)
+    assert xmp.write_metadata_unified(path, keywords=["private"])
+    assert xmp.write_metadata_unified(path, keywords=["flying", "new"], automatic=True)
+    assert _keywords(path) == ["private", "new"]
+
+
+NESTED = """<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF
+ xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"
+ xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/">
+ <rdf:Description rdf:about=""><crs:Look><rdf:Description crs:Name="Adobe Color"/></crs:Look></rdf:Description>
+ {extra}</rdf:RDF></x:xmpmeta>"""
+SUBJECT = """<rdf:Description rdf:about=""><dc:subject><rdf:Bag><rdf:li>mine</rdf:li></rdf:Bag></dc:subject>
+ </rdf:Description>"""
+
+
+@pytest.mark.parametrize("extra, kept", [("", []), (SUBJECT, ["mine"])])
+def test_sidecar_with_several_descriptions_gets_keywords(tmp_path, extra, kept):
+    path = str(tmp_path / "bird.nef")
+    side = Path(xmp.get_xmp_path(path))
+    side.write_text(NESTED.format(extra=extra))
+    for generated in (["heron"], ["sky"]):
+        assert xmp.write_metadata_unified(path, keywords=generated, automatic=True)
+        root = xmp.ET.parse(side).getroot()
+        bags = root.findall(".//dc:subject", xmp.NAMESPACES)
+        assert len(bags) == 1
+        assert [e.text for e in bags[0].findall(".//rdf:li", xmp.NAMESPACES)] == kept + generated
+    assert b"Adobe Color" in side.read_bytes()
+
+
+def test_generated_accessibility_text_is_refreshed(tmp_path):
+    path = str(tmp_path / "bird.nef")
+    for text in ("old", "new"):
+        assert xmp.write_metadata_unified(
+            path, alt_text=text + " alt", extended_description=text + " long", automatic=True
+        )
+    written = Path(xmp.get_xmp_path(path)).read_text(encoding="utf-8")
+    assert "new alt" in written and "new long" in written and "old" not in written
+
+
+def test_read_only_sidecar_is_left_alone(tmp_path):
+    path = str(tmp_path / "bird.nef")
+    assert xmp.write_metadata_unified(path, rating=1)
+    side = Path(xmp.get_xmp_path(path))
+    before = side.read_bytes()
+    side.chmod(0o444)
+    try:
+        if os.access(side, os.W_OK):
+            pytest.skip("running as a user that ignores file modes")
+        assert not xmp.write_metadata_unified(path, rating=2)
+        assert side.read_bytes() == before
+        assert [p.name for p in tmp_path.iterdir()] == [side.name]
+    finally:
+        side.chmod(0o644)
+
+
+def _rewrite_like_exiftool(side):
+    """exiftool writes one description per namespace and turns every attribute into an element."""
+    rdf = f"{{{xmp.NAMESPACES['rdf']}}}"
+    root = xmp.ET.parse(side).getroot()
+    parent = xmp._get_rdf(root)
+    groups = {}
+    for desc in parent.findall("rdf:Description", xmp.NAMESPACES):
+        for name, value in desc.attrib.items():
+            if not name.startswith(rdf):
+                prop = xmp.ET.Element(name)
+                prop.text = value
+                groups.setdefault(name.split("}")[0], []).append(prop)
+        for prop in desc:
+            groups.setdefault(prop.tag.split("}")[0], []).append(prop)
+        parent.remove(desc)
+    for _, props in sorted(groups.items()):  # dc:subject is not in the first description
+        desc = xmp.ET.SubElement(parent, rdf + "Description", {rdf + "about": ""})
+        desc.extend(props)
+    xmp.ET.ElementTree(root).write(side, encoding="utf-8", xml_declaration=True)
+
+
+def _subjects_and_markers(side):
+    top = xmp._get_rdf(xmp.ET.parse(side).getroot()).findall("rdf:Description", xmp.NAMESPACES)
+    subjects = [s for d in top for s in d.findall("dc:subject", xmp.NAMESPACES)]
+    markers = [d.get(xmp._OWNER) for d in top if xmp._OWNER in d.attrib]
+    markers += [m.text for d in top for m in d.findall(xmp._OWNER)]
+    return [[e.text for e in s.findall(".//rdf:li", xmp.NAMESPACES)] for s in subjects], markers
+
+
+def test_retagging_after_exiftool_replaces_only_generated_keywords(tmp_path, monkeypatch):
+    path = str(tmp_path / "bird.nef")
+    side = Path(xmp.get_xmp_path(path))
+    embedded = []
+    monkeypatch.setattr(
+        xmp, "_write_metadata_embedded", lambda *a, **kw: embedded.append(a[3]) or True
+    )
+    assert xmp.write_metadata_unified(path, keywords=["mine"], rating=3)
+    for word in ("heron", "river", "lake"):
+        assert xmp.write_metadata_unified(path, keywords=[word], use_embedded=True, automatic=True)
+        subjects, markers = _subjects_and_markers(side)
+        assert subjects == [["mine", word]]
+        assert [json.loads(m)["keywords"] for m in markers] == [[word]]
+        assert embedded[-1] == ["mine", word]
+        _rewrite_like_exiftool(side)
+        assert _subjects_and_markers(side) == (subjects, markers)
+        assert xmp.read_xmp_full(path)["keywords"] == ["mine", word]
+
+
+@pytest.mark.parametrize("left", [["mine"], []])
+def test_removed_keyword_stays_removed_after_exiftool(tmp_path, left):
+    path = str(tmp_path / "bird.nef")
+    side = Path(xmp.get_xmp_path(path))
+    assert xmp.write_metadata_unified(path, keywords=["mine"], rating=3)
+    assert xmp.write_metadata_unified(path, keywords=["heron"], automatic=True)
+    _rewrite_like_exiftool(side)
+    tree = xmp.ET.parse(side)
+    for desc in xmp._get_rdf(tree.getroot()):
+        for subject in desc.findall("dc:subject", xmp.NAMESPACES):
+            if not left:
+                desc.remove(subject)
+            for bag in subject:
+                for item in bag.findall("rdf:li", xmp.NAMESPACES):
+                    if item.text not in left:
+                        bag.remove(item)
+    tree.write(side, encoding="utf-8", xml_declaration=True)
+    for _ in range(2):
+        assert xmp.write_metadata_unified(path, keywords=["heron", "river"], automatic=True)
+        subjects, markers = _subjects_and_markers(side)
+        assert subjects == [left + ["river"]]
+        assert len(markers) == 1
+        _rewrite_like_exiftool(side)
+
+
+def test_copies_of_the_generated_marker_are_joined(tmp_path):
+    path = str(tmp_path / "bird.nef")
+    side = Path(xmp.get_xmp_path(path))
+    assert xmp.write_metadata_unified(path, keywords=["heron", "river"], automatic=True)
+    tree = xmp.ET.parse(side)
+    rdf = xmp._get_rdf(tree.getroot())
+    rdf[0].set(xmp._OWNER, '{"version":1,"keywords":["river"],"suppressed":["fog"]}')
+    other = xmp.ET.SubElement(rdf, rdf[0].tag)
+    xmp.ET.SubElement(other, xmp._OWNER).text = '{"version":1,"keywords":["heron"],"suppressed":["mud"]}'
+    tree.write(side, encoding="utf-8", xml_declaration=True)
+    assert xmp.write_metadata_unified(path, keywords=["lake", "fog", "mud"], automatic=True)
+    subjects, markers = _subjects_and_markers(side)
+    assert subjects == [["lake"]]
+    assert [json.loads(m) for m in markers] == [
+        {"version": 1, "suppressed": ["fog", "mud"], "keywords": ["lake"]}
+    ]
+
+
+def test_unknown_marker_version_in_an_element_is_refused(tmp_path):
+    path = str(tmp_path / "bird.nef")
+    side = Path(xmp.get_xmp_path(path))
+    assert xmp.write_metadata_unified(path, keywords=["heron"], automatic=True)
+    _rewrite_like_exiftool(side)
+    side.write_text(side.read_text(encoding="utf-8").replace('"version":1', '"version":2'), encoding="utf-8")
+    before = side.read_bytes()
+    assert '"version":2' in before.decode()
+    assert not xmp.write_metadata_unified(path, keywords=["lake"], automatic=True)
+    assert side.read_bytes() == before
+
+
+@pytest.mark.parametrize("fields, argument", [
+    ({"alt_text": "a heron"}, "-XMP-iptcCore:AltTextAccessibility=a heron"),
+    ({"extended_description": "a heron at dusk"}, "-XMP-iptcCore:ExtDescrAccessibility=a heron at dusk"),
+    ({}, None),
+])
+def test_embedded_write_of_a_single_field(tmp_path, monkeypatch, fields, argument):
+    image = tmp_path / "bird.jpg"
+    image.touch()
+    calls = []
+    monkeypatch.setattr(
+        "subprocess.run", lambda cmd, **kw: calls.append(cmd) or SimpleNamespace(returncode=0, stderr="")
+    )
+    assert xmp._write_metadata_embedded(str(image), **fields)
+    assert [cmd[2:-1] for cmd in calls] == ([[argument]] if argument else [])
+
+
+def _in_use():
+    return PermissionError(13, "in use")
+
+
+def test_sidecar_write_waits_for_another_reader(tmp_path, monkeypatch):
+    path = str(tmp_path / "bird.nef")
+    assert xmp.write_metadata_unified(path, rating=1)
+    replace, failures = os.replace, [_in_use(), _in_use()]
+
+    def busy_twice(*args):
+        if failures:
+            raise failures.pop()
+        replace(*args)
+
+    monkeypatch.setattr(xmp.os, "replace", busy_twice)
+    assert xmp.write_metadata_unified(path, rating=2)
+    assert not failures
+    assert xmp.read_xmp(path)["rating"] == 2
+
+
+@pytest.mark.skipif(os.name != "nt", reason="only Windows locks open files")
+def test_sidecar_open_in_another_reader_is_written_on_windows(tmp_path):
+    path = str(tmp_path / "bird.nef")
+    assert xmp.write_metadata_unified(path, rating=1)
+    with open(xmp.get_xmp_path(path), "rb") as reader:
+        timer = threading.Timer(0.3, reader.close)
+        timer.start()
+        assert xmp.write_metadata_unified(path, rating=2)
+        timer.join()
+    assert xmp.read_xmp(path)["rating"] == 2
+
+
+@pytest.mark.parametrize("changed", [False, True])
+def test_sidecar_that_stays_in_use_or_changes_is_left_alone(tmp_path, monkeypatch, changed):
+    path = str(tmp_path / "bird.nef")
+    assert xmp.write_metadata_unified(path, rating=1)
+    side = Path(xmp.get_xmp_path(path))
+    before = side.read_bytes()
+    replace, attempts = os.replace, []
+
+    def busy(*args):
+        attempts.append(args)
+        if changed and len(attempts) > 1:
+            return replace(*args)
+        raise _in_use()
+
+    def wait(seconds):
+        if changed:  # another program saves the sidecar in the meantime
+            side.write_bytes(before + b"\n")
+
+    monkeypatch.setattr(xmp.os, "replace", busy)
+    monkeypatch.setattr("time.sleep", wait)
+    assert not xmp.write_metadata_unified(path, rating=2)
+    assert side.read_bytes() == before + (b"\n" if changed else b"")
+    assert len(attempts) == 1 if changed else len(attempts) > 2
+    assert [p.name for p in tmp_path.iterdir()] == [side.name]
+
+
+@pytest.mark.parametrize("subject, kept", [
+    ("<dc:subject/>", []),
+    ("<dc:subject><rdf:Seq><rdf:li>mine</rdf:li></rdf:Seq></dc:subject>", ["mine"]),
+])
+def test_unusual_keyword_collections_are_merged(tmp_path, subject, kept):
+    path = str(tmp_path / "bird.nef")
+    side = Path(xmp.get_xmp_path(path))
+    side.write_text(NESTED.format(extra=f'<rdf:Description rdf:about="">{subject}</rdf:Description>'))
+    assert xmp.write_metadata_unified(path, keywords=["heron"], alt_text="a heron", automatic=True)
+    root = xmp.ET.parse(side).getroot()
+    assert [e.text for e in root.findall(".//dc:subject/rdf:Bag/rdf:li", xmp.NAMESPACES)] == kept + ["heron"]
+    assert "a heron" in side.read_text(encoding="utf-8")
+
+
+def test_keywords_never_go_inside_a_nested_description(tmp_path):
+    path = str(tmp_path / "bird.nef")
+    side = Path(xmp.get_xmp_path(path))
+    nested = NESTED.format(extra="").replace(
+        '<rdf:Description crs:Name="Adobe Color"/>',
+        '<rdf:Description crs:Name="Adobe Color"><dc:subject><rdf:Bag/></dc:subject></rdf:Description>')
+    side.write_text(nested)
+    assert xmp.write_metadata_unified(path, keywords=["heron"], automatic=True)
+    root = xmp.ET.parse(side).getroot()
+    top = root.findall("rdf:RDF/rdf:Description/dc:subject/rdf:Bag/rdf:li", xmp.NAMESPACES)
+    assert [e.text for e in top] == ["heron"]
+
+
+@pytest.mark.parametrize("content", [
+    "",
+    '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"/>',
+])
+def test_empty_sidecar_can_be_written(tmp_path, content):
+    path = str(tmp_path / "bird.nef")
+    Path(xmp.get_xmp_path(path)).write_text(content)
+    assert xmp.write_metadata_unified(path, rating=3, keywords=["heron"], automatic=True)
+    assert _keywords(path) == ["heron"]
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX file modes")
+def test_sidecar_keeps_its_permissions(tmp_path):
+    path = str(tmp_path / "bird.nef")
+    assert xmp.write_metadata_unified(path, rating=1)
+    side = Path(xmp.get_xmp_path(path))
+    side.chmod(0o664)
+    assert xmp.write_metadata_unified(path, rating=2)
+    assert side.stat().st_mode & 0o777 == 0o664
+
+
+def test_corrupt_sidecar_is_not_recreated(tmp_path, monkeypatch):
+    path = str(tmp_path / "bird.nef")
+    side = Path(xmp.get_xmp_path(path))
+    side.write_bytes(b"<corrupt")
+    calls = []
+    monkeypatch.setattr(
+        xmp, "_write_metadata_embedded", lambda *a, **kw: calls.append(a) or True
+    )
+    result = xmp.write_metadata_result(path, rating=2, use_embedded=True)
+    assert result.sidecar is False and result.embedded is True
+    assert side.read_bytes() == b"<corrupt"
+    # The boolean wrapper keeps its meaning: at least one requested write succeeded.
+    assert xmp.write_metadata_unified(path, rating=2, use_embedded=True)
+    assert not xmp.write_metadata_unified(path, rating=2)
+
+
+def test_paired_files_still_get_sidecar_writes(tmp_path):
+    for ext in ("nef", "JPG"):
+        (tmp_path / ("bird." + ext)).touch()
+    assert xmp.write_metadata_unified(str(tmp_path / "bird.nef"), rating=4)
+    assert xmp.write_pick_reject_flag(str(tmp_path / "bird.nef"), 1)
+
+
+@pytest.mark.parametrize("floor, stamped", [(0.25, True), (0, True), (None, False), ("0.2", False), (True, False)])
+def test_version_stamp_only_for_numeric_floors(floor, stamped):
+    from modules.tagging import TAGGER_VERSION, tagger_version_for
+
+    assert (tagger_version_for(floor) != TAGGER_VERSION) is stamped
+
+
+def _floor_scorer(monkeypatch):
+    from modules.tagging import KeywordScorer
+
+    scorer = KeywordScorer.__new__(KeywordScorer)
+    scorer.load_model = lambda: None
+    # "water" loses the softmax to "bird" although its own similarity is high.
+    monkeypatch.setattr(
+        scorer, "_score_prompts_from_embedding", lambda emb, prompts: ([0.9, 0.08, 0.02], [0.35, 0.3, 0.1], emb)
+    )
+    return scorer
+
+
+WORDS = ["bird", "water", "city"]
+
+
+@pytest.mark.parametrize("options, expected", [
+    ({}, ["bird"]),
+    ({"cosine_floor": 0.25}, ["bird", "water"]),
+    ({"cosine_floor": 0}, ["bird", "water", "city"]),
+    ({"cosine_floor": 0.25, "top_k": 1}, ["bird"]),
+    ({"cosine_floor": 0.25, "keyword_floors": {"bird": 0.5, "city": 0.05}}, ["water", "city"]),
+])
+def test_keywords_are_accepted_on_their_own_score(monkeypatch, options, expected):
+    scorer = _floor_scorer(monkeypatch)
+    words, confidence, relevance = scorer.predict(
+        "/fake.jpg", keywords=WORDS, image_embedding=[1.0], return_scores=True, **options
+    )
+    assert words == expected
+    assert scorer.predict("/fake.jpg", keywords=WORDS, image_embedding=[1.0], **options) == expected
+    # Confidence stays the softmax value, whichever way a keyword was accepted.
+    assert confidence == {w: dict(zip(WORDS, [0.9, 0.08, 0.02]))[w] for w in expected}
+    assert set(relevance) == set(expected)
+
+
+@pytest.mark.parametrize("with_scores", [True, False])
+@pytest.mark.parametrize("floor, expected", [(0.25, ["bird", "water"]), (None, ["bird"]), ("0.25", ["bird"])])
+def test_a_run_passes_its_keyword_floor_to_the_scorer(monkeypatch, floor, expected, with_scores):
+    from modules import tagging_image_processor
+
+    monkeypatch.setattr(tagging_image_processor, "_embedding_persistence_flags", lambda: (True, False))
+    runner = SimpleNamespace(
+        tagging_engine=None, scorer=_floor_scorer(monkeypatch), keyword_cosine_floor=floor,
+        _reuse_clip_embedding=lambda image_id: [1.0], _persist_tagging_embeddings=lambda *a: None,
+    )
+    result = tagging_image_processor._run_inference(
+        runner, {"id": 1}, inference_path="/fake.jpg", custom_keywords=WORDS,
+        generate_captions=False, write_keyword_relevance=with_scores,
+    )
+    assert result.tags == expected
+
+
+@pytest.mark.parametrize("configured, model, version", [
+    ("pinned", "clip-model", "pinned"),
+    (None, "clip-model", "clip-model"),
+    (None, None, None),
+])
+def test_only_embeddings_of_the_current_model_are_reused(monkeypatch, configured, model, version):
+    from modules import config, tagging
+    from modules.embedding_spaces import CLIP_IMAGE_DIM, CLIP_IMAGE_SPACE_CODE
+
+    section = {"model_versions": {CLIP_IMAGE_SPACE_CODE: configured}}
+    monkeypatch.setattr(config, "get_config_section", lambda name: section)
+    stored = {}
+    asked = []
+
+    def lookup(space, ids, *, model_version=None):
+        asked.append((space, ids, model_version))
+        return stored
+
+    monkeypatch.setattr(tagging.db, "get_image_embeddings_batch_for_space", lookup)
+    runner = tagging.TaggingRunner()
+    runner.scorer = SimpleNamespace(model_name=model)
+    assert runner._reuse_clip_embedding(7) is None
+    assert asked == ([(CLIP_IMAGE_SPACE_CODE, [7], version)] if version else [])
+    for value, usable in ((1.0, True), (0.0, False), (float("nan"), False)):
+        stored[7] = np.full(CLIP_IMAGE_DIM, value, dtype=np.float32).tobytes()
+        assert (runner._reuse_clip_embedding(7) is not None) is bool(usable and version)
+
+
+@pytest.mark.parametrize("version", [None, "clip-model"])
+def test_embedding_lookup_filters_by_model_version(monkeypatch, version):
+    from modules import db_legacy, embedding_spaces
+
+    queries = []
+    monkeypatch.setattr(db_legacy, "_get_db_engine", lambda: "postgres")
+    monkeypatch.setattr(embedding_spaces, "get_embedding_space_id", lambda code: 3)
+    monkeypatch.setattr(
+        db_legacy, "db_postgres",
+        SimpleNamespace(execute_select=lambda sql, params: queries.append((sql, params)) or []),
+    )
+    space = embedding_spaces.CLIP_IMAGE_SPACE_CODE
+    assert db_legacy.get_image_embeddings_batch_for_space(space, [7, 8], model_version=version) == {}
+    [(sql, params)] = queries
+    assert ("e.model_version = %s" in sql) is bool(version)
+    assert params == ((3, 7, 8, version) if version else (3, 7, 8))
+    assert sql.count("%s") == len(params)

@@ -12,6 +12,13 @@ from modules.version import APP_VERSION
 
 TAGGER_VERSION = "1.0.0"  # bump when CLIP model or tagging logic changes
 
+
+def tagger_version_for(cosine_floor) -> str:
+    """Experimental runs must be distinguishable from default softmax results."""
+    numeric = isinstance(cosine_floor, (int, float)) and not isinstance(cosine_floor, bool)
+    return "1.1.0" if numeric else TAGGER_VERSION
+
+
 # Setup logging
 logger = logging.getLogger(__name__)
 
@@ -311,9 +318,14 @@ class KeywordScorer:
         top_k: int = 5,
         return_scores: bool = False,
         image_embedding=None,
+        cosine_floor: float | None = None,
+        keyword_floors: dict[str, float] | None = None,
     ):
         """
         Predict keywords for an image using zero-shot classification.
+
+        Supply cosine_floor for experimental independent acceptance. keyword_floors
+        overrides that absolute threshold per label. Confidence remains softmax.
 
         By default returns a ``List[str]`` of keywords (back-compat). When
         ``return_scores`` is True, returns ``(keywords, confidence_map,
@@ -386,12 +398,19 @@ class KeywordScorer:
                 ls = self._logit_scale()
                 cosine_list = [float(v) / ls for v in logits_per_image[0].tolist()]
 
-            valid_results = []
-            for i, score in enumerate(probs_list):
-                if score >= threshold:
-                    valid_results.append((target_keywords[i], score, cosine_list[i]))
+            if cosine_floor is None:
+                valid_results = [(target_keywords[i], score, cosine_list[i])
+                                 for i, score in enumerate(probs_list) if score >= threshold]
+                valid_results.sort(key=lambda x: x[1], reverse=True)
+            else:
+                from modules.keyword_relevance import accept_independent
 
-            valid_results.sort(key=lambda x: x[1], reverse=True)
+                labels = accept_independent(target_keywords, cosine_list, cosine_floor, keyword_floors)
+                best = {}
+                for word, prob, sim in zip(target_keywords, probs_list, cosine_list):
+                    if word not in best or sim > best[word][2]:
+                        best[word] = (word, prob, sim)
+                valid_results = [best[word] for word in labels]
             top = valid_results[:top_k]
             final_keywords = [k for k, _s, _c in top]
 
@@ -632,7 +651,7 @@ class TaggingRunner:
         return process_tagging_image_row(
             self,
             app_version=APP_VERSION,
-            tagger_version=TAGGER_VERSION,
+            tagger_version=getattr(self, "tagger_version", TAGGER_VERSION),
             row=row,
             custom_keywords=custom_keywords,
             overwrite=overwrite,
@@ -780,6 +799,17 @@ class TaggingRunner:
 
         all_images = filter_image_rows_for_nef_policy(all_images)
 
+        # Whether to persist per-keyword relevance_weight / confidence derived
+        # from CLIP inference scores (forward-fill). Only the native CLIP path
+        # produces scores; injected tagging engines return bare keyword lists.
+        from modules import config as _rel_cfg
+        tag_options = _rel_cfg.get_config_section('tagging') or {}
+        write_keyword_relevance = bool(tag_options.get("write_keyword_relevance", True))
+        self.keyword_cosine_floor = tag_options.get("keyword_cosine_floor")
+        self.keyword_cosine_floors = tag_options.get("keyword_cosine_floors")
+
+        self.tagger_version = tagger_version_for(self.keyword_cosine_floor)
+
         # Filtering logic for phase policy
         in_scope_total = len(all_images)
         final_images = []
@@ -787,7 +817,7 @@ class TaggingRunner:
             decision = explain_phase_run_decision(
                 row['id'],
                 PhaseCode.KEYWORDS,
-                current_executor_version=TAGGER_VERSION,
+                current_executor_version=self.tagger_version,
                 force_run=overwrite
             )
             if decision['should_run']:
@@ -815,14 +845,6 @@ class TaggingRunner:
                 report_collector.set_scope_counts(in_scope=in_scope_total, targeted=len(all_images))
             except Exception:
                 logger.debug("tagging: set_scope_counts failed for job_id=%s", job_id, exc_info=True)
-
-        # Whether to persist per-keyword relevance_weight / confidence derived
-        # from CLIP inference scores (forward-fill). Only the native CLIP path
-        # produces scores; injected tagging engines return bare keyword lists.
-        from modules import config as _rel_cfg
-        write_keyword_relevance = bool(
-            (_rel_cfg.get_config_section('tagging') or {}).get('write_keyword_relevance', True)
-        )
 
         processed_count = 0
         skipped_count = 0
@@ -923,12 +945,18 @@ class TaggingRunner:
 
             from modules.embedding_spaces import CLIP_IMAGE_DIM, CLIP_IMAGE_SPACE_CODE
 
-            raw = db.get_image_embeddings_batch_for_space(CLIP_IMAGE_SPACE_CODE, [int(image_id)])
+            versions = (_cfg.get_config_section("embeddings") or {}).get("model_versions") or {}
+            version = versions.get(CLIP_IMAGE_SPACE_CODE) or getattr(self.scorer, "model_name", None)
+            if not version:
+                return None
+            raw = db.get_image_embeddings_batch_for_space(
+                CLIP_IMAGE_SPACE_CODE, [int(image_id)], model_version=version
+            )
             emb = raw.get(int(image_id))
             if emb is None:
                 return None
             vec = np.frombuffer(bytes(emb), dtype=np.float32)
-            return vec if vec.size == CLIP_IMAGE_DIM else None
+            return vec if vec.size == CLIP_IMAGE_DIM and np.isfinite(vec).all() and np.any(vec) else None
         except Exception as exc:  # noqa: BLE001 — degrade to image encode
             logger.debug("reuse clip embedding lookup failed for image_id=%s: %s", image_id, exc)
             return None
@@ -1005,13 +1033,14 @@ class TaggingRunner:
                 image_path=image_path,
                 rating=rating if rating and rating > 0 else None,
                 label=label if label else None,
-                keywords=keywords if keywords else None,
+                keywords=keywords,
                 title=title if title else None,
                 description=description if description else None,
                 alt_text=alt_text if alt_text else None,
                 extended_description=extended_description if extended_description else None,
                 use_sidecar=True,
-                use_embedded=True
+                use_embedded=True,
+                automatic=True,
             )
             if success:
                 logger.info(f"Metadata written for {os.path.basename(image_path)}")

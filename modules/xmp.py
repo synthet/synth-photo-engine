@@ -7,8 +7,14 @@ to .xmp sidecar files, which Lightroom Cloud can read when syncing.
 This module NEVER modifies original RAW/JPEG files.
 """
 
+import json
 import logging
 import os
+import stat
+import time
+import unicodedata
+import uuid
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -112,7 +118,7 @@ def write_image_unique_id(image_path: str, image_uuid: str) -> bool:
         
         # Write file
         tree = ET.ElementTree(root)
-        tree.write(xmp_path, encoding='utf-8', xml_declaration=True)
+        _publish_xmp(tree, xmp_path)
         
         logger.debug(f"Wrote ImageUniqueID {image_uuid} to {xmp_path}")
         return True
@@ -155,7 +161,7 @@ def write_burst_uuid(image_path: str, burst_uuid: str) -> bool:
         
         # Write file
         tree = ET.ElementTree(root)
-        tree.write(xmp_path, encoding='utf-8', xml_declaration=True)
+        _publish_xmp(tree, xmp_path)
         
         logger.debug(f"Wrote BurstUUID {burst_uuid} to {xmp_path}")
         return True
@@ -259,6 +265,116 @@ def _create_xmp_template() -> ET.Element:
     return root
 
 
+_OWNER = "{urn:synthet:synth-photo:metadata:1}Generated"
+
+# Waits between attempts to replace a sidecar that another program has open.
+_REPLACE_WAITS = (0.05, 0.1, 0.2, 0.4, 0.8)
+
+
+def _replace_sidecar(temp, path, before):
+    """Move temp over path. Windows refuses while another program has the sidecar open."""
+    for wait in _REPLACE_WAITS:
+        try:
+            os.replace(temp, path)
+            return
+        except PermissionError:
+            time.sleep(wait)
+        # Don't overwrite what the other program saved in the meantime.
+        now = path.stat() if path.exists() else None
+        if (now and (now.st_mtime_ns, now.st_size)) != (before and (before.st_mtime_ns, before.st_size)):
+            raise OSError(f"Sidecar changed while waiting to write it: {path}")
+    os.replace(temp, path)
+
+
+def _publish_xmp(tree, path):
+    path = Path(path)
+    before = path.stat() if path.exists() else None
+    mode = before.st_mode if before else None
+    if mode is not None and not os.access(path, os.W_OK):
+        raise PermissionError(f"Sidecar is read-only: {path}")
+    temp = path.with_name(f"{path.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        tree.write(temp, encoding="utf-8", xml_declaration=True)
+        ET.parse(temp)
+        with open(temp, "rb+") as written:
+            os.fsync(written.fileno())
+        if mode is not None:
+            os.chmod(temp, stat.S_IMODE(mode))
+        _replace_sidecar(temp, path, before)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def _key(text):
+    return unicodedata.normalize("NFC", text.strip()).casefold()
+
+
+def _top_descriptions(root):
+    """The descriptions of the photo; nested ones belong to other properties, such as a camera look."""
+    rdf = _get_rdf(root)
+    return rdf.findall('rdf:Description', NAMESPACES) if rdf is not None else []
+
+
+def _markers(desc):
+    """Ownership markers of a description. exiftool turns the attribute into an element."""
+    found = [desc.get(_OWNER)] if _OWNER in desc.attrib else []
+    return found + [element.text or "" for element in desc.findall(_OWNER)]
+
+
+def _take_ownership(root):
+    """Remove every ownership marker from the sidecar and return them as one state."""
+    descriptions = _top_descriptions(root)
+    state = {"version": 1}
+    for text in [text for desc in descriptions for text in _markers(desc)]:
+        copy = json.loads(text)
+        if not isinstance(copy, dict) or copy.get("version", 1) != 1:
+            raise ValueError("Unknown metadata ownership format")
+        for name in ("keywords", "suppressed"):
+            values = copy.pop(name, [])
+            if not isinstance(values, list) or not all(isinstance(v, str) for v in values):
+                raise ValueError("Invalid keyword ownership")
+            copy[name] = list(dict.fromkeys(state.get(name, []) + values))
+        state.update(copy)
+    for desc in descriptions:
+        desc.attrib.pop(_OWNER, None)
+        for element in desc.findall(_OWNER):
+            desc.remove(element)
+    return state
+
+
+def _merge_generated(root, desc, keywords):
+    """Merge generated keywords into desc; keywords written by anyone else are kept."""
+    # A pre-existing keyword belongs to its author, even on a spelling match.
+    state = _take_ownership(root)
+    if keywords is not None:
+        subject = desc.find("dc:subject", NAMESPACES)
+        current = [el.text or "" for el in desc.findall("dc:subject//rdf:li", NAMESPACES)]
+        owned = state.get("keywords", [])
+        removed = set(state.get("suppressed", []))
+        removed.update(_key(v) for v in owned if _key(v) not in {_key(w) for w in current})
+        removed.difference_update(_key(v) for v in current)
+        state["suppressed"] = sorted(removed)
+        kept = [v for v in current if v not in owned]
+        known = {_key(v) for v in kept}
+        added = []
+        for word in keywords:
+            if word.strip() and _key(word) not in known and _key(word) not in removed:
+                known.add(_key(word))
+                added.append(word.strip())
+        state["keywords"] = added
+        keywords = kept + added
+        if not keywords and subject is not None:
+            desc.remove(subject)
+
+    desc.set(_OWNER, json.dumps(state, ensure_ascii=False, separators=(",", ":")))
+    return keywords
+
+
+def _get_rdf(root: ET.Element) -> ET.Element | None:
+    tag = f'{{{NAMESPACES["rdf"]}}}RDF'
+    return root if root.tag == tag else root.find(f'.//{tag}')
+
+
 def _get_or_create_xmp(image_path: str) -> tuple[ET.Element, Path]:
     """
     Get existing XMP tree or create new one.
@@ -266,12 +382,14 @@ def _get_or_create_xmp(image_path: str) -> tuple[ET.Element, Path]:
     """
     xmp_path = Path(get_xmp_path(image_path))
     
-    if xmp_path.exists():
-        try:
-            tree = ET.parse(xmp_path)
-            return tree.getroot(), xmp_path
-        except Exception as e:
-            logger.warning(f"Corrupted XMP, recreating: {e}")
+    if xmp_path.is_symlink():
+        raise ValueError("Refusing a linked sidecar")
+    # An empty file, such as one left by an interrupted write, holds nothing to keep.
+    if xmp_path.exists() and xmp_path.stat().st_size:
+        root = ET.parse(xmp_path).getroot()
+        if _get_rdf(root) is None:
+            raise ValueError("Unsupported sidecar structure")
+        return root, xmp_path
     
     return _create_xmp_template(), xmp_path
 
@@ -286,6 +404,18 @@ def _get_description(root: ET.Element) -> ET.Element:
         desc = ET.SubElement(rdf, f'{{{NAMESPACES["rdf"]}}}Description')
         desc.set(f'{{{NAMESPACES["rdf"]}}}about', '')
     return desc
+
+
+def _get_keyword_description(root: ET.Element) -> ET.Element:
+    """Get the description that holds the keywords; a sidecar can have several."""
+    found = _top_descriptions(root)
+    for desc in found:
+        if desc.find('dc:subject', NAMESPACES) is not None:
+            return desc
+    for desc in found:
+        if _markers(desc):
+            return desc
+    return _get_description(root)
 
 
 def write_rating(image_path: str, rating: int) -> bool:
@@ -306,7 +436,7 @@ def write_rating(image_path: str, rating: int) -> bool:
         
         # Write file
         tree = ET.ElementTree(root)
-        tree.write(xmp_path, encoding='utf-8', xml_declaration=True)
+        _publish_xmp(tree, xmp_path)
         
         logger.info(f"Wrote rating {rating} to {xmp_path}")
         return True
@@ -341,7 +471,7 @@ def write_label(image_path: str, label: str) -> bool:
         
         # Write file
         tree = ET.ElementTree(root)
-        tree.write(xmp_path, encoding='utf-8', xml_declaration=True)
+        _publish_xmp(tree, xmp_path)
         
         logger.info(f"Wrote label '{label}' to {xmp_path}")
         return True
@@ -392,7 +522,7 @@ def write_pick_reject_flag(image_path: str, pick_status: int) -> bool:
         
         # Write file
         tree = ET.ElementTree(root)
-        tree.write(xmp_path, encoding='utf-8', xml_declaration=True)
+        _publish_xmp(tree, xmp_path)
         
         status_name = {1: 'Picked', -1: 'Rejected', 0: 'Unflagged'}[pick_status]
         logger.info(f"Wrote pick_status={status_name} to {xmp_path}")
@@ -519,7 +649,7 @@ def read_xmp_full(image_path: str) -> dict:
         
         # dc:subject (rdf:Bag with rdf:li)
         dc_ns = NAMESPACES['dc']
-        subject = desc.find(f'.//{{{dc_ns}}}subject')
+        subject = _get_keyword_description(root).find(f'.//{{{dc_ns}}}subject')
         if subject is not None:
             li_elems = subject.findall('.//rdf:li', NAMESPACES)
             if not li_elems:
@@ -596,7 +726,7 @@ def write_culling_results(image_path: str, rating: int = None, label: str = None
         
         # Write file
         tree = ET.ElementTree(root)
-        tree.write(xmp_path, encoding='utf-8', xml_declaration=True)
+        _publish_xmp(tree, xmp_path)
         
         logger.info(f"Wrote culling results to {xmp_path}")
         return True
@@ -628,7 +758,22 @@ def delete_xmp(image_path: str) -> bool:
 # Unified Metadata Write Functions
 # =============================================================================
 
-def write_metadata_unified(image_path: str, 
+@dataclass(frozen=True)
+class MetadataWriteResult:
+    sidecar: bool | None
+    embedded: bool | None
+
+    @property
+    def ok(self):
+        return True in (self.sidecar, self.embedded)
+
+
+def write_metadata_unified(*args, **kwargs) -> bool:
+    """Compatibility wrapper: True if at least one requested write succeeded."""
+    return write_metadata_result(*args, **kwargs).ok
+
+
+def write_metadata_result(image_path: str,
                            rating: int = None, 
                            label: str = None,
                            keywords: list = None,
@@ -638,7 +783,8 @@ def write_metadata_unified(image_path: str,
                            extended_description: str = None,
                            is_picked: bool = None,
                            use_sidecar: bool = True,
-                           use_embedded: bool = False) -> bool:
+                           use_embedded: bool = False,
+                           automatic: bool = False) -> MetadataWriteResult:
     """
     Unified metadata write function.
     
@@ -659,7 +805,7 @@ def write_metadata_unified(image_path: str,
         use_embedded: Write to embedded EXIF/XMP in file (default: False)
     
     Returns:
-        True if at least one write succeeded
+        Individual write outcomes. None means skipped or unrequested.
     """
     # Validate label against known values
     VALID_LABELS = {'Red', 'Yellow', 'Green', 'Blue', 'Purple', 'None', '', None}
@@ -667,7 +813,7 @@ def write_metadata_unified(image_path: str,
         logger.warning("Invalid label value '%s', ignoring", label)
         label = None
 
-    success = False
+    sidecar = embedded = None
 
     # 1. Write to XMP sidecar (preferred for non-destructive workflow)
     if use_sidecar:
@@ -675,6 +821,9 @@ def write_metadata_unified(image_path: str,
             root, xmp_path = _get_or_create_xmp(image_path)
             desc = _get_description(root)
             
+            keyword_desc = _get_keyword_description(root)
+            if automatic:
+                keywords = _merge_generated(root, keyword_desc, keywords)
             if rating is not None and 0 <= rating <= 5:
                 desc.set(f'{{{NAMESPACES["xmp"]}}}Rating', str(rating))
             
@@ -696,12 +845,12 @@ def write_metadata_unified(image_path: str,
                 ET.register_namespace('dc', dc_ns)
                 
                 # Remove existing subjects
-                existing_subject = desc.find(f'{{{dc_ns}}}subject')
+                existing_subject = keyword_desc.find(f'{{{dc_ns}}}subject')
                 if existing_subject is not None:
-                    desc.remove(existing_subject)
+                    keyword_desc.remove(existing_subject)
                 
                 # Add new subjects as RDF Bag
-                subject = ET.SubElement(desc, f'{{{dc_ns}}}subject')
+                subject = ET.SubElement(keyword_desc, f'{{{dc_ns}}}subject')
                 bag = ET.SubElement(subject, f'{{{NAMESPACES["rdf"]}}}Bag')
                 for kw in keywords:
                     li = ET.SubElement(bag, f'{{{NAMESPACES["rdf"]}}}li')
@@ -744,12 +893,12 @@ def write_metadata_unified(image_path: str,
             
             # Write file
             tree = ET.ElementTree(root)
-            tree.write(xmp_path, encoding='utf-8', xml_declaration=True)
+            _publish_xmp(tree, xmp_path)
             
             logger.info(f"Wrote metadata to XMP sidecar: {xmp_path}")
-            success = True
-            
+            sidecar = True
         except Exception as e:
+            sidecar = False
             logger.error(f"Failed to write XMP sidecar for {image_path}: {e}")
     
     # 2. Write to embedded EXIF/XMP via exiftool (optional)
@@ -765,12 +914,11 @@ def write_metadata_unified(image_path: str,
                 alt_text=alt_text,
                 extended_description=extended_description,
             )
-            if embedded_success:
-                success = True
+            embedded = bool(embedded_success)
         except Exception as e:
+            embedded = False
             logger.error(f"Failed to write embedded metadata for {image_path}: {e}")
-    
-    return success
+    return MetadataWriteResult(sidecar, embedded)
 
 
 def _write_metadata_embedded(image_path: str, 
@@ -794,7 +942,8 @@ def _write_metadata_embedded(image_path: str,
         logger.error(f"File not found: {local_path}")
         return False
     
-    cmd = ['exiftool', '-overwrite_original', '-sep', ',']
+    cmd = ['exiftool', '-overwrite_original']
+    base_length = len(cmd)
     
     # Build command arguments
     if rating is not None and 0 <= rating <= 5:
@@ -806,10 +955,8 @@ def _write_metadata_embedded(image_path: str,
         cmd.append(f'-XMP:Label={label}')
     
     if keywords:
-        kw_str = ",".join(keywords)
-        cmd.append(f'-Subject={kw_str}')
-        cmd.append(f'-Keywords={kw_str}')
-        cmd.append(f'-XMP:Subject={kw_str}')
+        for word in keywords:
+            cmd.extend([f"-Keywords={word}", f"-XMP:Subject={word}"])
     
     if title:
         cmd.append(f'-Title={title}')
@@ -830,7 +977,7 @@ def _write_metadata_embedded(image_path: str,
         cmd.append(f'-XMP-iptcCore:ExtDescrAccessibility={extended_description}')
     
     # Only run if we have something to write
-    if len(cmd) <= 3:
+    if len(cmd) == base_length:
         logger.debug("No metadata to write")
         return True
     
