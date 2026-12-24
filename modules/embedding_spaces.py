@@ -51,6 +51,19 @@ SPACE_DIMS: dict[str, int] = {
     SIGLIP2_BASE_IMAGE_SPACE_CODE: CULLING_TOWER_IMAGE_DIM,
 }
 
+
+def clip_image_model_version(model_name: str | None) -> str | None:
+    """Version stamp of a ``clip_vit_b32_image`` vector made with ``model_name``.
+
+    Culling and keyword runs must agree on it, or neither reuses the other's vectors.
+    A pinned ``embeddings.model_versions`` entry replaces the model name.
+    """
+    from modules import config
+
+    versions = (config.get_config_section("embeddings") or {}).get("model_versions") or {}
+    return versions.get(CLIP_IMAGE_SPACE_CODE) or model_name
+
+
 _space_id_cache: int | None = None
 _space_id_by_code_cache: dict[str, int | None] = {}
 

@@ -161,7 +161,7 @@ Gallery page size, export format, `last_selected_folder` (runtime).
 
 ### `embeddings`
 
-Persistence flags, `culling_spaces` for bulk backfill CLI defaults, `model_versions` map. JIT level-2 generation during culling reads `culling.two_level.level2.embedding_space` directly (not `culling_spaces`). **`reuse_clip_image_for_keywords`** (default true): when the culling phase already persisted a `clip_vit_b32_image` vector (e.g. via `culling.clip_quality`), the keywords phase (`tagging.py`) reuses it instead of re-running the CLIP image forward pass.
+Persistence flags, `culling_spaces` for bulk backfill CLI defaults, `model_versions` map. JIT level-2 generation during culling reads `culling.two_level.level2.embedding_space` directly (not `culling_spaces`). **`reuse_clip_image_for_keywords`** (default true): when the culling phase already persisted a `clip_vit_b32_image` vector (e.g. via `culling.clip_quality`), the keywords phase (`tagging.py`) reuses it instead of re-running the CLIP image forward pass. This needs `persist_clip_image` (default true) and a vector stored with the current version: `model_versions.clip_vit_b32_image` if set, otherwise `tagging.clip_model`. Any other vector is ignored and the photo is encoded again. When you change `tagging.clip_model`, change or remove the `model_versions` entry too: it hides the model change, and vectors from the old model would still be reused.
 
 ### `embedding_map`
 

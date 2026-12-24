@@ -73,7 +73,9 @@ NEF directly, and the thumbnail is already colour-managed and orientation-baked.
 ### CLIP embedding reuse
 
 `_reuse_clip_embedding` fetches the persisted `clip_vit_b32_image` 512-d vector, gated by
-`embeddings.reuse_clip_image_for_keywords` and validated against `CLIP_IMAGE_DIM`.
+`embeddings.reuse_clip_image_for_keywords` and `embeddings.persist_clip_image`. The vector must have
+been stored with the current model version (`embedding_spaces.clip_image_model_version`, which culling
+uses too) and is validated against `CLIP_IMAGE_DIM`.
 
 When a reusable vector exists, `_score_prompts_from_embedding` takes a fast path: L2-normalise the
 stored image vector, encode **text only**, cosine, scale by `logit_scale.exp()`, softmax. A
