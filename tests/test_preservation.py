@@ -607,6 +607,19 @@ def test_altered_iptc_copy_never_becomes_a_keyword(tmp_path, word, utf8):
 
 
 @needs_exiftool
+@pytest.mark.parametrize("start", ["", "a "])
+def test_cut_copy_of_question_marks_does_not_hide_other_keywords(tmp_path, start):
+    word = start + "большая серая цапля " * 4 + "весной"
+    path = _photo(tmp_path, word)
+    copy = _in_file(path)[1]
+    assert copy[0].startswith(start + "???????")
+    for generated in ("heron", "albatross"):
+        _tag(path, generated)
+        assert _all_keywords(path) == [word, generated]
+        assert _in_file(path) == ([word, generated], [*copy, generated])
+
+
+@needs_exiftool
 def test_full_write_in_another_unicode_spelling(tmp_path):
     path = _photo(tmp_path)
     _declare_utf8(path)

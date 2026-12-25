@@ -402,7 +402,8 @@ def _altered_copy(entry, words):
     def plain(text):
         return unicodedata.normalize("NFD", text.strip().casefold())
 
-    entry_plain, start = plain(entry), plain(entry.rstrip(" .?"))
+    # exiftool shows up to three marks for a character that was cut.
+    entry_plain, start = plain(entry), plain(re.sub(r"[.?]{1,3}$", "", entry.strip()))
     cut = len(entry.encode()) > 60  # 64 bytes, less if it was cut between two characters
     for word in words:
         for form in {word, unicodedata.normalize("NFC", word), unicodedata.normalize("NFD", word)}:
@@ -492,7 +493,7 @@ def _merge_in_file(state, kept, in_file, file_kind):
 def _merge_generated(root, desc, keywords, file_kind=None, in_file=None):
     """Merge generated keywords into desc; keywords written by anyone else are kept.
 
-    Return the merged keywords and the in-file keywords that this app wrote earlier.
+    Return the merged keywords and the in-file keywords that the marker lists for this file.
     ``file_kind`` is set if the keywords also go into the photo file. ``in_file`` holds the
     keywords found there, or None if they can't be read.
     """
@@ -586,7 +587,8 @@ def _after_edit(in_file, keywords):
 def _in_file_keyword_edits(in_file, keywords, ours):
     """exiftool arguments that turn the in-file keywords into ``keywords`` without rewriting the others.
 
-    IPTC gets only words that it can hold unchanged, and loses only entries that this app wrote (``ours``).
+    IPTC gets only words that it can hold unchanged, and loses only entries that the marker lists (``ours``):
+    generated ones, and the user's own that they deleted from the sidecar.
     """
     subjects, iptc, encoding = in_file
     wanted = _keys(keywords)
