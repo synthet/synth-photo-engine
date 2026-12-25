@@ -438,17 +438,15 @@ def _merge_in_file(state, kept, in_file, file_kind):
     if record is None:
         # Sidecars of earlier versions don't say what went into the file.
         ours = [*state.get("keywords", []), *state.get("suppressed", [])]
-        same = _key
     else:
-        # The user may have changed only the capitals of a generated keyword.
         ours = record.get(file_kind, [])
-        same = _exact
     if in_file is None:
         return ours
-    forms = {same(form) for w in ours for form in (w, *_iptc_forms(w))}
+    # Compare the spelling: the user may have changed only the capitals of a generated keyword.
+    forms = {_exact(form) for w in ours for form in (w, *_iptc_forms(w))}
 
     def foreign(word):
-        return _key(word) and same(word) not in forms
+        return _key(word) and _exact(word) not in forms
 
     subjects, iptc = in_file
     others = [w for w in subjects if foreign(w)]
@@ -460,7 +458,7 @@ def _merge_in_file(state, kept, in_file, file_kind):
         if _key(word) not in known:
             known.add(_key(word))
             kept.append(word.strip())
-    return [w for w in {*subjects, *iptc} if same(w) in forms]
+    return [w for w in {*subjects, *iptc} if _exact(w) in forms]
 
 
 def _merge_generated(root, desc, keywords, file_kind=None, in_file=None):
@@ -506,7 +504,8 @@ def _merge_generated(root, desc, keywords, file_kind=None, in_file=None):
 def _forget_replaced(root, desc, keywords):
     """A write replaces the whole list in the sidecar: that isn't the user deleting the other keywords.
 
-    Without this, the next run would also remove them from the photo file.
+    Without this, the next run would also remove them from the photo file, and would take a dropped
+    generated keyword that the user adds again for its own.
     """
     try:
         state = _take_ownership(root)
@@ -515,23 +514,34 @@ def _forget_replaced(root, desc, keywords):
     if len(state) == 1:
         return
     current = [el.text or "" for el in desc.findall("dc:subject//rdf:li", NAMESPACES)]
-    gone = _keys(w for w in current if w not in state.get("keywords", [])) - _keys(keywords)
+    owned = state.get("keywords", [])
+    gone = _keys(w for w in current if w not in owned) - _keys(keywords)
+    # Generated keywords that this write drops, or that the user deleted before, aren't generated again.
+    dropped = _keys(owned) - (_keys(current) & _keys(keywords))
+    state["suppressed"] = sorted({*state.get("suppressed", []), *dropped})
+    state["keywords"] = [w for w in owned if w in {k.strip() for k in keywords}]
     if _IN_FILE in state:
         state[_IN_FILE] = {kind: [w for w in words if _key(w) not in gone] for kind, words in state[_IN_FILE].items()}
     _put_ownership(desc, state)
 
 
-def _record_in_file(image_path, in_file):
-    """Limit the sidecar's record of the photo file to the keywords that are in it now."""
+def _record_in_file(image_path, in_file, replaced=False):
+    """Limit the sidecar's record of the photo file to the keywords that are in it now.
+
+    If the write ``replaced`` the whole list in the file, they are also the new record.
+    """
     root, xmp_path = _get_or_create_xmp(image_path)
     desc = _get_keyword_description(root)
     state = _take_ownership(root)
     kind = _file_kind(image_path)
     present = {_exact(w) for w in in_file}
     recorded = state.get(_IN_FILE, {}).get(kind, [])
-    left = [w for w in recorded if not present.isdisjoint(map(_exact, (w, *_iptc_forms(w))))]
+    if replaced:
+        left = sorted(present)
+    else:
+        left = [w for w in recorded if not present.isdisjoint(map(_exact, (w, *_iptc_forms(w))))]
     if left != recorded:
-        state[_IN_FILE][kind] = left
+        state[_IN_FILE] = {**state.get(_IN_FILE, {}), kind: left}
         _put_ownership(desc, state)
         _publish_xmp(ET.ElementTree(root), xmp_path)
 
@@ -1122,11 +1132,13 @@ def write_metadata_result(image_path: str,
         except Exception as e:
             embedded = False
             logger.error(f"Failed to write embedded metadata for {image_path}: {e}")
-        if merge_in_file and not skip_keywords:
-            try:
+        try:
+            if merge_in_file and not skip_keywords:
                 _record_in_file(image_path, _after_edit(in_file, keywords) if embedded else [*in_file[0], *in_file[1]])
-            except Exception as e:
-                logger.warning("Could not update the keyword record in the sidecar of %s: %s", image_path, e)
+            elif embedded and sidecar and keywords and not automatic:
+                _record_in_file(image_path, keywords, replaced=True)
+        except Exception as e:
+            logger.warning("Could not update the keyword record in the sidecar of %s: %s", image_path, e)
     return MetadataWriteResult(sidecar, embedded)
 
 

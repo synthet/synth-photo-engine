@@ -189,15 +189,16 @@ A run replaces only the keywords it generated itself, in the sidecar and inside 
 
 - A keyword found only inside the file is copied to the sidecar. In the file, single keywords are added and
   removed with exiftool; the list is not rewritten.
-- The sidecar's `Generated` marker lists the generated keywords, the ones the user removed, and under `in_file`
-  the keywords each file type held after the app's last write. A RAW and a JPEG with the same name share a sidecar.
+- The sidecar's `Generated` marker lists the generated keywords, the generated ones the user removed, and under
+  `in_file` the keywords each file type held after the app's last write. A RAW and a JPEG with the same name share a
+  sidecar.
 - The sidecar decides: a keyword that was in both and is then deleted from the sidecar is also removed from the
-  file on the next run. This doesn't apply to keywords that the app itself dropped from the sidecar when it replaced
-  the whole list.
+  file on the next run. This needs the `in_file` record, so a user's keyword comes back from the file if the photo was
+  last written by a version without it. It also doesn't apply to keywords that the app itself dropped from the sidecar
+  when it replaced the whole list.
 - If the in-file keywords can't be read, for example because the XMP is damaged, nothing is written into the file.
-  Damage that exiftool doesn't report can't be noticed.
   If the sidecar can't be saved, only the keywords inside the file stay as they are. Both count as a failed embedded
-  write.
+  write. Damage that exiftool doesn't report can't be noticed.
 - If a run writes metadata but finds no keywords, the earlier generated ones are removed from both places. A run
   that produces nothing at all writes nothing.
 
@@ -206,7 +207,10 @@ capitals. That includes keywords that a version before the marker generated, ent
 all their keywords with commas, and everything inside the file if the sidecar and its marker are gone.
 
 A marker without `in_file` doesn't say which file its keywords went into. On the first run after that, they count as
-generated in the file that is processed first, also if the user wrote the same word there.
+generated in the file that is processed first, also if the user wrote the same word there with the same capitals.
+
+"Fix image metadata" is not a keyword run: it replaces the whole list with the keywords of the database, in the
+sidecar and, for a RAW, inside the file. It updates the marker.
 
 ## Failure and skip
 

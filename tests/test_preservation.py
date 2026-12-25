@@ -734,6 +734,66 @@ def test_keyword_dropped_by_the_app_in_other_capitals_stays_in_the_file(tmp_path
     assert "Heron" in _in_file(path)[0] and "Heron" in _all_keywords(path)
 
 
+def _fix_image_metadata(path, *words):
+    """As ScoringRunner.fix_image_metadata does for a RAW, with the keywords of the database."""
+    assert xmp.write_metadata_unified(path, keywords=list(words), use_embedded=True)
+
+
+@needs_exiftool
+@pytest.mark.parametrize("tagged_before", [True, False])
+def test_keyword_from_a_full_write_can_be_deleted_in_the_sidecar(tmp_path, tagged_before):
+    path = _photo(tmp_path)
+    if tagged_before:
+        _tag(path, "heron")
+    _fix_image_metadata(path, "heron", "my word")
+    _edit_sidecar(path, "my word")
+    for generated in ("river", "lake"):
+        _tag(path, generated)
+        assert "my word" not in _all_keywords(path) + _in_file(path)[0] + _in_file(path)[1]
+
+
+@needs_exiftool
+@pytest.mark.parametrize("file_write_fails", [False, True])
+def test_word_added_by_the_user_after_a_full_write_stays(tmp_path, monkeypatch, file_write_fails):
+    path = _photo(tmp_path)
+    _tag(path, "heron")
+    if file_write_fails:
+        with monkeypatch.context() as broken:
+            broken.setattr(xmp, "_write_metadata_embedded", lambda *a, **kw: False)
+            _tag(path, "river")
+    _fix_image_metadata(path, "river")
+    assert _in_file(path) == (["river"], ["river"])
+    _exiftool(path, "-XMP-dc:Subject+=heron", "-IPTC:Keywords+=heron")
+    _tag(path, "lake")
+    assert "heron" in _all_keywords(path)
+    assert all("heron" in words for words in _in_file(path))
+
+
+def test_generated_word_added_to_the_sidecar_after_a_full_write_stays(tmp_path):
+    path = str(tmp_path / "bird.jpg")
+    assert xmp.write_metadata_unified(path, keywords=["heron", "lake"], automatic=True)
+    side = Path(xmp.get_xmp_path(path))
+    side.write_text(side.read_text("utf-8").replace("<rdf:li>lake</rdf:li>", ""), "utf-8")
+    assert xmp.write_metadata_unified(path, keywords=["river"])
+    side.write_text(side.read_text("utf-8").replace("<rdf:li>river</rdf:li>", "<rdf:li>heron</rdf:li>"), "utf-8")
+    assert xmp.write_metadata_unified(path, keywords=["sky", "lake"], automatic=True)
+    assert _all_keywords(path) == ["heron", "sky"]  # and "lake", deleted by the user, stays deleted
+
+
+@needs_exiftool
+@pytest.mark.parametrize("name", ["keywords", "suppressed"])
+def test_changed_capitals_stay_with_a_marker_of_an_earlier_version(tmp_path, name):
+    path = _photo(tmp_path, "Heron")
+    side = Path(xmp.get_xmp_path(path))
+    assert xmp.write_metadata_unified(path, keywords=["heron"] if name == "keywords" else ["lake"])
+    tree = xmp.ET.parse(side)
+    xmp._put_ownership(xmp._get_keyword_description(tree.getroot()), {"version": 1, name: ["heron"]})
+    tree.write(side)
+    _tag(path, "river")
+    assert "Heron" in _all_keywords(path)
+    assert [sorted(words) for words in _in_file(path)] == [sorted(_all_keywords(path))] * 2
+
+
 @needs_exiftool
 @pytest.mark.parametrize("word", ["heron.", "heron?", "Heron"])
 @pytest.mark.parametrize("tag", ["XMP-dc:Subject", "IPTC:Keywords"])
