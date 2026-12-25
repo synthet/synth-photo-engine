@@ -7,9 +7,17 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
-from modules.mcp.actions.errors import McpActionError
+from modules.mcp.actions.errors import McpActionError, ValidationError
 
 CONNECT_TIMEOUT_SECONDS = 5
+_OPEN_CURSOR = """
+DO $vexlum$
+DECLARE c refcursor := 'vexlum_cur';
+BEGIN
+    OPEN c FOR EXECUTE current_setting('vexlum.query');
+END
+$vexlum$
+"""
 _REQUIRED = ("POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD")
 
 
@@ -29,6 +37,14 @@ def refuse_execute() -> None:
     """``db.execute`` writes, and even its dry run runs the statement before it rolls back."""
     raise StandaloneUnavailableError(
         "db.execute is not available in standalone vexlum, dry run included. Its database connection is read-only. "
+        "Use an api.* action, or run vexlum from the repository."
+    )
+
+
+def refuse_backend_action(action_id: str) -> None:
+    """``tool.*`` actions run backend code, which reads its own config and falls back to default credentials."""
+    raise StandaloneUnavailableError(
+        f"{action_id} is not available in standalone vexlum, because it needs the backend code. "
         "Use an api.* action, or run vexlum from the repository."
     )
 
@@ -65,6 +81,7 @@ def read_only_connection() -> Iterator[Any]:
             connect_timeout=CONNECT_TIMEOUT_SECONDS,
             application_name="vexlum-standalone",
             options="-c default_transaction_read_only=on",
+            client_encoding="UTF8",
         )
     except (psycopg2.OperationalError, UnicodeDecodeError) as exc:  # localized messages may not be UTF-8
         raise DatabaseUnavailableError(
@@ -79,6 +96,23 @@ def read_only_connection() -> Iterator[Any]:
         yield conn
     finally:
         conn.close()  # discards the transaction
+
+
+def fetch_query(cur: Any, sql: str, params: tuple[Any, ...] | None, limit: int) -> None:
+    """Run caller SQL and leave up to ``limit`` rows to read on ``cur``.
+
+    The SQL reaches PostgreSQL only as a value, never as a command. PostgreSQL opens it as a cursor, which
+    works for exactly one row-returning statement, so it can't end the read-only transaction.
+    """
+    import psycopg2
+
+    text = cur.mogrify(sql, params)
+    cur.execute("SELECT set_config('vexlum.query', %s, true)", (text.decode("utf-8"),))
+    try:
+        cur.execute(_OPEN_CURSOR)
+    except psycopg2.errors.InvalidCursorDefinition as exc:
+        raise ValidationError(f"db.query runs exactly one SELECT/WITH statement: {exc.diag.message_primary}") from exc
+    cur.execute("FETCH FORWARD %s FROM vexlum_cur", (int(limit),))
 
 
 def read_schema(

@@ -45,15 +45,6 @@ def _rows(cur: Any, max_rows: int) -> dict[str, Any]:
     return {"columns": columns, "rows": rows, "row_count": len(rows), "truncated": len(fetched) > max_rows}
 
 
-def _read_connection() -> Any:
-    if is_standalone():
-        return pg_standalone.read_only_connection()
-    from modules import db_postgres
-
-    _ensure_db()
-    return db_postgres.PGConnectionManager()
-
-
 def run_query(args: dict[str, Any]) -> dict[str, Any]:
     from modules.mcp import tool_support as ts
 
@@ -62,10 +53,18 @@ def run_query(args: dict[str, Any]) -> dict[str, Any]:
         hint = "" if is_standalone() else "; use db.execute for writes"
         raise ValidationError(f"db.query accepts SELECT/WITH only{hint}")
     max_rows = int(args.get("max_rows") or 200)
-    with _read_connection() as conn:
+    params = tuple(args.get("params") or ()) or None
+    if is_standalone():
+        with pg_standalone.read_only_connection() as conn, conn.cursor() as cur:
+            pg_standalone.fetch_query(cur, sql, params, max_rows + 1)
+            return _rows(cur, max_rows)
+    from modules import db_postgres
+
+    _ensure_db()
+    with db_postgres.PGConnectionManager() as conn:
         with conn.cursor() as cur:
             cur.execute("SET TRANSACTION READ ONLY")
-            cur.execute(sql, tuple(args.get("params") or ()) or None)
+            cur.execute(sql, params)
             return _rows(cur, max_rows)
 
 

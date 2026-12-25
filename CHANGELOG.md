@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Read-only database access for standalone vexlum** (af-dhrxt): with `VEXLUM_STANDALONE=1`, `db.query` and `db.schema` use their own read-only connection without loading the backend, never try default credentials, and `db.execute` is refused.
+- **Read-only database access for standalone vexlum** (af-dhrxt): with `VEXLUM_STANDALONE=1`, `db.query` and `db.schema` use their own read-only connection without loading the backend, never try default credentials, and `db.execute` and `tool.*` actions are refused.
 - **Packaged vexlum catalog** (af-58gto): with `VEXLUM_STANDALONE=1`, vexlum reads its action list from `modules/vexlum/data/catalog.json` instead of the repository and the shared cache. A test fails when that file is out of date; `scripts/generate_mcp_tool_inventory.py --update-vexlum-catalog` rewrites it.
 - **Offline preference evaluation**: `scripts/analysis/preference_pair_eval.py` tests a learned ranking on blind pairwise choices. Linked photos stay in one fold, a pass needs to beat both the current ranking and chance, and `--sample` picks pairs for blind review. It changes no score or pick.
 - **BLIP embedding backfill**: `scripts/maintenance/backfill_blip_embeddings.py` fills missing `blip_vit_b16_image` vectors without writing captions, keywords or XMP.
