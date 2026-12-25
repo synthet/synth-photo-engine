@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-25] edit | Standalone vexlum database access
+
+[vexlum](technical/VEXLUM_MCP.md) and [its architecture](architecture/VEXLUM_MCP_ARCHITECTURE.md) now describe the read-only database connection of standalone mode (af-dhrxt).
+
 ## [2026-12-25] edit | Packaged vexlum catalog
 
 [vexlum](technical/VEXLUM_MCP.md) and [its architecture](architecture/VEXLUM_MCP_ARCHITECTURE.md) now describe the catalog file for standalone mode and how to regenerate it (af-58gto).

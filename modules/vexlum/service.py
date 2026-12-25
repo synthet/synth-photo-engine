@@ -336,6 +336,10 @@ def execute(
         if arguments is not None and not isinstance(arguments, dict):
             raise ValidationError("arguments must be an object")
         record = _require(action_id)
+        if is_standalone() and record["action_id"] == "db.execute":
+            from modules.vexlum.executors.pg_standalone import refuse_execute
+
+            refuse_execute()  # before the policy, which would explain how to unlock it
         validated, warnings = _validate(record, dict(arguments or {}))
         policy.check(record, validated, dry_run=dry_run, confirmed=confirmed, confirm_token=confirm_token)
         if record["action_id"] != action_id:

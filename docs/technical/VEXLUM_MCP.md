@@ -128,6 +128,8 @@ The catalog is snapshotted to `~/.vexlum/cache/catalog-<fingerprint>.json`; the 
 
 `VEXLUM_STANDALONE=1` loads the packaged catalog instead and leaves this cache alone. It is a first part of the [standalone package](../specs/vexlum-standalone/spec.md), which is not finished.
 
+**Database in standalone mode:** `db.query` and `db.schema` open their own connection from `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` (all three required, nothing is guessed), plus `POSTGRES_HOST` (default `127.0.0.1`) and `POSTGRES_PORT` (default `5432`). The session is read-only, so PostgreSQL itself refuses writes. `db.execute` is not available, dry run included. A read-only session doesn't limit what an administrator role may do besides writing data, so use a role that may only read.
+
 ## CLI
 
 Two front ends share the same commands:

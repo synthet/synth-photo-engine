@@ -11,6 +11,7 @@ import logging
 from typing import Any
 
 from modules.vexlum import SERVER_NAME, service
+from modules.vexlum.runtime import is_standalone
 
 logger = logging.getLogger(__name__)
 
@@ -117,11 +118,12 @@ def create_server(**kwargs: Any) -> Any:
 def run_stdio() -> None:
     import asyncio
 
-    try:
-        from modules.mcp_server import prepare_mcp_embedded
+    if not is_standalone():
+        try:
+            from modules.mcp_server import prepare_mcp_embedded
 
-        prepare_mcp_embedded()
-    except Exception:  # noqa: BLE001 - DB-less tools still work
-        logger.warning("DB init failed; db/tool actions will report it per call", exc_info=True)
+            prepare_mcp_embedded()
+        except Exception:  # noqa: BLE001 - DB-less tools still work
+            logger.warning("DB init failed; db/tool actions will report it per call", exc_info=True)
     server = create_server()
     asyncio.run(server.run_stdio_async())

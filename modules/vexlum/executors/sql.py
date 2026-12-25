@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 from modules.mcp.actions.errors import McpActionError, ValidationError
+from modules.vexlum.executors import pg_standalone
+from modules.vexlum.runtime import is_standalone
 
 
 def _normalize(query: str) -> str:
@@ -43,16 +45,24 @@ def _rows(cur: Any, max_rows: int) -> dict[str, Any]:
     return {"columns": columns, "rows": rows, "row_count": len(rows), "truncated": len(fetched) > max_rows}
 
 
-def run_query(args: dict[str, Any]) -> dict[str, Any]:
+def _read_connection() -> Any:
+    if is_standalone():
+        return pg_standalone.read_only_connection()
     from modules import db_postgres
+
+    _ensure_db()
+    return db_postgres.PGConnectionManager()
+
+
+def run_query(args: dict[str, Any]) -> dict[str, Any]:
     from modules.mcp import tool_support as ts
 
     sql = _normalize(args["query"])
     if not ts.is_mcp_read_only_sql(ts.strip_sql_comments_for_mcp(sql)):
-        raise ValidationError("db.query accepts SELECT/WITH only; use db.execute for writes")
-    _ensure_db()
+        hint = "" if is_standalone() else "; use db.execute for writes"
+        raise ValidationError(f"db.query accepts SELECT/WITH only{hint}")
     max_rows = int(args.get("max_rows") or 200)
-    with db_postgres.PGConnectionManager() as conn:
+    with _read_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("SET TRANSACTION READ ONLY")
             cur.execute(sql, tuple(args.get("params") or ()) or None)
@@ -60,6 +70,8 @@ def run_query(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def run_execute(args: dict[str, Any], *, dry_run: bool) -> dict[str, Any]:
+    if is_standalone():
+        pg_standalone.refuse_execute()
     from modules import db_postgres
 
     sql = _normalize(args["query"])
@@ -78,6 +90,9 @@ def run_execute(args: dict[str, Any], *, dry_run: bool) -> dict[str, Any]:
 
 
 def run_schema(args: dict[str, Any]) -> Any:
+    given = {k: v for k, v in args.items() if v is not None}
+    if is_standalone():
+        return pg_standalone.read_schema(**given)
     from modules.mcp_server import get_db_schema
 
-    return get_db_schema(**{k: v for k, v in args.items() if v is not None})
+    return get_db_schema(**given)
