@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-25] edit | Packaged vexlum catalog
+
+[vexlum](technical/VEXLUM_MCP.md) and [its architecture](architecture/VEXLUM_MCP_ARCHITECTURE.md) now describe the catalog file for standalone mode and how to regenerate it (af-58gto).
+
 ## [2026-12-25] edit | The vexlum tests run on every pull request
 
 [CI gates](testing/CI_GATES.md) now lists the `vexlum-tests` job (af-vlj5i).

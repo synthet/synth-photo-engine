@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Packaged vexlum catalog** (af-58gto): with `VEXLUM_STANDALONE=1`, vexlum reads its action list from `modules/vexlum/data/catalog.json` instead of the repository and the shared cache. A test fails when that file is out of date; `scripts/generate_mcp_tool_inventory.py --update-vexlum-catalog` rewrites it.
 - **Offline preference evaluation**: `scripts/analysis/preference_pair_eval.py` tests a learned ranking on blind pairwise choices. Linked photos stay in one fold, a pass needs to beat both the current ranking and chance, and `--sample` picks pairs for blind review. It changes no score or pick.
 - **BLIP embedding backfill**: `scripts/maintenance/backfill_blip_embeddings.py` fills missing `blip_vit_b16_image` vectors without writing captions, keywords or XMP.
 - **Tombstone capture key** (#821): `deleted_images.capture_key` records camera model, shutter count and capture second, so a deleted frame can be recognised at a new path. The import route checks it. A frame whose row was removed can no longer be imported at a different path until its tombstones are cleared.
