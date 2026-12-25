@@ -20,4 +20,10 @@ pillow==13.0.0
 PyYAML==6.0.3
 httpx==0.28.1
 
+# For tests/vexlum: the MCP server, argument validation and the database driver.
+jsonschema==4.26.0
+mcp==1.30.0
+psycopg2-binary
+pgvector
+
 pytest>=8,<10

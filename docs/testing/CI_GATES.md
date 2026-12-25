@@ -17,6 +17,7 @@ What runs on a pull request, what blocks a merge, and how to reproduce each gate
 | Workflow | Job | Enforces |
 |----------|-----|----------|
 | [`backend-tests.yml`](../../.github/workflows/backend-tests.yml) | `backend-pytest-fast` | Curated pytest smoke slice over the security, config and dispatch surfaces |
+| [`backend-tests.yml`](../../.github/workflows/backend-tests.yml) | `vexlum-tests` | `tests/vexlum/`: the vexlum MCP server and CLI, without the test that needs a database |
 | [`backend-tests.yml`](../../.github/workflows/backend-tests.yml) | `api-contract` | Every route in `modules/api/routers/` appears in root `openapi.json` |
 | [`validate-api-types.yml`](../../.github/workflows/validate-api-types.yml) | `api-types` | `electron/apiTypes.ts` matches root `openapi.json` |
 | [`frontend-test.yml`](../../.github/workflows/frontend-test.yml) | `frontend` | `frontend/` vitest suite |
@@ -66,14 +67,15 @@ Windows (`.venv`) or WSL (`~/.venvs/tf`) both work — the gates avoid the ML st
 
 ```bash
 ./scripts/ci/run_fast_smoke_tests.sh          # backend-pytest-fast
+python -m pytest tests/vexlum -q -m "not gpu and not db and not ml"  # vexlum-tests
 python scripts/ci/contract_check.py           # api-contract
 npm run api:types:check                       # api-types
 ruff check --select F821 modules/             # undefined names (must be 0)
 python scripts/ci/check_ruff_baseline.py      # ruff ratchet for modules/
 ```
 
-CI installs [`requirements/requirements_ci.txt`](../../requirements/requirements_ci.txt) — seven
-packages, no TensorFlow or Torch, because nothing in the blocking path imports them.
+CI installs [`requirements/requirements_ci.txt`](../../requirements/requirements_ci.txt), a small
+set with no TensorFlow or Torch, because nothing in the blocking path imports them.
 
 ## Why the smoke slice is curated
 

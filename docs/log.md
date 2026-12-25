@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-25] edit | The vexlum tests run on every pull request
+
+[CI gates](testing/CI_GATES.md) now lists the `vexlum-tests` job (af-vlj5i).
+
 ## [2026-12-25] create | Standalone vexlum spec
 
 Added [the spec](specs/vexlum-standalone/spec.md) and [its tasks](specs/vexlum-standalone/tasks.md), and their row in [the specs index](specs/INDEX.md).
