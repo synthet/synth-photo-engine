@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from modules.mcp.actions.errors import McpActionError, ValidationError
+from modules.readonly_sql import NotOneReadingStatementError, fetch_query
 from modules.vexlum.executors import pg_standalone
 from modules.vexlum.runtime import is_standalone
 
@@ -45,6 +46,15 @@ def _rows(cur: Any, max_rows: int) -> dict[str, Any]:
     return {"columns": columns, "rows": rows, "row_count": len(rows), "truncated": len(fetched) > max_rows}
 
 
+def _read_connection() -> Any:
+    if is_standalone():
+        return pg_standalone.read_only_connection()
+    from modules import db_postgres
+
+    _ensure_db()
+    return db_postgres.PGConnectionManager()
+
+
 def run_query(args: dict[str, Any]) -> dict[str, Any]:
     from modules.mcp import tool_support as ts
 
@@ -54,18 +64,12 @@ def run_query(args: dict[str, Any]) -> dict[str, Any]:
         raise ValidationError(f"db.query accepts SELECT/WITH only{hint}")
     max_rows = int(args.get("max_rows") or 200)
     params = tuple(args.get("params") or ()) or None
-    if is_standalone():
-        with pg_standalone.read_only_connection() as conn, conn.cursor() as cur:
-            pg_standalone.fetch_query(cur, sql, params, max_rows + 1)
-            return _rows(cur, max_rows)
-    from modules import db_postgres
-
-    _ensure_db()
-    with db_postgres.PGConnectionManager() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SET TRANSACTION READ ONLY")
-            cur.execute(sql, params)
-            return _rows(cur, max_rows)
+    with _read_connection() as conn, conn.cursor() as cur:
+        try:
+            fetch_query(cur, sql, params, max_rows + 1)
+        except NotOneReadingStatementError as exc:
+            raise ValidationError(str(exc)) from exc
+        return _rows(cur, max_rows)
 
 
 def run_execute(args: dict[str, Any], *, dry_run: bool) -> dict[str, Any]:

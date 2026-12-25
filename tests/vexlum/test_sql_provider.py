@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
 from modules.mcp.actions.errors import McpActionError, ValidationError
@@ -16,6 +18,11 @@ class _FakeCursor:
         self.description = [(c,) for c in columns] if columns else None
         self.rowcount = len(rows) if rowcount is None else rowcount
         self.statusmessage = "OK"
+
+    connection = SimpleNamespace(encoding="UTF8")
+
+    def mogrify(self, query, params=None):
+        return (query % tuple(params) if params else query).encode()
 
     def execute(self, query, params=None):
         self.executed.append((query, params))
@@ -105,7 +112,8 @@ def test_query_select_is_read_only_and_truncates(fake_pg):
     out = sql.run_query({"query": "SELECT x FROM t WHERE y = %s;", "params": [5], "max_rows": 2})
     cur = fake_pg["cursor"]
     assert cur.executed[0] == ("SET TRANSACTION READ ONLY", None)
-    assert cur.executed[1] == ("SELECT x FROM t WHERE y = %s", (5,))
+    assert cur.executed[1][1] == ("SELECT x FROM t WHERE y = 5",)
+    assert not any("FROM t" in statement for statement, _ in cur.executed)  # only ever sent as a value
     assert out["columns"] == ["x"]
     assert out["rows"] == [{"x": 1}, {"x": 2}]
     assert out["truncated"] is True

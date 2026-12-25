@@ -544,19 +544,8 @@ def execute_readonly_sql_for_api(
     if _get_db_engine() == "postgres":
         if not db_postgres:
             raise RuntimeError("database.engine is postgres but db_postgres is unavailable")
-        import psycopg2.extras
-
-        pg_sql = _translate_fb_to_pg(sql)
-        with db_postgres.PGConnectionManager() as conn:
-            conn.rollback()
-            conn.set_session(readonly=True, autocommit=True)
-            try:
-                with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-                    cur.execute(pg_sql, tuple(params) if params else None)
-                    rows = cur.fetchmany(max_rows)
-                    return [_json_safe_api_row(dict(r)) for r in rows]
-            finally:
-                conn.set_session(readonly=False, autocommit=False)
+        rows = db_postgres.execute_readonly_select(_translate_fb_to_pg(sql), params, limit=max_rows)
+        return [_json_safe_api_row(r) for r in rows]
 
     with connection() as conn:
         c = conn.cursor()

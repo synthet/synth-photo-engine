@@ -11,6 +11,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -118,6 +119,7 @@ def test_caller_sql_reaches_postgres_only_as_a_value(standalone, monkeypatch):
 
     class Cursor:
         description = (("x",),)
+        connection = SimpleNamespace(encoding="UTF8")
 
         def __enter__(self):
             return self
@@ -197,6 +199,7 @@ import psycopg2
 
 class Cursor:
     description = [("x",)]
+    connection = type("C", (), {"encoding": "UTF8"})
     def mogrify(self, q, p): return q.encode()
     def execute(self, *a): pass
     def fetchmany(self, n): return [(1,)]

@@ -321,7 +321,7 @@ def execute_sql(query: str, params: list = None) -> dict:
             from modules.db import _escape_pct_in_string_literals, _translate_fb_to_pg
 
             pg_sql = _escape_pct_in_string_literals(_translate_fb_to_pg(normalized))
-            rows_raw = db_postgres.execute_select(pg_sql, tparams)
+            rows_raw = db_postgres.execute_readonly_select(pg_sql, tparams)
             results = [ts.sanitize_for_mcp(dict(r)) for r in rows_raw[:100]]
             columns = list(results[0].keys()) if results else []
             return {
