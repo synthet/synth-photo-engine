@@ -48,9 +48,9 @@
       "args": [
         "run",
         "--project",
-        "D:/Projects/synthet-llm-wiki",
+        "D:/Projects/synth-agent-wiki",
         "python",
-        "D:/Projects/synthet-llm-wiki/scripts/run_llmwiki_mcp.py"
+        "D:/Projects/synth-agent-wiki/scripts/run_llmwiki_mcp.py"
       ]
     }
   }
