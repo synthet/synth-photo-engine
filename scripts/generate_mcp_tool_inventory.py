@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import json
 from dataclasses import dataclass
 from pathlib import Path
 import re
@@ -25,6 +26,7 @@ VEXLUM_DOC_PATH = ROOT / "docs" / "technical" / "VEXLUM_MCP.md"
 VEXLUM_BEGIN = "<!-- BEGIN VEXLUM CATALOG -->"
 VEXLUM_END = "<!-- END VEXLUM CATALOG -->"
 VEXLUM_TIERS = ("read", "write", "destructive")
+VEXLUM_CATALOG_PATH = ROOT / "modules" / "vexlum" / "data" / "catalog.json"
 
 
 @dataclass(frozen=True)
@@ -272,6 +274,56 @@ def cmd_check_vexlum_doc(path: Path, block: str) -> int:
     return 0
 
 
+def build_vexlum_catalog() -> dict:
+    """The catalog that standalone vexlum ships. Needs an environment where the backend imports."""
+    import importlib
+    import os
+
+    sys.path.insert(0, str(ROOT))
+    saved = {key: os.environ.pop(key, None) for key in ("MCP_PLAYWRIGHT_ENABLED", "VEXLUM_STANDALONE")}
+    try:
+        from modules.vexlum import catalog
+
+        actions, errors = catalog._build_actions()
+    finally:
+        os.environ.update({key: value for key, value in saved.items() if value is not None})
+    if errors:
+        raise RuntimeError(f"vexlum catalog provider errors: {errors}")
+    # Without the backend the provider falls back to empty input schemas; never ship those.
+    for action in actions:
+        executor = action["executor"]
+        if executor["kind"] == "python":
+            module = importlib.import_module(executor["module"])
+            if not callable(getattr(module, executor["function"], None)):
+                raise RuntimeError(f"no handler for {action['action_id']}; its input schema would be empty")
+    return json.loads(json.dumps({"version": catalog.SNAPSHOT_VERSION, "actions": actions}, default=str))
+
+
+def cmd_update_vexlum_catalog(path: Path, built: dict) -> int:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(built, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
+    path.write_text(text, encoding="utf-8", newline="\n")
+    print(f"Updated {path.name}: {len(built['actions'])} actions")
+    return 0
+
+
+def cmd_check_vexlum_catalog(path: Path, built: dict) -> int:
+    try:
+        stored = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"ERROR: {path.name} is missing or unreadable: {exc}")
+        return 1
+    if stored == built:
+        print(f"OK: {path.name} in sync")
+        return 0
+    old = {a["action_id"]: a for a in stored.get("actions") or []}
+    new = {a["action_id"]: a for a in built["actions"]}
+    changed = sorted(i for i in old.keys() | new.keys() if old.get(i) != new.get(i))
+    print(f"ERROR: {path.name} is out of date ({len(changed)} actions differ): {', '.join(changed[:10])}")
+    print("Run: python scripts/generate_mcp_tool_inventory.py --update-vexlum-catalog")
+    return 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=SOURCE_FILE)
@@ -288,9 +340,15 @@ def main() -> int:
     )
     parser.add_argument("--update-vexlum-doc", action="store_true", help="Refresh the catalog block in VEXLUM_MCP.md")
     parser.add_argument("--check-vexlum-doc", action="store_true", help="Fail when the VEXLUM_MCP.md catalog block is stale")
+    parser.add_argument("--update-vexlum-catalog", action="store_true", help="Regenerate modules/vexlum/data/catalog.json")
+    parser.add_argument("--check-vexlum-catalog", action="store_true", help="Fail when that catalog is out of date")
     parser.add_argument("--vexlum-doc-path", type=Path, default=VEXLUM_DOC_PATH)
     args = parser.parse_args()
 
+    if args.update_vexlum_catalog:
+        return cmd_update_vexlum_catalog(VEXLUM_CATALOG_PATH, build_vexlum_catalog())
+    if args.check_vexlum_catalog:
+        return cmd_check_vexlum_catalog(VEXLUM_CATALOG_PATH, build_vexlum_catalog())
     if args.update_vexlum_doc:
         return cmd_update_vexlum_doc(args.vexlum_doc_path, render_vexlum_block())
     if args.check_vexlum_doc:

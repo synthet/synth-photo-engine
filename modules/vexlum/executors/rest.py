@@ -9,6 +9,7 @@ from typing import Any
 from urllib.parse import quote, urlparse
 
 from modules.mcp.actions.errors import McpActionError
+from modules.vexlum.runtime import is_standalone
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_TIMEOUT_SECONDS = 120.0
@@ -24,7 +25,10 @@ class HttpError(McpActionError):
 
 
 def api_base_url() -> str:
-    """VEXLUM_API_URL → IMGSCORE_WEBUI_MCP_SSE_URL origin → webui.lock port → 127.0.0.1:7860."""
+    """VEXLUM_API_URL → IMGSCORE_WEBUI_MCP_SSE_URL origin → webui.lock port → 127.0.0.1:7860.
+
+    Standalone vexlum has no repository, so it skips ``webui.lock``.
+    """
     explicit = (os.environ.get("VEXLUM_API_URL") or "").strip().rstrip("/")
     if explicit:
         return explicit
@@ -33,6 +37,8 @@ def api_base_url() -> str:
         parsed = urlparse(sse)
         if parsed.scheme and parsed.netloc:
             return f"{parsed.scheme}://{parsed.netloc}"
+    if is_standalone():
+        return "http://127.0.0.1:7860"
     lock = ROOT / "webui.lock"
     try:
         port = int(json.loads(lock.read_text(encoding="utf-8")).get("port") or 7860)
@@ -45,6 +51,8 @@ def _api_key() -> str | None:
     env = (os.environ.get("API_KEY") or "").strip()
     if env:
         return env
+    if is_standalone():
+        return None
     try:
         from modules import config
 

@@ -12,6 +12,7 @@ from typing import Any
 from modules.mcp.actions.errors import McpActionError, UnknownActionError, ValidationError
 from modules.mcp.actions.schema import schema_arg_lists, validate_arguments
 from modules.vexlum import catalog, policy
+from modules.vexlum.runtime import is_standalone
 
 logger = logging.getLogger(__name__)
 
@@ -100,7 +101,7 @@ def search(
         low = top < LOW_CONFIDENCE_THRESHOLD or (top - second) < LOW_CONFIDENCE_GAP
 
     out: dict[str, Any] = {"query": q, "count": len(rows[:limit]), "results": rows[:limit], "low_confidence": low}
-    if low and len(rows) >= 2:
+    if low and len(rows) >= 2 and not is_standalone():  # the rerank is set up in the backend config
         try:
             from modules.mcp.actions.search import _jev_pick, _rerank_enabled
 

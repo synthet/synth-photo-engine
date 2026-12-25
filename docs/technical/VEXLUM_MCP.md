@@ -126,6 +126,8 @@ The WebUI mounts the same three tools at `/mcp/sse` (port 7860). `GET /mcp-statu
 
 The catalog is snapshotted to `~/.vexlum/cache/catalog-<fingerprint>.json`; the fingerprint covers the source files (registry, overlay, `openapi.yaml`, overrides). A cold build takes about 16 s and a cached search about 1 s. `VEXLUM_CACHE_DIR` moves the cache and `VEXLUM_CATALOG_CACHE=0` disables it.
 
+`VEXLUM_STANDALONE=1` loads the packaged catalog instead and leaves this cache alone. It is a first part of the [standalone package](../specs/vexlum-standalone/spec.md), which is not finished.
+
 ## CLI
 
 Two front ends share the same commands:
