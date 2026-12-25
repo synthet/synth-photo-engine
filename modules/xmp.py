@@ -548,7 +548,7 @@ def _forget_replaced(root, desc, keywords):
     # Generated keywords that this write drops, or that the user deleted before, aren't generated again.
     dropped = _keys(owned) - (_keys(current) & _keys(keywords))
     state["suppressed"] = sorted({*state.get("suppressed", []), *dropped})
-    state["keywords"] = [w for w in owned if w in {k.strip() for k in keywords}]
+    state["keywords"] = [k.strip() for k in keywords if _exact(k) in map(_exact, owned)]
     if _IN_FILE in state:
         state[_IN_FILE] = {kind: [w for w in words if _key(w) not in gone] for kind, words in state[_IN_FILE].items()}
     _put_ownership(desc, state)
@@ -590,6 +590,7 @@ def _in_file_keyword_edits(in_file, keywords, ours):
     """
     subjects, iptc, encoding = in_file
     wanted = _keys(keywords)
+    keywords = list({_key(w): w for w in keywords}.values())
     args = [f"-XMP-dc:Subject-={w}" for w in subjects if _key(w) not in wanted]
     args += [f"-XMP-dc:Subject+={w}" for w in keywords if _key(w) not in _keys(subjects)]
     args += [f"-IPTC:Keywords-={w}" for w in iptc if w in ours and _key(w) not in wanted]

@@ -607,6 +607,17 @@ def test_altered_iptc_copy_never_becomes_a_keyword(tmp_path, word, utf8):
 
 
 @needs_exiftool
+def test_full_write_in_another_unicode_spelling(tmp_path):
+    path = _photo(tmp_path)
+    _declare_utf8(path)
+    _tag(path, "café")
+    _fix_image_metadata(path, "cafe\u0301", "чайка", "ча\u0438\u0306ка")
+    _tag(path, "lake")
+    assert _all_keywords(path) == ["чайка", "ча\u0438\u0306ка", "lake"]  # "café" was generated
+    assert len(_in_file(path)[1]) == 2
+
+
+@needs_exiftool
 @pytest.mark.parametrize("own", ["цапля", "совка"])
 @pytest.mark.parametrize("file_write_fails", [False, True])
 def test_non_latin_word_added_later_by_the_user_stays(tmp_path, monkeypatch, own, file_write_fails):
