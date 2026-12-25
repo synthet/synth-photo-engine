@@ -275,6 +275,9 @@ _DAMAGED = re.compile(
     r"XMP format error|XMP character encoding error|Invalid XMP$|Missing xpacket end|Bad IPTC data|Ignored non-standard"
 )
 
+# Control characters that XML, and so a sidecar, can't hold.
+_NOT_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
+
 # Waits between attempts to replace a sidecar that another program has open.
 _REPLACE_WAITS = (0.05, 0.1, 0.2, 0.4, 0.8)
 
@@ -402,6 +405,7 @@ def _read_in_file_keywords(image_path):
             cmd + [utils.convert_path_to_local(image_path)],
             capture_output=True,
             encoding="utf-8",
+            check=False,
             timeout=get_exiftool_timeout_seconds(write=False),
         )
         # Keywords such as 2023 or 1e5 arrive as JSON numbers; keep their spelling.
@@ -410,6 +414,8 @@ def _read_in_file_keywords(image_path):
             words = [str(v).lower() if isinstance(v, bool) else str(v) for v in values]
             found.setdefault(name.rpartition(":")[2], []).extend(words)
         damage = [w for w in found.get("Warning", []) if _DAMAGED.search(w)] + found.get("Error", [])
+        if any(_NOT_XML.search(w) for w in found.get("Subject", []) + found.get("Keywords", [])):
+            damage.append("a keyword has control characters")
         # exiftool succeeds on a file it doesn't recognise, and then reports no keywords.
         if result.returncode or damage or "FileType" not in found:
             raise ValueError("; ".join(damage) or "not a readable photo")
@@ -423,7 +429,7 @@ def _put_ownership(desc, state):
     desc.set(_OWNER, json.dumps(state, ensure_ascii=False, separators=(",", ":")))
 
 
-def _merge_in_file(state, kept, current, in_file, file_kind):
+def _merge_in_file(state, kept, in_file, file_kind):
     """Add the in-file keywords that this app didn't write to ``kept``, and return the ones it did.
 
     If in doubt, a keyword belongs to its author.
@@ -440,12 +446,9 @@ def _merge_in_file(state, kept, current, in_file, file_kind):
     if in_file is None:
         return ours
     forms = {same(form) for w in ours for form in (w, *_iptc_forms(w))}
-    app = _keys([*ours, *current])
 
     def foreign(word):
-        # Versions before 2026-12 also stored all their keywords as one comma-joined entry.
-        joined = "," in word and ", " not in word and _keys(word.split(",")) <= app
-        return _key(word) and same(word) not in forms and not joined
+        return _key(word) and same(word) not in forms
 
     subjects, iptc = in_file
     others = [w for w in subjects if foreign(w)]
@@ -477,7 +480,7 @@ def _merge_generated(root, desc, keywords, file_kind=None, in_file=None):
         removed.difference_update(_key(v) for v in current)
         kept = [v for v in current if v not in owned]
         if file_kind is not None:
-            ours = _merge_in_file(state, kept, current, in_file, file_kind)
+            ours = _merge_in_file(state, kept, in_file, file_kind)
         known = {_key(v) for v in kept}
         removed -= known
         state["suppressed"] = sorted(removed)

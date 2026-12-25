@@ -560,17 +560,21 @@ def test_keyword_only_in_iptc_reaches_the_sidecar(tmp_path):
 
 
 @needs_exiftool
-@pytest.mark.parametrize("entry, kept", [
-    ("heron,lake", []),  # both parts are in the sidecar: written by an earlier version
-    ("heron,my word", ["heron,my word"]),
-    ("heron, lake", ["heron, lake"]),
-])
-def test_comma_joined_entry_of_earlier_versions(tmp_path, entry, kept):
-    path = _photo(tmp_path, entry)
-    assert xmp.write_metadata_unified(path, keywords=["heron", "lake"])
-    _tag(path, "river")
-    assert _all_keywords(path) == ["heron", "lake"] + kept + ["river"]
-    assert sorted(_in_file(path)[0]) == sorted(["heron", "lake", "river"] + kept)
+@pytest.mark.parametrize("entry", ["heron,lake", "heron, lake", "my word,heron"])
+@pytest.mark.parametrize("parts_stay", [True, False])
+def test_entry_with_commas_stays(tmp_path, entry, parts_stay):
+    path = _photo(tmp_path, "my word")
+    _tag(path, "heron", "lake")
+    if not parts_stay:
+        for tag in ("XMP-dc:Subject", "IPTC:Keywords"):
+            _exiftool(path, f"-{tag}-=heron", f"-{tag}-=lake")
+        _exiftool(xmp.get_xmp_path(path), "-XMP-dc:Subject=")
+    _exiftool(path, f"-XMP-dc:Subject+={entry}", f"-IPTC:Keywords+={entry}")
+    expected = sorted(["my word"] * parts_stay + [entry])
+    for generated in ("river", "sky"):
+        _tag(path, generated)
+        assert sorted(_all_keywords(path)) == sorted(expected + [generated])
+        assert [sorted(words) for words in _in_file(path)] == [sorted(expected + [generated])] * 2
 
 
 @needs_exiftool
@@ -670,6 +674,18 @@ def test_file_with_damaged_xmp_is_left_alone(tmp_path, tag):
         # exiftool would drop the keywords here even if it only wrote the title.
         assert result.sidecar and result.embedded is False and path.read_bytes() == before
         assert _all_keywords(str(path)) == [generated]
+
+
+@needs_exiftool
+def test_control_character_in_the_file_does_not_block_the_sidecar(tmp_path):
+    path = Path(_photo(tmp_path, "my#word"))
+    data = path.read_bytes()
+    path.write_bytes(data.replace(b"my#word", b"my\x01word"))
+    before = path.read_bytes()
+    assert before != data
+    result = _tag(str(path), "heron", title="A bird")
+    assert result.sidecar and result.embedded is False and path.read_bytes() == before
+    assert _all_keywords(str(path)) == ["heron"]
 
 
 def test_harmless_warning_does_not_stop_the_reader(tmp_path, monkeypatch):

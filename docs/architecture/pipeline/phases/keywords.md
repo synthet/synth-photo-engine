@@ -195,14 +195,18 @@ A run replaces only the keywords it generated itself, in the sidecar and inside 
   file on the next run. This doesn't apply to keywords that the app itself dropped from the sidecar when it replaced
   the whole list.
 - If the in-file keywords can't be read, for example because the XMP is damaged, nothing is written into the file.
+  Damage that exiftool doesn't report can't be noticed.
   If the sidecar can't be saved, only the keywords inside the file stay as they are. Both count as a failed embedded
   write.
 - If a run writes metadata but finds no keywords, the earlier generated ones are removed from both places. A run
   that produces nothing at all writes nothing.
 
-A keyword of unknown origin counts as the user's and stays, also if it differs from a generated one only in capitals. That includes keywords that a version before the
-marker generated, and everything inside the file if the sidecar and its marker are gone. One exception: an entry
-that joins several keywords with commas, as older versions wrote it, is dropped if the sidecar has all its parts.
+A keyword of unknown origin counts as the user's and stays, also if it differs from a generated one only in
+capitals. That includes keywords that a version before the marker generated, entries in which older versions joined
+all their keywords with commas, and everything inside the file if the sidecar and its marker are gone.
+
+A marker without `in_file` doesn't say which file its keywords went into. On the first run after that, they count as
+generated in the file that is processed first, also if the user wrote the same word there.
 
 ## Failure and skip
 
