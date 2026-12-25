@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-25] edit | Keywords stored inside the photo file
+
+[The keywords phase](architecture/pipeline/phases/keywords.md) now says how a run treats keywords that other programs stored in the sidecar or inside the photo file (af-8w9ib).
+
 ## [2026-12-24] edit | When a stored CLIP embedding is reused
 
 [Configuration](technical/CONFIG.md), [culling analytics](technical/CULLING_ANALYTICS.md) and [the keywords phase](architecture/pipeline/phases/keywords.md) now say that a keyword run reuses a stored CLIP vector only if it has the current model version (af-hwbw9).

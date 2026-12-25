@@ -180,7 +180,57 @@ prediction. Gated by `tagging.write_keyword_relevance` (default true).
 | `image_embeddings_512` | CLIP image vectors |
 | `image_embeddings_768` | BLIP image vectors |
 | `image_phase_status` | phase `keywords` |
-| Disk | `.xmp` `dc:subject`, `dc:title`, `dc:description` |
+| Disk | `.xmp` and the photo file: `dc:subject`, `dc:title`, `dc:description`; in the file also IPTC `Keywords` |
+
+### Keywords of other authors on disk
+
+A run replaces only the keywords it generated itself, in the sidecar and inside the photo file
+(`_merge_generated`, `_merge_in_file` and `_in_file_keyword_edits` in `modules/xmp.py`):
+
+- A keyword found only inside the file is copied to the sidecar. In the file, single keywords are added and
+  removed with exiftool; the list is not rewritten.
+- The sidecar's `Generated` marker lists the generated keywords, the ones the user or a full write removed, and under
+  `in_file` the keywords each file type held after the app's last write. A RAW and a JPEG with the same name share a
+  sidecar.
+- The sidecar decides: a keyword that was in both and is then deleted from the sidecar is also removed from the
+  file on the next run. This needs the `in_file` record, so a user's keyword comes back from the file if the photo was
+  last written by a version without it. It also doesn't apply to keywords that the app itself dropped from the sidecar
+  when it replaced the whole list.
+- If the in-file keywords can't be read, nothing is written into the file. Examples are damaged XMP and keywords
+  with control characters.
+  If the sidecar can't be saved, only the keywords inside the file stay as they are. Both count as a failed embedded
+  write. Damage that exiftool doesn't report can't be noticed.
+- If a run writes metadata but finds no keywords, the earlier generated ones are removed from both places. A run
+  that produces nothing at all writes nothing.
+
+A keyword of unknown origin counts as the user's and stays, also if it differs from a generated one only in
+capitals. That includes keywords that a version before the marker generated, entries in which older versions joined
+all their keywords with commas, and everything inside the file if the sidecar and its marker are gone.
+
+A marker without `in_file` doesn't say which file its keywords went into. On the first run after that, they count as
+generated in the file that is processed first, also if the user wrote the same word there with the same capitals. In
+the other file of a RAW and JPEG pair, they count as the user's and stay.
+
+IPTC can't hold every keyword: it cuts them at 64 bytes, and without a declared UTF-8 character set it turns non-Latin
+characters into question marks. So the app writes a keyword into IPTC only if it fits unchanged, with at most 64 bytes
+in UTF-8. Other keywords go only to XMP and the sidecar. The app removes an IPTC entry only if the marker lists exactly
+that text for this file. The consequences:
+
+- Long or non-Latin keywords may be missing from IPTC.
+- An altered copy that is already in the file, such as `?????`, stays there. It isn't copied to the sidecar as a
+  keyword if its original is known, and the marker remembers it under `iptc_copies`. The app recognises copies that
+  are cut, have question marks, or hold undeclared UTF-8, Windows-1250, Windows-1251 or Mac Roman text. An entry of
+  only question marks is never copied.
+- Any other entry counts as the user's keyword, as exiftool shows it. That includes copies in other undeclared
+  character sets, and altered copies whose original isn't known.
+- If the file already holds an altered copy of a keyword, the app doesn't add the keyword to IPTC as well.
+
+If only the capitals of a keyword change in the sidecar, the photo file keeps the old spelling.
+
+"Fix image metadata" is not a keyword run. If the database has keywords, it replaces the whole list with them in the
+sidecar and, for a `.nef` or `.nrw`, inside the file. It doesn't read the character set, so into IPTC it writes only
+keywords with Western European (cp1252) characters and at most 64 bytes. It updates the marker. Keywords it writes that
+the marker doesn't list as generated count as the user's from then on.
 
 ## Failure and skip
 

@@ -10,6 +10,7 @@ This module NEVER modifies original RAW/JPEG files.
 import json
 import logging
 import os
+import re
 import stat
 import time
 import unicodedata
@@ -17,6 +18,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from typing import NamedTuple
 from xml.etree import ElementTree as ET
 
 from modules import utils
@@ -266,6 +268,18 @@ def _create_xmp_template() -> ET.Element:
 
 
 _OWNER = "{urn:synthet:synth-photo:metadata:1}Generated"
+# Marker field: the keywords the photo file itself held after this app's last write, by file type.
+_IN_FILE = "in_file"
+# ... and the altered copies of keywords (cut, "?????") that IPTC in each file type holds.
+_COPIES = "iptc_copies"
+
+# exiftool warnings after which its list of keywords can be wrong. It still exits with 0.
+_DAMAGED = re.compile(
+    r"XMP format error|XMP character encoding error|Invalid XMP$|Missing xpacket end|Bad IPTC data|Ignored non-standard"
+)
+
+# Control characters that XML, and so a sidecar, can't hold.
+_NOT_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 
 # Waits between attempts to replace a sidecar that another program has open.
 _REPLACE_WAITS = (0.05, 0.1, 0.2, 0.4, 0.8)
@@ -321,6 +335,14 @@ def _markers(desc):
     return found + [element.text or "" for element in desc.findall(_OWNER)]
 
 
+def _join_in_file(state, copy):
+    if not isinstance(copy, dict) or not all(
+        isinstance(words, list) and all(isinstance(w, str) for w in words) for words in copy.values()
+    ):
+        raise ValueError("Invalid keyword ownership")
+    return {kind: sorted({*state.get(kind, []), *copy.get(kind, [])}) for kind in {*state, *copy}}
+
+
 def _take_ownership(root):
     """Remove every ownership marker from the sidecar and return them as one state."""
     descriptions = _top_descriptions(root)
@@ -334,6 +356,8 @@ def _take_ownership(root):
             if not isinstance(values, list) or not all(isinstance(v, str) for v in values):
                 raise ValueError("Invalid keyword ownership")
             copy[name] = list(dict.fromkeys(state.get(name, []) + values))
+        for name in {_IN_FILE, _COPIES} & set(copy):
+            copy[name] = _join_in_file(state.get(name, {}), copy[name])
         state.update(copy)
     for desc in descriptions:
         desc.attrib.pop(_OWNER, None)
@@ -342,10 +366,144 @@ def _take_ownership(root):
     return state
 
 
-def _merge_generated(root, desc, keywords):
-    """Merge generated keywords into desc; keywords written by anyone else are kept."""
+def _file_kind(image_path):
+    """A RAW and a JPEG with the same name share a sidecar, but not their own keywords."""
+    return Path(image_path).suffix.lower().lstrip(".")
+
+
+def _exact(text):
+    return unicodedata.normalize("NFC", text.strip())
+
+
+def _keys(words):
+    return {_key(w) for w in words}
+
+
+class _InFile(NamedTuple):
+    subjects: list[str]
+    iptc: list[str]
+    encoding: str = "cp1252"  # how the file stores IPTC text
+
+
+def _fits_iptc(word, encoding="cp1252"):
+    """Whether IPTC can hold the word unchanged."""
+    try:
+        word.encode(encoding)
+    except UnicodeEncodeError:
+        return False
+    return len(word.encode()) <= 64
+
+
+def _altered_copy(entry, words):
+    """Whether an IPTC entry may be what is left of one of ``words``: cut, or in the wrong character set.
+
+    This is a guess. It may only leave an entry alone, never delete one.
+    """
+    def plain(text):
+        return unicodedata.normalize("NFD", text.strip().casefold())
+
+    def as_latin(data):
+        return "".join(bytes([b]).decode("cp1252", "ignore") or chr(b) for b in data)
+
+    # exiftool shows up to three marks for a character that was cut.
+    entry_plain, start = plain(entry), plain(re.sub(r"[.?]{1,3}$", "", entry.strip()))
+    cut = len(entry.encode()) > 60  # 64 bytes, less if it was cut between two characters
+    for word in words:
+        for form in {word, unicodedata.normalize("NFC", word), unicodedata.normalize("NFD", word)}:
+            copies = [
+                *(form.encode(charset, "replace").decode(charset) for charset in ("cp1252", "ascii")),
+                # Text in another character set that the file doesn't declare is read as Latin.
+                *(as_latin(form.encode(charset, "replace")) for charset in ("utf-8", "cp1250", "cp1251", "mac_roman")),
+            ]
+            if entry_plain != plain(form) and (
+                entry_plain in map(plain, copies) or (cut and any(plain(c).startswith(start) for c in [form, *copies]))
+            ):
+                return True
+    return False
+
+
+def _read_in_file_keywords(image_path):
+    """Return the keywords inside the photo file, or None if they can't be read."""
+    import subprocess
+
+    from modules.exif_extractor import get_exiftool_timeout_seconds
+
+    # -a -G4 lists every warning, not only the first.
+    cmd = ["exiftool", "-j", "-a", "-G4", "-fast", "-FileType", "-Error", "-Warning"]
+    cmd += ["-XMP-dc:Subject", "-IPTC:Keywords", "-IPTC:CodedCharacterSet"]
+    found = {}
+    try:
+        result = subprocess.run(
+            cmd + [utils.convert_path_to_local(image_path)],
+            capture_output=True,
+            encoding="utf-8",
+            check=False,
+            timeout=get_exiftool_timeout_seconds(write=False),
+        )
+        # Keywords such as 2023 or 1e5 arrive as JSON numbers; keep their spelling.
+        for name, value in json.loads(result.stdout, parse_int=str, parse_float=str)[0].items():
+            values = value if isinstance(value, list) else [value]
+            words = [str(v).lower() if isinstance(v, bool) else str(v) for v in values]
+            found.setdefault(name.rpartition(":")[2], []).extend(words)
+        damage = [w for w in found.get("Warning", []) if _DAMAGED.search(w)] + found.get("Error", [])
+        if any(_NOT_XML.search(w) for w in found.get("Subject", []) + found.get("Keywords", [])):
+            damage.append("a keyword has control characters")
+        # exiftool succeeds on a file it doesn't recognise, and then reports no keywords.
+        if result.returncode or damage or "FileType" not in found:
+            raise ValueError("; ".join(damage) or "not a readable photo")
+    except (OSError, subprocess.SubprocessError, ValueError, LookupError, TypeError, AttributeError) as e:
+        logger.warning("Could not read the keywords inside %s: %s", image_path, e)
+        return None
+    charsets = set(found.get("CodedCharacterSet", []))
+    encoding = "utf-8" if charsets == {"UTF8"} else "ascii" if charsets else "cp1252"
+    return _InFile(*(list(dict.fromkeys(found.get(name, []))) for name in ("Subject", "Keywords")), encoding)
+
+
+def _put_ownership(desc, state):
+    desc.set(_OWNER, json.dumps(state, ensure_ascii=False, separators=(",", ":")))
+
+
+def _merge_in_file(state, kept, in_file, file_kind):
+    """Add the in-file keywords that this app didn't write to ``kept``, and return the ones it did.
+
+    If in doubt, a keyword belongs to its author.
+    """
+    record = state.get(_IN_FILE)
+    if record is None:
+        # Sidecars of earlier versions don't say what went into the file.
+        ours = [*state.get("keywords", []), *state.get("suppressed", [])]
+    else:
+        ours = record.get(file_kind, [])
+    if in_file is None:
+        return ours
+    # Compare the spelling: the user may have changed only the capitals of a generated keyword.
+    written = {_exact(w) for w in ours}
+    others = [w for w in in_file.subjects if _key(w) and _exact(w) not in written]
+    entries = [w for w in in_file.iptc if _key(w) and _exact(w) not in written]
+    # An altered copy isn't a keyword of its own. Remember it: later its original may be gone.
+    words = [*in_file.subjects, *kept, *ours, *state.get("keywords", []), *state.get("suppressed", [])]
+    copies = state.get(_COPIES, {}).get(file_kind, [])
+    copies = [w for w in entries if w in copies or not w.strip("? ") or _altered_copy(w, words)]
+    if copies or _COPIES in state:
+        state[_COPIES] = {**state.get(_COPIES, {}), file_kind: copies}
+    known = _keys(kept)
+    for word in [*others, *(w for w in entries if w not in copies)]:
+        if _key(word) not in known:
+            known.add(_key(word))
+            kept.append(word.strip())
+    return [w for w in {*in_file.subjects, *in_file.iptc} if _exact(w) in written]
+
+
+def _merge_generated(root, desc, keywords, file_kind=None, in_file=None):
+    """Merge generated keywords into desc; keywords written by anyone else are kept.
+
+    Return the merged keywords and the in-file keywords that the marker lists for this file.
+    ``file_kind`` is set if the keywords also go into the photo file. ``in_file`` holds the
+    keywords found there, or None if they can't be read.
+    """
     # A pre-existing keyword belongs to its author, even on a spelling match.
     state = _take_ownership(root)
+    ours = []
     if keywords is not None:
         subject = desc.find("dc:subject", NAMESPACES)
         current = [el.text or "" for el in desc.findall("dc:subject//rdf:li", NAMESPACES)]
@@ -353,9 +511,12 @@ def _merge_generated(root, desc, keywords):
         removed = set(state.get("suppressed", []))
         removed.update(_key(v) for v in owned if _key(v) not in {_key(w) for w in current})
         removed.difference_update(_key(v) for v in current)
-        state["suppressed"] = sorted(removed)
         kept = [v for v in current if v not in owned]
+        if file_kind is not None:
+            ours = _merge_in_file(state, kept, in_file, file_kind)
         known = {_key(v) for v in kept}
+        removed -= known
+        state["suppressed"] = sorted(removed)
         added = []
         for word in keywords:
             if word.strip() and _key(word) not in known and _key(word) not in removed:
@@ -363,11 +524,88 @@ def _merge_generated(root, desc, keywords):
                 added.append(word.strip())
         state["keywords"] = added
         keywords = kept + added
+        if file_kind is not None:
+            # Both the old and the new keywords, until _record_in_file knows how the write went.
+            record = [*ours, *_after_edit(in_file, keywords)] if in_file else ours
+            state[_IN_FILE] = {**state.get(_IN_FILE, {}), file_kind: sorted({w.strip() for w in record})}
         if not keywords and subject is not None:
             desc.remove(subject)
 
-    desc.set(_OWNER, json.dumps(state, ensure_ascii=False, separators=(",", ":")))
-    return keywords
+    _put_ownership(desc, state)
+    return keywords, ours
+
+
+def _forget_replaced(root, desc, keywords):
+    """A write replaces the whole list in the sidecar: that isn't the user deleting the other keywords.
+
+    Without this, the next run would also remove them from the photo file, and would take a dropped
+    generated keyword that the user adds again for its own.
+    """
+    try:
+        state = _take_ownership(root)
+    except ValueError:
+        return  # an unknown marker stays as it is
+    if len(state) == 1:
+        return
+    current = [el.text or "" for el in desc.findall("dc:subject//rdf:li", NAMESPACES)]
+    owned = state.get("keywords", [])
+    gone = _keys(w for w in current if w not in owned) - _keys(keywords)
+    # Generated keywords that this write drops, or that the user deleted before, aren't generated again.
+    dropped = _keys(owned) - (_keys(current) & _keys(keywords))
+    state["suppressed"] = sorted({*state.get("suppressed", []), *dropped})
+    state["keywords"] = [k.strip() for k in keywords if _exact(k) in map(_exact, owned)]
+    if _IN_FILE in state:
+        state[_IN_FILE] = {kind: [w for w in words if _key(w) not in gone] for kind, words in state[_IN_FILE].items()}
+    _put_ownership(desc, state)
+
+
+def _record_in_file(image_path, in_file, replaced=False):
+    """Limit the sidecar's record of the photo file to the keywords that are in it now.
+
+    If the write ``replaced`` the whole list in the file, they are also the new record.
+    """
+    root, xmp_path = _get_or_create_xmp(image_path)
+    desc = _get_keyword_description(root)
+    state = _take_ownership(root)
+    kind = _file_kind(image_path)
+    present = {_exact(w) for w in in_file}
+    recorded = state.get(_IN_FILE, {}).get(kind, [])
+    left = sorted({w.strip() for w in in_file}) if replaced else [w for w in recorded if _exact(w) in present]
+    copies = state.get(_COPIES, {})
+    if replaced and kind in copies:
+        copies = {**copies, kind: []}
+    if left != recorded or copies != state.get(_COPIES, {}):
+        state[_IN_FILE] = {**state.get(_IN_FILE, {}), kind: left}
+        if copies:
+            state[_COPIES] = copies
+        _put_ownership(desc, state)
+        _publish_xmp(ET.ElementTree(root), xmp_path)
+
+
+def _after_edit(in_file, keywords):
+    """The keywords in the photo file once ``_in_file_keyword_edits`` are applied."""
+    wanted = _keys(keywords)
+    return [*keywords, *(w for w in [*in_file.subjects, *in_file.iptc] if _key(w) in wanted)]
+
+
+def _in_file_keyword_edits(in_file, keywords, ours):
+    """exiftool arguments that turn the in-file keywords into ``keywords`` without rewriting the others.
+
+    IPTC gets only words that it can hold unchanged, and loses only entries that the marker lists (``ours``):
+    generated ones, and the user's own that they deleted from the sidecar.
+    """
+    subjects, iptc, encoding = in_file
+    wanted = _keys(keywords)
+    keywords = list({_key(w): w for w in keywords}.values())
+    args = [f"-XMP-dc:Subject-={w}" for w in subjects if _key(w) not in wanted]
+    args += [f"-XMP-dc:Subject+={w}" for w in keywords if _key(w) not in _keys(subjects)]
+    args += [f"-IPTC:Keywords-={w}" for w in iptc if w in ours and _key(w) not in wanted]
+    args += [
+        f"-IPTC:Keywords+={w}"
+        for w in keywords
+        if _fits_iptc(w, encoding) and _key(w) not in _keys(iptc) and not any(_altered_copy(e, [w]) for e in iptc)
+    ]
+    return args
 
 
 def _get_rdf(root: ET.Element) -> ET.Element | None:
@@ -803,6 +1041,7 @@ def write_metadata_result(image_path: str,
         is_picked: Pick/reject flag for culling
         use_sidecar: Write to .xmp sidecar file (default: True)
         use_embedded: Write to embedded EXIF/XMP in file (default: False)
+        automatic: The keywords are generated: replace only generated ones, in the sidecar and the file
     
     Returns:
         Individual write outcomes. None means skipped or unrequested.
@@ -814,6 +1053,8 @@ def write_metadata_result(image_path: str,
         label = None
 
     sidecar = embedded = None
+    merge_in_file = automatic and use_embedded and keywords is not None
+    in_file = _read_in_file_keywords(image_path) if merge_in_file else None
 
     # 1. Write to XMP sidecar (preferred for non-destructive workflow)
     if use_sidecar:
@@ -823,7 +1064,10 @@ def write_metadata_result(image_path: str,
             
             keyword_desc = _get_keyword_description(root)
             if automatic:
-                keywords = _merge_generated(root, keyword_desc, keywords)
+                file_kind = _file_kind(image_path) if merge_in_file else None
+                keywords, ours = _merge_generated(root, keyword_desc, keywords, file_kind, in_file)
+            elif keywords:
+                _forget_replaced(root, keyword_desc, keywords)
             if rating is not None and 0 <= rating <= 5:
                 desc.set(f'{{{NAMESPACES["xmp"]}}}Rating', str(rating))
             
@@ -902,7 +1146,16 @@ def write_metadata_result(image_path: str,
             logger.error(f"Failed to write XMP sidecar for {image_path}: {e}")
     
     # 2. Write to embedded EXIF/XMP via exiftool (optional)
-    if use_embedded:
+    if merge_in_file and in_file is None:
+        # With damaged XMP, exiftool drops the keywords even if it writes only a title.
+        logger.warning("Left %s unchanged", image_path)
+        embedded = False
+    elif use_embedded:
+        # Without the merged list and its record in the sidecar, the file keeps its keywords.
+        skip_keywords = merge_in_file and not sidecar
+        if skip_keywords:
+            logger.warning("Left the keywords inside %s unchanged", image_path)
+            keywords = None
         try:
             embedded_success = _write_metadata_embedded(
                 image_path,
@@ -913,11 +1166,21 @@ def write_metadata_result(image_path: str,
                 description,
                 alt_text=alt_text,
                 extended_description=extended_description,
+                keyword_edits=(
+                    _in_file_keyword_edits(in_file, keywords, ours) if merge_in_file and not skip_keywords else None
+                ),
             )
-            embedded = bool(embedded_success)
+            embedded = bool(embedded_success) and not skip_keywords
         except Exception as e:
             embedded = False
             logger.error(f"Failed to write embedded metadata for {image_path}: {e}")
+        try:
+            if merge_in_file and not skip_keywords:
+                _record_in_file(image_path, _after_edit(in_file, keywords) if embedded else [*in_file.subjects, *in_file.iptc])
+            elif embedded and sidecar and keywords and not automatic:
+                _record_in_file(image_path, keywords, replaced=True)
+        except Exception as e:
+            logger.warning("Could not update the keyword record in the sidecar of %s: %s", image_path, e)
     return MetadataWriteResult(sidecar, embedded)
 
 
@@ -928,10 +1191,12 @@ def _write_metadata_embedded(image_path: str,
                               title: str = None,
                               description: str = None,
                               alt_text: str = None,
-                              extended_description: str = None) -> bool:
+                              extended_description: str = None,
+                              keyword_edits: list[str] | None = None) -> bool:
     """
     Write metadata to embedded EXIF/IPTC/XMP using exiftool.
-    This modifies the original file.
+    This modifies the original file. ``keyword_edits`` are exiftool arguments that add and remove
+    single keywords. Without them, ``keywords`` replaces the whole list.
     """
     import subprocess
     
@@ -954,9 +1219,13 @@ def _write_metadata_embedded(image_path: str,
         cmd.append(f'-Label={label}')
         cmd.append(f'-XMP:Label={label}')
     
-    if keywords:
+    if keyword_edits is not None:
+        cmd.extend(keyword_edits)
+    elif keywords:
         for word in keywords:
-            cmd.extend([f"-Keywords={word}", f"-XMP:Subject={word}"])
+            cmd.extend([f"-Keywords={word}"] * _fits_iptc(word) + [f"-XMP:Subject={word}"])
+        if not any(map(_fits_iptc, keywords)):
+            cmd.append("-Keywords=")
     
     if title:
         cmd.append(f'-Title={title}')
