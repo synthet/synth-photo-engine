@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-25] create | Standalone vexlum spec
+
+Added [the spec](specs/vexlum-standalone/spec.md) and [its tasks](specs/vexlum-standalone/tasks.md), and their row in [the specs index](specs/INDEX.md).
+
 ## [2026-12-25] edit | Keywords stored inside the photo file
 
 [The keywords phase](architecture/pipeline/phases/keywords.md) now says how a run treats keywords that other programs stored in the sidecar or inside the photo file (af-8w9ib).
