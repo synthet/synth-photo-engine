@@ -111,9 +111,9 @@ def run_rest(record: dict[str, Any], args: dict[str, Any], *, client: Any = None
     try:
         resp = http.request(req["method"], req["url"], params=req["params"], json=req.get("json"), headers=headers)
     except httpx.TransportError as exc:
+        start = "Start the app" if is_standalone() else "Start it (docker compose up -d db webui)"
         raise WebuiUnavailableError(
-            f"WebUI API unreachable at {api_base_url()}. Start it (docker compose up -d db webui) "
-            "or set VEXLUM_API_URL.",
+            f"WebUI API unreachable at {api_base_url()}. {start} or set VEXLUM_API_URL.",
             details={"error": str(exc), "url": req["url"]},
         ) from exc
     finally:

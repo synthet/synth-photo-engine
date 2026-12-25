@@ -118,7 +118,11 @@ def create_server(**kwargs: Any) -> Any:
 def run_stdio() -> None:
     import asyncio
 
-    if not is_standalone():
+    if is_standalone():
+        from modules.vexlum import availability
+
+        availability.reasons(wait=0)  # start the checks now, so the first search knows the answer
+    else:
         try:
             from modules.mcp_server import prepare_mcp_embedded
 

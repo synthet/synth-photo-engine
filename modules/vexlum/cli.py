@@ -84,6 +84,7 @@ def _print(result: Any, as_json: bool) -> None:
             req = ",".join(row.get("required_args") or [])
             sys.stdout.write(
                 f"{row['confidence']:.2f}  {row['tier']:<11} {row['action_id']:<58} {row.get('title') or ''}"
+                + ("" if row.get("available", True) else "  [not available]")
                 + (f"  [req: {req}]" if req else "")
                 + "\n"
             )

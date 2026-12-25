@@ -64,7 +64,11 @@ def _warm() -> None:
         from modules.vexlum.runtime import is_standalone
 
         catalog.get_catalog()
-        if not is_standalone():
+        if is_standalone():
+            from modules.vexlum import availability
+
+            availability.reasons(wait=0)
+        else:
             import modules.mcp_server  # noqa: F401 - heavy import done off the request path
     except Exception:  # noqa: BLE001
         logger.debug("vexlum warm-up failed", exc_info=True)
