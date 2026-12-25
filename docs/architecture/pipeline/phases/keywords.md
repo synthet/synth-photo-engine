@@ -189,14 +189,15 @@ A run replaces only the keywords it generated itself, in the sidecar and inside 
 
 - A keyword found only inside the file is copied to the sidecar. In the file, single keywords are added and
   removed with exiftool; the list is not rewritten.
-- The sidecar's `Generated` marker lists the generated keywords, the generated ones the user removed, and under
+- The sidecar's `Generated` marker lists the generated keywords, the ones the user or a full write removed, and under
   `in_file` the keywords each file type held after the app's last write. A RAW and a JPEG with the same name share a
   sidecar.
 - The sidecar decides: a keyword that was in both and is then deleted from the sidecar is also removed from the
   file on the next run. This needs the `in_file` record, so a user's keyword comes back from the file if the photo was
   last written by a version without it. It also doesn't apply to keywords that the app itself dropped from the sidecar
   when it replaced the whole list.
-- If the in-file keywords can't be read, for example because the XMP is damaged, nothing is written into the file.
+- If the in-file keywords can't be read, nothing is written into the file. Examples are damaged XMP and keywords
+  with control characters.
   If the sidecar can't be saved, only the keywords inside the file stay as they are. Both count as a failed embedded
   write. Damage that exiftool doesn't report can't be noticed.
 - If a run writes metadata but finds no keywords, the earlier generated ones are removed from both places. A run
@@ -217,8 +218,11 @@ that text for this file. The consequences:
 
 - Long or non-Latin keywords may be missing from IPTC.
 - An altered copy that is already in the file, such as `?????`, stays there. It isn't copied to the sidecar as a
-  keyword if its original is known, and the marker remembers it under `iptc_copies`. An entry of only question marks
-  is never copied. If no original is known, any other entry counts as the user's keyword.
+  keyword if its original is known, and the marker remembers it under `iptc_copies`. The app recognises copies that
+  are cut, have question marks, or hold undeclared UTF-8, Windows-1250, Windows-1251 or Mac Roman text. An entry of
+  only question marks is never copied.
+- Any other entry counts as the user's keyword, as exiftool shows it. That includes copies in other undeclared
+  character sets, and altered copies whose original isn't known.
 - If the file already holds an altered copy of a keyword, the app doesn't add the keyword to IPTC as well.
 
 If only the capitals of a keyword change in the sidecar, the photo file keeps the old spelling.

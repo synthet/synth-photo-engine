@@ -402,6 +402,9 @@ def _altered_copy(entry, words):
     def plain(text):
         return unicodedata.normalize("NFD", text.strip().casefold())
 
+    def as_latin(data):
+        return "".join(bytes([b]).decode("cp1252", "ignore") or chr(b) for b in data)
+
     # exiftool shows up to three marks for a character that was cut.
     entry_plain, start = plain(entry), plain(re.sub(r"[.?]{1,3}$", "", entry.strip()))
     cut = len(entry.encode()) > 60  # 64 bytes, less if it was cut between two characters
@@ -409,7 +412,8 @@ def _altered_copy(entry, words):
         for form in {word, unicodedata.normalize("NFC", word), unicodedata.normalize("NFD", word)}:
             copies = [
                 *(form.encode(charset, "replace").decode(charset) for charset in ("cp1252", "ascii")),
-                "".join(bytes([b]).decode("cp1252", "ignore") or chr(b) for b in form.encode()),  # UTF-8 read as Latin
+                # Text in another character set that the file doesn't declare is read as Latin.
+                *(as_latin(form.encode(charset, "replace")) for charset in ("utf-8", "cp1250", "cp1251", "mac_roman")),
             ]
             if entry_plain != plain(form) and (
                 entry_plain in map(plain, copies) or (cut and any(plain(c).startswith(start) for c in [form, *copies]))

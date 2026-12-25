@@ -607,6 +607,28 @@ def test_altered_iptc_copy_never_becomes_a_keyword(tmp_path, word, utf8):
 
 
 @needs_exiftool
+@pytest.mark.parametrize("charset, word, copy", [
+    ("cp1251", "цапля", "öàïëÿ"),
+    ("cp1251", "большая серая цапля " * 4 + "весной", None),  # also cut
+    ("cp1250", "čáp", "èáp"),
+    ("MacRoman", "café", "cafŽ"),
+    ("MacRoman", "forêt", "for\x90t"),
+])
+def test_iptc_copy_in_an_undeclared_character_set_never_becomes_a_keyword(tmp_path, charset, word, copy):
+    path = _photo(tmp_path)
+    _exiftool(path, "-charset", f"iptc={charset}", f"-XMP-dc:Subject={word}", f"-IPTC:Keywords={word}")
+    before = _in_file(path)[1]
+    assert before == [copy] if copy else before != [word]
+    for generated in ("heron", "river"):
+        _tag(path, generated)
+        assert _all_keywords(path) == [word, generated]
+        assert _in_file(path) == ([word, generated], [*before, generated])
+    _edit_sidecar(path, word)
+    _tag(path, "lake")
+    assert _all_keywords(path) == ["lake"] and _in_file(path) == (["lake"], [*before, "lake"])
+
+
+@needs_exiftool
 @pytest.mark.parametrize("start", ["", "a "])
 def test_cut_copy_of_question_marks_does_not_hide_other_keywords(tmp_path, start):
     word = start + "большая серая цапля " * 4 + "весной"
