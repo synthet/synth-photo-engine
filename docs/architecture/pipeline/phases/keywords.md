@@ -180,7 +180,27 @@ prediction. Gated by `tagging.write_keyword_relevance` (default true).
 | `image_embeddings_512` | CLIP image vectors |
 | `image_embeddings_768` | BLIP image vectors |
 | `image_phase_status` | phase `keywords` |
-| Disk | `.xmp` `dc:subject`, `dc:title`, `dc:description` |
+| Disk | `.xmp` and the photo file: `dc:subject`, `dc:title`, `dc:description`; in the file also IPTC `Keywords` |
+
+### Keywords of other authors on disk
+
+A run replaces only the keywords it generated itself, in the sidecar and inside the photo file
+(`_merge_generated` and `_in_file_keyword_edits` in `modules/xmp.py`):
+
+- A keyword found only inside the file is copied to the sidecar. In the file, single keywords are added and
+  removed with exiftool; the list is not rewritten.
+- The sidecar's `Generated` marker lists the generated keywords, the ones the user removed, and under `in_file`
+  what the app last wrote into each file type. A RAW and a JPEG with the same name share a sidecar.
+- The sidecar decides: a keyword that was in both and is then deleted from the sidecar is also removed from the
+  file on the next run.
+- If the in-file keywords can't be read, or the sidecar can't be saved, the keywords inside the file stay as they
+  are and the embedded write counts as failed. The other fields are still written.
+- If a run writes metadata but finds no keywords, the earlier generated ones are removed from both places. A run
+  that produces nothing at all writes nothing.
+
+A keyword of unknown origin counts as the user's and stays. That includes keywords that a version before the
+marker generated, and everything inside the file if the sidecar and its marker are gone. One exception: an entry
+that joins several keywords with commas, as older versions wrote it, is dropped if the sidecar has all its parts.
 
 ## Failure and skip
 

@@ -1,5 +1,7 @@
 import json
 import os
+import shutil
+import subprocess
 import threading
 from pathlib import Path
 from types import SimpleNamespace
@@ -121,6 +123,7 @@ def test_retagging_after_exiftool_replaces_only_generated_keywords(tmp_path, mon
     monkeypatch.setattr(
         xmp, "_write_metadata_embedded", lambda *a, **kw: embedded.append(a[3]) or True
     )
+    monkeypatch.setattr(xmp, "_read_in_file_keywords", lambda path: (embedded[-1:] or [[]]) * 2)
     assert xmp.write_metadata_unified(path, keywords=["mine"], rating=3)
     for word in ("heron", "river", "lake"):
         assert xmp.write_metadata_unified(path, keywords=[word], use_embedded=True, automatic=True)
@@ -436,3 +439,215 @@ def test_embedding_lookup_filters_by_model_version(monkeypatch, version):
     assert ("e.model_version = %s" in sql) is bool(version)
     assert params == ((3, 7, 8, version) if version else (3, 7, 8))
     assert sql.count("%s") == len(params)
+
+
+# --- Keywords inside the photo file (af-8w9ib) -------------------------------------------------
+
+needs_exiftool = pytest.mark.skipif(not shutil.which("exiftool"), reason="needs the exiftool program")
+
+
+def _photo(tmp_path, *words, name="bird.jpg"):
+    from PIL import Image
+
+    path = tmp_path / name
+    Image.new("RGB", (16, 16)).save(path)
+    if words:
+        _exiftool(path, *[f"-{tag}+={w}" for w in words for tag in ("XMP-dc:Subject", "IPTC:Keywords")])
+    return str(path)
+
+
+def _exiftool(path, *args):
+    subprocess.run(["exiftool", "-q", "-overwrite_original", *args, str(path)], check=True)
+
+
+def _in_file(path):
+    cmd = ["exiftool", "-j", "-XMP-dc:Subject", "-IPTC:Keywords", path]
+    found = json.loads(subprocess.run(cmd, capture_output=True, encoding="utf-8", check=True).stdout, parse_int=str,
+                       parse_float=str)[0]
+    lists = [found.get(tag, []) for tag in ("Subject", "Keywords")]
+    return tuple(words if isinstance(words, list) else [words] for words in lists)
+
+
+def _tag(path, *words, **fields):
+    return xmp.write_metadata_result(path, keywords=list(words), use_embedded=True, automatic=True, **fields)
+
+
+def _edit_sidecar(path, remove):
+    side = xmp.get_xmp_path(path)
+    _exiftool(side, f"-XMP-dc:Subject-={remove}")
+    assert remove not in _all_keywords(path)
+
+
+def _all_keywords(path):
+    return [w for words in _subjects_and_markers(Path(xmp.get_xmp_path(path)))[0] for w in words]
+
+
+@needs_exiftool
+@pytest.mark.parametrize("sidecar", [None, [], ["from sidecar"]])
+def test_keyword_inside_the_file_survives_retagging(tmp_path, sidecar):
+    path = _photo(tmp_path, "my word")
+    mine = ["my word"]
+    if sidecar is not None:
+        assert xmp.write_metadata_unified(path, rating=3, keywords=sidecar)
+        mine = sidecar + mine
+    for generated in ("heron", "river"):
+        result = _tag(path, generated)
+        assert result.sidecar and result.embedded
+        assert _all_keywords(path) == mine + [generated]
+        for words in _in_file(path):
+            assert sorted(words) == sorted(mine + [generated])
+
+
+@needs_exiftool
+def test_run_without_keywords_clears_only_generated_ones(tmp_path):
+    path = _photo(tmp_path, "my word")
+    _tag(path, "heron", "river")
+    assert _tag(path, title="A bird").embedded
+    assert _all_keywords(path) == ["my word"]
+    assert _in_file(path) == (["my word"], ["my word"])
+    other = _photo(tmp_path, name="other.jpg")
+    _tag(other, "heron")
+    assert _tag(other).embedded
+    assert _all_keywords(other) == [] and _in_file(other) == ([], [])
+
+
+@needs_exiftool
+@pytest.mark.parametrize("word", ["my word", "heron"])
+def test_keyword_removed_from_the_sidecar_does_not_come_back_from_the_file(tmp_path, word):
+    path = _photo(tmp_path, "my word")
+    _tag(path, "heron")
+    _edit_sidecar(path, word)
+    left = [w for w in ("my word",) if w != word]
+    for _ in range(2):
+        _tag(path, "heron", "river")
+        expected = sorted(left + (["heron"] if word != "heron" else []) + ["river"])
+        assert sorted(_all_keywords(path)) == expected
+        assert [sorted(words) for words in _in_file(path)] == [expected, expected]
+
+
+@needs_exiftool
+def test_unusual_keywords_inside_the_file_are_not_damaged(tmp_path):
+    long = "a very long keyword " * 5 + "end"
+    words = ["цапля", long, "café", "2023", "1e5", "Field, note"]
+    path = _photo(tmp_path, *words)
+    before = _in_file(path)
+    assert "?????" in before[1] and long[:64] in before[1]  # what IPTC keeps of them
+    for generated in ("heron", "river"):
+        _tag(path, generated)
+        assert _all_keywords(path) == words + [generated]
+        subjects, iptc = _in_file(path)
+        assert subjects == before[0] + [generated] and iptc == before[1] + [generated]
+
+
+@needs_exiftool
+def test_long_keyword_in_utf8_iptc_is_not_added_twice(tmp_path):
+    word = "очень длинное ключевое слово о большой серой цапле"
+    path = _photo(tmp_path)
+    _exiftool(path, "-IPTC:CodedCharacterSet=UTF8", f"-IPTC:Keywords={word}", f"-XMP-dc:Subject={word}")
+    before = _in_file(path)
+    _tag(path, "heron")
+    assert _all_keywords(path) == [word, "heron"]
+    assert _in_file(path) == (before[0] + ["heron"], before[1] + ["heron"])
+
+
+@needs_exiftool
+def test_keyword_only_in_iptc_reaches_the_sidecar(tmp_path):
+    path = _photo(tmp_path)
+    _exiftool(path, "-IPTC:Keywords=my word")
+    _tag(path, "heron")
+    assert _all_keywords(path) == ["my word", "heron"]
+    assert _in_file(path) == (["my word", "heron"], ["my word", "heron"])
+
+
+@needs_exiftool
+@pytest.mark.parametrize("entry, kept", [
+    ("heron,lake", []),  # both parts are in the sidecar: written by an earlier version
+    ("heron,my word", ["heron,my word"]),
+    ("heron, lake", ["heron, lake"]),
+])
+def test_comma_joined_entry_of_earlier_versions(tmp_path, entry, kept):
+    path = _photo(tmp_path, entry)
+    assert xmp.write_metadata_unified(path, keywords=["heron", "lake"])
+    _tag(path, "river")
+    assert _all_keywords(path) == ["heron", "lake"] + kept + ["river"]
+    assert sorted(_in_file(path)[0]) == sorted(["heron", "lake", "river"] + kept)
+
+
+@needs_exiftool
+def test_two_files_with_one_sidecar_keep_their_own_keywords(tmp_path):
+    tiff = _photo(tmp_path, "tiff word", name="bird.tif")  # stands for the RAW of a RAW and JPEG pair
+    jpeg = _photo(tmp_path, "jpeg word", "heron")
+    _tag(tiff, "heron")
+    _tag(jpeg, "river")
+    # "heron" was generated for the TIFF, but someone else wrote it into the JPEG.
+    assert _all_keywords(jpeg) == ["tiff word", "jpeg word", "heron", "river"]
+    _tag(tiff, "lake")
+    assert _all_keywords(tiff) == ["tiff word", "jpeg word", "heron", "lake"]
+    assert "tiff word" in _in_file(tiff)[0] and {"jpeg word", "heron"} <= set(_in_file(jpeg)[0])
+
+
+@needs_exiftool
+def test_generated_keywords_stay_known_after_a_failed_file_write(tmp_path, monkeypatch):
+    path = _photo(tmp_path, "my word")
+    _tag(path, "heron")
+    with monkeypatch.context() as broken:
+        broken.setattr(xmp, "_write_metadata_embedded", lambda *a, **kw: False)
+        assert not _tag(path, "river").embedded
+    assert sorted(_in_file(path)[0]) == ["heron", "my word"]
+    _tag(path, "lake")
+    assert _all_keywords(path) == ["my word", "lake"]
+    assert sorted(_in_file(path)[0]) == ["lake", "my word"]
+
+
+@needs_exiftool
+@pytest.mark.parametrize("problem", ["file unreadable", "sidecar corrupt"])
+def test_file_keywords_stay_if_they_cannot_be_merged(tmp_path, monkeypatch, problem):
+    path = _photo(tmp_path, "my word")
+    before = _in_file(path)
+    side = Path(xmp.get_xmp_path(path))
+    if problem == "sidecar corrupt":
+        side.write_bytes(b"<corrupt")
+    with monkeypatch.context() as broken:
+        if problem == "file unreadable":
+            broken.setattr(xmp, "_read_in_file_keywords", lambda path: None, raising=False)
+        result = _tag(path, "heron", title="A bird")
+    assert result.embedded is False
+    assert _in_file(path) == before
+    title = subprocess.run(["exiftool", "-s3", "-XMP-dc:Title", path], capture_output=True, text=True).stdout
+    assert title.strip() == "A bird"  # the other fields are still written
+    if problem == "sidecar corrupt":
+        assert side.read_bytes() == b"<corrupt" and not result.ok
+        side.unlink()
+    _tag(path, "river")
+    assert _all_keywords(path) == ["my word", "river"]
+
+
+@pytest.mark.parametrize("stdout, code", [
+    ("", 1),
+    ("not json", 0),
+    ("[]", 0),
+    ('[{"SourceFile": "bird.jpg"}]', 0),  # a file exiftool doesn't recognise
+    ('[{"SourceFile": "bird.jpg", "FileType": "JPEG", "Error": "File format error"}]', 0),
+    ('[{"SourceFile": "bird.jpg", "FileType": "JPEG"}]', 1),
+    (subprocess.TimeoutExpired("exiftool", 30), 0),
+    (FileNotFoundError("exiftool"), 0),
+])
+def test_unreadable_file_is_not_taken_for_one_without_keywords(tmp_path, monkeypatch, stdout, code):
+    def run(cmd, **kw):
+        if isinstance(stdout, Exception):
+            raise stdout
+        return SimpleNamespace(returncode=code, stdout=stdout, stderr="")
+
+    monkeypatch.setattr("subprocess.run", run)
+    assert xmp._read_in_file_keywords(str(tmp_path / "bird.jpg")) is None
+
+
+def test_manual_keyword_edit_still_replaces_the_list_in_the_file(tmp_path, monkeypatch):
+    image = tmp_path / "bird.jpg"
+    image.touch()
+    calls = []
+    monkeypatch.setattr(
+        "subprocess.run", lambda cmd, **kw: calls.append(cmd) or SimpleNamespace(returncode=0, stderr="")
+    )
+    assert xmp.write_metadata_unified(str(image), keywords=["a", "b"], use_embedded=True)
+    assert [cmd[2:-1] for cmd in calls] == [["-Keywords=a", "-XMP:Subject=a", "-Keywords=b", "-XMP:Subject=b"]]
