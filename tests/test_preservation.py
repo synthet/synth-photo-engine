@@ -613,8 +613,9 @@ def test_file_keywords_stay_if_they_cannot_be_merged(tmp_path, monkeypatch, prob
         result = _tag(path, "heron", title="A bird")
     assert result.embedded is False
     assert _in_file(path) == before
-    title = subprocess.run(["exiftool", "-s3", "-XMP-dc:Title", path], capture_output=True, text=True).stdout
-    assert title.strip() == "A bird"  # the other fields are still written
+    cmd = ["exiftool", "-s3", "-XMP-dc:Title", path]
+    title = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+    assert title == ("" if problem == "file unreadable" else "A bird")
     if problem == "sidecar corrupt":
         assert side.read_bytes() == b"<corrupt" and not result.ok
         side.unlink()
@@ -628,7 +629,9 @@ def test_file_keywords_stay_if_they_cannot_be_merged(tmp_path, monkeypatch, prob
     ("[]", 0),
     ('[{"SourceFile": "bird.jpg"}]', 0),  # a file exiftool doesn't recognise
     ('[{"SourceFile": "bird.jpg", "FileType": "JPEG", "Error": "File format error"}]', 0),
-    ('[{"SourceFile": "bird.jpg", "FileType": "JPEG"}]', 1),
+    ('[{"SourceFile": "bird.jpg", ":FileType": "JPEG"}]', 1),
+    # The damage isn't always the first warning.
+    ('[{":FileType": "JPEG", ":Warning": "[minor] x", "Copy1:Warning": "XMP format error (no closing tag)"}]', 0),
     (subprocess.TimeoutExpired("exiftool", 30), 0),
     (FileNotFoundError("exiftool"), 0),
 ])
@@ -651,3 +654,109 @@ def test_manual_keyword_edit_still_replaces_the_list_in_the_file(tmp_path, monke
     )
     assert xmp.write_metadata_unified(str(image), keywords=["a", "b"], use_embedded=True)
     assert [cmd[2:-1] for cmd in calls] == [["-Keywords=a", "-XMP:Subject=a", "-Keywords=b", "-XMP:Subject=b"]]
+
+
+@needs_exiftool
+@pytest.mark.parametrize("tag", ["rdf:li", "rdf:Bag", "dc:subject", "rdf:RDF"])
+def test_file_with_damaged_xmp_is_left_alone(tmp_path, tag):
+    path = Path(_photo(tmp_path))
+    _exiftool(path, "-XMP-dc:Subject+=my word", "-XMP-dc:Subject+=other word")
+    data = path.read_bytes()
+    assert f"</{tag}>".encode() in data
+    path.write_bytes(data.replace(f"</{tag}>".encode(), f"</{tag[:-1]}X>".encode(), 1))
+    before = path.read_bytes()
+    for generated in ("heron", "river"):
+        result = _tag(str(path), generated, title="A bird")
+        # exiftool would drop the keywords here even if it only wrote the title.
+        assert result.sidecar and result.embedded is False and path.read_bytes() == before
+        assert _all_keywords(str(path)) == [generated]
+
+
+def test_harmless_warning_does_not_stop_the_reader(tmp_path, monkeypatch):
+    stdout = '[{":FileType": "JPEG", ":Warning": "[minor] XMP is missing xpacket wrapper", ":Subject": ["a", 2023, true]}]'
+    monkeypatch.setattr("subprocess.run", lambda cmd, **kw: SimpleNamespace(returncode=0, stdout=stdout))
+    assert xmp._read_in_file_keywords(str(tmp_path / "bird.jpg")) == (["a", "2023", "true"], [])
+
+
+@needs_exiftool
+@pytest.mark.parametrize("file_write_fails", [False, True])
+def test_generated_word_added_later_by_the_user_stays(tmp_path, monkeypatch, file_write_fails):
+    path = _photo(tmp_path, "my word")
+    with monkeypatch.context() as broken:
+        if file_write_fails:
+            broken.setattr(xmp, "_write_metadata_embedded", lambda *a, **kw: False)
+        assert _tag(path, "heron").embedded is not file_write_fails
+    if not file_write_fails:
+        _tag(path, "river")
+    assert "heron" not in _in_file(path)[0]
+    _exiftool(path, "-XMP-dc:Subject+=heron", "-IPTC:Keywords+=heron")
+    _tag(path, "lake")
+    assert sorted(_all_keywords(path)) == ["heron", "lake", "my word"]
+    assert [sorted(words) for words in _in_file(path)] == [["heron", "lake", "my word"]] * 2
+
+
+@needs_exiftool
+def test_keyword_dropped_from_the_sidecar_by_the_app_comes_back_from_the_file(tmp_path):
+    path = _photo(tmp_path, "my word")
+    _tag(path, "heron")
+    # As "fix image metadata" does for a JPEG, with the keywords of the database.
+    assert xmp.write_metadata_unified(path, keywords=["heron"])
+    assert _all_keywords(path) == ["heron"]
+    _tag(path, "river")
+    assert _all_keywords(path) == ["my word", "river"]
+    assert [sorted(words) for words in _in_file(path)] == [["my word", "river"]] * 2
+
+
+@needs_exiftool
+def test_keyword_dropped_by_the_app_in_other_capitals_stays_in_the_file(tmp_path):
+    path = _photo(tmp_path, "Heron")
+    _tag(path, "lake")
+    assert xmp.write_metadata_unified(path, keywords=["heron"])
+    _tag(path, "lake")
+    assert xmp.write_metadata_unified(path, keywords=["lake"])
+    _tag(path, "river")
+    assert "Heron" in _in_file(path)[0] and "Heron" in _all_keywords(path)
+
+
+@needs_exiftool
+@pytest.mark.parametrize("word", ["heron.", "heron?", "Heron"])
+@pytest.mark.parametrize("tag", ["XMP-dc:Subject", "IPTC:Keywords"])
+def test_keyword_that_resembles_a_generated_one_stays(tmp_path, word, tag):
+    path = _photo(tmp_path)
+    _tag(path, "heron")
+    _exiftool(path, "-XMP-dc:Subject-=heron", "-IPTC:Keywords-=heron", f"-{tag}+={word}")
+    for generated in ("river", "lake"):
+        _tag(path, generated)
+        assert _all_keywords(path) == [word, generated]
+        assert [sorted(words) for words in _in_file(path)] == [sorted([word, generated])] * 2
+
+
+@needs_exiftool
+def test_utf8_iptc_without_a_declared_character_set(tmp_path):
+    path = _photo(tmp_path)
+    words = ["café", "сэр Áэ"]
+    args = [f"-{tag}+={w}" for w in words for tag in ("XMP-dc:Subject", "IPTC:Keywords")]
+    _exiftool(path, "-charset", "iptc=utf8", "-IPTC:CodedCharacterSet=", *args)
+    before = _in_file(path)
+    assert "cafÃ©" in before[1]  # how exiftool reads it
+    for generated in ("heron", "river"):
+        _tag(path, generated)
+        assert _all_keywords(path) == words + [generated]
+        assert _in_file(path) == (before[0] + [generated], before[1] + [generated])
+
+
+@needs_exiftool
+def test_png_with_xmp_after_the_image_data(tmp_path):
+    path = Path(_photo(tmp_path, name="bird.png"))
+    _exiftool(path, "-XMP-dc:Subject+=my word")
+    data, pos, chunks = path.read_bytes(), 8, []
+    while pos < len(data):
+        end = pos + 12 + int.from_bytes(data[pos : pos + 4], "big")
+        chunks.append(data[pos:end])
+        pos = end
+    text = [c for c in chunks if c[4:8] == b"iTXt"]
+    others = [c for c in chunks if c[4:8] != b"iTXt"]
+    assert text
+    path.write_bytes(data[:8] + b"".join(others[:-1] + text + others[-1:]))
+    _tag(str(path), "heron")
+    assert _all_keywords(str(path)) == ["my word", "heron"]

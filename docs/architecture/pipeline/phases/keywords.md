@@ -185,20 +185,22 @@ prediction. Gated by `tagging.write_keyword_relevance` (default true).
 ### Keywords of other authors on disk
 
 A run replaces only the keywords it generated itself, in the sidecar and inside the photo file
-(`_merge_generated` and `_in_file_keyword_edits` in `modules/xmp.py`):
+(`_merge_generated`, `_merge_in_file` and `_in_file_keyword_edits` in `modules/xmp.py`):
 
 - A keyword found only inside the file is copied to the sidecar. In the file, single keywords are added and
   removed with exiftool; the list is not rewritten.
 - The sidecar's `Generated` marker lists the generated keywords, the ones the user removed, and under `in_file`
-  what the app last wrote into each file type. A RAW and a JPEG with the same name share a sidecar.
+  the keywords each file type held after the app's last write. A RAW and a JPEG with the same name share a sidecar.
 - The sidecar decides: a keyword that was in both and is then deleted from the sidecar is also removed from the
-  file on the next run.
-- If the in-file keywords can't be read, or the sidecar can't be saved, the keywords inside the file stay as they
-  are and the embedded write counts as failed. The other fields are still written.
+  file on the next run. This doesn't apply to keywords that the app itself dropped from the sidecar when it replaced
+  the whole list.
+- If the in-file keywords can't be read, for example because the XMP is damaged, nothing is written into the file.
+  If the sidecar can't be saved, only the keywords inside the file stay as they are. Both count as a failed embedded
+  write.
 - If a run writes metadata but finds no keywords, the earlier generated ones are removed from both places. A run
   that produces nothing at all writes nothing.
 
-A keyword of unknown origin counts as the user's and stays. That includes keywords that a version before the
+A keyword of unknown origin counts as the user's and stays, also if it differs from a generated one only in capitals. That includes keywords that a version before the
 marker generated, and everything inside the file if the sidecar and its marker are gone. One exception: an entry
 that joins several keywords with commas, as older versions wrote it, is dropped if the sidecar has all its parts.
 
