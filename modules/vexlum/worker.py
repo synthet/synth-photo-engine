@@ -61,9 +61,11 @@ def _warm() -> None:
     """Build the catalog, then import the tool stack, so first calls answer fast."""
     try:
         from modules.vexlum import catalog
+        from modules.vexlum.runtime import is_standalone
 
         catalog.get_catalog()
-        import modules.mcp_server  # noqa: F401 - heavy import done off the request path
+        if not is_standalone():
+            import modules.mcp_server  # noqa: F401 - heavy import done off the request path
     except Exception:  # noqa: BLE001
         logger.debug("vexlum warm-up failed", exc_info=True)
 
