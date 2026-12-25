@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-25] edit | What standalone vexlum can reach
+
+[vexlum](technical/VEXLUM_MCP.md) and [its architecture](architecture/VEXLUM_MCP_ARCHITECTURE.md) now describe how standalone mode checks the app and the database and marks actions that can't run (af-6hd0p).
+
 ## [2026-12-25] edit | Read-only SQL enforced by PostgreSQL
 
 [vexlum](technical/VEXLUM_MCP.md) now describes how `db.query`, `execute_sql` and `/api/db/query` make sure that a query only reads (af-95bm5).

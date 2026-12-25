@@ -43,6 +43,17 @@ def _row(action: dict[str, Any], confidence: float, include_schemas: bool) -> di
     return row
 
 
+def _mark_available(out: dict[str, Any], actions: list[dict[str, Any]]) -> dict[str, Any]:
+    """Standalone only: say for each listed action whether it can run now, and why not."""
+    if actions and is_standalone():
+        from modules.vexlum import availability
+
+        known = availability.reasons()
+        for action in actions:
+            action.update(availability.mark(action, known))
+    return out
+
+
 def search(
     query: str = "",
     limit: int = 10,
@@ -74,14 +85,14 @@ def search(
 
     if not q:
         rows = [_row(a, 0.0, include_schemas) for a in cat["actions"] if keep(a)][:limit]
-        return {
+        return _mark_available({
             "query": q,
             "count": len(rows),
             "results": rows,
             "low_confidence": True,
             "catalog": catalog.counts(),
             "hint": "Pass a query, or filter by source/category. Then resolve(action_id) before execute.",
-        }
+        }, rows)
 
     hits = cat["index"].search(q, limit=200)
     rows: list[dict[str, Any]] = []
@@ -114,7 +125,7 @@ def search(
         except Exception:  # noqa: BLE001 - rerank is best-effort
             logger.debug("vexlum rerank skipped", exc_info=True)
     out["next"] = "resolve(action_id) for the full schema and policy, then execute(action_id, arguments)"
-    return out
+    return _mark_available(out, out["results"])
 
 
 # --------------------------------------------------------------------------- resolve
@@ -179,7 +190,7 @@ def resolve(action_id: str) -> dict[str, Any]:
             {**call, "dry_run": True},
             {**call, "confirmed": True, "confirm_token": "<from dry_run data.confirm_token>"},
         ]
-    return {
+    out = {
         "status": "success",
         "action_id": record["action_id"],
         "resolved_from": action_id if action_id != record["action_id"] else None,
@@ -206,6 +217,7 @@ def resolve(action_id: str) -> dict[str, Any]:
         + (" --confirm" if tier == "write" else "")
         + (" --dry-run   # then: --confirm --token <confirm_token>" if tier == "destructive" else ""),
     }
+    return _mark_available(out, [out])
 
 
 # --------------------------------------------------------------------------- execute
@@ -220,7 +232,28 @@ def _validate(record: dict[str, Any], arguments: dict[str, Any]) -> tuple[dict[s
         return dict(arguments), [f"schema validation skipped: {type(exc).__name__}: {exc}"]
 
 
+def _standalone_status() -> dict[str, Any]:
+    from modules.vexlum import availability
+
+    known = availability.reasons(fresh=True, wait=availability.FULL_WAIT_SECONDS)
+
+    def target(name: str) -> dict[str, Any]:
+        return {"reachable": known[name] is None, **({"error": known[name]} if known[name] else {})}
+
+    return {
+        "server": "vexlum",
+        "mode": "standalone",
+        "catalog": catalog.counts(),
+        "api": {"url": availability.api_base_url(), **target("api")},
+        "db": target("db"),
+        "sources": availability.status(known),
+        "elevated_enabled": policy.elevated_allowed(),
+    }
+
+
 def _status(_args: dict[str, Any]) -> dict[str, Any]:
+    if is_standalone():
+        return _standalone_status()
     from modules.vexlum.executors.rest import api_base_url
 
     out: dict[str, Any] = {"server": "vexlum", "catalog": catalog.counts()}
@@ -337,12 +370,9 @@ def execute(
             raise ValidationError("arguments must be an object")
         record = _require(action_id)
         if is_standalone():  # before the policy, which would explain how to unlock the action
-            from modules.vexlum.executors import pg_standalone
+            from modules.vexlum import availability
 
-            if record["action_id"] == "db.execute":
-                pg_standalone.refuse_execute()
-            if record["executor"].get("kind") in ("python", "registry"):
-                pg_standalone.refuse_backend_action(record["action_id"])
+            availability.refuse_never_available(record)
         validated, warnings = _validate(record, dict(arguments or {}))
         policy.check(record, validated, dry_run=dry_run, confirmed=confirmed, confirm_token=confirm_token)
         if record["action_id"] != action_id:

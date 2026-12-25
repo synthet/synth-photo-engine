@@ -132,6 +132,13 @@ The catalog is snapshotted to `~/.vexlum/cache/catalog-<fingerprint>.json`; the 
 
 This covers changes to data. It doesn't cover functions that act outside the tables, such as reading or writing server files, ending other sessions or opening another connection. An administrator role may call those, so use a role that may only read.
 
+**What is reachable in standalone mode:** vexlum checks the app (`VEXLUM_API_URL`) and the database in the background and keeps each answer for 10 seconds. The actions in `search` and `resolve` get two extra fields:
+
+- `available`: whether the action can run now.
+- `unavailable_reason`: only when `available` is false. It says what is missing, for example which database setting, or that the app doesn't answer at its address.
+
+`search` and `resolve` wait at most 0.7 seconds for the checks. A target that hasn't answered by then is marked as not available with "has not answered yet"; the check goes on and a later call shows its result. `system.status` always checks again, waits up to 8 seconds and reports `mode`, `api`, `db` and the state of each action source under `sources`. The marks are only information: `execute` still tries an `api.*`, `db.query` or `db.schema` action and returns its own error. `tool.*`, `browser.*` and `db.execute` are always marked as not available and are refused. Without `VEXLUM_STANDALONE=1` none of these fields exist.
+
 ## CLI
 
 Two front ends share the same commands:

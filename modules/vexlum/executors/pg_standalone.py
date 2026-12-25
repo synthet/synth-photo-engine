@@ -33,14 +33,6 @@ def refuse_execute() -> None:
     )
 
 
-def refuse_backend_action(action_id: str) -> None:
-    """``tool.*`` actions run backend code, which reads its own config and falls back to default credentials."""
-    raise StandaloneUnavailableError(
-        f"{action_id} is not available in standalone vexlum, because it needs the backend code. "
-        "Use an api.* action, or run vexlum from the repository."
-    )
-
-
 def connection_settings() -> dict[str, Any]:
     """Settings from the environment. Nothing is guessed except the local host and the standard port."""
     missing = [name for name in _REQUIRED if not (os.environ.get(name) or "").strip()]
