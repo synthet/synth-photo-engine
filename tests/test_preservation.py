@@ -123,7 +123,7 @@ def test_retagging_after_exiftool_replaces_only_generated_keywords(tmp_path, mon
     monkeypatch.setattr(
         xmp, "_write_metadata_embedded", lambda *a, **kw: embedded.append(a[3]) or True
     )
-    monkeypatch.setattr(xmp, "_read_in_file_keywords", lambda path: (embedded[-1:] or [[]]) * 2)
+    monkeypatch.setattr(xmp, "_read_in_file_keywords", lambda path: xmp._InFile(*(embedded[-1:] or [[]]) * 2))
     assert xmp.write_metadata_unified(path, keywords=["mine"], rating=3)
     for word in ("heron", "river", "lake"):
         assert xmp.write_metadata_unified(path, keywords=[word], use_embedded=True, automatic=True)
@@ -539,23 +539,88 @@ def test_unusual_keywords_inside_the_file_are_not_damaged(tmp_path):
         assert subjects == before[0] + [generated] and iptc == before[1] + [generated]
 
 
+CUT = "第12回釧路湿原国立公園の丹頂鶴撮影会の写真集です"  # 64 bytes end inside a character
+
+
+def _declare_utf8(path):
+    _exiftool(path, "-IPTC:CodedCharacterSet=UTF8", "-IPTC:Keywords=x")
+    _exiftool(path, "-IPTC:Keywords-=x")
+
+
 @needs_exiftool
-@pytest.mark.parametrize("word", ["цапля", "鷺", "большая цапля"])
+@pytest.mark.parametrize("word", ["цапля", "鷺", "цапля bird", "cafe\u0301", "ча\u0438\u0306ка", "x" * 65, CUT])
 @pytest.mark.parametrize("next_words", [["heron"], []])
-@pytest.mark.parametrize("deleted_by_user", [False, True])
-def test_iptc_copy_of_a_non_latin_keyword_goes_with_it(tmp_path, word, next_words, deleted_by_user):
-    path = _photo(tmp_path, "my word", "сова")
-    if deleted_by_user:
-        assert xmp.write_metadata_unified(path, keywords=[word])
-        _tag(path, "lake")
+@pytest.mark.parametrize("full_write", [False, True])
+def test_keyword_that_iptc_would_change_goes_only_to_xmp(tmp_path, word, next_words, full_write):
+    path = _photo(tmp_path, "my word")
+    if full_write:
+        _fix_image_metadata(path, "my word", word)
+        assert _in_file(path) == (["my word", word], ["my word"])
         _edit_sidecar(path, word)
     else:
-        _tag(path, word)
-    copy = "".join("?" if ord(c) > 255 else c for c in word)
-    assert copy in _in_file(path)[1]
-    _tag(path, *next_words, title="A bird")
-    assert _all_keywords(path) == ["my word", "сова"] + next_words
-    assert _in_file(path) == (["my word", "сова"] + next_words, ["my word", "????"] + next_words)
+        for _ in range(2):
+            _tag(path, word)
+            assert _all_keywords(path) == ["my word", word]
+            assert _in_file(path) == (["my word", word], ["my word"])
+    for _ in range(2):
+        _tag(path, *next_words, title="A bird")
+        assert _all_keywords(path) == ["my word"] + next_words
+        assert _in_file(path) == (["my word"] + next_words,) * 2
+
+
+@needs_exiftool
+def test_full_write_without_any_word_for_iptc_clears_the_old_ones(tmp_path):
+    path = _photo(tmp_path, "my word")
+    _fix_image_metadata(path, "цапля")
+    assert _in_file(path) == (["цапля"], [])
+
+
+@needs_exiftool
+@pytest.mark.parametrize("word", ["цапля", "鷺", "cafe\u0301"])
+def test_utf8_iptc_gets_and_loses_non_latin_keywords(tmp_path, word):
+    path = _photo(tmp_path)
+    _declare_utf8(path)
+    for words in ([word], ["совка", CUT], [word], ["heron"]):
+        _tag(path, *words)
+        assert _in_file(path) == (words, [w for w in words if w != CUT])
+
+
+@needs_exiftool
+@pytest.mark.parametrize("utf8", [False, True])
+@pytest.mark.parametrize("word", ["цапля bird", "cafe\u0301", "x" * 70, CUT, CUT[:-3], CUT[1:]])
+def test_altered_iptc_copy_never_becomes_a_keyword(tmp_path, word, utf8):
+    path = _photo(tmp_path)
+    if utf8:
+        _declare_utf8(path)
+    _exiftool(path, f"-XMP-dc:Subject={word}", f"-IPTC:Keywords={word}")
+    before = _in_file(path)[1]
+    for _ in range(3):
+        _tag(path, "heron")
+        assert _all_keywords(path) == [word, "heron"]
+        assert _in_file(path) == ([word, "heron"], before + ["heron"])
+    # The copy isn't the app's, so it stays, but it doesn't come back as a keyword.
+    _edit_sidecar(path, word)
+    for generated in ("river", "lake"):
+        _tag(path, generated)
+        assert _all_keywords(path) == [generated] and _in_file(path)[0] == [generated]
+        assert [w for w in before if w != word] == [w for w in _in_file(path)[1] if w != generated]
+
+
+@needs_exiftool
+@pytest.mark.parametrize("own", ["цапля", "совка"])
+@pytest.mark.parametrize("file_write_fails", [False, True])
+def test_non_latin_word_added_later_by_the_user_stays(tmp_path, monkeypatch, own, file_write_fails):
+    path = _photo(tmp_path)
+    with monkeypatch.context() as broken:
+        if file_write_fails:
+            broken.setattr(xmp, "_write_metadata_embedded", lambda *a, **kw: False)
+        _tag(path, "цапля")
+    _tag(path, "совка" if own == "цапля" else "heron")
+    _exiftool(path, f"-XMP-dc:Subject+={own}", f"-IPTC:Keywords+={own}")
+    for generated in ("lake", "sky"):
+        _tag(path, generated)
+        assert _all_keywords(path) == [own, generated]
+        assert sorted(_in_file(path)[0]) == sorted([own, generated])
 
 
 @needs_exiftool
@@ -710,7 +775,7 @@ def test_control_character_in_the_file_does_not_block_the_sidecar(tmp_path):
 def test_harmless_warning_does_not_stop_the_reader(tmp_path, monkeypatch):
     stdout = '[{":FileType": "JPEG", ":Warning": "[minor] XMP is missing xpacket wrapper", ":Subject": ["a", 2023, true]}]'
     monkeypatch.setattr("subprocess.run", lambda cmd, **kw: SimpleNamespace(returncode=0, stdout=stdout))
-    assert xmp._read_in_file_keywords(str(tmp_path / "bird.jpg")) == (["a", "2023", "true"], [])
+    assert xmp._read_in_file_keywords(str(tmp_path / "bird.jpg"))[:2] == (["a", "2023", "true"], [])
 
 
 @needs_exiftool

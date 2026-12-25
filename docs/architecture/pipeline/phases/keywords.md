@@ -210,12 +210,23 @@ A marker without `in_file` doesn't say which file its keywords went into. On the
 generated in the file that is processed first, also if the user wrote the same word there with the same capitals. In
 the other file of a RAW and JPEG pair, they count as the user's and stay.
 
-IPTC stores a non-Latin keyword as question marks unless the file declares UTF-8. That copy is removed together with
-the keyword. A copy without its keyword stays, unless the app wrote a keyword that looks the same in IPTC.
+IPTC can't hold every keyword: it cuts them at 64 bytes, and without a declared UTF-8 character set it turns non-Latin
+characters into question marks. So the app writes a keyword into IPTC only if it fits unchanged, with at most 64 bytes
+in UTF-8. Other keywords go only to XMP and the sidecar. The app removes an IPTC entry only if the marker lists exactly
+that text for this file. The consequences:
+
+- Long or non-Latin keywords may be missing from IPTC.
+- An altered copy that is already in the file, such as `?????`, stays there. It isn't copied to the sidecar as a
+  keyword if its original is known, and the marker remembers it under `iptc_copies`. An entry of only question marks
+  is never copied. If no original is known, any other entry counts as the user's keyword.
+- If the file already holds an altered copy of a keyword, the app doesn't add the keyword to IPTC as well.
+
+If only the capitals of a keyword change in the sidecar, the photo file keeps the old spelling.
 
 "Fix image metadata" is not a keyword run. If the database has keywords, it replaces the whole list with them in the
-sidecar and, for a `.nef` or `.nrw`, inside the file. It updates the marker. Keywords it writes that the marker doesn't
-list as generated count as the user's from then on.
+sidecar and, for a `.nef` or `.nrw`, inside the file. It doesn't read the character set, so into IPTC it writes only
+keywords with Western European (cp1252) characters and at most 64 bytes. It updates the marker. Keywords it writes that
+the marker doesn't list as generated count as the user's from then on.
 
 ## Failure and skip
 
