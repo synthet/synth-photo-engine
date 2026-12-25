@@ -404,6 +404,15 @@ def execute_select(sql: str, params=None) -> list[dict]:
             return [dict(r) for r in cur.fetchall()]
 
 
+def execute_readonly_select(sql: str, params=None, limit: int | None = None) -> list[dict]:
+    """Like ``execute_select`` for SQL from a caller: PostgreSQL accepts one reading statement only."""
+    from modules.readonly_sql import fetch_query
+
+    with PGConnectionManager() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        fetch_query(cur, sql, tuple(params) if params else None, limit)
+        return [dict(r) for r in cur.fetchall()]
+
+
 def execute_select_one(sql: str, params=None) -> "dict | None":
     """Execute a SELECT and return the first row as a dict, or None."""
     rows = execute_select(sql, params)
