@@ -540,6 +540,25 @@ def test_unusual_keywords_inside_the_file_are_not_damaged(tmp_path):
 
 
 @needs_exiftool
+@pytest.mark.parametrize("word", ["цапля", "鷺", "большая цапля"])
+@pytest.mark.parametrize("next_words", [["heron"], []])
+@pytest.mark.parametrize("deleted_by_user", [False, True])
+def test_iptc_copy_of_a_non_latin_keyword_goes_with_it(tmp_path, word, next_words, deleted_by_user):
+    path = _photo(tmp_path, "my word", "сова")
+    if deleted_by_user:
+        assert xmp.write_metadata_unified(path, keywords=[word])
+        _tag(path, "lake")
+        _edit_sidecar(path, word)
+    else:
+        _tag(path, word)
+    copy = "".join("?" if ord(c) > 255 else c for c in word)
+    assert copy in _in_file(path)[1]
+    _tag(path, *next_words, title="A bird")
+    assert _all_keywords(path) == ["my word", "сова"] + next_words
+    assert _in_file(path) == (["my word", "сова"] + next_words, ["my word", "????"] + next_words)
+
+
+@needs_exiftool
 def test_long_keyword_in_utf8_iptc_is_not_added_twice(tmp_path):
     word = "очень длинное ключевое слово о большой серой цапле"
     path = _photo(tmp_path)

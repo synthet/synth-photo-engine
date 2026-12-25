@@ -464,11 +464,13 @@ def _merge_in_file(state, kept, in_file, file_kind):
 def _merge_generated(root, desc, keywords, file_kind=None, in_file=None):
     """Merge generated keywords into desc; keywords written by anyone else are kept.
 
+    Return the merged keywords and the in-file keywords that this app wrote earlier.
     ``file_kind`` is set if the keywords also go into the photo file. ``in_file`` holds the
     keywords found there, or None if they can't be read.
     """
     # A pre-existing keyword belongs to its author, even on a spelling match.
     state = _take_ownership(root)
+    ours = []
     if keywords is not None:
         subject = desc.find("dc:subject", NAMESPACES)
         current = [el.text or "" for el in desc.findall("dc:subject//rdf:li", NAMESPACES)]
@@ -491,14 +493,13 @@ def _merge_generated(root, desc, keywords, file_kind=None, in_file=None):
         keywords = kept + added
         if file_kind is not None:
             # Both the old and the new keywords, until _record_in_file knows how the write went.
-            if in_file:
-                ours = [*ours, *_after_edit(in_file, keywords)]
-            state[_IN_FILE] = {**state.get(_IN_FILE, {}), file_kind: sorted({_exact(w) for w in ours})}
+            record = [*ours, *_after_edit(in_file, keywords)] if in_file else ours
+            state[_IN_FILE] = {**state.get(_IN_FILE, {}), file_kind: sorted({_exact(w) for w in record})}
         if not keywords and subject is not None:
             desc.remove(subject)
 
     _put_ownership(desc, state)
-    return keywords
+    return keywords, ours
 
 
 def _forget_replaced(root, desc, keywords):
@@ -557,13 +558,16 @@ def _after_edit(in_file, keywords):
     ]
 
 
-def _in_file_keyword_edits(in_file, keywords):
-    """exiftool arguments that turn the in-file keywords into ``keywords`` without rewriting the others."""
+def _in_file_keyword_edits(in_file, keywords, ours):
+    """exiftool arguments that turn the in-file keywords into ``keywords`` without rewriting the others.
+
+    An IPTC keyword of only "?" is what is left of a non-Latin one. It goes only if this app wrote it (``ours``).
+    """
     subjects, iptc = in_file
     wanted, wanted_iptc = _keys(keywords), _keys(keywords, iptc=True)
     args = [f"-XMP-dc:Subject-={w}" for w in subjects if _key(w) not in wanted]
     args += [f"-XMP-dc:Subject+={w}" for w in keywords if _key(w) not in _keys(subjects)]
-    args += [f"-IPTC:Keywords-={w}" for w in iptc if w.strip("? ") and _key(w) not in wanted_iptc]
+    args += [f"-IPTC:Keywords-={w}" for w in iptc if (w.strip("? ") or w in ours) and _key(w) not in wanted_iptc]
     args += [f"-IPTC:Keywords+={w}" for w in keywords if not _keys([w], iptc=True) & _keys(iptc)]
     return args
 
@@ -1025,7 +1029,7 @@ def write_metadata_result(image_path: str,
             keyword_desc = _get_keyword_description(root)
             if automatic:
                 file_kind = _file_kind(image_path) if merge_in_file else None
-                keywords = _merge_generated(root, keyword_desc, keywords, file_kind, in_file)
+                keywords, ours = _merge_generated(root, keyword_desc, keywords, file_kind, in_file)
             elif keywords:
                 _forget_replaced(root, keyword_desc, keywords)
             if rating is not None and 0 <= rating <= 5:
@@ -1126,7 +1130,9 @@ def write_metadata_result(image_path: str,
                 description,
                 alt_text=alt_text,
                 extended_description=extended_description,
-                in_file=None if skip_keywords else in_file,
+                keyword_edits=(
+                    _in_file_keyword_edits(in_file, keywords, ours) if merge_in_file and not skip_keywords else None
+                ),
             )
             embedded = bool(embedded_success) and not skip_keywords
         except Exception as e:
@@ -1150,11 +1156,11 @@ def _write_metadata_embedded(image_path: str,
                               description: str = None,
                               alt_text: str = None,
                               extended_description: str = None,
-                              in_file: tuple[list, list] | None = None) -> bool:
+                              keyword_edits: list[str] | None = None) -> bool:
     """
     Write metadata to embedded EXIF/IPTC/XMP using exiftool.
-    This modifies the original file. ``in_file`` holds the keywords the file has now; with it,
-    single keywords are added and removed. Without it, ``keywords`` replaces the whole list.
+    This modifies the original file. ``keyword_edits`` are exiftool arguments that add and remove
+    single keywords. Without them, ``keywords`` replaces the whole list.
     """
     import subprocess
     
@@ -1177,8 +1183,8 @@ def _write_metadata_embedded(image_path: str,
         cmd.append(f'-Label={label}')
         cmd.append(f'-XMP:Label={label}')
     
-    if in_file is not None:
-        cmd.extend(_in_file_keyword_edits(in_file, keywords or []))
+    if keyword_edits is not None:
+        cmd.extend(keyword_edits)
     elif keywords:
         for word in keywords:
             cmd.extend([f"-Keywords={word}", f"-XMP:Subject={word}"])

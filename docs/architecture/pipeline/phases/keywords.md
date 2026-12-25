@@ -207,10 +207,15 @@ capitals. That includes keywords that a version before the marker generated, ent
 all their keywords with commas, and everything inside the file if the sidecar and its marker are gone.
 
 A marker without `in_file` doesn't say which file its keywords went into. On the first run after that, they count as
-generated in the file that is processed first, also if the user wrote the same word there with the same capitals.
+generated in the file that is processed first, also if the user wrote the same word there with the same capitals. In
+the other file of a RAW and JPEG pair, they count as the user's and stay.
 
-"Fix image metadata" is not a keyword run: it replaces the whole list with the keywords of the database, in the
-sidecar and, for a RAW, inside the file. It updates the marker.
+IPTC stores a non-Latin keyword as question marks unless the file declares UTF-8. That copy is removed together with
+the keyword. A copy without its keyword stays, unless the app wrote a keyword that looks the same in IPTC.
+
+"Fix image metadata" is not a keyword run. If the database has keywords, it replaces the whole list with them in the
+sidecar and, for a `.nef` or `.nrw`, inside the file. It updates the marker. Keywords it writes that the marker doesn't
+list as generated count as the user's from then on.
 
 ## Failure and skip
 
