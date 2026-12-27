@@ -153,7 +153,7 @@ def _photo_metadata(args: dict[str, Any]) -> dict[str, Any]:
     wanted = {str(t).lower() for t in args.get("tags") or []}
     if wanted:
         found = {k: v for k, v in found.items() if k.lower() in wanted or k.split(":")[-1].lower() in wanted}
-    return {"path": str(path), "metadata": _shorten(redact_all(found))}
+    return {"path": str(path), "metadata": _shown(found)}
 
 
 # --------------------------------------------------------------------------- sidecar
@@ -238,7 +238,7 @@ def _photo_sidecar(args: dict[str, Any]) -> dict[str, Any]:
         raise LocalFileError(f"{path.name} is nested too deeply.") from None
     if not found:
         raise LocalFileError(f"{path.name} holds no XMP properties.")
-    return {"path": str(path), "properties": _shorten(redact_all(found))}
+    return {"path": str(path), "properties": _shown(found)}
 
 
 # --------------------------------------------------------------------------- configuration
@@ -355,14 +355,17 @@ def _search_log_file(args: dict[str, Any]) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def _shorten(value: Any) -> Any:
+def _shorten(value: Any, limit: int = MAX_TEXT) -> Any:
     if isinstance(value, dict):
-        return {k: _shorten(v) for k, v in value.items()}
+        return {k: _shorten(v, limit) for k, v in value.items()}
     if isinstance(value, list):
-        return [_shorten(v) for v in value]
-    if isinstance(value, str) and len(value) > MAX_TEXT:
-        return f"{value[:MAX_TEXT]}... ({len(value)} characters)"
-    return value
+        return [_shorten(v, limit) for v in value]
+    return f"{value[:limit]}..." if isinstance(value, str) and len(value) > limit else value
+
+
+def _shown(value: Any) -> Any:
+    """Without secrets, and with short texts. The first cut only keeps the masking fast."""
+    return _shorten(redact_all(_shorten(value, MAX_LINE_BYTES)))
 
 
 _OPS = {

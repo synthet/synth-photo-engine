@@ -198,6 +198,13 @@ def test_photo_sidecar(folder, sidecar):
     assert _data("photo_sidecar", path=str(path)) == out
 
 
+def test_long_and_secret_sidecar_values(folder):
+    key = "-----BEGIN PRIVATE KEY-----&#10;MIIs3cret&#10;-----END PRIVATE KEY-----"
+    for value, shown in ((key, "<redacted>"), ("z" * 2_000_000, "z" * local.MAX_TEXT + "...")):
+        path = _write(folder / "a.xmp", XMP.replace("pond", value))
+        assert _data("photo_sidecar", path=str(path))["properties"]["own:place"] == {"own:name": shown}
+
+
 @pytest.mark.parametrize(
     ("content", "expected"),
     [

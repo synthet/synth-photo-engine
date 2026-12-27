@@ -39,6 +39,7 @@ _TEXT_RULES = (
     (re.compile(r"\b((?:set-)?cookie\s*[:=]\s*).*", re.IGNORECASE), rf"\1{REDACTED}"),
     (re.compile(r"\b((?:bearer|basic)\s+)[\w.~+/=-]{8,}", re.IGNORECASE), rf"\1{REDACTED}"),
     (re.compile(r"""(://)[^\s/?#"'<>]*@"""), rf"\1{REDACTED}@"),
+    (re.compile(r"-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----.*", re.DOTALL), REDACTED),
     # Keys that are known by their shape
     (
         re.compile(
