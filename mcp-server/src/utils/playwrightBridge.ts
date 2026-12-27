@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
@@ -25,6 +27,16 @@ function npxCommand(): string {
     return process.platform === "win32" ? "npx.cmd" : "npx";
 }
 
+/** Files in PLAYWRIGHT_MCP_OUTPUT_DIR get their full path: a client doesn't know the start folder of a shared server. */
+export function fullFileLinks(text: string, outputDir = process.env.PLAYWRIGHT_MCP_OUTPUT_DIR): string {
+    if (!outputDir) return text;
+    const inside = path.resolve(outputDir) + path.sep;
+    return text.replace(/\]\(([^()\n]+)\)/g, (link, target: string) => {
+        const file = path.resolve(target);
+        return file.startsWith(inside) ? `](${file})` : link;
+    });
+}
+
 function extractToolPayload(result: unknown): unknown {
     if (!result || typeof result !== "object") return result;
     const content = (result as { content?: Array<{ type: string; text?: string; data?: string; mimeType?: string }> }).content;
@@ -35,7 +47,7 @@ function extractToolPayload(result: unknown): unknown {
 
     const parts = content.map((part) => {
         if (part.type === "text") {
-            const text = part.text ?? "";
+            const text = fullFileLinks(part.text ?? "");
             const trimmed = text.trim();
             if (
                 (trimmed.startsWith("{") && trimmed.endsWith("}")) ||
@@ -84,6 +96,12 @@ async function ensureClient(): Promise<Client> {
         });
         const nextClient = new Client({ name: "is-be-mcp-playwright", version: "2.3.0" });
         await nextClient.connect(transport);
+        // A shared server lives longer than its browser: the next call starts a new one.
+        nextClient.onclose = () => {
+            if (client !== nextClient) return;
+            client = null;
+            connectPromise = null;
+        };
         client = nextClient;
         return nextClient;
     })();

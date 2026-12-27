@@ -1,7 +1,7 @@
 /** vexlum CLI argument parsing + output (TS host; same commands as `python -m modules.vexlum`). */
 
 export interface CliCommand {
-    command: "mcp" | "search" | "resolve" | "exec" | "list" | "status" | "help";
+    command: "mcp" | "search" | "resolve" | "exec" | "list" | "status" | "help" | "version";
     tool?: string;
     args: Record<string, unknown>;
     json: boolean;
@@ -16,6 +16,7 @@ Usage:
   vexlum exec <action_id> [--args JSON] [--dry-run] [--confirm] [--token T]
   vexlum list [--source S] [--category C] [--tier T]
   vexlum status
+  vexlum --version
 Flags: --json prints raw envelopes. Sources: tool|api|db|browser|system. Tiers: read|write|destructive.
 `;
 
@@ -43,6 +44,9 @@ export function parseCliArgs(argv: string[]): CliCommand {
     }
     if (head === "help" || head === "--help" || head === "-h") {
         return { command: "help", args: {}, json };
+    }
+    if (head === "--version") {
+        return { command: "version", args: {}, json };
     }
 
     const positional: string[] = [];

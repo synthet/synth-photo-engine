@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-27] edit | One shared vexlum server
+
+[vexlum](technical/VEXLUM_MCP.md) and [its architecture](architecture/VEXLUM_MCP_ARCHITECTURE.md) now describe the HTTP mode for one shared server behind a gateway, and the pool of Python workers (af-b5587).
+
 ## [2026-12-26] edit | Bird species tag refresh finished
 
 [The plan](planning/bird-species-tag-refresh-plan.md) now records the result: 5,915 images got a new species tag, with the judging result and the known limits (af-6cpk3, af-dtj31). [The planning index](planning/INDEX.md) says done.
