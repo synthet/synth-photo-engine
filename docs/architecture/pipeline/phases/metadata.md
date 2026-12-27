@@ -4,7 +4,7 @@ title: Phase — Metadata
 description: Inspection phase internals — UUID synchronisation, EXIF and XMP extraction, thumbnail generation, and the two divergent completeness definitions.
 resource: architecture/pipeline/phases/metadata.md
 tags: [pipeline, phases, metadata, exif, xmp, thumbnails]
-timestamp: 2026-09-01T00:00:00Z
+timestamp: 2026-12-27T00:00:00Z
 okf_version: 0.2
 ---
 
@@ -75,7 +75,8 @@ Order matters and is explicit (`:262-268`):
 
 1. `xmp.extract_and_upsert_xmp()`
 2. `exif_extractor.extract_and_upsert_exif()`
-3. `db.update_image_uuid()`
+3. `full_metadata.try_store_full_metadata()`, see [Complete EXIF and XMP](#complete-exif-and-xmp)
+4. `db.update_image_uuid()`
 
 XMP goes first because it carries user edits (rating, label, pick flag) that should win over
 camera-written EXIF.
@@ -122,6 +123,30 @@ untouched files.
 Writers used by *later* phases live here too: `write_rating`, `write_label`,
 `write_pick_reject_flag`, `write_burst_uuid`, `write_metadata_unified`.
 
+## Complete EXIF and XMP
+
+`modules/full_metadata.py` stores all tags of the photo and its sidecar as entries of `image_metadata_entries`
+([DB_SCHEMA.md](../../../technical/DB_SCHEMA.md#custom-metadata-entries-af-1bg5x-revision-0051)) with source
+`exiftool`: kind `exif` (everything in the file except XMP), and kind `xmp` with the name `embedded` or `sidecar`.
+
+- One read-only call per photo: `exiftool -j -G1 -n -struct <photo> <sidecar>`. Tag names keep their group, such as
+  `Nikon:ShutterCount`. Embedded images, other binary data, paths and file times are left out.
+- A new read replaces the entries. The exiftool version and the time of the read are in `provenance`. When the sidecar
+  is gone, its entry is deleted; when it can't be read, the last good entry stays.
+- The entries are a snapshot. `image_exif` and `image_xmp` stay the source for scoring, culling and the UIs.
+- A failure is logged as a warning and never fails the photo.
+
+Photos from before this step get their entries from a script that the operator starts. It only reads the photo files,
+skips photos that are done, and waits while a pipeline job is queued or running:
+
+```bash
+scripts\batch\docker_gpu_run.bat scripts/backfill_full_metadata.py --dry-run
+scripts\batch\docker_gpu_run.bat scripts/backfill_full_metadata.py --limit 200   # prints speed and size
+scripts\batch\docker_gpu_run.bat scripts/backfill_full_metadata.py               # all; Ctrl+C stops it, a new start continues
+```
+
+`--folder` limits it to a folder and `--force` reads photos again.
+
 ## Completeness — two divergent definitions
 
 > **This is a known trap.** The per-image and set-based predicates test different things on
@@ -144,6 +169,7 @@ subsequently vanished.
 | `image_exif` | All 24 mapped EXIF columns |
 | `image_xmp` | Rating, label, pick, burst UUID, stack id, dates, subjects, accessibility |
 | `images` | `image_uuid`, `thumbnail_path`, `thumbnail_path_win` |
+| `image_metadata_entries` | Complete EXIF and XMP, source `exiftool` |
 | `image_phase_status` | phase `metadata` |
 | Disk | Embedded EXIF `ImageUniqueID`, `.xmp` sidecar, thumbnail file |
 
@@ -153,6 +179,7 @@ subsequently vanished.
 |---|---|
 | Scope empty but folder non-empty | `fail_terminal("Error Empty Scope")` |
 | Local path missing | IPS `failed`, error embeds both original and local path |
+| Complete EXIF/XMP not stored | Warning in the log only |
 | Thumbnail not written | IPS `failed`, error `thumbnail_generation_failed` |
 | Any exception | `record_failure` plus IPS `failed` |
 | Already done, no asset gap | `record_skip("metadata_already_done")` |

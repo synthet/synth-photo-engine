@@ -175,6 +175,7 @@ def test_metadata_run_does_not_record_a_thumbnail_without_its_orientation(tmp_pa
     monkeypatch.setattr(metadata_runner, "exif_extractor", SimpleNamespace(
         ensure_image_unique_id=lambda *a: "abc", extract_and_upsert_exif=lambda *a: None,
     ))
+    monkeypatch.setattr(metadata_runner, "full_metadata", SimpleNamespace(try_store_full_metadata=lambda *a: None))
     monkeypatch.setattr(metadata_runner, "xmp", SimpleNamespace(
         write_image_unique_id=lambda *a: True, extract_and_upsert_xmp=lambda *a: None,
     ))
