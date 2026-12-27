@@ -1,17 +1,50 @@
 ---
 type: Plan
 title: Bird species tag refresh plan
-description: Plan to replace outdated bird species tags on 26,775 images with the current classifier result, with a dry run first, a verified backup and an exact undo.
+description: Finished plan that refreshed outdated bird species tags. 26,775 images were classified again and 5,915 got a new tag, after a dry run and a verified backup, with an exact undo.
 resource: planning/bird-species-tag-refresh-plan.md
 tags: [planning, species, bioclip, maintenance]
-timestamp: 2026-12-23T00:00:00Z
+timestamp: 2026-12-27T00:00:00Z
 okf_version: 0.2
-status: proposed
+status: done
 ---
 
 # Bird species tag refresh plan
 
-**Status: proposed. Nothing has run, and no tag has changed.** Ticket `af-6cpk3`, related to #422.
+**Status: done on 2026-12-27.** 5,915 images have a new species tag. Ticket `af-6cpk3`, related to #422. The sections after
+"Result" are the plan as written before the run.
+
+## Result
+
+The dry run classified all 26,775 images without a failure:
+
+| Outcome | Images |
+|---|---:|
+| Tag would change | 6,008 |
+| Tag stays the same | 16,436 |
+| Classifier abstained, old tags kept | 2,552 |
+| No bird box found, old tags kept | 1,779 |
+
+**Judging.** The rules were fixed before any result was read. Two AI models judged 180 random bursts without seeing which tag was
+new. They are not owner labels, and both models are from one family, so they can share mistakes. All three groups passed.
+Counts are settled bursts:
+
+| Group | Settled of 60 | New tag right | An old tag right | New tag wrong | An old tag wrong |
+|---|---:|---:|---:|---:|---:|
+| Classifier tags, selected region | 52 | 39 | 24 | 13 | 45 |
+| No recorded author, selected region | 51 | 40 | 31 | 11 | 41 |
+| Only a stored box | 44 | 37 | 29 | 7 | 36 |
+
+**Applied.** The owner approved all three groups without hairy woodpecker (57 images) and mountain chickadee (36), because the judges
+found these new tags wrong in every settled case. A full dump was restored into a separate test database, where apply and undo ran
+on all 5,915 images. The live database followed: 500 images first, then 5,415 after the owner had looked at a sample. `verify` found
+5,915 new and 93 old tags, and nothing in between. Checksums of all other tags and all other image data did not change.
+
+**Known limits**
+
+- Some new tags are wrong. In the 147 settled random bursts the new tag was wrong in 25, and 18 images lost their only right tag.
+- A changed image has one species tag, even when two species are visible.
+- 4,331 images keep old tags that nobody has reviewed, because the classifier gave no answer.
 
 ## Why
 
@@ -105,7 +138,7 @@ all other later work.
 Three recent jobs stored crops at 1.1 to 6.4 seconds each, so the dry run may take roughly **8 to 48 hours** of GPU host time. It can
 stop and resume. The 200-image check gives a real rate. `apply` should be much shorter; it has not been measured.
 
-## Needs the owner's approval
+## Needed the owner's approval (all given)
 
 - running the dry run on the GPU host;
 - the backup and the first 500 writes;

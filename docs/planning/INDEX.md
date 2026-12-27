@@ -93,7 +93,7 @@ pointer; do not use these old tiers to reprioritize or select current work.
 | [localization-threshold-t-preregistration.md](localization-threshold-t-preregistration.md) | **Draft, owner to accept** (#638) — protocol for choosing the selection confidence threshold T on fresh blind labels, with the count of selections each T would revoke |
 | [reference-workflow-improvement-candidates.md](reference-workflow-improvement-candidates.md) | **Proposal** — versioned evidence, uncertainty-aware ranking, editable sequence boundaries, close-call review, calibration, caches, and diagnostics |
 | [visual-domain-router.md](visual-domain-router.md) | **Proposal ingest** — multi-label visual domain router + specialist (bird / animal / macro) analysis mapped onto specs 03–06, #423, #424; SR-1 conflict; new: macro focal-plane, generic part model, explicit missingness |
-| [bird-species-tag-refresh-plan.md](bird-species-tag-refresh-plan.md) | **Proposed**: replace outdated bird species tags on 26,775 images; dry run first, then backup, 500-image pilot and exact undo |
+| [bird-species-tag-refresh-plan.md](bird-species-tag-refresh-plan.md) | **Done** (2026-12-27): outdated bird species tags refreshed; 26,775 images classified again, 5,915 got a new tag; result, known limits and exact undo |
 
 ## Integrations (research)
 
