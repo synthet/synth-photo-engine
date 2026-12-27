@@ -38,6 +38,7 @@ REPOSITORY_ONLY = {
     "modules.vexlum.executors.python_handler",
     "modules.vexlum.providers.browser",
     "modules.vexlum.providers.db",
+    "modules.vexlum.providers.local",
     "modules.vexlum.providers.rest",
     "modules.vexlum.providers.system",
     "modules.vexlum.providers.tools",
@@ -86,7 +87,9 @@ def test_packaged_files_keep_their_place():
 
 def test_only_vexlum_and_its_helpers_are_packaged():
     others = {t for t in _packaged().values() if not t.startswith(("modules/vexlum/", "modules/mcp/"))}
-    assert others == {"modules/__init__.py", "modules/readonly_sql.py"}
+    assert others == {
+        "modules/__init__.py", "modules/config_rules.py", "modules/readonly_sql.py", "modules/redact_sensitive.py"
+    }
     data = {t for t in _packaged().values() if not t.endswith(".py")}
     assert data == {"modules/vexlum/LICENSE", "modules/vexlum/data/catalog.json"}
 
@@ -180,6 +183,45 @@ def test_cli_runs_with_nothing_reachable(command, tmp_path):
     assert "No database is configured" in data["db"]["error"]
     assert data["api"]["url"] == "http://127.0.0.1:9"
     assert not [s for s in ("reader", "s3cret") if s in run.stdout + run.stderr]
+
+
+def test_local_actions_need_nothing_else(command, tmp_path):
+    """Without an app, a database and VEXLUM_LOCAL_ROOTS: only the folder the program was started in is allowed."""
+    start, programs = tmp_path / "start", tmp_path / "programs"
+    rdf = 'xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xmp="http://ns.adobe.com/xap/1.0/"'
+    files = {
+        "a.jpg": "x",
+        "a.xmp": f'<rdf:RDF {rdf}><rdf:Description xmp:Rating="4"/></rdf:RDF>',
+        "config.json": '{"api_key": "s3cret"}',
+        "a.log": "found password=s3cret",
+        "../outside.log": "found",
+    }
+    start.mkdir()
+    programs.mkdir()
+    for name, content in files.items():
+        (start / name).write_text(content, encoding="utf-8")
+    answer = '[{"EXIF:Model": "Z8"}]'  # a stand-in for exiftool
+    if os.name == "nt":
+        (programs / "exiftool.bat").write_text(f"@echo {answer}\n", encoding="utf-8")
+    else:
+        (programs / "exiftool").write_text(f"#!/bin/sh\necho '{answer}'\n", encoding="utf-8")
+        (programs / "exiftool").chmod(0o755)
+    env = _env(tmp_path)
+    env["PATH"] = os.pathsep.join([str(programs), env.get("PATH", "")])
+
+    def run(op: str, **arguments: str) -> dict:
+        args = [command, "--json", "exec", f"local.{op}", "--args", json.dumps(arguments)]
+        done = subprocess.run(args, cwd=start, env=env, capture_output=True, text=True, timeout=60, check=False)
+        assert "s3cret" not in done.stdout + done.stderr
+        return json.loads(done.stdout)
+
+    assert run("photo_metadata", path="a.jpg")["data"]["metadata"] == {"EXIF:Model": "Z8"}
+    assert run("photo_sidecar", path="a.jpg")["data"]["properties"] == {"xmp:Rating": "4"}
+    config = run("check_config_file", path="config.json")["data"]
+    assert (config["ok"], config["settings_with_a_secret"]) == (True, ["api_key"])
+    found = run("search_log_file", path="a.log", text="found")["data"]["matches"]
+    assert found == [{"line": 1, "text": "found password=<redacted>"}]
+    assert run("search_log_file", path="../outside.log", text="found")["code"] == "policy_rejected"
 
 
 @pytest.mark.db

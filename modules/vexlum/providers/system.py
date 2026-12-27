@@ -37,7 +37,7 @@ def load_system_actions() -> list[dict[str, Any]]:
             "intent_examples": ["list all categories", "browse available actions"],
             "input_schema": {
                 "type": "object",
-                "properties": {"source": {"type": ["string", "null"], "description": "tool|api|db|browser|system"}},
+                "properties": {"source": {"type": ["string", "null"], "description": "tool|api|db|browser|local|system"}},
                 "additionalProperties": False,
             },
             "executor": {"kind": "system", "op": "categories"},

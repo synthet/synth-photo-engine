@@ -325,6 +325,10 @@ def _run(record: dict[str, Any], args: dict[str, Any], *, dry_run: bool, request
         if op == "execute":
             return sql.run_execute(args, dry_run=dry_run)
         return sql.run_schema(args)
+    if kind == "local":
+        from modules.vexlum.executors.local import run_local
+
+        return run_local(record, args)
     if kind == "system":
         op = record["executor"]["op"]
         return _status(args) if op == "status" else _categories(args)

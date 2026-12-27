@@ -15,7 +15,7 @@ export interface ToolDef {
     annotations?: Record<string, unknown>;
 }
 
-const SOURCE_ENUM = ["tool", "api", "db", "browser", "system"];
+const SOURCE_ENUM = ["tool", "api", "db", "browser", "local", "system"];
 const TIER_ENUM = ["read", "write", "destructive"];
 
 export const vexlumToolDefs: ToolDef[] = [
@@ -23,7 +23,7 @@ export const vexlumToolDefs: ToolDef[] = [
         name: SEARCH,
         description:
             "Step 1 of 3. BM25 search over every Vexlum Scoring capability: Python tools, REST API (api.*), " +
-            "PostgreSQL (db.*), browser automation (browser.*). Never executes anything.",
+            "PostgreSQL (db.*), browser automation (browser.*), local files (local.*). Never executes anything.",
         inputSchema: {
             type: "object",
             properties: {

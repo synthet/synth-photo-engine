@@ -14410,6 +14410,234 @@
    "title": "Wait For"
   },
   {
+   "action_id": "local.photo_metadata",
+   "aliases": [
+    "read exif",
+    "photo metadata",
+    "exiftool"
+   ],
+   "canonical_docs": [
+    "docs/technical/VEXLUM_MCP.md"
+   ],
+   "category": "local",
+   "description": "Reads the file itself with exiftool, which must be installed. Works without the app and the database.",
+   "executor": {
+    "kind": "local",
+    "op": "photo_metadata"
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "path": {
+      "description": "The photo. Full path, or relative to the folder the server was started in. It must be in an allowed folder.",
+      "minLength": 1,
+      "type": "string"
+     },
+     "tags": {
+      "description": "Only these tags, such as Model or EXIF:ISO. Default: all.",
+      "items": {
+       "type": "string"
+      },
+      "type": [
+       "array",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "type": "object"
+   },
+   "intent_examples": [
+    "what camera took this file",
+    "read exif of a photo file"
+   ],
+   "legacy_tool_name": null,
+   "native_dry_run": false,
+   "notes": [
+    "Paths belong to the machine or container that runs the server. VEXLUM_LOCAL_ROOTS sets the allowed folders; without it, only the folder the server was started in is allowed."
+   ],
+   "source": "local",
+   "tags": [
+    "local",
+    "photo",
+    "file",
+    "exif",
+    "iptc",
+    "metadata",
+    "exiftool",
+    "camera"
+   ],
+   "tier": "read",
+   "title": "Read the metadata of a photo file (EXIF, IPTC, XMP)"
+  },
+  {
+   "action_id": "local.photo_sidecar",
+   "aliases": [
+    "read xmp",
+    "photo sidecar",
+    "xmp sidecar"
+   ],
+   "canonical_docs": [
+    "docs/technical/VEXLUM_MCP.md"
+   ],
+   "category": "local",
+   "description": "Rating, label, keywords and every other property in the .xmp file beside a photo.",
+   "executor": {
+    "kind": "local",
+    "op": "photo_sidecar"
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "path": {
+      "description": "The photo or its .xmp file. Full path, or relative to the folder the server was started in. It must be in an allowed folder.",
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "type": "object"
+   },
+   "intent_examples": [
+    "read the xmp file of a photo",
+    "which rating is in the sidecar"
+   ],
+   "legacy_tool_name": null,
+   "native_dry_run": false,
+   "notes": [
+    "Paths belong to the machine or container that runs the server. VEXLUM_LOCAL_ROOTS sets the allowed folders; without it, only the folder the server was started in is allowed."
+   ],
+   "source": "local",
+   "tags": [
+    "local",
+    "photo",
+    "file",
+    "xmp",
+    "sidecar",
+    "rating",
+    "keywords"
+   ],
+   "tier": "read",
+   "title": "Read the XMP sidecar of a photo file"
+  },
+  {
+   "action_id": "local.check_config_file",
+   "aliases": [
+    "check config file",
+    "validate config file"
+   ],
+   "canonical_docs": [
+    "docs/technical/VEXLUM_MCP.md"
+   ],
+   "category": "local",
+   "description": "Finds broken JSON, repeated keys and wrong values in one file. It names settings that hold a secret and shows no secret value. Settings from other files or the environment are not taken into account.",
+   "executor": {
+    "kind": "local",
+    "op": "check_config_file"
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "path": {
+      "description": "The .json file. Full path, or relative to the folder the server was started in. It must be in an allowed folder.",
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "type": "object"
+   },
+   "intent_examples": [
+    "is this config.json file valid",
+    "check my environment.json file"
+   ],
+   "legacy_tool_name": null,
+   "native_dry_run": false,
+   "notes": [
+    "Paths belong to the machine or container that runs the server. VEXLUM_LOCAL_ROOTS sets the allowed folders; without it, only the folder the server was started in is allowed."
+   ],
+   "source": "local",
+   "tags": [
+    "local",
+    "file",
+    "config",
+    "json",
+    "validate",
+    "settings"
+   ],
+   "tier": "read",
+   "title": "Check a config.json or environment.json file"
+  },
+  {
+   "action_id": "local.search_log_file",
+   "aliases": [
+    "search log file",
+    "grep log file"
+   ],
+   "canonical_docs": [
+    "docs/technical/VEXLUM_MCP.md"
+   ],
+   "category": "local",
+   "description": "Returns the last lines that hold the text, ignoring case. After the name of a secret, such as password or token, the rest of a line is masked, and the search doesn't find what is masked. Of a file over 20 MB, only the end is searched.",
+   "executor": {
+    "kind": "local",
+    "op": "search_log_file"
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "limit": {
+      "default": 50,
+      "maximum": 500,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "path": {
+      "description": "The log file (.log, .out, .err or .jsonl, also with a number after it). Full path, or relative to the folder the server was started in. It must be in an allowed folder.",
+      "minLength": 1,
+      "type": "string"
+     },
+     "text": {
+      "description": "Plain text, no pattern",
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "path",
+     "text"
+    ],
+    "type": "object"
+   },
+   "intent_examples": [
+    "find a text in a log file",
+    "search a local log for an error"
+   ],
+   "legacy_tool_name": null,
+   "native_dry_run": false,
+   "notes": [
+    "Paths belong to the machine or container that runs the server. VEXLUM_LOCAL_ROOTS sets the allowed folders; without it, only the folder the server was started in is allowed."
+   ],
+   "source": "local",
+   "tags": [
+    "local",
+    "file",
+    "log",
+    "search",
+    "grep",
+    "errors"
+   ],
+   "tier": "read",
+   "title": "Search a log file for a text"
+  },
+  {
    "action_id": "system.status",
    "aliases": [
     "vexlum status",
@@ -14469,7 +14697,7 @@
     "additionalProperties": false,
     "properties": {
      "source": {
-      "description": "tool|api|db|browser|system",
+      "description": "tool|api|db|browser|local|system",
       "type": [
        "string",
        "null"
