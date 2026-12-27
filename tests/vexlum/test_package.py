@@ -1,8 +1,8 @@
-"""The vexlum package (packaging/vexlum): what it contains, and that it works without the repository.
+"""The standalone package (packaging/synth-photo-engine-mcp): what it contains, and that it works without the repository.
 
 The tests of the installed package need two variables, which the CI job ``vexlum-package`` sets:
-``VEXLUM_PACKAGE_WHEEL`` (the built wheel) and ``VEXLUM_PACKAGE_COMMAND`` (``vexlum`` in an environment that holds only
-that wheel).
+``VEXLUM_PACKAGE_WHEEL`` (the built wheel) and ``VEXLUM_PACKAGE_COMMAND`` (``synth-photo-engine-mcp`` in an environment
+that holds only that wheel).
 """
 
 from __future__ import annotations
@@ -21,7 +21,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "packaging" / "vexlum"
+NAME = "synth-photo-engine-mcp"
+PACKAGE = ROOT / "packaging" / NAME
 HEALTH = "api.health.health_check"
 
 # Imported by packaged files only in repository mode. Standalone mode never reaches these imports.
@@ -148,9 +149,19 @@ def _env(home: Path, **extra: str) -> dict[str, str]:
 
 def test_wheel_contains_exactly_the_listed_files():
     names = set(zipfile.ZipFile(_from_env("VEXLUM_PACKAGE_WHEEL")).namelist())
-    info = f"vexlum-{_project()['project']['version']}.dist-info/"
+    info = f"{NAME.replace('-', '_')}-{_project()['project']['version']}.dist-info/"
     metadata = {info + name for name in ("METADATA", "WHEEL", "entry_points.txt", "RECORD")}
     assert names == set(_packaged().values()) | metadata
+
+
+def test_package_has_its_name_and_both_commands(command, tmp_path):
+    assert _project()["project"]["name"] == NAME
+    path = Path(command)
+    assert path.stem == NAME
+    for name in (NAME, "vexlum"):
+        run = [str(path.with_name(name + path.suffix)), "--json", "resolve", "system.status"]
+        out = subprocess.run(run, cwd=tmp_path, env=_env(tmp_path), capture_output=True, text=True, timeout=60, check=True)
+        assert json.loads(out.stdout)["action_id"] == "system.status"
 
 
 def test_cli_runs_with_nothing_reachable(command, tmp_path):
@@ -180,7 +191,7 @@ def test_stdio_server_answers_from_the_installed_package(command, app, tmp_path,
 
     async def talk() -> dict[str, dict]:
         async with stdio_client(server) as (read, write), ClientSession(read, write) as session:
-            await session.initialize()
+            started = await session.initialize()
 
             async def call(tool: str, **arguments) -> dict:
                 result = await session.call_tool(tool, arguments)
@@ -189,6 +200,7 @@ def test_stdio_server_answers_from_the_installed_package(command, app, tmp_path,
 
             query = {"query": "SELECT 6 * 7 AS answer, current_database() AS db"}
             return {
+                "name": started.serverInfo.name,
                 "status": await call("execute", action_id="system.status"),
                 "search": await call("search", query="read-only sql query", limit=5),
                 "resolve": await call("resolve", action_id=HEALTH),
@@ -198,6 +210,7 @@ def test_stdio_server_answers_from_the_installed_package(command, app, tmp_path,
             }
 
     out = asyncio.run(asyncio.wait_for(talk(), 90))
+    assert out["name"] == NAME
     status = out["status"]["data"]
     assert (status["mode"], status["api"]["reachable"], status["db"]["reachable"]) == ("standalone", True, True)
     found = {row["action_id"]: row["available"] for row in out["search"]["results"]}
