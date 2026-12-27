@@ -6,6 +6,7 @@ import platform
 import re
 import shutil
 import subprocess
+import uuid
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -749,6 +750,33 @@ def _row_val(row, col_name):
         pass
     return None
 
+def _publish_jpeg(img: Image.Image, final_path: str, *, quality: int, orientation_from: str | None = None) -> None:
+    """
+    Save ``img`` at ``final_path``, optionally with the Orientation of the RAW ``orientation_from``.
+
+    The file appears at ``final_path`` only when it is complete. An untagged JPEG there would be
+    used from then on and show a portrait RAW sideways. Raises if the tag can't be copied in time.
+    """
+    temp_path = f"{final_path}.{uuid.uuid4().hex}.jpg"
+    try:
+        img.save(temp_path, "JPEG", quality=quality)
+        if orientation_from is not None and shutil.which("exiftool"):
+            cmd = ["exiftool", "-TagsFromFile", str(orientation_from), "-Orientation", "-overwrite_original", temp_path]
+            for attempt, timeout in enumerate(EXIFTOOL_TIMEOUTS, start=1):
+                try:
+                    subprocess.run(cmd, capture_output=True, timeout=timeout)
+                    break
+                except subprocess.TimeoutExpired:
+                    logger.warning("exiftool -Orientation timed out after %ss: %s", timeout, orientation_from)
+                    # exiftool refuses the next attempt while this partial file exists.
+                    Path(f"{temp_path}_exiftool_tmp").unlink(missing_ok=True)
+                    if attempt == len(EXIFTOOL_TIMEOUTS):
+                        raise
+        os.replace(temp_path, final_path)
+    finally:
+        Path(temp_path).unlink(missing_ok=True)
+
+
 def generate_thumbnail(image_path, source_path=None):
     """
     Generates a thumbnail for the image if it doesn't exist.
@@ -821,12 +849,8 @@ def generate_thumbnail(image_path, source_path=None):
                 img = img.convert('RGB')
 
             img.thumbnail(MAX_SIZE)
-            img.save(thumb_path, "JPEG", quality=85)
-
-            # Copy EXIF orientation from original
-            if is_raw and not pixels_upright and shutil.which("exiftool"):
-                cmd = ["exiftool", "-TagsFromFile", str(read_path), "-Orientation", "-overwrite_original", thumb_path]
-                subprocess.run(cmd, capture_output=True, timeout=10)
+            needs_tag = is_raw and not pixels_upright
+            _publish_jpeg(img, thumb_path, quality=85, orientation_from=read_path if needs_tag else None)
 
             return thumb_path
 
@@ -878,13 +902,7 @@ def generate_preview(image_path):
         # Full HD is usually > 1600 width, but we accept > 1000 for previews
         if img.width > 1000:
             try:
-                img.save(preview_path, "JPEG", quality=90)
-                
-                # Copy EXIF orientation from original
-                if shutil.which("exiftool"):
-                    cmd = ["exiftool", "-TagsFromFile", str(image_path), "-Orientation", "-overwrite_original", preview_path]
-                    subprocess.run(cmd, capture_output=True, timeout=10)
-                
+                _publish_jpeg(img, preview_path, quality=90, orientation_from=image_path)
                 return preview_path
             except Exception as e:
                 print(f"Failed to save extracted preview: {e}")
@@ -902,7 +920,7 @@ def generate_preview(image_path):
                 rgb = raw.postprocess(use_camera_wb=True, bright=1.0, user_sat=None)
                 img = Image.fromarray(rgb)
                 # rawpy's postprocess already rotates; copying the RAW's Orientation would rotate it twice.
-                img.save(preview_path, "JPEG", quality=90)
+                _publish_jpeg(img, preview_path, quality=90)
 
                 return preview_path
         except ImportError:
