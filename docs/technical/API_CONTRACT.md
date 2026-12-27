@@ -484,7 +484,7 @@ Table and rules: [DB_SCHEMA.md](DB_SCHEMA.md#custom-metadata-entries-af-1bg5x-re
   since, the answer is 409. Replacing or changing an entry with `source: user` without it is also 409.
 - Lists leave out `data` and `provenance` unless `include_data` is set (`has_data` says whether there is any), and
   show a vector only as `embedding_dim`. A search shortens `content` to 1,000 characters.
-- Limits: `content` 100,000 characters, `data` and `provenance` 1 MB each, 16,000 dimensions. Invalid input is 422, a
+- Limits: `content` 100,000 characters, `data` and `provenance` 1 MB and 64 levels of nesting each, 16,000 dimensions. Invalid input is 422, a
   search that takes over 30 seconds is 503.
 - Not on `/public/api`: entries can hold private notes, positions and serial numbers. Show `content` as plain text.
 

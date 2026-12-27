@@ -25,6 +25,8 @@ from modules import config, db_postgres
 USER_SOURCE = "user"
 MAX_JSON_BYTES = 1_000_000
 MAX_CONTENT_CHARS = 100_000
+# Deeper JSON can be stored, but the API can't put it into a response any more.
+MAX_JSON_DEPTH = 64
 MAX_VECTOR_DIM = 16_000
 MAX_BATCH = 500
 SEARCH_CONTENT_CHARS = 1_000
@@ -71,17 +73,19 @@ def _clean_text(value: str) -> str:
     return value.replace("\x00", "").encode("utf-8", "replace").decode("utf-8")
 
 
-def clean_json(value: Any) -> Any:
+def clean_json(value: Any, max_depth: int | None = None) -> Any:
     """The same value with every string in it cleaned. Raises ``ValueError`` when it is nested too deeply."""
 
-    def clean(item: Any) -> Any:
+    def clean(item: Any, depth: int = 1) -> Any:
         if isinstance(item, str):
             return _clean_text(item)
+        if not isinstance(item, (dict, list, tuple)):
+            return item
+        if max_depth is not None and depth > max_depth:
+            raise ValueError(f"it is nested more than {max_depth} levels deep")
         if isinstance(item, dict):
-            return {_clean_text(str(k)): clean(v) for k, v in item.items()}
-        if isinstance(item, (list, tuple)):
-            return [clean(v) for v in item]
-        return item
+            return {_clean_text(str(k)): clean(v, depth + 1) for k, v in item.items()}
+        return [clean(v, depth + 1) for v in item]
 
     try:
         return clean(value)
@@ -95,7 +99,7 @@ def _json_object(value: Any, field: str) -> str:
     if not isinstance(value, dict):
         raise ValueError(f"{field} must be a JSON object")
     try:
-        text = json.dumps(clean_json(value), ensure_ascii=False, allow_nan=False)
+        text = json.dumps(clean_json(value, MAX_JSON_DEPTH), ensure_ascii=False, allow_nan=False)
     except (TypeError, ValueError, RecursionError) as e:
         raise ValueError(f"{field} isn't valid JSON: {e}") from None
     if len(text.encode("utf-8")) > MAX_JSON_BYTES:

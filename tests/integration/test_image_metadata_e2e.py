@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import math
 from datetime import timedelta
 from pathlib import Path
@@ -369,6 +370,38 @@ def test_api_refuses_broken_bodies_without_a_server_error(client, photo, body):
                         ("POST", "/api/metadata/similar"), ("PATCH", "/api/metadata/1")):
         status = _send(client, method, url, body).status_code
         assert status in (400, 404, 422) or (status == 200 and "[[[" in body), (method, url, status)
+
+
+def _nested(levels):
+    """A JSON object with this many levels of nesting."""
+    return json.loads('{"a": ' + "[" * (levels - 1) + "1" + "]" * (levels - 1) + "}")
+
+
+@pytest.mark.parametrize("field", ["data", "provenance"])
+@pytest.mark.parametrize("levels", [store.MAX_JSON_DEPTH + 1, 150, 400])
+def test_api_refuses_deep_json_before_it_is_stored(client, photo, field, levels):
+    note = _note(photo, "before")
+    deep = {field: _nested(levels)}
+    new = {"kind": "deep", "source": "m", **deep}
+    assert client.put(f"/api/images/{photo}/metadata", json=new).status_code == 422
+    assert client.post("/api/metadata/batch", json={"entries": [{**new, "image_id": photo}]}).status_code == 422
+    assert client.patch(f"/api/metadata/{note['id']}", json={
+        "content": "after", "expected_updated_at": note["updated_at"].isoformat(), **deep}).status_code == 422
+    assert [e["content"] for e in store.list_entries(photo)] == ["before"]
+
+
+def test_api_reads_back_the_deepest_allowed_json(client, photo):
+    deep = _nested(store.MAX_JSON_DEPTH)
+    body = {"kind": "deep", "source": "m", "data": deep, "provenance": deep}
+    put = client.put(f"/api/images/{photo}/metadata", json=body)
+    assert put.status_code == 200
+    batch = {"entries": [{**body, "image_id": photo, "version": "2"}]}
+    assert client.post("/api/metadata/batch", json=batch).status_code == 200
+    assert client.get(f"/api/metadata/{put.json()['id']}").json()["data"] == deep
+    for url, params in ((f"/api/images/{photo}/metadata", {}), ("/api/metadata", {"kind": "deep"})):
+        answer = client.get(url, params={**params, "include_data": True})
+        assert answer.status_code == 200
+        assert [e["data"] for e in answer.json()["entries"]] == [deep, deep]
 
 
 @pytest.mark.parametrize("contains", ["[" * 5000, '{"a":' * 1500 + "1" + "}" * 1500, "NaN", '{"a": NaN}'])
