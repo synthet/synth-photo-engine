@@ -82,6 +82,7 @@ def test_four_combinations(standalone, app, app_on, db_on):
 
     status = _status()
     assert (status["mode"], status["api"]["reachable"], status["db"]["reachable"]) == ("standalone", app_on, db_on)
+    assert status["server"] == "synth-photo-engine-mcp"
     expected = {"api": app_on, "db": db_on, "system": True, "tool": False, "browser": False}
     assert {name: s["available"] for name, s in status["sources"].items()} == expected
 
@@ -278,6 +279,7 @@ def test_repository_status_does_not_show_credentials(monkeypatch, app, caplog, m
     monkeypatch.setenv("VEXLUM_API_URL", address)
     caplog.set_level("DEBUG")
     status = _status()
+    assert status["server"] == "vexlum"
     if malformed:
         assert (status["api"]["url"], status["api"]["reachable"]) == (None, False)
         assert "VEXLUM_API_URL is not a valid address" in status["api"]["error"]

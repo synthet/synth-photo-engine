@@ -218,6 +218,7 @@ def test_stdio_server_answers_from_the_installed_package(command, app, tmp_path,
     out = asyncio.run(asyncio.wait_for(talk(), 90))
     assert out["name"] == NAME
     status = out["status"]["data"]
+    assert status["server"] == NAME
     assert (status["mode"], status["api"]["reachable"], status["db"]["reachable"]) == ("standalone", True, True)
     found = {row["action_id"]: row["available"] for row in out["search"]["results"]}
     assert found["db.query"] is True
