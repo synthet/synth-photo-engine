@@ -160,7 +160,8 @@ def test_package_has_its_name_and_both_commands(command, tmp_path):
     assert path.stem == NAME
     for name in (NAME, "vexlum"):
         def run(*args: str, exe: str = str(path.with_name(name + path.suffix))) -> subprocess.CompletedProcess[str]:
-            return subprocess.run([exe, *args], cwd=tmp_path, env=_env(tmp_path), capture_output=True, text=True, timeout=60)
+            return subprocess.run([exe, *args], cwd=tmp_path, env=_env(tmp_path), capture_output=True, text=True,
+                                  timeout=60, check=False)
 
         assert json.loads(run("--json", "resolve", "system.status").stdout)["action_id"] == "system.status"
         assert run("--help").stdout.startswith(f"usage: {name} ")
