@@ -17,7 +17,7 @@ Usage:
   vexlum list [--source S] [--category C] [--tier T]
   vexlum status
   vexlum --version
-Flags: --json prints raw envelopes. Sources: tool|api|db|browser|system. Tiers: read|write|destructive.
+Flags: --json prints raw envelopes. Sources: tool|api|db|browser|local|system. Tiers: read|write|destructive.
 `;
 
 export class CliUsageError extends Error {}

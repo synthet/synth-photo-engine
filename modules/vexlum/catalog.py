@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[2]
 # Generated in the full environment; the only catalog source in standalone mode.
 PACKAGED_CATALOG_PATH = Path(__file__).resolve().parent / "data" / "catalog.json"
-SOURCES = ("tool", "api", "db", "browser", "system")
+SOURCES = ("tool", "api", "db", "browser", "local", "system")
 SNAPSHOT_VERSION = 1
 
 _WATCHED = (
@@ -46,6 +46,7 @@ _FINGERPRINTED_CODE = (
     ROOT / "modules" / "vexlum" / "providers" / "rest.py",
     ROOT / "modules" / "vexlum" / "providers" / "db.py",
     ROOT / "modules" / "vexlum" / "providers" / "browser.py",
+    ROOT / "modules" / "vexlum" / "providers" / "local.py",
     ROOT / "modules" / "vexlum" / "providers" / "system.py",
 )
 
@@ -133,6 +134,10 @@ def _load_provider(name: str) -> list[dict[str, Any]]:
             from modules.vexlum.providers.browser import load_browser_actions
 
             return load_browser_actions()
+        if name == "local":
+            from modules.vexlum.providers.local import load_local_actions
+
+            return load_local_actions()
         if name == "system":
             from modules.vexlum.providers.system import load_system_actions
 

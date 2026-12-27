@@ -4,7 +4,7 @@ Record shape (all providers)::
 
     {
         "action_id": str,            # e.g. diagnostics.get_error_summary, api.scoring.start_scoring
-        "source": "tool" | "api" | "db" | "browser" | "system",
+        "source": "tool" | "api" | "db" | "browser" | "local" | "system",
         "title": str,
         "description": str,
         "category": str,

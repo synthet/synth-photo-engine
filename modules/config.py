@@ -7,6 +7,8 @@ import time
 from importlib.util import find_spec
 from pathlib import Path
 
+from modules.config_rules import value_issues
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 CONFIG_FILE = BASE_DIR / "config.json"
 ENVIRONMENT_FILE = BASE_DIR / "environment.json"
@@ -377,58 +379,9 @@ def validate_config() -> dict:
     if not data:
         issues.append("config.json and environment.json are missing, empty, or failed to parse")
 
-    proc = data.get("processing") or {}
-    for key in ("prep_queue_size", "scoring_queue_size", "result_queue_size"):
-        v = proc.get(key)
-        if v is not None and (not isinstance(v, int) or v <= 0):
-            issues.append(f"processing.{key} must be a positive integer (got {v!r})")
-
-    cb = proc.get("clustering_batch_size")
-    if cb is not None and (not isinstance(cb, int) or cb <= 0):
-        issues.append(f"processing.clustering_batch_size must be a positive integer (got {cb!r})")
-
-    me = proc.get("mobilenet_engine")
-    if me is not None and me not in ("tensorflow", "torch"):
-        issues.append(f"processing.mobilenet_engine must be 'tensorflow' or 'torch' (got {me!r})")
-
-    mq = (data.get("scoring") or {}).get("musiq_engine")
-    if mq is not None and mq not in ("tensorflow", "pyiqa"):
-        issues.append(f"scoring.musiq_engine must be 'tensorflow' or 'pyiqa' (got {mq!r})")
-
-    for name, value in (("processing.mobilenet_engine", me), ("scoring.musiq_engine", mq)):
-        if value == "tensorflow" and find_spec("tensorflow") is None:
-            issues.append(f"{name} is 'tensorflow', but TensorFlow is not installed (the app image has none)")
-
-    sjv = proc.get("strict_job_completion_verify")
-    if sjv is not None and not isinstance(sjv, bool):
-        issues.append(f"processing.strict_job_completion_verify must be a boolean when set (got {sjv!r})")
-
-    prd = proc.get("post_run_data_quality_audit")
-    if prd is not None and not isinstance(prd, bool):
-        issues.append(f"processing.post_run_data_quality_audit must be a boolean when set (got {prd!r})")
-
-    prf = proc.get("post_run_audit_fail_job_on_issues")
-    if prf is not None and not isinstance(prf, bool):
-        issues.append(f"processing.post_run_audit_fail_job_on_issues must be a boolean when set (got {prf!r})")
-
-    db_sec = data.get("database") or {}
-    engine = get_database_engine()
-
-    if engine == "firebird":
-        if not str(db_sec.get("filename") or "").strip():
-            issues.append("database.filename should be set to the Firebird database file name")
-    elif engine == "postgres":
-        for k in ["host", "port", "dbname", "user"]:
-            if not db_sec.get("postgres", {}).get(k):
-                issues.append(f"database.postgres.{k} is required when engine is postgres")
-    elif engine == "api":
-        api_url = str(db_sec.get("api_url") or (db_sec.get("api") or {}).get("url") or "").strip()
-        if not api_url:
-            issues.append("database.api_url (or database.api.url) is required when engine is api")
-    else:
-        issues.append(
-            f"database.engine must be 'firebird', 'postgres', or 'api' (got {engine!r})"
-        )
+    issues += value_issues(
+        data, engine=get_database_engine(), tensorflow_installed=find_spec("tensorflow") is not None
+    )
 
     for path_key in ("scoring_input_path", "tagging_input_path", "stacks_input_path", "culling_input_path", "selection_input_path"):
         p = data.get(path_key)
@@ -438,14 +391,6 @@ def validate_config() -> dict:
     log_dir = (data.get("system") or {}).get("log_dir")
     if log_dir and not os.path.isdir(os.path.abspath(log_dir)):
         warnings.append(f"system.log_dir is not an existing directory: {log_dir}")
-
-    idx = data.get("indexing") or {}
-    if idx.get("nikon_nef_only") is not None and not isinstance(idx.get("nikon_nef_only"), bool):
-        issues.append("indexing.nikon_nef_only must be a boolean when set")
-    excl = idx.get("excluded_paths")
-    if excl is not None:
-        if not isinstance(excl, list) or any(not isinstance(x, str) for x in excl):
-            issues.append("indexing.excluded_paths must be a list of strings when set")
 
     return {
         "ok": len(issues) == 0,

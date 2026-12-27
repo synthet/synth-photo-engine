@@ -15,7 +15,7 @@ export interface ToolDef {
     annotations?: Record<string, unknown>;
 }
 
-const SOURCE_ENUM = ["tool", "api", "db", "browser", "system"];
+const SOURCE_ENUM = ["tool", "api", "db", "browser", "local", "system"];
 const TIER_ENUM = ["read", "write", "destructive"];
 
 export const vexlumToolDefs: ToolDef[] = [

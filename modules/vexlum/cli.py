@@ -32,7 +32,7 @@ def _parser(prog: str) -> argparse.ArgumentParser:
 
     s = sub.add_parser("search", help="find actions")
     s.add_argument("query", nargs="*")
-    s.add_argument("--source", choices=["tool", "api", "db", "browser", "system"])
+    s.add_argument("--source", choices=["tool", "api", "db", "browser", "local", "system"])
     s.add_argument("--category")
     s.add_argument("--tier", choices=["read", "write", "destructive"])
     s.add_argument("--limit", type=int, default=10)
@@ -52,7 +52,7 @@ def _parser(prog: str) -> argparse.ArgumentParser:
     e.add_argument("--request-id")
 
     lst = sub.add_parser("list", help="list actions (no query)")
-    lst.add_argument("--source", choices=["tool", "api", "db", "browser", "system"])
+    lst.add_argument("--source", choices=["tool", "api", "db", "browser", "local", "system"])
     lst.add_argument("--category")
     lst.add_argument("--tier", choices=["read", "write", "destructive"])
 
