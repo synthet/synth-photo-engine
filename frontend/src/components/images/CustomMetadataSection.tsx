@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, isNotFound, parseApiErrorDetail } from '@/api/client'
 import { metadataApi, type MetadataEntry, type UserEntryKind } from '@/api/metadata'
+import { useMetadataDraftStore, type MetadataDraft, type MetadataEditing } from '@/stores/metadataDraftStore'
 import { Button } from '@/components/ui/button'
 import { CollapsibleInspectorSection } from './InspectorPrimitives'
 import { RawJson } from './inspectorSections'
@@ -18,19 +19,15 @@ const KIND_LABELS: Record<string, string> = {
 const KIND_ORDER = Object.keys(KIND_LABELS)
 const MAX_CONTENT = 100_000
 
-/** Text being written: a new entry, or an edit of the entry with this id. */
-interface Draft {
-  kind: UserEntryKind
-  text: string
-  id?: number
-  updatedAt?: string
-}
-
-/** Kept outside the component, so that text survives a step to the next photo and back. */
-const drafts = new Map<number, Draft>()
+const NOT_EDITING: MetadataEditing = {}
 
 function isEditable(entry: MetadataEntry): boolean {
   return entry.source === 'user' && (entry.kind === 'note' || entry.kind === 'description')
+}
+
+/** The user's description has no name, so there is one per photo; another would answer 409. */
+function isOwnDescription(entry: MetadataEntry): boolean {
+  return entry.kind === 'description' && isEditable(entry) && entry.name === ''
 }
 
 function message(error: unknown): string {
@@ -52,68 +49,72 @@ export function CustomMetadataSection(props: { imageId: number; collapseAllToken
 function Section({ imageId, collapseAllToken }: { imageId: number; collapseAllToken?: number }) {
   const queryClient = useQueryClient()
   const queryKey = ['image', imageId, 'metadata']
-  const [draft, setDraftState] = useState<Draft | undefined>(() => drafts.get(imageId))
-  const [notice, setNotice] = useState<string>()
-
-  const setDraft = (next: Draft | undefined) => {
-    if (next) drafts.set(imageId, next)
-    else drafts.delete(imageId)
-    setDraftState(next)
-  }
+  const { draft, notice, saving = false } = useMetadataDraftStore((s) => s.editing[imageId]) ?? NOT_EDITING
+  const update = useMetadataDraftStore((s) => s.update)
 
   const list = useQuery({ queryKey, queryFn: () => metadataApi.list(imageId) })
   const entries = list.data?.entries ?? []
   const refresh = () => queryClient.invalidateQueries({ queryKey })
 
-  const save = useMutation({
-    mutationFn: (d: Draft) =>
-      d.id !== undefined && d.updatedAt !== undefined
-        ? metadataApi.edit(d.id, d.text, d.updatedAt)
-        : metadataApi.add(imageId, d.kind, d.text),
-    onSuccess: () => {
-      setDraft(undefined)
-      setNotice(undefined)
-      void refresh()
-    },
-    onError: async (error, d) => {
-      void refresh()
-      if (d.id !== undefined && isNotFound(error)) {
-        setDraft({ kind: d.kind, text: d.text })
-        setNotice('This entry was deleted in the meantime. Your text is still here; save it as a new entry.')
-      } else if (d.id !== undefined && error instanceof ApiError && error.status === 409) {
-        const current = await metadataApi.get(d.id).catch(() => undefined)
-        if (current) {
-          setDraft({ ...d, updatedAt: current.updated_at })
-          setNotice(
-            'This entry was changed in the meantime. Your text is still here; saving again replaces this one: ' +
-              (current.content ?? ''),
-          )
-        } else setNotice(message(error))
-      } else setNotice(message(error))
-    },
-  })
+  /** The text stays; the next save replaces `stored`, which the notice shows. */
+  const warn = (current: MetadataDraft, stored: MetadataEntry, reason: string) =>
+    update(imageId, {
+      draft: { ...current, id: stored.id, updatedAt: stored.updated_at },
+      notice: `${reason} Your text is still here; saving again replaces this one: ${stored.content ?? ''}`,
+    })
+
+  const start = (next: MetadataDraft) => update(imageId, { draft: next, notice: undefined })
+
+  const save = async (current: MetadataDraft) => {
+    update(imageId, { saving: true })
+    const { id, updatedAt } = current
+    try {
+      if (id !== undefined && updatedAt !== undefined) await metadataApi.edit(id, current.text, updatedAt)
+      else await metadataApi.add(imageId, current.kind, current.text)
+      update(imageId, { draft: undefined, notice: undefined })
+    } catch (error) {
+      const conflict = error instanceof ApiError && error.status === 409
+      if (id !== undefined && isNotFound(error)) {
+        update(imageId, {
+          draft: { kind: current.kind, text: current.text },
+          notice: 'This entry was deleted in the meantime. Your text is still here; save it as a new entry.',
+        })
+      } else if (conflict && id !== undefined) {
+        const stored = await metadataApi.get(id).catch(() => undefined)
+        if (stored) warn(current, stored, 'This entry was changed in the meantime.')
+        else update(imageId, { notice: message(error) })
+      } else if (conflict) {
+        const now = await metadataApi.list(imageId).catch(() => undefined)
+        const stored = now?.entries.find((e) => isOwnDescription(e))
+        if (stored) warn(current, stored, 'There is a description already.')
+        else update(imageId, { notice: message(error) })
+      } else update(imageId, { notice: message(error) })
+    }
+    update(imageId, { saving: false })
+    void refresh()
+  }
 
   const remove = useMutation({
     mutationFn: (entry: MetadataEntry) => metadataApi.remove(entry.id, entry.updated_at),
-    onSuccess: () => setNotice(undefined),
+    onSuccess: () => update(imageId, { notice: undefined }),
     onError: (error) =>
-      setNotice(
-        error instanceof ApiError && error.status === 409
-          ? 'Not deleted: this entry was changed in the meantime.'
-          : message(error),
-      ),
+      update(imageId, {
+        notice:
+          error instanceof ApiError && error.status === 409
+            ? 'Not deleted: this entry was changed in the meantime.'
+            : message(error),
+      }),
     onSettled: () => void refresh(),
   })
 
-  // The owner's description has no name, so there is one per photo; more would answer 409.
-  const hasDescription = entries.some((e) => e.kind === 'description' && isEditable(e) && e.name === '')
+  const hasDescription = entries.some(isOwnDescription)
 
   const editor = draft && (
     <form
       className="space-y-2"
       onSubmit={(e) => {
         e.preventDefault()
-        if (draft.text.trim() && !save.isPending) save.mutate(draft)
+        if (draft.text.trim() && !saving) void save(draft)
       }}
     >
       <textarea
@@ -121,23 +122,20 @@ function Section({ imageId, collapseAllToken }: { imageId: number; collapseAllTo
         aria-label={draft.kind === 'note' ? 'Note text' : 'Description text'}
         value={draft.text}
         maxLength={MAX_CONTENT}
-        disabled={save.isPending}
-        onChange={(e) => setDraft({ ...draft, text: e.target.value })}
+        disabled={saving}
+        onChange={(e) => update(imageId, { draft: { ...draft, text: e.target.value } })}
         rows={4}
         className="w-full text-xs p-2 rounded border border-[var(--color-border)] bg-[var(--color-bg-primary)] text-[var(--color-text-primary)]"
       />
       <div className="flex gap-2">
-        <Button type="submit" size="xs" variant="primary" loading={save.isPending} disabled={!draft.text.trim()}>
+        <Button type="submit" size="xs" variant="primary" loading={saving} disabled={!draft.text.trim()}>
           Save
         </Button>
         <Button
           size="xs"
           type="button"
-          disabled={save.isPending}
-          onClick={() => {
-            setDraft(undefined)
-            setNotice(undefined)
-          }}
+          disabled={saving}
+          onClick={() => update(imageId, { draft: undefined, notice: undefined })}
         >
           Cancel
         </Button>
@@ -164,11 +162,11 @@ function Section({ imageId, collapseAllToken }: { imageId: number; collapseAllTo
         {draft && !entries.some((e) => e.id === draft.id) && editor}
         {!draft && list.data && (
           <div className="flex gap-2">
-            <Button size="xs" onClick={() => setDraft({ kind: 'note', text: '' })}>
+            <Button size="xs" onClick={() => start({ kind: 'note', text: '' })}>
               Add note
             </Button>
             {!hasDescription && (
-              <Button size="xs" onClick={() => setDraft({ kind: 'description', text: '' })}>
+              <Button size="xs" onClick={() => start({ kind: 'description', text: '' })}>
                 Add description
               </Button>
             )}
@@ -187,7 +185,7 @@ function Section({ imageId, collapseAllToken }: { imageId: number; collapseAllTo
                 editor={draft?.id === entry.id ? editor : undefined}
                 locked={draft !== undefined || remove.isPending}
                 onEdit={() =>
-                  setDraft({
+                  start({
                     kind: entry.kind as UserEntryKind,
                     text: entry.content ?? '',
                     id: entry.id,

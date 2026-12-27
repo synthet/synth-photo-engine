@@ -127,6 +127,80 @@ describe('CustomMetadataSection', () => {
     expect((await screen.findByRole('textbox') as HTMLTextAreaElement).value).toBe('unsaved')
   })
 
+  const conflict = () => {
+    stored = [entry(1)]
+    api.get.mockResolvedValue(entry(1, { content: 'from elsewhere', updated_at: T2 }))
+    return new ApiError(409, '{"detail":"changed"}')
+  }
+  const away = async (view: { goTo: (i: number) => void }) => {
+    view.goTo(imageId + 5000)
+    expect(screen.queryByRole('textbox')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+  }
+
+  it('still shows the conflict after a step to another photo and back', async () => {
+    api.edit.mockRejectedValueOnce(conflict())
+    const view = show(imageId)
+    await click('Edit')
+    type('my text')
+    await click('Save')
+    await screen.findByRole('alert')
+    await away(view)
+    view.goTo(imageId)
+    expect((await screen.findByRole('alert')).textContent).toContain('from elsewhere')
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('my text')
+  })
+
+  it('shows a conflict that arrives while another photo is open', async () => {
+    let answer: (error: Error) => void = () => {}
+    const error = conflict()
+    api.edit.mockImplementationOnce(() => new Promise((_, reject) => { answer = reject }))
+    const view = show(imageId)
+    await click('Edit')
+    type('my text')
+    await click('Save')
+    await away(view)
+    view.goTo(imageId)
+    expect((await button('Save')).hasAttribute('disabled')).toBe(true) // still saving: no second request
+    await away(view)
+    answer(error)
+    await waitFor(() => expect(api.get).toHaveBeenCalled())
+    view.goTo(imageId)
+    expect((await screen.findByRole('alert')).textContent).toContain('from elsewhere')
+    expect(api.edit).toHaveBeenCalledTimes(1)
+  })
+
+  it('closes the editor when a note was saved while another photo was open', async () => {
+    let answer: (saved: MetadataEntry) => void = () => {}
+    api.add.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve }))
+    const view = show(imageId)
+    await click('Add note')
+    type('hello')
+    await click('Save')
+    await away(view)
+    view.goTo(imageId)
+    stored = [entry(1, { content: 'hello' })]
+    answer(stored[0])
+    await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
+    expect(await screen.findByText('hello')).toBeTruthy()
+  })
+
+  it('offers to replace a description that was added elsewhere', async () => {
+    api.add.mockImplementationOnce(async () => {
+      stored = [entry(4, { kind: 'description', name: '', content: 'theirs', updated_at: T2 })]
+      throw new ApiError(409, '{"detail":"exists"}')
+    })
+    api.edit.mockResolvedValue(entry(4))
+    show(imageId)
+    await click('Add description')
+    type('mine')
+    await click('Save')
+    expect((await screen.findByRole('alert')).textContent).toContain('theirs')
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('mine')
+    await click('Save')
+    await waitFor(() => expect(api.edit).toHaveBeenCalledWith(4, 'mine', T2))
+  })
+
   it('shows model text as plain text, read-only, and loads its JSON when opened', async () => {
     const html = '<img src=x onerror=alert(1)> **bold**'
     stored = [entry(1, { kind: 'llm_output', source: 'model-a', name: 'caption', version: '2', content: html, has_data: true })]
