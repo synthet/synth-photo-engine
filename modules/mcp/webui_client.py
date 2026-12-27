@@ -10,6 +10,8 @@ import asyncio
 import json
 import logging
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urlsplit
@@ -69,16 +71,23 @@ def _extract_first_jsonish_payload(result: Any) -> Any:
     return {"result": str(result)}
 
 
-def _client_factory(query: str) -> Any:
-    """Makes HTTP clients that add ``query`` to each GET just before it is sent, so no log or error can show it."""
+def _client_factory(query: bytes) -> Any:
+    """Makes HTTP clients that add ``query`` to each GET just before it is sent, so no log or error can show it.
+
+    ``sse_client`` follows redirects only to the same server, so no other server gets the query.
+    """
     import httpx
 
     class Transport(httpx.AsyncHTTPTransport):
         async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
             if request.method == "GET":
-                request = httpx.Request(request.method, request.url.copy_with(query=query.encode()), headers=request.headers,
+                request = httpx.Request(request.method, request.url.copy_with(query=query), headers=request.headers,
                                         stream=request.stream, extensions=request.extensions)
-            return await super().handle_async_request(request)
+            response = await super().handle_async_request(request)
+            location = response.headers.get("location", "")
+            if "?" in location:  # the server may repeat the query there, and the address of a redirect is logged
+                response.headers["location"] = location.split("?", 1)[0]
+            return response
 
     def create(headers: Any = None, timeout: Any = None, auth: Any = None) -> httpx.AsyncClient:
         return httpx.AsyncClient(headers=headers, timeout=timeout, auth=auth, transport=Transport())
@@ -86,16 +95,27 @@ def _client_factory(query: str) -> Any:
     return create
 
 
+class _HideQuery(logging.Filter):
+    """Drops log records that hold ``query``. httpcore logs the headers of an answer before the transport sees them."""
+
+    def __init__(self, query: bytes) -> None:
+        super().__init__()
+        self._query = query.decode("ascii")
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        return self._query not in record.getMessage()
+
+
 @dataclass(frozen=True)
 class WebuiMcpClient:
     """``url`` is shown in results, so it never holds the user name, password or query of the given address."""
 
     url: str = ""
-    headers: dict[str, str] | None = None
+    headers: dict[str, str] | None = field(default=None, repr=False)
     timeout_seconds: float = 2.5
     sse_read_timeout_seconds: float = 10.0
     _credentials: tuple[str, str] | None = field(default=None, init=False, repr=False)
-    _query: str = field(default="", init=False, repr=False)
+    _query: bytes = field(default=b"", init=False, repr=False)
     _address_error: Exception | None = field(default=None, init=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -116,9 +136,13 @@ class WebuiMcpClient:
         parts = urlsplit(address)
         object.__setattr__(self, "url", parts._replace(query="").geturl() if parts.query else address)
         object.__setattr__(self, "_credentials", credentials)
-        object.__setattr__(self, "_query", parts.query)
+        if parts.query:
+            import httpx
 
-    def _connect(self) -> Any:
+            object.__setattr__(self, "_query", httpx.URL(address).query)  # percent-encoded, as it is sent
+
+    @asynccontextmanager
+    async def _connect(self) -> AsyncIterator[Any]:
         if self._address_error:
             raise self._address_error
         options: dict[str, Any] = {}
@@ -128,13 +152,20 @@ class WebuiMcpClient:
             options["auth"] = httpx.BasicAuth(*self._credentials)
         if self._query:
             options["httpx_client_factory"] = _client_factory(self._query)
-        return sse_client(
-            self.url,
-            headers=dict(self.headers or {}),
-            timeout=float(self.timeout_seconds),
-            sse_read_timeout=float(self.sse_read_timeout_seconds),
-            **options,
-        )
+        log, hide = logging.getLogger("httpcore.http11"), _HideQuery(self._query)
+        if self._query:
+            log.addFilter(hide)
+        try:
+            async with sse_client(
+                self.url,
+                headers=dict(self.headers or {}),
+                timeout=float(self.timeout_seconds),
+                sse_read_timeout=float(self.sse_read_timeout_seconds),
+                **options,
+            ) as streams:
+                yield streams
+        finally:
+            log.removeFilter(hide)
 
     async def probe(self) -> tuple[bool, str | None]:
         """Return (ok, error_message). Intended for quick health checks."""
