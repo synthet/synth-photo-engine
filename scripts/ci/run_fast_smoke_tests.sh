@@ -20,7 +20,9 @@ python3 -m pytest -q -p no:cacheprovider \
   tests/test_config_secrets.py \
   tests/test_db_security.py \
   tests/test_scoring_runner.py \
+  tests/test_source_image_endpoint.py \
+  tests/test_config_allowed_paths_security.py \
   tests/test_utils_paths.py \
   tests/test_xmp_sidecar.py \
-  tests/test_source_image_endpoint.py \
+  tests/test_thumbnail_orientation.py \
   tests/test_engine_orchestration.py
