@@ -7,11 +7,13 @@ WebUI-mounted MCP endpoint at http://127.0.0.1:<port>/mcp/sse.
 from __future__ import annotations
 
 import asyncio
+import functools
 import json
 import logging
 import os
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager, contextmanager, nullcontext
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urlsplit
@@ -72,7 +74,7 @@ def _extract_first_jsonish_payload(result: Any) -> Any:
 
 
 def _client_factory(query: bytes) -> Any:
-    """Makes HTTP clients that add ``query`` to each GET just before it is sent, so no log or error can show it.
+    """Makes HTTP clients that add ``query`` to each GET just before it is sent, so no error can show it.
 
     ``sse_client`` follows redirects only to the same server, so no other server gets the query.
     """
@@ -85,7 +87,7 @@ def _client_factory(query: bytes) -> Any:
                                         stream=request.stream, extensions=request.extensions)
             response = await super().handle_async_request(request)
             location = response.headers.get("location", "")
-            if "?" in location:  # the server may repeat the query there, and the address of a redirect is logged
+            if "?" in location:  # the server may repeat the query there, and an error quotes it
                 response.headers["location"] = location.split("?", 1)[0]
             return response
 
@@ -95,15 +97,28 @@ def _client_factory(query: bytes) -> Any:
     return create
 
 
-class _HideQuery(logging.Filter):
-    """Drops log records that hold ``query``. httpcore logs the headers of an answer before the transport sees them."""
+# These log addresses and headers that come from the server, which may repeat the query in any form.
+_CONNECTION_LOGS = ("httpx", "httpcore.http11", "mcp.client.sse")
+_silent: ContextVar[bool] = ContextVar("webui_client_silent", default=False)
 
-    def __init__(self, query: bytes) -> None:
-        super().__init__()
-        self._query = query.decode("ascii")
 
-    def filter(self, record: logging.LogRecord) -> bool:
-        return self._query not in record.getMessage()
+def _not_silent(_record: logging.LogRecord) -> bool:
+    return not _silent.get()
+
+
+@contextmanager
+def _without_connection_logs() -> Iterator[None]:
+    """Drops what these loggers write for the connection made inside. Other connections still log."""
+    mine = _silent.set(True)
+    hide = functools.partial(_not_silent)  # an object of its own, so that parallel connections don't remove it
+    for name in _CONNECTION_LOGS:
+        logging.getLogger(name).addFilter(hide)
+    try:
+        yield
+    finally:
+        for name in _CONNECTION_LOGS:
+            logging.getLogger(name).removeFilter(hide)
+        _silent.reset(mine)
 
 
 @dataclass(frozen=True)
@@ -128,13 +143,13 @@ class WebuiMcpClient:
         from modules.vexlum.executors.rest import split_credentials
 
         try:
-            address, credentials = split_credentials(setting, value, allow_query=True)
+            address, credentials = split_credentials(setting, value, allow_more=True)
         except McpActionError as e:  # reported by the first call, as any other connection problem
             object.__setattr__(self, "url", "")
             object.__setattr__(self, "_address_error", e)
             return
         parts = urlsplit(address)
-        object.__setattr__(self, "url", parts._replace(query="").geturl() if parts.query else address)
+        object.__setattr__(self, "url", parts._replace(query="", fragment="").geturl() if parts.query else address)
         object.__setattr__(self, "_credentials", credentials)
         if parts.query:
             import httpx
@@ -152,10 +167,7 @@ class WebuiMcpClient:
             options["auth"] = httpx.BasicAuth(*self._credentials)
         if self._query:
             options["httpx_client_factory"] = _client_factory(self._query)
-        log, hide = logging.getLogger("httpcore.http11"), _HideQuery(self._query)
-        if self._query:
-            log.addFilter(hide)
-        try:
+        with _without_connection_logs() if self._query else nullcontext():
             async with sse_client(
                 self.url,
                 headers=dict(self.headers or {}),
@@ -164,8 +176,6 @@ class WebuiMcpClient:
                 **options,
             ) as streams:
                 yield streams
-        finally:
-            log.removeFilter(hide)
 
     async def probe(self) -> tuple[bool, str | None]:
         """Return (ok, error_message). Intended for quick health checks."""

@@ -24,7 +24,7 @@ class HttpError(McpActionError):
     code = "http_error"
 
 
-def split_credentials(setting: str, value: str, *, allow_query: bool = False) -> tuple[str, tuple[str, str] | None]:
+def split_credentials(setting: str, value: str, *, allow_more: bool = False) -> tuple[str, tuple[str, str] | None]:
     """The address without user name and password, and those two. An error names the setting, never its value."""
     try:
         parts = urlsplit(value)
@@ -34,7 +34,7 @@ def split_credentials(setting: str, value: str, *, allow_query: bool = False) ->
         # host, outside the brackets of an IPv6 address, means that the ":" or "@" around the password is encoded.
         valid = parts.scheme in ("http", "https") and parts.hostname and "@" not in rest
         valid = valid and "%" not in host.rpartition("]")[2]
-        valid = valid and (allow_query or not parts.query) and not parts.fragment and parts.port != 0
+        valid = valid and (allow_more or not (parts.query or parts.fragment)) and parts.port != 0
     except ValueError:  # its text can hold a part of the password
         valid = False
     if not valid:

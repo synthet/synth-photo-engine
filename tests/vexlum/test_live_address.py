@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+import logging
 import threading
 import time
 import traceback
@@ -43,11 +44,18 @@ def live():
             headers = dict(scope["headers"])
             seen.append((scope["method"], scope["query_string"].decode(), headers.get(b"authorization", b"").decode()))
             if scope["path"] in redirect:
-                location = redirect[scope["path"]].encode() + b"?" + scope["query_string"]
+                location = redirect[scope["path"]].encode()
                 await send({"type": "http.response.start", "status": 307, "headers": [(b"location", location)]})
                 await send({"type": "http.response.body"})
                 return
-        await app(scope, receive, send)
+
+        async def answer(message):
+            if b"event: endpoint" in message.get("body", b""):
+                body = message["body"].replace(b"session_id=", server.messages_query.encode() + b"session_id=")
+                message = {**message, "body": body}
+            await send(message)
+
+        await app(scope, receive, answer)
 
     config = uvicorn.Config(record, host="127.0.0.1", port=0, log_config=None, timeout_graceful_shutdown=1)
     server = uvicorn.Server(config)
@@ -57,21 +65,30 @@ def live():
     while not server.started and time.monotonic() < limit:
         time.sleep(0.02)
     server.host = f"127.0.0.1:{server.servers[0].sockets[0].getsockname()[1]}"
-    server.seen, server.redirect = seen, redirect
+    server.seen, server.redirect, server.messages_query = seen, redirect, ""
     yield server
     server.should_exit = True
     thread.join(5)
+
+
+def _client_log(caplog) -> str:
+    """Without what the server of this test logs: it has to get the token."""
+    server = ("uvicorn", "mcp.server", "sse_starlette")
+    return "\n".join(caplog.handler.format(r) for r in caplog.records if not r.name.startswith(server))
 
 
 def _live_sse():
     return service.execute("system.status")["data"]["live_sse"]
 
 
-def test_address_without_credentials_is_shown_as_it_is(monkeypatch, live):
-    address = f"http://{live.host}/sse"
+@pytest.mark.parametrize("rest", ["", "#part"])
+def test_address_without_credentials_is_shown_as_it_is(monkeypatch, live, caplog, rest):
+    caplog.set_level("INFO")
+    address = f"http://{live.host}/sse{rest}"
     monkeypatch.setenv(SETTING, address)
     assert _live_sse() == {"url": address, "reachable": True, "error": None}
     assert {authorization for _, _, authorization in live.seen} == {""}
+    assert "HTTP Request: GET" in caplog.text
 
 
 @pytest.mark.parametrize("path", ["/sse", "/missing"])
@@ -81,9 +98,7 @@ def test_credentials_and_token_are_sent_but_not_shown(monkeypatch, live, caplog,
     status = _live_sse()
     assert (status["url"], status["reachable"]) == (f"http://{live.host}{path}", path == "/sse")
     shown = json.dumps([status, handle_sse_status()])
-    # The access log belongs to the server, which has to get the token.
-    shown += "\n".join(caplog.handler.format(r) for r in caplog.records if r.name != "uvicorn.access")
-    assert "HTTP Request: GET" in shown
+    shown += _client_log(caplog)
     assert not [s for s in SECRETS if s in shown]
     methods = {method for method, _, _ in live.seen}
     assert methods == ({"GET", "POST"} if path == "/sse" else {"GET"})
@@ -91,11 +106,12 @@ def test_credentials_and_token_are_sent_but_not_shown(monkeypatch, live, caplog,
     assert {query for method, query, _ in live.seen if method == "GET"} == {"token=t0ken-value"}
 
 
+@pytest.mark.parametrize("repeated", ["{}", "x=1&{}", "next=%2Fsse%3F{}"])
 @pytest.mark.parametrize("target", ["/sse", "http://127.0.0.1:9/elsewhere"])
-def test_redirect_does_not_show_the_token(monkeypatch, live, caplog, target):
+def test_redirect_does_not_show_the_token(monkeypatch, live, caplog, target, repeated):
     """The server repeats the query in the address it redirects to. Another server never gets the token."""
     caplog.set_level("DEBUG")
-    live.redirect["/moved"] = target
+    live.redirect["/moved"] = f"{target}?{repeated.format('token=t0ken-value')}"
     monkeypatch.setenv(SETTING, f"http://reader:p%40ss-w0rd@{live.host}/moved?token=t0ken-value")
     status = _live_sse()
     assert status["reachable"] is (target == "/sse")
@@ -107,10 +123,20 @@ def test_redirect_does_not_show_the_token(monkeypatch, live, caplog, target):
     except Exception:  # noqa: BLE001 - its text is what this test reads
         shown += traceback.format_exc()
     assert ("Traceback" in shown) is (target != "/sse")
-    # The first loggers belong to the server of this test.
-    shown += "\n".join(r.getMessage() for r in caplog.records if not r.name.startswith(("uvicorn", "mcp.server")))
-    assert "HTTP Request: GET" in shown
+    shown += _client_log(caplog)
     assert not [s for s in SECRETS if s in shown]
+
+
+def test_token_in_the_address_for_messages_is_not_logged(monkeypatch, live, caplog):
+    """A server may add the token to the address it wants the messages sent to."""
+    caplog.set_level("DEBUG")
+    live.messages_query = "token=t0ken-value&"
+    monkeypatch.setenv(SETTING, f"http://{live.host}/sse?token=t0ken-value")
+    assert _live_sse()["reachable"] is True
+    assert "token=t0ken-value" in next(query for method, query, _ in live.seen if method == "POST")
+    assert not [s for s in SECRETS if s in _client_log(caplog)]
+    logging.getLogger("httpx").info("a later request")
+    assert "a later request" in caplog.text
 
 
 def test_query_may_hold_any_character(monkeypatch, live):
