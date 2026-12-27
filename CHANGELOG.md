@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Installable vexlum package** (af-k7h1h): `packaging/vexlum` builds a `vexlum` command with the MCP server and the CLI. It runs without the repository or a container and uses the app and a PostgreSQL database when they are available. CI also runs the read-only SQL tests on a real database now.
 - **One shared vexlum server** (af-b5587): `mcp-server/dist/vexlum.js` can run as one HTTP server for several MCP clients, behind a local gateway that reads `mcp-gateway.json`. Up to four calls run at the same time, and no Python worker starts before the first call. The server now also sends its icon, and `vexlum --version` prints the version. Starting it over stdio works as before. Workers that hang are replaced and never killed (af-vh7om).
 - **Standalone vexlum shows what it can reach** (af-6hd0p): with `VEXLUM_STANDALONE=1`, `system.status`, `search` and `resolve` mark actions that can't run now and say what is missing, such as the app or a database setting. `browser.*` actions are refused with the reason.
 - **Read-only database access for standalone vexlum** (af-dhrxt): with `VEXLUM_STANDALONE=1`, `db.query` and `db.schema` use their own read-only connection without loading the backend, never try default credentials, and `db.execute` and `tool.*` actions are refused.
@@ -26,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Gradio 6 and Pillow 13** (af-01294): the app now uses Gradio 6.34.0, Pillow 13.0.0 and Starlette 1.11.2, which fixes the 33 critical Pillow alerts. The `/app` page's styles and polling script are passed to `mount_gradio_app`, because Gradio 6 ignores them on `gr.Blocks`. The older requirement files move to Pillow 13 too, and `requirements/requirements_gpu.txt`, which could no longer be installed, is removed. Rebuild the app image to get the update.
 
 ### Fixed
+- **Credentials in `VEXLUM_API_URL`** (af-k7h1h): vexlum no longer shows a user name or password from this address in results, errors, dry runs or logs. A malformed address is reported by the name of the setting, without its value.
 - **RAW thumbnails without rotation** (af-ba3uy): when copying the rotation tag from a RAW timed out, the untagged thumbnail stayed and a portrait photo could show sideways for good. The copy is now retried with a longer limit, and a thumbnail or preview is saved only when it is complete. If the copy still fails, the metadata run marks the photo as failed so that a later run can repeat it. Existing thumbnails are not changed.
 - **WebUI froze while opening a full-size RAW** (af-1q595): `/source-image` read the photo on the server's event loop, so every other request waited, for up to a minute or more on a slow mount. It now runs in a worker thread. The response is unchanged.
 - **Read-only SQL is enforced by PostgreSQL** (af-95bm5): `db.query`, `execute_sql` and the read calls of `/api/db/query` relied on a check of the SQL text that could be bypassed. PostgreSQL now accepts only one reading statement on all three.

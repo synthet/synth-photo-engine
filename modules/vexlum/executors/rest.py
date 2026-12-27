@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, unquote, urlparse, urlsplit
 
 from modules.mcp.actions.errors import McpActionError
 from modules.vexlum.runtime import is_standalone
@@ -24,27 +24,59 @@ class HttpError(McpActionError):
     code = "http_error"
 
 
-def api_base_url() -> str:
-    """VEXLUM_API_URL → IMGSCORE_WEBUI_MCP_SSE_URL origin → webui.lock port → 127.0.0.1:7860.
+def _split_credentials(setting: str, value: str) -> tuple[str, tuple[str, str] | None]:
+    """The address without user name and password, and those two. An error names the setting, never its value."""
+    try:
+        parts = urlsplit(value)
+        userinfo, _, host = parts.netloc.rpartition("@")
+        rest = unquote(parts.path + parts.query + parts.fragment)
+        # An "@" after the host means that a "/", "?" or "#" in the password ended the host too early. A "%" in the
+        # host, outside the brackets of an IPv6 address, means that the ":" or "@" around the password is encoded.
+        valid = parts.scheme in ("http", "https") and parts.hostname and "@" not in rest
+        valid = valid and "%" not in host.rpartition("]")[2]
+        valid = valid and not parts.query and not parts.fragment and parts.port != 0
+    except ValueError:  # its text can hold a part of the password
+        valid = False
+    if not valid:
+        raise WebuiUnavailableError(
+            f"{setting} is not a valid address. Use one like http://127.0.0.1:7860 or http://user:password@host. "
+            "Percent-encode special characters inside the user name and password, but not the : and @ around them."
+        )
+    if "@" not in parts.netloc:
+        return value, None
+    user, _, password = userinfo.partition(":")
+    credentials = (unquote(user), unquote(password)) if user or password else None
+    return parts._replace(netloc=host).geturl(), credentials
 
+
+def api_target() -> tuple[str, tuple[str, str] | None]:
+    """The app's address, and the user name and password for it if the setting holds them.
+
+    VEXLUM_API_URL → IMGSCORE_WEBUI_MCP_SSE_URL origin → webui.lock port → 127.0.0.1:7860.
     Standalone vexlum has no repository, so it skips ``webui.lock``.
+
+    The two are kept apart because the address is shown in results and errors, and httpx logs it.
     """
     explicit = (os.environ.get("VEXLUM_API_URL") or "").strip().rstrip("/")
     if explicit:
-        return explicit
+        return _split_credentials("VEXLUM_API_URL", explicit)
     sse = (os.environ.get("IMGSCORE_WEBUI_MCP_SSE_URL") or "").strip()
     if sse:
         parsed = urlparse(sse)
         if parsed.scheme and parsed.netloc:
-            return f"{parsed.scheme}://{parsed.netloc}"
+            return _split_credentials("IMGSCORE_WEBUI_MCP_SSE_URL", f"{parsed.scheme}://{parsed.netloc}")
     if is_standalone():
-        return "http://127.0.0.1:7860"
+        return "http://127.0.0.1:7860", None
     lock = ROOT / "webui.lock"
     try:
         port = int(json.loads(lock.read_text(encoding="utf-8")).get("port") or 7860)
-        return f"http://127.0.0.1:{port}"
+        return f"http://127.0.0.1:{port}", None
     except Exception:  # noqa: BLE001
-        return "http://127.0.0.1:7860"
+        return "http://127.0.0.1:7860", None
+
+
+def api_base_url() -> str:
+    return api_target()[0]
 
 
 def _api_key() -> str | None:
@@ -109,7 +141,9 @@ def run_rest(record: dict[str, Any], args: dict[str, Any], *, client: Any = None
     owns_client = client is None
     http = client or httpx.Client(timeout=DEFAULT_TIMEOUT_SECONDS)
     try:
-        resp = http.request(req["method"], req["url"], params=req["params"], json=req.get("json"), headers=headers)
+        resp = http.request(
+            req["method"], req["url"], params=req["params"], json=req.get("json"), headers=headers, auth=api_target()[1]
+        )
     except httpx.TransportError as exc:
         start = "Start the app" if is_standalone() else "Start it (docker compose up -d db webui)"
         raise WebuiUnavailableError(
@@ -143,6 +177,6 @@ def run_rest(record: dict[str, Any], args: dict[str, Any], *, client: Any = None
 
 
 def describe_request(record: dict[str, Any], args: dict[str, Any]) -> dict[str, Any]:
-    """Dry-run view: the request that would be sent (no API key)."""
+    """Dry-run view: the request that would be sent (no API key or other credentials)."""
     req = build_request(record, args)
     return {"would_request": req}

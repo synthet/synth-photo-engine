@@ -16,3 +16,13 @@ def _vexlum_env(tmp_path_factory, monkeypatch):
     policy.reset_token_key_cache()
     yield
     policy.reset_token_key_cache()
+
+
+@pytest.fixture
+def test_db_settings():
+    from modules.db_postgres import get_pg_config
+    from modules.test_db_constants import POSTGRES_TEST_DB
+
+    cfg = get_pg_config()
+    assert cfg["dbname"] == POSTGRES_TEST_DB
+    return cfg
