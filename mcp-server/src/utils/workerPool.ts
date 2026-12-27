@@ -23,17 +23,25 @@ interface Worker {
 /**
  * Python workers for JSONL calls. A worker answers one call at a time, so with several workers a slow call
  * does not hold up the others. Workers start only when a call finds none free.
+ *
+ * A worker that lost track of its call is set aside: it gets no more calls, ends after its present one, and a new
+ * worker can take its place. It is never ended by force, because it may be in the middle of a write.
  */
 export class WorkerPool {
     private readonly workers = new Set<Worker>();
     private readonly queue: Call[] = [];
     private starting = 0;
+    private setAside = 0;
     private closed = false;
+    /** A limit, so that workers that never end cannot pile up. A single worker is never set aside: its calls run in order. */
+    private readonly maxSetAside: number;
 
     constructor(
         private readonly startWorker: () => Promise<ChildProcessWithoutNullStreams>,
         private readonly maxWorkers: number,
-    ) {}
+    ) {
+        this.maxSetAside = maxWorkers > 1 ? maxWorkers : 0;
+    }
 
     invoke(tool: string, args: Record<string, unknown>, timeoutMs: number): Promise<Answer> {
         if (this.closed) return Promise.reject(new Error("vexlum Python worker shut down"));
@@ -124,7 +132,10 @@ export class WorkerPool {
     private send(worker: Worker, call: Call): void {
         clearTimeout(call.timer);
         call.timer = setTimeout(
-            () => call.reject(new Error(`vexlum tool '${call.tool}' timed out after ${call.timeoutMs}ms`)),
+            () => {
+                call.reject(new Error(`vexlum tool '${call.tool}' timed out after ${call.timeoutMs}ms`));
+                this.replace(worker);
+            },
             call.timeoutMs,
         );
         worker.call = call;
@@ -147,17 +158,27 @@ export class WorkerPool {
             payload = JSON.parse(line) as Answer;
         } catch (err) {
             this.fail(worker, err instanceof Error ? err : new Error(String(err)));
+            this.replace(worker);
             return;
         }
         const { _request_id: id, ...rest } = payload;
         if (typeof id !== "string" || !id) {
             this.fail(worker, new Error("Python worker response missing _request_id"));
+            this.replace(worker);
             return;
         }
         if (worker.call?.id !== id) return;
         clearTimeout(worker.call.timer);
         worker.call.resolve(rest);
         worker.call = null;
+    }
+
+    private replace(worker: Worker): void {
+        if (this.setAside >= this.maxSetAside || !this.workers.delete(worker)) return;
+        this.setAside++;
+        worker.proc.once("exit", () => this.setAside--);
+        worker.proc.stdin.end("__shutdown__\n");
+        this.pump();
     }
 
     private fail(worker: Worker, error: Error): void {

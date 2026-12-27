@@ -77,6 +77,25 @@ describe("WorkerPool", () => {
         assert.equal(started.length, 1);
     });
 
+    it("replaces hung workers, lets them finish, and stops at the limit", async () => {
+        const p = pool(2);
+        const hang = () => assert.rejects(p.invoke("sleep", { ms: 4_000 }, 300), /timed out/);
+        await Promise.all([hang(), hang()]);
+        assert.equal((await p.invoke("echo", { n: 1 }, 2_000)).n, 1);
+        await Promise.all([hang(), hang()]);
+        await assert.rejects(p.invoke("echo", {}, 300), /was not run/);
+        assert.equal(started.length, 4);
+        await once(started[0], "exit");
+        assert.equal(started[0].exitCode, 0, "it ended by itself");
+        assert.equal((await p.invoke("echo", { n: 2 }, 5_000)).n, 2);
+    });
+
+    it("sends nothing more to a worker after an answer that is not JSON", async () => {
+        const p = pool(2);
+        await assert.rejects(p.invoke("garbage", {}, 5_000));
+        assert.notEqual((await p.invoke("echo", {}, 5_000)).pid, started[0].pid);
+    });
+
     it("fails only the call of a worker that ends, and starts a new one", async () => {
         const p = pool(2);
         const other = p.invoke("sleep", { ms: 800, n: 5 }, 5_000);
