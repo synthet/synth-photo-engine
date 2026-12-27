@@ -36,13 +36,15 @@ Counts are settled bursts:
 | Only a stored box | 44 | 37 | 29 | 7 | 36 |
 
 **Applied.** The owner approved all three groups without hairy woodpecker (57 images) and mountain chickadee (36), because the judges
-found these new tags wrong in every settled case. A full dump was restored into a separate test database, where apply and undo ran
-on all 5,915 images. The live database followed: 500 images first, then 5,415 after the owner had looked at a sample. `verify` found
-5,915 new and 93 old tags, and nothing in between. Checksums of all other tags and all other image data did not change.
+found these new tags wrong in every settled case. A full dump was restored into a separate test database, without the contents of
+the three image vector tables. Apply and undo ran there on all 5,915 images. The live database followed: 500 images first, then
+5,415 after the owner had looked at a sample. `verify` found 5,915 new and 93 old tags, and nothing in between. Checksums of all
+other tags and all other image data did not change.
 
 **Known limits**
 
-- Some new tags are wrong. In the 147 settled random bursts the new tag was wrong in 25, and 18 images lost their only right tag.
+- Some new tags are wrong. Without the two species left out, 141 settled random bursts remain. The new tag was wrong in 25 of them,
+  and 12 images lost their only right tag.
 - A changed image has one species tag, even when two species are visible.
 - 4,331 images keep old tags that nobody has reviewed, because the classifier gave no answer.
 
@@ -138,7 +140,7 @@ all other later work.
 Three recent jobs stored crops at 1.1 to 6.4 seconds each, so the dry run may take roughly **8 to 48 hours** of GPU host time. It can
 stop and resume. The 200-image check gives a real rate. `apply` should be much shorter; it has not been measured.
 
-## Needed the owner's approval (all given)
+## Needs the owner's approval
 
 - running the dry run on the GPU host;
 - the backup and the first 500 writes;
