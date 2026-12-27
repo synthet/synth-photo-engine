@@ -22,8 +22,8 @@ from pathlib import Path
 from typing import Any
 
 
-def _parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="vexlum", description="Vexlum Scoring: search -> resolve -> execute")
+def _parser(prog: str) -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog=prog, description="Vexlum Scoring: search -> resolve -> execute")
     p.add_argument("--json", action="store_true", help="print raw JSON envelopes")
     sub = p.add_subparsers(dest="command", required=True)
 
@@ -100,8 +100,8 @@ def _print(result: Any, as_json: bool) -> None:
     sys.stdout.write(dumps(result, indent=2) + "\n")
 
 
-def main(argv: list[str] | None = None) -> int:
-    ns = _parser().parse_args(argv)
+def main(argv: list[str] | None = None, prog: str = "vexlum") -> int:
+    ns = _parser(prog).parse_args(argv)
 
     if ns.command == "mcp":
         from modules.vexlum.mcp_stdio import run_stdio
@@ -137,7 +137,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             args = _load_args(ns)
         except (ValueError, OSError) as exc:
-            sys.stderr.write(f"vexlum: bad arguments: {exc}\n")
+            sys.stderr.write(f"{prog}: bad arguments: {exc}\n")
             return 2
         result = service.execute(ns.action_id, args, dry_run=ns.dry_run, confirmed=ns.confirm,
                                  confirm_token=ns.token, request_id=ns.request_id)
