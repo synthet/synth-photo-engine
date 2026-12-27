@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Complete EXIF and XMP in the database** (af-qw8au): the metadata step stores all tags of a photo and its sidecar as custom metadata entries. `scripts/backfill_full_metadata.py` does the same for existing photos; it only reads the files and can be stopped and started again.
 - **Notes on the photo page** (af-9q3em): the new section "Custom metadata" shows everything stored for a photo, such as LLM output and complete EXIF. You can add, edit and delete your own notes and a description. If an entry changed elsewhere, your text stays and the page says so.
 - **Custom metadata per photo** (af-1bg5x): the new table `image_metadata_entries` (migration 0051) stores LLM output, output of experimental models, vectors of any size, notes and descriptions. Each model or prompt version is kept beside the others. `/api/images/{id}/metadata` and `/api/metadata` read, write and search them, also through vexlum. A note is never overwritten by a caller that hasn't read its current text, and it survives when indexing merges two rows of one photo.
 - **Local files in vexlum** (af-c6o7b): four read-only `local.*` actions read the metadata and the sidecar of a photo, check a configuration file and search a log file. They need neither the app nor a database, also work in the standalone package, mask secrets, and read only in the folders of `VEXLUM_LOCAL_ROOTS`, or in the start folder without it.

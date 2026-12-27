@@ -220,6 +220,7 @@ def test_metadata_run_reports_an_id_that_was_not_written(photo, tmp_path, monkey
     monkeypatch.setattr(metadata_runner, "exif_extractor", SimpleNamespace(
         ensure_image_unique_id=lambda *a: embedded, extract_and_upsert_exif=lambda *a: None,
     ))
+    monkeypatch.setattr(metadata_runner, "full_metadata", SimpleNamespace(try_store_full_metadata=lambda *a: None))
     monkeypatch.setattr(metadata_runner, "xmp", SimpleNamespace(
         write_image_unique_id=lambda *a: True, extract_and_upsert_xmp=lambda *a: None,
     ))

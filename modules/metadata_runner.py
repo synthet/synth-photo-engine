@@ -2,7 +2,7 @@ import logging
 import os
 import threading
 
-from modules import db, exif_extractor, thumbnails, utils, xmp
+from modules import db, exif_extractor, full_metadata, thumbnails, utils, xmp
 from modules.events import event_manager
 from modules.indexing_policy import filter_image_rows_for_nef_policy
 from modules.phases import PhaseCode, PhaseStatus
@@ -267,6 +267,8 @@ class MetadataRunner:
             xmp.extract_and_upsert_xmp(local_path, image_id)
 
             exif_extractor.extract_and_upsert_exif(local_path, image_id)
+
+            full_metadata.try_store_full_metadata(local_path, image_id)
 
             db.update_image_uuid(image_id, image_uuid)
 

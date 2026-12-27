@@ -1333,4 +1333,5 @@ Deferred to stage 5: bounded decoded-image reuse, which was in the stage 3 scope
 - 2026-12-23: created - `reports/bird-species-prompt-gate-2026-12-23.md`: classification-plus-common-name BioCLIP 2 prompt judged on 5,764 stored crops; it failed two of five rules, so the prompt is unchanged (af-q9qu4). Updated - `reports/INDEX.md`.
 - 2026-12-23: created - `planning/bird-species-tag-refresh-plan.md`: proposed refresh of outdated bird species tags, nothing run (af-6cpk3). Updated - `planning/INDEX.md`.
 - 2026-12-27: updated - `technical/DB_SCHEMA.md`, `technical/API_CONTRACT.md`, `technical/EMBEDDINGS.md`, `reference/api/openapi.yaml`, `technical/VEXLUM_MCP.md`: custom metadata entries per photo, table `image_metadata_entries` (migration 0051) and `/api/metadata` (af-1bg5x).
+- 2026-12-27: updated - `architecture/pipeline/phases/metadata.md`: the metadata step stores complete EXIF and XMP as custom metadata entries, with a script for existing photos (af-qw8au).
 - 2026-12-27: updated - `guides/UI_E2E_TEST_CATALOG.md`: the security journey also covers stored model text on the photo page (af-9q3em).
