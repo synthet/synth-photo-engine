@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import path from "node:path";
 import { describe, it } from "node:test";
 
 import {
+    fullFileLinks,
     isPlaywrightEnabled,
     playwrightDisabledError,
     playwrightUnavailableError,
@@ -43,6 +45,13 @@ describe("playwrightBridge helpers", () => {
         } finally {
             delete process.env.MCP_PLAYWRIGHT_HEADED;
         }
+    });
+
+    it("gives the full path of files in the output folder, and leaves other links alone", () => {
+        const dir = path.resolve("out");
+        const text = `[Snapshot](${path.join("out", "page.yml")}) [Site](https://example.com/out) [Other](${path.join("src", "a.ts")})`;
+        assert.equal(fullFileLinks(text, dir), text.replace(path.join("out", "page.yml"), path.join(dir, "page.yml")));
+        assert.equal(fullFileLinks(text, undefined), text);
     });
 
     it("playwrightUnavailableError shape", () => {

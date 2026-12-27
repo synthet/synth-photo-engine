@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **One shared vexlum server** (af-b5587): `mcp-server/dist/vexlum.js` can run as one HTTP server for several MCP clients, behind a local gateway that reads `mcp-gateway.json`. Up to four calls run at the same time, and no Python worker starts before the first call. The server now also sends its icon, and `vexlum --version` prints the version. Starting it over stdio works as before.
 - **Standalone vexlum shows what it can reach** (af-6hd0p): with `VEXLUM_STANDALONE=1`, `system.status`, `search` and `resolve` mark actions that can't run now and say what is missing, such as the app or a database setting. `browser.*` actions are refused with the reason.
 - **Read-only database access for standalone vexlum** (af-dhrxt): with `VEXLUM_STANDALONE=1`, `db.query` and `db.schema` use their own read-only connection without loading the backend, never try default credentials, and `db.execute` and `tool.*` actions are refused.
 - **Packaged vexlum catalog** (af-58gto): with `VEXLUM_STANDALONE=1`, vexlum reads its action list from `modules/vexlum/data/catalog.json` instead of the repository and the shared cache. A test fails when that file is out of date; `scripts/generate_mcp_tool_inventory.py --update-vexlum-catalog` rewrites it.

@@ -1,8 +1,9 @@
-import { randomUUID } from "node:crypto";
-import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { execFile, spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { WorkerPool } from "./workerPool.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const PROJECT_ROOT = path.resolve(__dirname, "..", "..", "..");
@@ -11,6 +12,7 @@ export const PROJECT_ROOT = path.resolve(__dirname, "..", "..", "..");
 const WORKER_MODULE_FILE = path.join(PROJECT_ROOT, "modules", "vexlum", "__main__.py");
 const DEFAULT_VENV = "~/.venvs/tf/bin/activate";
 const DEFAULT_GPU_SHELL = "image-scoring-gpu-shell";
+const DOCKER_START_TIMEOUT_MS = 60_000;
 
 export interface WorkerLaunch {
     command: string;
@@ -18,18 +20,6 @@ export interface WorkerLaunch {
     mode: "custom" | "wsl" | "bash" | "gpu-shell";
     container?: string;
 }
-
-interface PendingRequest {
-    tool: string;
-    resolve: (value: Record<string, unknown>) => void;
-    reject: (reason: Error) => void;
-    timer: ReturnType<typeof setTimeout>;
-}
-
-let worker: ChildProcessWithoutNullStreams | null = null;
-const pendingById = new Map<string, PendingRequest>();
-let buffer = "";
-let writeChain: Promise<void> = Promise.resolve();
 
 function windowsPathToWsl(winPath: string): string {
     const normalized = path.resolve(winPath).replace(/\\/g, "/");
@@ -111,199 +101,74 @@ function passthroughEnvArgs(env: NodeJS.ProcessEnv): string[] {
     return out;
 }
 
-function workerShellCommand(): WorkerLaunch {
-    return resolveWorkerLaunch();
-}
+let shellStart: Promise<void> | null = null;
 
-function ensureGpuShell(container: string): void {
-    const started = spawnSync("docker", ["start", container], {
-        windowsHide: true,
-        stdio: "ignore",
+/** `docker start` does nothing for a running container. Workers that start at the same time share one call. */
+function ensureGpuShell(container: string): Promise<void> {
+    shellStart ??= new Promise<void>((resolve, reject) => {
+        execFile("docker", ["start", container], { windowsHide: true, timeout: DOCKER_START_TIMEOUT_MS }, (err) => {
+            shellStart = null;
+            if (!err) return resolve();
+            reject(
+                new Error(
+                    `could not start ${container} for the MCP Python worker. Run: docker compose --profile gpu-shell up -d db gpu-shell`,
+                ),
+            );
+        });
     });
-    if (started.status !== 0) {
-        throw new Error(
-            `could not start ${container} for the MCP Python worker. Run: docker compose --profile gpu-shell up -d db gpu-shell`,
-        );
-    }
+    return shellStart;
 }
 
-function stripRequestId(payload: Record<string, unknown>): Record<string, unknown> {
-    if (!("_request_id" in payload)) {
-        return payload;
-    }
-    const { _request_id: _ignored, ...rest } = payload;
-    return rest;
-}
-
-function rejectAllPending(error: Error): void {
-    for (const entry of pendingById.values()) {
-        clearTimeout(entry.timer);
-        entry.reject(error);
-    }
-    pendingById.clear();
-}
-
-function resolvePending(id: string, payload: Record<string, unknown>): void {
-    const entry = pendingById.get(id);
-    if (!entry) {
-        return;
-    }
-    pendingById.delete(id);
-    clearTimeout(entry.timer);
-    entry.resolve(stripRequestId(payload));
-}
-
-function rejectPending(id: string, error: Error): void {
-    const entry = pendingById.get(id);
-    if (!entry) {
-        return;
-    }
-    pendingById.delete(id);
-    clearTimeout(entry.timer);
-    entry.reject(error);
-}
-
-function flushBuffer(): void {
-    while (true) {
-        const newline = buffer.indexOf("\n");
-        if (newline < 0) {
-            break;
-        }
-        const line = buffer.slice(0, newline).trim();
-        buffer = buffer.slice(newline + 1);
-        if (!line) {
-            continue;
-        }
-
-        let parsed: Record<string, unknown>;
-        try {
-            parsed = JSON.parse(line) as Record<string, unknown>;
-        } catch (err) {
-            rejectAllPending(err instanceof Error ? err : new Error(String(err)));
-            return;
-        }
-
-        const reqId = parsed._request_id;
-        if (typeof reqId !== "string" || !reqId) {
-            rejectAllPending(new Error("Python worker response missing _request_id"));
-            return;
-        }
-        resolvePending(reqId, parsed);
-    }
-}
-
-function enqueueWrite(proc: ChildProcessWithoutNullStreams, payload: string): Promise<void> {
-    writeChain = writeChain.then(
-        () =>
-            new Promise<void>((resolve, reject) => {
-                proc.stdin.write(payload, (err) => {
-                    if (err) {
-                        reject(err);
-                    } else {
-                        resolve();
-                    }
-                });
-            }),
-    );
-    return writeChain;
-}
-
-function ensureWorker(): ChildProcessWithoutNullStreams {
-    if (worker && !worker.killed) {
-        return worker;
-    }
-
-    if (!fs.existsSync(WORKER_MODULE_FILE)) {
+async function startPythonWorker(): Promise<ChildProcessWithoutNullStreams> {
+    const launch = resolveWorkerLaunch();
+    // Only these two run the Python code of this folder. gpu-shell has its own, so a copy of dist is enough there.
+    if ((launch.mode === "wsl" || launch.mode === "bash") && !fs.existsSync(WORKER_MODULE_FILE)) {
         throw new Error(`vexlum Python core not found: ${WORKER_MODULE_FILE}`);
     }
-
-    buffer = "";
-    writeChain = Promise.resolve();
-
-    const launch = workerShellCommand();
     if (launch.mode === "gpu-shell") {
-        ensureGpuShell(launch.container || DEFAULT_GPU_SHELL);
+        await ensureGpuShell(launch.container || DEFAULT_GPU_SHELL);
     }
-    const { command, args } = launch;
-    worker = spawn(command, args, {
-        stdio: ["pipe", "pipe", "pipe"],
-        windowsHide: true,
+    const proc = spawn(launch.command, launch.args, { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
+    await new Promise<void>((resolve, reject) => {
+        proc.once("spawn", resolve);
+        proc.once("error", reject);
     });
-
-    worker.stdout.setEncoding("utf8");
-    worker.stdout.on("data", (chunk: string) => {
-        buffer += chunk;
-        flushBuffer();
-    });
-
-    worker.stderr.on("data", (chunk: Buffer | string) => {
-        process.stderr.write(String(chunk));
-    });
-
-    worker.on("error", (err) => {
-        rejectAllPending(err);
-        worker = null;
-    });
-
-    worker.on("exit", (code, signal) => {
-        worker = null;
-        rejectAllPending(
-            new Error(`vexlum Python worker exited (code=${code ?? "null"}, signal=${signal ?? "null"})`),
-        );
-    });
-
-    return worker;
+    return proc;
 }
 
-export async function invokePythonTool(
+let maxWorkers = 1;
+let startWorker = startPythonWorker;
+let pool: WorkerPool | null = null;
+
+/** Before the first call. One worker is enough for a single client; a shared server needs more. */
+export function configurePythonWorkers(max: number, start = startPythonWorker): void {
+    maxWorkers = max;
+    startWorker = start;
+    pool = null;
+}
+
+function getPool(): WorkerPool {
+    pool ??= new WorkerPool(startWorker, maxWorkers);
+    return pool;
+}
+
+export function invokePythonTool(
     tool: string,
     args: Record<string, unknown> = {},
     timeoutMs = 120_000,
 ): Promise<Record<string, unknown>> {
-    const proc = ensureWorker();
-    const id = randomUUID();
-
-    return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => {
-            rejectPending(id, new Error(`vexlum tool '${tool}' timed out after ${timeoutMs}ms`));
-        }, timeoutMs);
-
-        pendingById.set(id, { tool, resolve, reject, timer });
-
-        const payload = JSON.stringify({ id, tool, args }) + "\n";
-        enqueueWrite(proc, payload).catch((err) => {
-            rejectPending(id, err instanceof Error ? err : new Error(String(err)));
-        });
-    });
+    return getPool().invoke(tool, args, timeoutMs);
 }
 
 /** Start the worker early (MCP server startup); it warms the catalog + tool stack itself. */
 export function warmPythonWorker(): void {
-    if (process.env.VEXLUM_WARM === "0") {
-        return;
-    }
-    try {
-        ensureWorker();
-    } catch (err) {
-        console.error(`vexlum: worker warm-up skipped: ${err instanceof Error ? err.message : String(err)}`);
-    }
+    if (process.env.VEXLUM_WARM !== "0") getPool().warm();
 }
 
-export function shutdownPythonWorker(): void {
-    if (worker && !worker.killed) {
-        try {
-            void enqueueWrite(worker, "__shutdown__\n");
-        } catch {
-            worker.kill();
-        }
-        worker = null;
-    }
-    rejectAllPending(new Error("vexlum Python worker shut down"));
+export async function shutdownPythonWorkers(waitMs = 0): Promise<void> {
+    const old = pool;
+    pool = null;
+    await old?.close(waitMs);
 }
 
-process.on("exit", () => shutdownPythonWorker());
-
-/** Test helper: number of in-flight + queued MCP→Python requests. */
-export function pendingPythonRequestCount(): number {
-    return pendingById.size;
-}
+process.on("exit", () => void shutdownPythonWorkers());

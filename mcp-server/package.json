@@ -10,7 +10,7 @@
     "type": "module",
     "scripts": {
         "build": "tsc && node ../scripts/generate_playwright_registry.mjs",
-        "test:unit": "npm run build && node --test dist/names.test.js dist/cli.test.js dist/utils/pythonBridge.test.js dist/utils/proxyDispatch.test.js dist/utils/playwrightBridge.test.js",
+        "test:unit": "npm run build && node --test dist/names.test.js dist/cli.test.js dist/utils/pythonBridge.test.js dist/utils/proxyDispatch.test.js dist/utils/playwrightBridge.test.js dist/utils/workerPool.test.js dist/sharedHttpServer.test.js",
         "start": "node dist/vexlum.js"
     },
     "dependencies": {

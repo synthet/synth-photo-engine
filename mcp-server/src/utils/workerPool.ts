@@ -1,0 +1,176 @@
+import { randomUUID } from "node:crypto";
+import type { ChildProcessWithoutNullStreams } from "node:child_process";
+
+type Answer = Record<string, unknown>;
+
+interface Call {
+    id: string;
+    tool: string;
+    args: Record<string, unknown>;
+    timeoutMs: number;
+    resolve: (value: Answer) => void;
+    reject: (reason: Error) => void;
+    timer: ReturnType<typeof setTimeout>;
+}
+
+interface Worker {
+    proc: ChildProcessWithoutNullStreams;
+    buffer: string;
+    /** The call the worker is busy with. It stays after a timeout, because the worker still works on it. */
+    call: Call | null;
+}
+
+/**
+ * Python workers for JSONL calls. A worker answers one call at a time, so with several workers a slow call
+ * does not hold up the others. Workers start only when a call finds none free.
+ */
+export class WorkerPool {
+    private readonly workers = new Set<Worker>();
+    private readonly queue: Call[] = [];
+    private starting = 0;
+    private closed = false;
+
+    constructor(
+        private readonly startWorker: () => Promise<ChildProcessWithoutNullStreams>,
+        private readonly maxWorkers: number,
+    ) {}
+
+    invoke(tool: string, args: Record<string, unknown>, timeoutMs: number): Promise<Answer> {
+        if (this.closed) return Promise.reject(new Error("vexlum Python worker shut down"));
+        return new Promise((resolve, reject) => {
+            const call: Call = {
+                id: randomUUID(),
+                tool,
+                args,
+                timeoutMs,
+                resolve,
+                reject,
+                timer: setTimeout(() => {
+                    this.queue.splice(this.queue.indexOf(call), 1);
+                    reject(new Error(`vexlum tool '${tool}' was not run: no worker was free for ${timeoutMs}ms`));
+                }, timeoutMs),
+            };
+            this.queue.push(call);
+            this.pump();
+        });
+    }
+
+    /** Start the first worker before the first call. */
+    warm(): void {
+        if (this.workers.size + this.starting === 0) void this.addWorker();
+    }
+
+    /** Workers end after their present call when their input ends. Resolves when all have ended, or after `waitMs`. */
+    async close(waitMs = 0): Promise<void> {
+        this.closed = true;
+        const error = new Error("vexlum Python worker shut down");
+        const ended = [...this.workers].map((worker) => {
+            this.fail(worker, error);
+            return new Promise<void>((resolve) => {
+                worker.proc.once("exit", () => resolve());
+                worker.proc.stdin.end("__shutdown__\n");
+            });
+        });
+        this.failQueue(error);
+        if (waitMs > 0) {
+            await Promise.race([Promise.all(ended), new Promise((resolve) => setTimeout(resolve, waitMs).unref())]);
+        }
+    }
+
+    private pump(): void {
+        for (const worker of this.workers) {
+            if (this.queue.length === 0) return;
+            if (!worker.call) this.send(worker, this.queue.shift() as Call);
+        }
+        while (this.starting < this.queue.length && this.workers.size + this.starting < this.maxWorkers) {
+            void this.addWorker();
+        }
+    }
+
+    private async addWorker(): Promise<void> {
+        this.starting++;
+        let proc: ChildProcessWithoutNullStreams;
+        try {
+            proc = await this.startWorker();
+        } catch (err) {
+            this.starting--;
+            console.error(`vexlum: no worker started: ${err instanceof Error ? err.message : String(err)}`);
+            // Other workers can still take the waiting calls.
+            if (this.workers.size + this.starting === 0) this.failQueue(err instanceof Error ? err : new Error(String(err)));
+            return;
+        }
+        this.starting--;
+        if (this.closed) {
+            proc.stdin.end();
+            return;
+        }
+
+        const worker: Worker = { proc, buffer: "", call: null };
+        this.workers.add(worker);
+        proc.stdout.setEncoding("utf8");
+        proc.stdout.on("data", (chunk: string) => this.read(worker, chunk));
+        proc.stderr.on("data", (chunk: Buffer | string) => process.stderr.write(String(chunk)));
+        // Without a listener, writing to a worker that has just ended would end this process too.
+        proc.stdin.on("error", (err) => this.fail(worker, err));
+        proc.on("error", (err) => this.fail(worker, err));
+        proc.on("exit", (code, signal) => {
+            this.workers.delete(worker);
+            this.fail(worker, new Error(`vexlum Python worker exited (code=${code ?? "null"}, signal=${signal ?? "null"})`));
+            this.pump();
+        });
+        this.pump();
+    }
+
+    private send(worker: Worker, call: Call): void {
+        clearTimeout(call.timer);
+        call.timer = setTimeout(
+            () => call.reject(new Error(`vexlum tool '${call.tool}' timed out after ${call.timeoutMs}ms`)),
+            call.timeoutMs,
+        );
+        worker.call = call;
+        worker.proc.stdin.write(JSON.stringify({ id: call.id, tool: call.tool, args: call.args }) + "\n");
+    }
+
+    private read(worker: Worker, chunk: string): void {
+        worker.buffer += chunk;
+        for (let end = worker.buffer.indexOf("\n"); end >= 0; end = worker.buffer.indexOf("\n")) {
+            const line = worker.buffer.slice(0, end).trim();
+            worker.buffer = worker.buffer.slice(end + 1);
+            if (line) this.answer(worker, line);
+        }
+        this.pump();
+    }
+
+    private answer(worker: Worker, line: string): void {
+        let payload: Answer;
+        try {
+            payload = JSON.parse(line) as Answer;
+        } catch (err) {
+            this.fail(worker, err instanceof Error ? err : new Error(String(err)));
+            return;
+        }
+        const { _request_id: id, ...rest } = payload;
+        if (typeof id !== "string" || !id) {
+            this.fail(worker, new Error("Python worker response missing _request_id"));
+            return;
+        }
+        if (worker.call?.id !== id) return;
+        clearTimeout(worker.call.timer);
+        worker.call.resolve(rest);
+        worker.call = null;
+    }
+
+    private fail(worker: Worker, error: Error): void {
+        if (!worker.call) return;
+        clearTimeout(worker.call.timer);
+        worker.call.reject(error);
+        worker.call = null;
+    }
+
+    private failQueue(error: Error): void {
+        for (const call of this.queue.splice(0)) {
+            clearTimeout(call.timer);
+            call.reject(error);
+        }
+    }
+}

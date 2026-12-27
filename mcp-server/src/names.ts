@@ -2,6 +2,8 @@
 
 /** Single entry point (MCP server key and CLI command). */
 export const VEXLUM = "vexlum";
+/** Name of the one HTTP server that all clients share behind a gateway. */
+export const SHARED_VEXLUM = "synth-photo-engine-mcp";
 
 export const SEARCH = "search";
 export const RESOLVE = "resolve";

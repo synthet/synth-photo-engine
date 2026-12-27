@@ -1,6 +1,7 @@
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 
+import { SERVER_ICONS } from "./icon.js";
 import { DISPATCH, EXECUTE, RESOLVE, SEARCH, SSE_STATUS, VEXLUM } from "./names.js";
 import { dispatchWithPlaywrightProxy, executeWithPlaywrightProxy } from "./utils/proxyDispatch.js";
 import { invokePythonTool } from "./utils/pythonBridge.js";
@@ -147,7 +148,10 @@ export async function callVexlumTool(name: string, args: Record<string, unknown>
 
 export function createVexlumServer(serverName: string = VEXLUM): { server: Server; toolDefs: ToolDef[] } {
     const toolDefs = listToolDefs();
-    const server = new Server({ name: serverName, version: VEXLUM_VERSION }, { capabilities: { tools: {} } });
+    const server = new Server(
+        { name: serverName, version: VEXLUM_VERSION, icons: SERVER_ICONS },
+        { capabilities: { tools: {} } },
+    );
 
     server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: toolDefs }));
 
