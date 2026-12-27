@@ -14,6 +14,7 @@ from modules import config as app_config
 # Local imports
 from modules import db, thumbnails, xmp
 from modules import score_normalization as snorm
+from modules.file_write_lock import WriteTargetMissingError
 from modules.model_release import release_models_after
 from modules.phases import (
     REQUIRED_MODEL_FAILED_SKIP_PREFIX,
@@ -847,6 +848,7 @@ class ResultWorker(PipelineWorker):
         if failed_required:
             self._handle_partial_job(job, collector, failed_required)
             return
+        missing_file = None
         if self.scorer and "weighted_scores" in job.result["summary"]:
             try:
                 normalized_scores_dict = {}
@@ -878,6 +880,8 @@ class ResultWorker(PipelineWorker):
                         "label": label,
                     }
 
+            except WriteTargetMissingError as e:
+                missing_file = str(e)
             except Exception as e:
                 self._progress(f"Metadata Write Failed: {e}", "WARNING", image_id=job.image_id)
 
@@ -909,6 +913,11 @@ class ResultWorker(PipelineWorker):
                         job.image_id = img_rec['id']
                 except Exception:
                     pass
+
+            if missing_file:  # the scores are kept, but the photo needs attention
+                job.error = missing_file
+                self._handle_failed_job(job, collector)
+                return
 
             if job.image_id:
                 db.set_image_phase_status(

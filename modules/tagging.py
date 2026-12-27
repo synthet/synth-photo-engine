@@ -4,6 +4,7 @@ import threading
 
 from modules import db, xmp
 from modules.events import event_manager
+from modules.file_write_lock import WriteTargetMissingError
 from modules.indexing_policy import filter_image_rows_for_nef_policy
 from modules.model_release import ModelLease
 from modules.phases import PhaseCode
@@ -1049,6 +1050,8 @@ class TaggingRunner:
             if success:
                 logger.info(f"Metadata written for {os.path.basename(image_path)}")
             return success
+        except WriteTargetMissingError:
+            raise
         except Exception as e:
             logger.error(f"Metadata write failed: {e}")
             return False

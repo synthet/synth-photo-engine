@@ -16,6 +16,7 @@ from collections.abc import Callable
 from typing import Any
 
 from modules import utils
+from modules.file_write_lock import WriteTargetMissingError, file_write_lock
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +24,8 @@ _EXIFTOOL_PATH = None
 
 # A slow mount can hold up exiftool's own cleanup.
 EXIFTOOL_INTERRUPT_GRACE_SECONDS = 30
+# A killed process ends at once, unless it hangs in a call to the drive.
+EXIFTOOL_KILL_WAIT_SECONDS = 10
 
 
 def _get_exiftool_path():
@@ -77,24 +80,47 @@ def run_exiftool_write(cmd: list[str], target: str) -> subprocess.CompletedProce
     """
     Run an exiftool command that writes to ``target``, and stop it safely if it times out.
 
+    Writes of the app to one file run one after another. If an earlier one doesn't end in time, this
+    one fails without starting. Raises WriteTargetMissingError if the file is gone afterwards.
+
     exiftool writes to ``<target>_exiftool_tmp`` and renames it, and refuses every write while that
-    file exists. When interrupted, exiftool removes the partial file itself, but only if it created
-    it and the original is still there. Never delete the file here: it can belong to another write,
-    or be the only copy of the photo if exiftool was killed while replacing the original.
+    file exists. When interrupted, exiftool removes the partial file itself if the original is still
+    there. If another program writes to the same file, that can be the other program's partial file.
+    Never delete it here: it can also be the only copy of the photo, if exiftool was killed while
+    replacing the original.
     """
     timeout = get_exiftool_timeout_seconds(write=True)
-    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as process:
+    # Long enough for one other write that times out and has to be killed.
+    longest_write = timeout + EXIFTOOL_INTERRUPT_GRACE_SECONDS + EXIFTOOL_KILL_WAIT_SECONDS
+    with file_write_lock(target, longest_write) as lock_fd:
         try:
+            return _run_exiftool(cmd, target, timeout, lock_fd)
+        finally:
+            if not os.path.lexists(target):
+                temp_path = f"{target}_exiftool_tmp"
+                hint = f"; rename {temp_path}, the only copy" if os.path.lexists(temp_path) else ""
+                raise WriteTargetMissingError(f"{target} is missing after a metadata write{hint}")
+
+
+def _run_exiftool(cmd: list[str], target: str, timeout: int, lock_fd: int) -> subprocess.CompletedProcess:
+    # exiftool keeps the lock while it runs, also if this process dies or gives up on it.
+    inherit = {} if os.name == "nt" else {"pass_fds": (lock_fd,)}
+    # Not as a context manager: leaving it waits for the process without a limit.
+    process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **inherit)
+    try:
+        try:
+            stdout, stderr = process.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
             try:
-                stdout, stderr = process.communicate(timeout=timeout)
-            except subprocess.TimeoutExpired:
                 stdout, stderr = _stop_exiftool(process)
+            finally:
                 if process.returncode != 0:
                     _log_partial_file(target)
-                    raise
-        except BaseException:
-            process.kill()  # does nothing if it has ended
-            raise
+            if process.returncode != 0:
+                raise
+    except BaseException:
+        process.kill()  # does nothing if it has ended
+        raise
     return subprocess.CompletedProcess(cmd, process.returncode, stdout, stderr)
 
 
@@ -107,7 +133,7 @@ def _stop_exiftool(process: subprocess.Popen) -> tuple[str, str]:
         except subprocess.TimeoutExpired:
             pass
     process.kill()
-    return process.communicate()
+    return process.communicate(timeout=EXIFTOOL_KILL_WAIT_SECONDS)
 
 
 def _log_partial_file(target: str) -> None:
@@ -115,7 +141,7 @@ def _log_partial_file(target: str) -> None:
     if not os.path.lexists(temp_path):
         return
     if os.path.lexists(target):
-        logger.error("%s remains after a timed-out write and blocks later writes to the photo", temp_path)
+        logger.error("%s remains after a timed-out write and blocks later writes to the file", temp_path)
     else:
         logger.error("%s is the only copy of %s after a timed-out write: rename it, don't delete it", temp_path, target)
 
@@ -1026,6 +1052,8 @@ def write_image_unique_id(image_path: str, uuid_str: str) -> bool:
         if result.returncode != 0:
             logger.error("Failed to write ImageUniqueID to %s: %s", image_path, (result.stderr or "").strip())
         return result.returncode == 0
+    except WriteTargetMissingError:
+        raise
     except Exception as e:
         logger.error(f"Failed to write ImageUniqueID to {image_path}: {e}")
         return False

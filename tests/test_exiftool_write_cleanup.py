@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from modules import exif_extractor, metadata_runner, xmp
+from modules import exif_extractor, file_write_lock, metadata_runner, xmp
 
 ORIGINAL = b"original bytes"
 
@@ -127,7 +127,7 @@ def test_partial_file_of_a_killed_write_is_kept_and_reported(photo, fake_exiftoo
 
 def test_only_copy_of_the_photo_is_never_deleted(photo, fake_exiftool, caplog):
     """exiftool can unlink the original before it renames the new file."""
-    with pytest.raises(subprocess.TimeoutExpired):
+    with pytest.raises(file_write_lock.WriteTargetMissingError, match="the only copy"):
         exif_extractor.run_exiftool_write([*fake_exiftool("replacing"), str(photo)], str(photo))
     assert _temp(photo).read_bytes() == b"new bytes"
     assert f"{_temp(photo)} is the only copy" in caplog.text
@@ -189,7 +189,11 @@ def test_real_exiftool_timeout_never_loses_the_photo(tmp_path, monkeypatch, fail
     monkeypatch.setattr(exif_extractor, "get_exiftool_timeout_seconds", lambda **kw: 5)
     with monkeypatch.context() as slow:
         slow.setenv("EXIFTOOL_HOME", str(tmp_path))
-        assert _write_rating(path) is False
+        if fail_first:
+            with pytest.raises(file_write_lock.WriteTargetMissingError):
+                _write_rating(path)
+        else:
+            assert _write_rating(path) is False
     if fail_first:
         assert not path.exists()
         with Image.open(_temp(path)) as survivor:
