@@ -94,16 +94,20 @@ function Section({ imageId, collapseAllToken }: { imageId: number; collapseAllTo
     void refresh()
   }
 
+  /** The outcome of a delete must not hide the conflict warning of a draft that was opened meanwhile. */
+  const reportDelete = (notice?: string) => {
+    if (!useMetadataDraftStore.getState().editing[imageId]?.draft) update(imageId, { notice })
+  }
+
   const remove = useMutation({
     mutationFn: (entry: MetadataEntry) => metadataApi.remove(entry.id, entry.updated_at),
-    onSuccess: () => update(imageId, { notice: undefined }),
+    onSuccess: () => reportDelete(),
     onError: (error) =>
-      update(imageId, {
-        notice:
-          error instanceof ApiError && error.status === 409
-            ? 'Not deleted: this entry was changed in the meantime.'
-            : message(error),
-      }),
+      reportDelete(
+        error instanceof ApiError && error.status === 409
+          ? 'Not deleted: this entry was changed in the meantime.'
+          : message(error),
+      ),
     onSettled: () => void refresh(),
   })
 

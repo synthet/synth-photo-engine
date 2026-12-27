@@ -1,9 +1,10 @@
 /** @vitest-environment jsdom */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/client'
 import { metadataApi, type MetadataEntry } from '@/api/metadata'
+import { useMetadataDraftStore } from '@/stores/metadataDraftStore'
 import { CustomMetadataSection } from './CustomMetadataSection'
 
 vi.mock('@/api/metadata', () => ({
@@ -199,6 +200,21 @@ describe('CustomMetadataSection', () => {
     expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('mine')
     await click('Save')
     await waitFor(() => expect(api.edit).toHaveBeenCalledWith(4, 'mine', T2))
+  })
+
+  it('keeps a conflict warning when a slow delete ends', async () => {
+    let answer: (value: { deleted: boolean }) => void = () => {}
+    stored = [entry(1), entry(2)]
+    api.remove.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve }) as never)
+    show(imageId)
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Delete…' }))[0])
+    await click('Delete')
+    await click('Add note')
+    act(() => useMetadataDraftStore.getState().update(imageId, { notice: 'changed elsewhere' }))
+    stored = [entry(2)]
+    answer({ deleted: true })
+    await waitFor(() => expect(screen.queryByText('text 1')).toBeNull())
+    expect(screen.getByRole('alert').textContent).toContain('changed elsewhere')
   })
 
   it('shows model text as plain text, read-only, and loads its JSON when opened', async () => {
