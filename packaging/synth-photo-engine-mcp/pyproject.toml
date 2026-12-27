@@ -1,11 +1,11 @@
 # The standalone vexlum package. It is built from files of the repository, so build a wheel, not an sdist:
-#   uv build --wheel packaging/vexlum
+#   uv build --wheel packaging/synth-photo-engine-mcp
 [build-system]
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "vexlum"
+name = "synth-photo-engine-mcp"
 version = "0.1.0"
 description = "MCP server and CLI for the Synth Photo Engine: finds and runs its REST and read-only database actions"
 readme = "README.md"
@@ -21,7 +21,8 @@ dependencies = [
 Repository = "https://github.com/synthet/synth-photo-engine"
 
 [project.scripts]
-vexlum = "modules.vexlum.standalone:main"
+synth-photo-engine-mcp = "modules.vexlum.standalone:main"
+vexlum = "modules.vexlum.standalone:main"  # the short name; resolve prints commands with it
 
 [tool.hatch.build.targets.wheel]
 bypass-selection = true

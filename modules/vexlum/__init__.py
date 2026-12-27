@@ -13,6 +13,8 @@ Contract: docs/technical/VEXLUM_MCP.md
 from __future__ import annotations
 
 SERVER_NAME = "vexlum"
+# Name of the installed package and of the server that it starts.
+STANDALONE_SERVER_NAME = "synth-photo-engine-mcp"
 TOOL_SEARCH = "search"
 TOOL_RESOLVE = "resolve"
 TOOL_EXECUTE = "execute"
@@ -22,6 +24,7 @@ TOOL_SSE_STATUS_ALIAS = "sse_status"
 
 __all__ = [
     "SERVER_NAME",
+    "STANDALONE_SERVER_NAME",
     "TOOL_SEARCH",
     "TOOL_RESOLVE",
     "TOOL_EXECUTE",

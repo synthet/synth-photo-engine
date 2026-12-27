@@ -72,11 +72,11 @@ jobs:
           pip install -r requirements/requirements_ci.txt
       - name: Build the package and install it in an empty environment
         run: |
-          pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/dist" ./packaging/vexlum
+          pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/dist" ./packaging/synth-photo-engine-mcp
           python -m venv "$RUNNER_TEMP/vexlum"
           "$RUNNER_TEMP/vexlum/bin/pip" install -c requirements/requirements_ci.txt "$RUNNER_TEMP"/dist/*.whl
           echo "VEXLUM_PACKAGE_WHEEL=$(ls "$RUNNER_TEMP"/dist/*.whl)" >> "$GITHUB_ENV"
-          echo "VEXLUM_PACKAGE_COMMAND=$RUNNER_TEMP/vexlum/bin/vexlum" >> "$GITHUB_ENV"
+          echo "VEXLUM_PACKAGE_COMMAND=$RUNNER_TEMP/vexlum/bin/synth-photo-engine-mcp" >> "$GITHUB_ENV"
       - name: Test the installed package
         run: python -m pytest tests/vexlum/test_package.py -q -rs -p no:cacheprovider
         env:

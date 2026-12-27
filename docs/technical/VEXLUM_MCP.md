@@ -147,22 +147,22 @@ The catalog is snapshotted to `~/.vexlum/cache/catalog-<fingerprint>.json`; the 
 
 ## Standalone package
 
-`packaging/vexlum` builds a Python package with a `vexlum` command. It holds the MCP server and the CLI, not the engine, and needs neither this repository nor a container. The plan is in [the spec](../specs/vexlum-standalone/spec.md).
+`packaging/synth-photo-engine-mcp` builds a Python package with a `synth-photo-engine-mcp` command; `vexlum` is a shorter name of the same command. It holds the MCP server and the CLI, not the engine, and needs neither this repository nor a container. The plan is in [the spec](../specs/vexlum-standalone/spec.md).
 
 Install it with [uv](https://docs.astral.sh/uv/) (Python 3.12 or later). It isn't on a public package index:
 
 ```bash
-uv tool install "vexlum @ git+https://github.com/synthet/synth-photo-engine#subdirectory=packaging/vexlum"
+uv tool install "synth-photo-engine-mcp @ git+https://github.com/synthet/synth-photo-engine#subdirectory=packaging/synth-photo-engine-mcp"
 ```
 
-From a checkout, build a wheel and install that. A source distribution doesn't work, because the files come from outside `packaging/vexlum`:
+From a checkout, build a wheel and install that. A source distribution doesn't work, because the files come from outside `packaging/synth-photo-engine-mcp`:
 
 ```bash
-uv build --wheel packaging/vexlum --out-dir dist
-uv tool install dist/vexlum-0.1.0-py3-none-any.whl
+uv build --wheel packaging/synth-photo-engine-mcp --out-dir dist
+uv tool install dist/synth_photo_engine_mcp-0.1.0-py3-none-any.whl
 ```
 
-`vexlum status` shows what it can reach. Settings come from the environment only; no `.env`, `config.json` or `secrets.json` is read:
+`synth-photo-engine-mcp status` shows what it can reach. Settings come from the environment only; no `.env`, `config.json` or `secrets.json` is read:
 
 | Variable | Use |
 |------|--------|
@@ -178,12 +178,14 @@ Register it in an MCP client as a stdio server. The client must start it with th
 ```json
 {
   "mcpServers": {
-    "vexlum": { "command": "vexlum", "args": ["mcp"], "env": { "VEXLUM_API_URL": "http://127.0.0.1:7860" } }
+    "synth-photo-engine-mcp": { "command": "synth-photo-engine-mcp", "args": ["mcp"], "env": { "VEXLUM_API_URL": "http://127.0.0.1:7860" } }
   }
 }
 ```
 
-Every packaged file is listed in `packaging/vexlum/pyproject.toml`. When a packaged module starts to import another one, `tests/vexlum/test_package.py` fails until that module is added to the list or marked there as used only in the repository.
+The [shared server behind a gateway](#one-shared-server-behind-a-gateway) has the same name, because it offers the same three tools. Give a client only one of the two. The gateway can't run this package: it speaks only stdio.
+
+Every packaged file is listed in `packaging/synth-photo-engine-mcp/pyproject.toml`. When a packaged module starts to import another one, `tests/vexlum/test_package.py` fails until that module is added to the list or marked there as used only in the repository.
 
 **Database in standalone mode:** `db.query` and `db.schema` open their own connection from `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` (all three required, nothing is guessed), plus `POSTGRES_HOST` (default `127.0.0.1`) and `POSTGRES_PORT` (default `5432`). PostgreSQL itself makes sure that a query is one reading statement: the query is opened as a cursor, which works for a single statement that returns rows, and the read-only session refuses it if it writes. The transaction is always rolled back. `db.query` and `execute_sql` in the repository and the read calls of `/api/db/query` work the same way. `db.execute` is not available, dry run included. `tool.*` actions are refused, because they need the backend code.
 

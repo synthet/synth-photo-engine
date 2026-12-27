@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-27] edit | The standalone package is called synth-photo-engine-mcp
+
+[vexlum](technical/VEXLUM_MCP.md), [its architecture](architecture/VEXLUM_MCP_ARCHITECTURE.md), [CI gates](testing/CI_GATES.md) and [the spec](specs/vexlum-standalone/spec.md) now use the new name of the package (af-ybdcn).
+
 ## [2026-12-27] edit | One shared vexlum server
 
 [vexlum](technical/VEXLUM_MCP.md) and [its architecture](architecture/VEXLUM_MCP_ARCHITECTURE.md) now describe the HTTP mode for one shared server behind a gateway, and the pool of Python workers (af-b5587).

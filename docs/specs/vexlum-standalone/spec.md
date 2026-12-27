@@ -49,10 +49,11 @@ An `api` action never turns into a `db` action by itself when the app is off. Th
 - Publishing to a public package index.
 - Changing how vexlum runs from the repository, the Node host or `/mcp/sse`.
 
-## Owner decisions (2026-12-25)
+## Owner decisions
 
-- **Package form:** a Python wheel, installed with `uv tool install` or `pipx`. Not a single Windows `.exe`.
-- **Local features (T-6):** included, after the package works.
+- **Package form** (2026-12-25): a Python wheel, installed with `uv tool install` or `pipx`. Not a single Windows `.exe`.
+- **Local features (T-6)** (2026-12-25): included, after the package works.
+- **Name** (2026-12-27): the package is called `synth-photo-engine-mcp`, like `synth-photo-gallery-mcp` in the gallery. The code and the settings keep the name vexlum.
 
 ## Acceptance criteria
 

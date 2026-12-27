@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from modules.vexlum import SERVER_NAME, service
+from modules.vexlum import SERVER_NAME, STANDALONE_SERVER_NAME, service
 from modules.vexlum.runtime import is_standalone
 
 logger = logging.getLogger(__name__)
@@ -110,7 +110,8 @@ def _fastmcp_class() -> Any:
 
 
 def create_server(**kwargs: Any) -> Any:
-    server = _fastmcp_class()(SERVER_NAME, **kwargs)
+    name = STANDALONE_SERVER_NAME if is_standalone() else SERVER_NAME
+    server = _fastmcp_class()(name, **kwargs)
     register_vexlum_tools(server)
     return server
 

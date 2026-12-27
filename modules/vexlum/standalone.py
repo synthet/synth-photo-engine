@@ -1,4 +1,4 @@
-"""Entry point of the installed ``vexlum`` package (packaging/vexlum), which never has the repository."""
+"""Entry point of the installed package (packaging/synth-photo-engine-mcp), which never has the repository."""
 
 from __future__ import annotations
 
