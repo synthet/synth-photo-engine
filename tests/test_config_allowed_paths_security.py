@@ -46,14 +46,14 @@ def test_request_during_the_first_validation_uses_the_complete_list(monkeypatch,
     monkeypatch.setattr(ui_security, "_ALLOWED_IMAGE_ROOTS", None)
     monkeypatch.setattr(cfg, "get_allowed_paths_from_config", lambda: [str(tmp_path / name) for name in configured])
     monkeypatch.setattr(cfg, "get_default_allowed_paths", slow_defaults)
-    results = {}
+    results = []
 
     def validate(name):
         try:
             ui_security._validate_file_path(str(tmp_path / name / "photo.jpg"))
-            results[name] = 200
+            results.append((name, 200))
         except HTTPException as e:
-            results[name] = e.status_code
+            results.append((name, e.status_code))
 
     first = threading.Thread(target=validate, args=("default",))
     first.start()
@@ -66,4 +66,4 @@ def test_request_during_the_first_validation_uses_the_complete_list(monkeypatch,
     release.set()
     for thread in [first, *others]:
         thread.join(timeout=10)
-    assert results == {"default": 200, "outside": 403}
+    assert sorted(results) == [("default", 200), ("default", 200), ("outside", 403)]
