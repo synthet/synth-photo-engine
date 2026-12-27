@@ -69,6 +69,33 @@ def test_unreadable_sidecar_keeps_the_photo_and_the_old_sidecar_entry(exiftool, 
     assert "File format error" in caplog.text
 
 
+@pytest.mark.parametrize("answer", [
+    {"SourceFile": "a.xmp", "ExifTool:Warning": "XMP format error (no closing tag for x:xmpmeta) [x2]"},
+    {**SIDECAR, "ExifTool:Warning": "XMP format error (no closing tag for rdf:RDF)"},
+    {"SourceFile": "a.xmp", "File:FileType": "TXT"},
+])
+def test_damaged_sidecar_is_not_taken_for_a_removed_one(exiftool, caplog, answer):
+    exiftool.sidecar.write_text("broken")
+    exiftool.output = [PHOTO, answer]
+    found = full_metadata.read_full_metadata(str(exiftool.photo))
+    assert found["exif", ""] == EXIF and ("xmp", "sidecar") not in found
+    assert "sidecar XMP" in caplog.text
+
+
+def test_damaged_embedded_xmp_keeps_the_old_entry(exiftool, caplog):
+    exiftool.output = [{**PHOTO, "ExifTool:Warning": "XMP format error (no closing tag for rdf:RDF)"}]
+    found = full_metadata.read_full_metadata(str(exiftool.photo))
+    assert found["exif", ""] == EXIF and ("xmp", "embedded") not in found
+    assert "embedded XMP" in caplog.text
+
+
+def test_other_warnings_change_nothing(exiftool, caplog):
+    exiftool.sidecar.write_text("<x/>")
+    exiftool.output = [PHOTO, {**SIDECAR, "ExifTool:Warning": "[minor] Fixed incorrect URI for xmlns:x"}]
+    assert full_metadata.read_full_metadata(str(exiftool.photo))["xmp", "sidecar"] == {"XMP-xmp:Rating": 4}
+    assert caplog.text == ""
+
+
 @pytest.mark.parametrize("output", [
     "", "[]", "not json", [{"SourceFile": "a.nef", "ExifTool:Error": "File is empty"}],
     subprocess.TimeoutExpired("exiftool", 30), OSError("gone"),

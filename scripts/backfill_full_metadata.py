@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Store the complete EXIF and XMP of photos that don't have it yet (see modules/full_metadata.py).
 
-Only reads the photo files. Skips photos that are done, so it can be stopped with Ctrl+C and started again.
+Only reads the photo files. Skips photos that are done, so it can be stopped with Ctrl+C and started again. Photos
+that can't be read are reported and tried again in the next run.
 Waits while a pipeline job is queued or running. Reports speed and size after the first 200 photos.
 
     scripts\\batch\\docker_gpu_run.bat scripts/backfill_full_metadata.py --limit 200
@@ -21,13 +22,14 @@ if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
 from modules import config, db_postgres  # noqa: E402
-from modules.full_metadata import SOURCE, store_full_metadata  # noqa: E402
+from modules.full_metadata import SOURCE, FullMetadataError, read_full_metadata, store_full_metadata  # noqa: E402
 
 logger = logging.getLogger("backfill_full_metadata")
 
 PAGE = 500
 REPORT_AFTER = 200
 MAX_FAILURES_IN_A_ROW = 25
+PROBES = 30
 JOB_CHECK_SECONDS = 10
 
 _TODO = """
@@ -46,6 +48,22 @@ def _wait_for_jobs() -> None:
             logger.info("A pipeline job is queued or running; waiting until it is done.")
             waiting = True
         time.sleep(JOB_CHECK_SECONDS)
+
+
+def _photos_are_readable() -> bool:
+    """Whether any of some random photos of the library can be read. If not, the drive or exiftool is missing.
+
+    Photos that fail in every run gather at the front of the list, so a row of failures alone proves nothing.
+    """
+    rows = db_postgres.execute_select(
+        "SELECT file_path FROM images WHERE file_path IS NOT NULL ORDER BY random() LIMIT %s", (PROBES,))
+    for row in rows:
+        try:
+            read_full_metadata(row["file_path"])
+            return True
+        except FullMetadataError:
+            continue
+    return False
 
 
 def _stored_bytes(image_ids: list[int]) -> int:
@@ -67,10 +85,10 @@ def run(folder: str | None, limit: int | None, force: bool, dry_run: bool) -> in
     failed = failed_in_a_row = 0
     checked_jobs = float("-inf")
     busy = 0.0
-    while len(done) + failed < planned:
+    while len(done) < planned:
         rows = db_postgres.execute_select(
             "SELECT i.id, i.file_path" + _TODO + " ORDER BY i.id LIMIT %(page)s",
-            {**params, "page": min(PAGE, planned - len(done) - failed)})
+            {**params, "page": min(PAGE, planned - len(done))})
         if not rows:
             break
         for row in rows:
@@ -87,17 +105,23 @@ def run(folder: str | None, limit: int | None, force: bool, dry_run: bool) -> in
                 failed_in_a_row += 1
                 logger.warning("image_id=%s: %s", row["id"], e)
                 if failed_in_a_row >= MAX_FAILURES_IN_A_ROW:
-                    logger.error("%d photos in a row failed. Is the photo drive available? Stopping.", failed_in_a_row)
-                    return 1
-            busy += time.monotonic() - started
+                    # Any other error, such as a full disk of the database, isn't about the photo.
+                    if not isinstance(e, (FullMetadataError, ValueError)) or not _photos_are_readable():
+                        logger.error("%d photos in a row failed. Are the photo drive, exiftool and the database "
+                                     "available? Stopping.", failed_in_a_row)
+                        return 1
+                    failed_in_a_row = 0
+                continue
+            finally:
+                busy += time.monotonic() - started
             count = len(done) + failed
-            if count == REPORT_AFTER and done:
+            if len(done) == REPORT_AFTER:
                 size = _stored_bytes(done) / len(done)
                 logger.info("Per photo: %.2f s, %.1f KB. The other %d photos: about %.1f hours and %.2f GB.",
                             busy / count, size / 1024, total - count, busy / count * (total - count) / 3600,
                             size * (total - count) / 1024**3)
-            elif count % PAGE == 0:
-                logger.info("%d of %d photos, %d failed.", count, planned, failed)
+            elif len(done) % PAGE == 0:
+                logger.info("%d of %d photos stored, %d failed.", len(done), planned, failed)
         params["after"] = rows[-1]["id"]
     logger.info("Done: %d photos stored, %d failed. Failed photos are tried again in the next run.", len(done), failed)
     return 0
@@ -106,7 +130,7 @@ def run(folder: str | None, limit: int | None, force: bool, dry_run: bool) -> in
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--folder", help="Only photos in this folder and below, as the path is stored in the database")
-    parser.add_argument("--limit", type=int, help="At most this many photos")
+    parser.add_argument("--limit", type=int, help="Store at most this many photos; failed ones don't count")
     parser.add_argument("--force", action="store_true", help="Read photos again that are done")
     parser.add_argument("--dry-run", action="store_true", help="Only count")
     args = parser.parse_args(argv)

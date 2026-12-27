@@ -132,7 +132,8 @@ Writers used by *later* phases live here too: `write_rating`, `write_label`,
 - One read-only call per photo: `exiftool -j -G1 -n -struct <photo> <sidecar>`. Tag names keep their group, such as
   `Nikon:ShutterCount`. Embedded images, other binary data, paths and file times are left out.
 - A new read replaces the entries. The exiftool version and the time of the read are in `provenance`. When the sidecar
-  is gone, its entry is deleted; when it can't be read, the last good entry stays.
+  is gone, its entry is deleted. When it is damaged, or the XMP inside the photo is, the last good entry stays and a
+  warning is logged.
 - The entries are a snapshot. `image_exif` and `image_xmp` stay the source for scoring, culling and the UIs.
 - A failure is logged as a warning and never fails the photo.
 
@@ -145,7 +146,9 @@ scripts\batch\docker_gpu_run.bat scripts/backfill_full_metadata.py --limit 200  
 scripts\batch\docker_gpu_run.bat scripts/backfill_full_metadata.py               # all; Ctrl+C stops it, a new start continues
 ```
 
-`--folder` limits it to a folder and `--force` reads photos again.
+`--folder` limits it to a folder and `--force` reads photos again. Photos that can't be read are logged, don't count
+towards `--limit`, and are tried again in the next run. The script stops when 25 photos in a row fail and none of 30
+random photos of the library can be read either, because then the drive or exiftool is missing.
 
 ## Completeness — two divergent definitions
 

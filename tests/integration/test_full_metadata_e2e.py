@@ -63,12 +63,26 @@ def test_store_reread_and_removed_sidecar(tmp_path):
     assert hashlib.sha256(path.read_bytes()).hexdigest() == before
 
 
-def test_unreadable_sidecar_keeps_the_last_good_entry(tmp_path):
+@pytest.mark.parametrize("percent", [0, 20, 80])
+def test_damaged_sidecar_keeps_the_last_good_entry(tmp_path, caplog, percent):
     path, image_id = _photo(tmp_path, "a")
     full_metadata.store_full_metadata(str(path), image_id)
-    path.with_suffix(".xmp").write_bytes(b"")
+    sidecar = path.with_suffix(".xmp")
+    content = sidecar.read_bytes()
+    sidecar.write_bytes(content[:len(content) * percent // 100])
     full_metadata.store_full_metadata(str(path), image_id)
     assert _entries(image_id)["xmp", "sidecar"]["data"]["XMP-xmp:Rating"] == 4
+    assert "sidecar XMP" in caplog.text
+
+
+def test_too_large_sidecar_does_not_cost_the_photo_its_exif(tmp_path, monkeypatch, caplog):
+    path, image_id = _photo(tmp_path, "a")
+    real = full_metadata.read_full_metadata
+    monkeypatch.setattr(full_metadata, "read_full_metadata",
+                        lambda p: {**real(p), ("xmp", "sidecar"): {"XMP-x:Big": "x" * store.MAX_JSON_BYTES}})
+    full_metadata.store_full_metadata(str(path), image_id)
+    assert set(_entries(image_id)) == {("exif", ""), ("xmp", "embedded")}
+    assert "larger than" in caplog.text
 
 
 def test_script_continues_where_it_stopped(tmp_path, monkeypatch):
@@ -97,8 +111,35 @@ def test_script_goes_on_after_a_missing_photo_and_stops_when_all_fail(tmp_path, 
     _, good = _photo(tmp_path, "b", sidecar=False)
     gone.unlink()
     assert script.main([]) == 0 and _entries(good)
+    (tmp_path / "b.jpg").unlink()
     monkeypatch.setattr(script, "MAX_FAILURES_IN_A_ROW", 1)
     assert script.main([]) == 1
+
+
+@pytest.mark.parametrize("limit", [[], ["--limit", "1"]])
+def test_script_gets_past_photos_that_always_fail(tmp_path, monkeypatch, limit):
+    db.get_connector().execute(
+        "INSERT INTO images (file_path) SELECT ? || n FROM generate_series(1, 7) n", (str(tmp_path / "gone"),))
+    late = [_photo(tmp_path, name, sidecar=False)[1] for name in "ab"]
+    monkeypatch.setattr(script, "MAX_FAILURES_IN_A_ROW", 3)
+    assert script.main(limit) == 0
+    assert [bool(_entries(i)) for i in late] == [True, not limit]
+    assert script.main(limit) == 0
+    assert all(_entries(i) for i in late)
+
+
+def test_script_stops_when_the_database_refuses_every_photo(tmp_path, monkeypatch):
+    for name in "abc":
+        _photo(tmp_path, name, sidecar=False)
+    calls = []
+
+    def refuse(path, image_id):
+        calls.append(image_id)
+        raise RuntimeError("disk full")
+
+    monkeypatch.setattr(script, "MAX_FAILURES_IN_A_ROW", 2)
+    monkeypatch.setattr(script, "store_full_metadata", refuse)
+    assert script.main([]) == 1 and len(calls) == 2
 
 
 def test_script_waits_for_a_running_job(tmp_path, monkeypatch):
