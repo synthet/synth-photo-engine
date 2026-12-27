@@ -17,8 +17,8 @@ logger = logging.getLogger(__name__)
 
 SEARCH_DOC = (
     "Step 1 of 3. BM25 search over every Vexlum Scoring capability: Python tools, REST API "
-    "(api.*), PostgreSQL (db.*), browser (browser.*). Never executes anything. Filter with "
-    "source=tool|api|db|browser|system, category, tier=read|write|destructive."
+    "(api.*), PostgreSQL (db.*), browser (browser.*), local files (local.*). Never executes anything. Filter with "
+    "source=tool|api|db|browser|local|system, category, tier=read|write|destructive."
 )
 RESOLVE_DOC = (
     "Step 2 of 3. Full contract for one action_id: input_schema, tier, required confirmation, "

@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-27] edit | Local files in vexlum
+
+[vexlum](technical/VEXLUM_MCP.md#local-files) and [its architecture](architecture/VEXLUM_MCP_ARCHITECTURE.md) now describe the `local.*` actions, `VEXLUM_LOCAL_ROOTS` and what is masked (af-c6o7b).
+
 ## [2026-12-27] edit | Credentials in the address of the live MCP server
 
 [vexlum](technical/VEXLUM_MCP.md) now says that a user name, password or token in `IMGSCORE_WEBUI_MCP_SSE_URL` is sent but never shown (af-3f9v6).

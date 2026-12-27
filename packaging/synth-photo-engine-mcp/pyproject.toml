@@ -31,7 +31,9 @@ bypass-selection = true
 [tool.hatch.build.targets.wheel.force-include]
 "../../LICENSE" = "modules/vexlum/LICENSE"
 "../../modules/__init__.py" = "modules/__init__.py"
+"../../modules/config_rules.py" = "modules/config_rules.py"
 "../../modules/readonly_sql.py" = "modules/readonly_sql.py"
+"../../modules/redact_sensitive.py" = "modules/redact_sensitive.py"
 "../../modules/mcp/__init__.py" = "modules/mcp/__init__.py"
 "../../modules/mcp/bm25.py" = "modules/mcp/bm25.py"
 "../../modules/mcp/catalog.py" = "modules/mcp/catalog.py"
@@ -52,6 +54,7 @@ bypass-selection = true
 "../../modules/vexlum/worker.py" = "modules/vexlum/worker.py"
 "../../modules/vexlum/data/catalog.json" = "modules/vexlum/data/catalog.json"
 "../../modules/vexlum/executors/__init__.py" = "modules/vexlum/executors/__init__.py"
+"../../modules/vexlum/executors/local.py" = "modules/vexlum/executors/local.py"
 "../../modules/vexlum/executors/pg_standalone.py" = "modules/vexlum/executors/pg_standalone.py"
 "../../modules/vexlum/executors/rest.py" = "modules/vexlum/executors/rest.py"
 "../../modules/vexlum/executors/sql.py" = "modules/vexlum/executors/sql.py"

@@ -133,7 +133,7 @@ def mark(record: dict[str, Any], known: dict[str, str | None]) -> dict[str, Any]
 
 
 def status(known: dict[str, str | None]) -> dict[str, Any]:
-    by_source = {"system": None, **_NEVER, **known}
+    by_source = {"system": None, "local": None, **_NEVER, **known}
     return {
         source: {"available": reason is None, **({"unavailable_reason": reason} if reason else {})}
         for source, reason in sorted(by_source.items())

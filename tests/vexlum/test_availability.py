@@ -83,7 +83,7 @@ def test_four_combinations(standalone, app, app_on, db_on):
     status = _status()
     assert (status["mode"], status["api"]["reachable"], status["db"]["reachable"]) == ("standalone", app_on, db_on)
     assert status["server"] == "synth-photo-engine-mcp"
-    expected = {"api": app_on, "db": db_on, "system": True, "tool": False, "browser": False}
+    expected = {"api": app_on, "db": db_on, "system": True, "local": True, "tool": False, "browser": False}
     assert {name: s["available"] for name, s in status["sources"].items()} == expected
 
     for source, available in expected.items():
