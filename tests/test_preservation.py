@@ -201,7 +201,8 @@ def test_embedded_write_of_a_single_field(tmp_path, monkeypatch, fields, argumen
     image.touch()
     calls = []
     monkeypatch.setattr(
-        "subprocess.run", lambda cmd, **kw: calls.append(cmd) or SimpleNamespace(returncode=0, stderr="")
+        "modules.exif_extractor.run_exiftool_write",
+        lambda cmd, target: calls.append(cmd) or SimpleNamespace(returncode=0, stderr=""),
     )
     assert xmp._write_metadata_embedded(str(image), **fields)
     assert [cmd[2:-1] for cmd in calls] == ([[argument]] if argument else [])
@@ -784,7 +785,8 @@ def test_manual_keyword_edit_still_replaces_the_list_in_the_file(tmp_path, monke
     image.touch()
     calls = []
     monkeypatch.setattr(
-        "subprocess.run", lambda cmd, **kw: calls.append(cmd) or SimpleNamespace(returncode=0, stderr="")
+        "modules.exif_extractor.run_exiftool_write",
+        lambda cmd, target: calls.append(cmd) or SimpleNamespace(returncode=0, stderr=""),
     )
     assert xmp.write_metadata_unified(str(image), keywords=["a", "b"], use_embedded=True)
     assert [cmd[2:-1] for cmd in calls] == [["-Keywords=a", "-XMP:Subject=a", "-Keywords=b", "-XMP:Subject=b"]]

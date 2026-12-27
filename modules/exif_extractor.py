@@ -10,6 +10,7 @@ import json
 import logging
 import math
 import os
+import signal
 import subprocess
 from collections.abc import Callable
 from typing import Any
@@ -19,6 +20,9 @@ from modules import utils
 logger = logging.getLogger(__name__)
 
 _EXIFTOOL_PATH = None
+
+# A slow mount can hold up exiftool's own cleanup.
+EXIFTOOL_INTERRUPT_GRACE_SECONDS = 30
 
 
 def _get_exiftool_path():
@@ -67,6 +71,53 @@ def get_exiftool_timeout_seconds(*, write: bool = False) -> int:
     except (TypeError, ValueError):
         return default
     return max(5, min(n, 3600))
+
+
+def run_exiftool_write(cmd: list[str], target: str) -> subprocess.CompletedProcess:
+    """
+    Run an exiftool command that writes to ``target``, and stop it safely if it times out.
+
+    exiftool writes to ``<target>_exiftool_tmp`` and renames it, and refuses every write while that
+    file exists. When interrupted, exiftool removes the partial file itself, but only if it created
+    it and the original is still there. Never delete the file here: it can belong to another write,
+    or be the only copy of the photo if exiftool was killed while replacing the original.
+    """
+    timeout = get_exiftool_timeout_seconds(write=True)
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as process:
+        try:
+            try:
+                stdout, stderr = process.communicate(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                stdout, stderr = _stop_exiftool(process)
+                if process.returncode != 0:
+                    _log_partial_file(target)
+                    raise
+        except BaseException:
+            process.kill()  # does nothing if it has ended
+            raise
+    return subprocess.CompletedProcess(cmd, process.returncode, stdout, stderr)
+
+
+def _stop_exiftool(process: subprocess.Popen) -> tuple[str, str]:
+    """Interrupt exiftool like Ctrl-C does, and kill it only if it doesn't end in time."""
+    if os.name != "nt":  # Windows can't interrupt a single process
+        process.send_signal(signal.SIGINT)
+        try:
+            return process.communicate(timeout=EXIFTOOL_INTERRUPT_GRACE_SECONDS)
+        except subprocess.TimeoutExpired:
+            pass
+    process.kill()
+    return process.communicate()
+
+
+def _log_partial_file(target: str) -> None:
+    temp_path = f"{target}_exiftool_tmp"
+    if not os.path.lexists(temp_path):
+        return
+    if os.path.lexists(target):
+        logger.error("%s remains after a timed-out write and blocks later writes to the photo", temp_path)
+    else:
+        logger.error("%s is the only copy of %s after a timed-out write: rename it, don't delete it", temp_path, target)
 
 
 # ExifTool tag names -> our IMAGE_EXIF column names
@@ -959,19 +1010,21 @@ def write_image_unique_id(image_path: str, uuid_str: str) -> bool:
     """
     exiftool = _get_exiftool_path()
     if not exiftool:
+        logger.warning("ImageUniqueID not written to %s: exiftool not found", image_path)
         return False
 
     local_path = utils.convert_path_to_local(image_path)
     if not os.path.exists(local_path):
+        logger.warning("ImageUniqueID not written to %s: file not found", image_path)
         return False
 
     try:
         # -overwrite_original avoids creating .original backup files
         # ImageUniqueID is a standard EXIF tag
         cmd = [exiftool, "-overwrite_original", f"-ImageUniqueID={uuid_str}", local_path]
-        result = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=get_exiftool_timeout_seconds(write=True)
-        )
+        result = run_exiftool_write(cmd, local_path)
+        if result.returncode != 0:
+            logger.error("Failed to write ImageUniqueID to %s: %s", image_path, (result.stderr or "").strip())
         return result.returncode == 0
     except Exception as e:
         logger.error(f"Failed to write ImageUniqueID to {image_path}: {e}")

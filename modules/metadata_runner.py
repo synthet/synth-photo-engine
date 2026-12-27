@@ -253,7 +253,10 @@ class MetadataRunner:
 
             # 2. Physical Metadata Sync (EXIF + XMP)
 
-            exif_extractor.ensure_image_unique_id(local_path, image_uuid)
+            embedded_uuid = exif_extractor.ensure_image_unique_id(local_path, image_uuid)
+            if not embedded_uuid:
+                # The database and the sidecar still get the ID, so the image isn't failed.
+                log(f"ImageUniqueID was not written into {original_path}", "WARNING", image_id=image_id)
 
             xmp.write_image_unique_id(local_path, image_uuid)
 
@@ -345,7 +348,11 @@ class MetadataRunner:
 
             if report_collector:
 
-                report_collector.record_after(image_id, {}, action="processed")
+                report_collector.record_after(
+                    image_id,
+                    {} if embedded_uuid else {"image_unique_id": "not written into the file"},
+                    action="processed",
+                )
 
             log(f"Metadata done: {original_path}", "DEBUG", image_id=image_id)
 

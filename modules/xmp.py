@@ -1253,11 +1253,9 @@ def _write_metadata_embedded(image_path: str,
     cmd.append(local_path)
     
     try:
-        from modules.exif_extractor import get_exiftool_timeout_seconds
+        from modules.exif_extractor import run_exiftool_write
 
-        result = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=get_exiftool_timeout_seconds(write=True)
-        )
+        result = run_exiftool_write(cmd, local_path)
         if result.returncode == 0:
             logger.info(f"Wrote embedded metadata to {local_path}")
             return True
@@ -1293,7 +1291,7 @@ def write_gps_and_location_to_files(
     """
     import subprocess
 
-    from modules.exif_extractor import get_exiftool_path, get_exiftool_timeout_seconds
+    from modules.exif_extractor import get_exiftool_path, run_exiftool_write
 
     exiftool = get_exiftool_path()
     if not exiftool:
@@ -1327,15 +1325,9 @@ def write_gps_and_location_to_files(
         return cmd
 
     success = False
-    timeout = get_exiftool_timeout_seconds(write=True)
     if write_embedded:
         try:
-            result = subprocess.run(
-                _args_for_target(local_path),
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-            )
+            result = run_exiftool_write(_args_for_target(local_path), local_path)
             if result.returncode == 0:
                 success = True
                 logger.info("Wrote GPS/location to embedded metadata: %s", local_path)
@@ -1349,12 +1341,7 @@ def write_gps_and_location_to_files(
         xmp_path = get_xmp_path(image_path)
         if os.path.exists(xmp_path):
             try:
-                result = subprocess.run(
-                    _args_for_target(xmp_path),
-                    capture_output=True,
-                    text=True,
-                    timeout=timeout,
-                )
+                result = run_exiftool_write(_args_for_target(xmp_path), xmp_path)
                 if result.returncode == 0:
                     success = True
                     logger.info("Wrote GPS/location to XMP sidecar: %s", xmp_path)
