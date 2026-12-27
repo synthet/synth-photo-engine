@@ -249,7 +249,7 @@ def _photo_sidecar(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _name(key: Any) -> str:
-    return redact_text(str(key)[:MAX_NAMES])
+    return redact_text(_first_part(str(key), MAX_NAMES))
 
 
 def _holds_a_value(value: Any, *, count: bool) -> bool:
@@ -259,21 +259,21 @@ def _holds_a_value(value: Any, *, count: bool) -> bool:
     return bool(value) and not isinstance(value, bool) and not (count and isinstance(value, int | float))
 
 
-def _secret_keys(data: Any, found: list[str], prefix: str = "", parent: str = "") -> None:
-    items = data.items() if isinstance(data, dict) else enumerate(data) if isinstance(data, list) else ()
-    for key, value in items:
+def _secret_keys(data: Any, found: list[str], path: tuple[str | int, ...] = (), parent: str = "") -> None:
+    if isinstance(data, list):
+        for number, value in enumerate(data):
+            if isinstance(value, dict | list):
+                _secret_keys(value, found, (*path, number), parent)
+        return
+    for key, value in data.items():
         if len(found) >= MAX_NAMES:
             return
-        if isinstance(data, list):
-            _secret_keys(value, found, f"{prefix}[{key}]")
-            continue
-        name = f"{prefix}.{_name(key)}" if prefix else _name(key)
-        # With the name above it: {"api": {"key": ...}}
-        if is_sensitive_key(key) or is_sensitive_key(f"{parent}.{key}"[-MAX_NAMES:]):
+        if is_sensitive_key(key, parent):
             if _holds_a_value(value, count="tokens" in key.lower()):
-                found.append(name)
-        else:
-            _secret_keys(value, found, name, key[-MAX_NAMES:])
+                parts = (f"[{part}]" if isinstance(part, int) else f".{_name(part)}" for part in (*path, key))
+                found.append("".join(parts).removeprefix("."))
+        elif isinstance(value, dict | list):
+            _secret_keys(value, found, (*path, key), key)
 
 
 def _check_config_file(args: dict[str, Any]) -> dict[str, Any]:
@@ -398,14 +398,27 @@ def _lower(text: str) -> str:
     return text.replace("\u0130", "I").lower()  # the only character that gets longer in lower case
 
 
-def _first_part(line: str) -> str:
-    if len(line) <= MAX_LINE:
+def _first_part(line: str, limit: int = MAX_LINE) -> str:
+    """The first ``limit`` characters, but no half word: it could be half an address with a password."""
+    if len(line) <= limit:
         return line
-    line = line[:MAX_LINE]
-    return line.rpartition(" ")[0] or line  # not half a word, which could be half an address with a password
+    line = line[:limit]
+    whole, space, _half = line.rpartition(" ")
+    if space:
+        return whole
+    address = line.find("://")
+    return line if address < 0 else line[: address + len("://")]
 
 
 # ---------------------------------------------------------------------------
+
+
+def _first_parts(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {_first_part(k): _first_parts(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_first_parts(v) for v in value]
+    return _first_part(value) if isinstance(value, str) else value
 
 
 def _shorten(value: Any, limit: int = MAX_TEXT) -> Any:
@@ -418,7 +431,7 @@ def _shorten(value: Any, limit: int = MAX_TEXT) -> Any:
 
 def _shown(value: Any) -> Any:
     """Without secrets, and with short texts. The first cut only keeps the masking fast."""
-    return _shorten(redact_all(_shorten(value, MAX_LINE)))
+    return _shorten(redact_all(_first_parts(value)))
 
 
 _OPS = {

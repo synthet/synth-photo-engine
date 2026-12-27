@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-27] edit | More secrets masked in vexlum
+
+[vexlum](technical/VEXLUM_MCP.md#local-files) now names `access_key`, `auth` and a `key` under `api` among what is masked (af-th2rb).
+
 ## [2026-12-27] edit | Local files in vexlum
 
 [vexlum](technical/VEXLUM_MCP.md#local-files) and [its architecture](architecture/VEXLUM_MCP_ARCHITECTURE.md) now describe the `local.*` actions, `VEXLUM_LOCAL_ROOTS` and what is masked (af-c6o7b).
