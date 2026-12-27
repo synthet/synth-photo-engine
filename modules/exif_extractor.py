@@ -69,6 +69,32 @@ def get_exiftool_timeout_seconds(*, write: bool = False) -> int:
     return max(5, min(n, 3600))
 
 
+def run_exiftool_write(cmd: list[str], target: str) -> subprocess.CompletedProcess:
+    """
+    Run an exiftool command that writes to ``target``, and clean up if it times out.
+
+    exiftool writes to ``<target>_exiftool_tmp`` and then renames it. A killed write leaves that
+    partial file behind, and exiftool refuses every later write while it exists. It is removed only
+    if it wasn't there before this write: an older one may belong to another process.
+    """
+    temp_path = f"{target}_exiftool_tmp"
+    already_there = os.path.lexists(temp_path)
+    try:
+        return subprocess.run(
+            cmd, capture_output=True, text=True, timeout=get_exiftool_timeout_seconds(write=True)
+        )
+    except subprocess.TimeoutExpired:
+        # subprocess.run has killed the process and waited for it.
+        if not already_there:
+            try:
+                os.unlink(temp_path)
+            except FileNotFoundError:
+                pass
+            except OSError as e:
+                logger.error("Could not remove %s, which blocks later writes to the file: %s", temp_path, e)
+        raise
+
+
 # ExifTool tag names -> our IMAGE_EXIF column names
 _EXIF_TAG_MAP = {
     "Make": "make",
@@ -969,9 +995,9 @@ def write_image_unique_id(image_path: str, uuid_str: str) -> bool:
         # -overwrite_original avoids creating .original backup files
         # ImageUniqueID is a standard EXIF tag
         cmd = [exiftool, "-overwrite_original", f"-ImageUniqueID={uuid_str}", local_path]
-        result = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=get_exiftool_timeout_seconds(write=True)
-        )
+        result = run_exiftool_write(cmd, local_path)
+        if result.returncode != 0:
+            logger.error("Failed to write ImageUniqueID to %s: %s", image_path, (result.stderr or "").strip())
         return result.returncode == 0
     except Exception as e:
         logger.error(f"Failed to write ImageUniqueID to {image_path}: {e}")
