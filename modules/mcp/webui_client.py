@@ -10,8 +10,9 @@ import asyncio
 import json
 import logging
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import urlsplit
 
 try:
     from mcp.client.sse import sse_client
@@ -25,9 +26,12 @@ except Exception:
 logger = logging.getLogger(__name__)
 
 
+_URL_SETTING = "IMGSCORE_WEBUI_MCP_SSE_URL"
+
+
 def _default_webui_sse_url() -> str:
     # Keep stable default; WebUI exposes /mcp/sse (see webui.py and /mcp-status).
-    return (os.environ.get("IMGSCORE_WEBUI_MCP_SSE_URL") or "http://127.0.0.1:7860/mcp/sse").strip()
+    return (os.environ.get(_URL_SETTING) or "http://127.0.0.1:7860/mcp/sse").strip()
 
 
 def _default_headers() -> dict[str, str]:
@@ -65,30 +69,79 @@ def _extract_first_jsonish_payload(result: Any) -> Any:
     return {"result": str(result)}
 
 
+def _client_factory(query: str) -> Any:
+    """Makes HTTP clients that add ``query`` to each GET just before it is sent, so no log or error can show it."""
+    import httpx
+
+    class Transport(httpx.AsyncHTTPTransport):
+        async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+            if request.method == "GET":
+                request = httpx.Request(request.method, request.url.copy_with(query=query.encode()), headers=request.headers,
+                                        stream=request.stream, extensions=request.extensions)
+            return await super().handle_async_request(request)
+
+    def create(headers: Any = None, timeout: Any = None, auth: Any = None) -> httpx.AsyncClient:
+        return httpx.AsyncClient(headers=headers, timeout=timeout, auth=auth, transport=Transport())
+
+    return create
+
+
 @dataclass(frozen=True)
 class WebuiMcpClient:
+    """``url`` is shown in results, so it never holds the user name, password or query of the given address."""
+
     url: str = ""
     headers: dict[str, str] | None = None
     timeout_seconds: float = 2.5
     sse_read_timeout_seconds: float = 10.0
+    _credentials: tuple[str, str] | None = field(default=None, init=False, repr=False)
+    _query: str = field(default="", init=False, repr=False)
+    _address_error: Exception | None = field(default=None, init=False, repr=False)
 
     def __post_init__(self) -> None:
-        if not self.url:
-            object.__setattr__(self, "url", _default_webui_sse_url())
+        self._set_address("url" if self.url else _URL_SETTING, self.url or _default_webui_sse_url())
         if self.headers is None:
             object.__setattr__(self, "headers", _default_headers())
+
+    def _set_address(self, setting: str, value: str) -> None:
+        from modules.mcp.actions.errors import McpActionError
+        from modules.vexlum.executors.rest import split_credentials
+
+        try:
+            address, credentials = split_credentials(setting, value, allow_query=True)
+        except McpActionError as e:  # reported by the first call, as any other connection problem
+            object.__setattr__(self, "url", "")
+            object.__setattr__(self, "_address_error", e)
+            return
+        parts = urlsplit(address)
+        object.__setattr__(self, "url", parts._replace(query="").geturl() if parts.query else address)
+        object.__setattr__(self, "_credentials", credentials)
+        object.__setattr__(self, "_query", parts.query)
+
+    def _connect(self) -> Any:
+        if self._address_error:
+            raise self._address_error
+        options: dict[str, Any] = {}
+        if self._credentials:
+            import httpx
+
+            options["auth"] = httpx.BasicAuth(*self._credentials)
+        if self._query:
+            options["httpx_client_factory"] = _client_factory(self._query)
+        return sse_client(
+            self.url,
+            headers=dict(self.headers or {}),
+            timeout=float(self.timeout_seconds),
+            sse_read_timeout=float(self.sse_read_timeout_seconds),
+            **options,
+        )
 
     async def probe(self) -> tuple[bool, str | None]:
         """Return (ok, error_message). Intended for quick health checks."""
         if not MCP_CLIENT_AVAILABLE:
             return False, "MCP client unavailable (missing mcp SDK)"
         try:
-            async with sse_client(
-                self.url,
-                headers=dict(self.headers or {}),
-                timeout=float(self.timeout_seconds),
-                sse_read_timeout=float(self.sse_read_timeout_seconds),
-            ) as (read, write), ClientSession(read, write) as session:
+            async with self._connect() as (read, write), ClientSession(read, write) as session:
                 await session.initialize()
             return True, None
         except Exception as e:
@@ -99,12 +152,7 @@ class WebuiMcpClient:
         if not MCP_CLIENT_AVAILABLE:
             raise RuntimeError("MCP client unavailable (missing mcp SDK)")
 
-        async with sse_client(
-            self.url,
-            headers=dict(self.headers or {}),
-            timeout=float(self.timeout_seconds),
-            sse_read_timeout=float(self.sse_read_timeout_seconds),
-        ) as (read, write), ClientSession(read, write) as session:
+        async with self._connect() as (read, write), ClientSession(read, write) as session:
             await session.initialize()
             # Prevent long hangs: rely on HTTP timeouts + modest SSE read timeout.
             res = await session.call_tool(name, arguments=arguments or {})

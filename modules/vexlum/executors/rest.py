@@ -24,7 +24,7 @@ class HttpError(McpActionError):
     code = "http_error"
 
 
-def _split_credentials(setting: str, value: str) -> tuple[str, tuple[str, str] | None]:
+def split_credentials(setting: str, value: str, *, allow_query: bool = False) -> tuple[str, tuple[str, str] | None]:
     """The address without user name and password, and those two. An error names the setting, never its value."""
     try:
         parts = urlsplit(value)
@@ -34,7 +34,7 @@ def _split_credentials(setting: str, value: str) -> tuple[str, tuple[str, str] |
         # host, outside the brackets of an IPv6 address, means that the ":" or "@" around the password is encoded.
         valid = parts.scheme in ("http", "https") and parts.hostname and "@" not in rest
         valid = valid and "%" not in host.rpartition("]")[2]
-        valid = valid and not parts.query and not parts.fragment and parts.port != 0
+        valid = valid and (allow_query or not parts.query) and not parts.fragment and parts.port != 0
     except ValueError:  # its text can hold a part of the password
         valid = False
     if not valid:
@@ -59,12 +59,12 @@ def api_target() -> tuple[str, tuple[str, str] | None]:
     """
     explicit = (os.environ.get("VEXLUM_API_URL") or "").strip().rstrip("/")
     if explicit:
-        return _split_credentials("VEXLUM_API_URL", explicit)
+        return split_credentials("VEXLUM_API_URL", explicit)
     sse = (os.environ.get("IMGSCORE_WEBUI_MCP_SSE_URL") or "").strip()
     if sse:
         parsed = urlparse(sse)
         if parsed.scheme and parsed.netloc:
-            return _split_credentials("IMGSCORE_WEBUI_MCP_SSE_URL", f"{parsed.scheme}://{parsed.netloc}")
+            return split_credentials("IMGSCORE_WEBUI_MCP_SSE_URL", f"{parsed.scheme}://{parsed.netloc}")
     if is_standalone():
         return "http://127.0.0.1:7860", None
     lock = ROOT / "webui.lock"
