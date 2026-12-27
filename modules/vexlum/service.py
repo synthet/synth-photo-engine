@@ -11,7 +11,7 @@ from typing import Any
 
 from modules.mcp.actions.errors import McpActionError, UnknownActionError, ValidationError
 from modules.mcp.actions.schema import schema_arg_lists, validate_arguments
-from modules.vexlum import catalog, policy
+from modules.vexlum import SERVER_NAME, STANDALONE_SERVER_NAME, catalog, policy
 from modules.vexlum.runtime import is_standalone
 
 logger = logging.getLogger(__name__)
@@ -246,7 +246,7 @@ def _standalone_status() -> dict[str, Any]:
         return {"reachable": known[name] is None, **({"error": known[name]} if known[name] else {})}
 
     return {
-        "server": "vexlum",
+        "server": STANDALONE_SERVER_NAME,
         "mode": "standalone",
         "catalog": catalog.counts(),
         "api": {"url": url, **target("api")},
@@ -261,7 +261,7 @@ def _status(_args: dict[str, Any]) -> dict[str, Any]:
         return _standalone_status()
     from modules.vexlum.executors.rest import api_target
 
-    out: dict[str, Any] = {"server": "vexlum", "catalog": catalog.counts()}
+    out: dict[str, Any] = {"server": SERVER_NAME, "catalog": catalog.counts()}
     base = None
     try:
         import httpx
