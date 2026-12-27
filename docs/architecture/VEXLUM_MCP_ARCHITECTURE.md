@@ -48,6 +48,7 @@ flowchart LR
 | Process | Entry | Notes |
 |---------|-------|-------|
 | Node host | `mcp-server/src/vexlum.ts` → `dist/vexlum.js` | No subcommand or `mcp` → stdio MCP server (`createVexlumServer.ts`); `search`/`resolve`/`exec`/`list`/`status` → CLI (`cli.ts`). Starts the worker immediately (`warmPythonWorker`) so the catalog warms while the client initializes. |
+| Shared HTTP host | the same `dist/vexlum.js` with `SYNTH_PHOTO_ENGINE_MCP_TRANSPORT=http` (`sharedHttpServer.ts`) | One process for all clients of one user, behind a local gateway that reads `mcp-gateway.json`. Stateless: each request gets its own MCP server object. Starts a worker at the first call, not at launch. |
 | Python worker | `python -m modules.vexlum worker` (`modules/vexlum/worker.py`) | Long-lived; one request per stdin line. A background thread builds the catalog and imports `modules.mcp_server` off the request path (`VEXLUM_WARM=0` disables). |
 | Python-only stdio | `python -m modules.vexlum mcp` (`mcp_stdio.py`) | FastMCP server with the same three tools; no `browser.*` execution. Used by the deprecated Python entry points. |
 | WebUI SSE | `modules/mcp_server.py` (`_compact_mcp_sse`) | Registers the same tools via `register_vexlum_tools` inside the WebUI process; tools are async and offload to threads so an `api.*` call back into the same server cannot block the event loop. |
@@ -64,6 +65,12 @@ flowchart LR
 | `custom` | `VEXLUM_WORKER_SHELL` set | `bash -lc "$VEXLUM_WORKER_SHELL"` |
 
 Passthrough env (host config wins over the container): `VEXLUM_ALLOW_ELEVATED`, `VEXLUM_API_URL`, `VEXLUM_MAX_RESPONSE_BYTES`, `VEXLUM_TOKEN_SECRET`, `MCP_PLAYWRIGHT_ENABLED`.
+
+The `gpu-shell` worker uses the code in the container, so a copy of `dist`, `node_modules` and `package.json` outside the repository works in that mode. `wsl` and `bash` need the repository.
+
+### Worker pool (`mcp-server/src/utils/workerPool.ts`)
+
+A worker answers one call at a time. Over stdio and in the CLI there is one worker, so calls run in order. The shared HTTP host may start up to four, one more only when a call finds none free, so a slow call does not hold up other clients. The 120 s limit of a call starts when a worker gets it. After a timeout the worker counts as busy until it has answered, because it still runs the action. A call that waited 120 s for a free worker fails with "was not run". When a worker ends, its call fails and the next call starts a new one. When the host is stopped, it ends the input of its workers, and each one ends after its present call.
 
 ### Worker protocol (JSONL)
 
@@ -174,7 +181,7 @@ Every change to the catalog's sources changes the counts block in `VEXLUM_MCP.md
 | CLI round trips | `tests/vexlum/test_cli.py` |
 | Packaged catalog in sync, usable without the repository, separate from the shared cache | `tests/vexlum/test_packaged_catalog.py` |
 | MCP tool registration (FastMCP v1 only) | `tests/vexlum/test_mcp_surface.py` |
-| Node host: CLI parser, worker launch modes, Playwright delegate | `mcp-server/src/*.test.ts` (`npm run test:unit`) |
+| Node host: CLI parser, worker launch modes and pool, HTTP mode, Playwright delegate | `mcp-server/src/*.test.ts` (`npm run test:unit`) |
 | Old worker shim | `tests/test_mcp_compact_worker.py` (see [#765](https://github.com/synthet/image-scoring-pipeline/issues/765)) |
 
 `tests/vexlum/conftest.py` points `VEXLUM_CACHE_DIR` and `VEXLUM_TOKEN_SECRET` at test values so runs never touch `~/.vexlum`.

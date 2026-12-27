@@ -118,6 +118,23 @@ The Node host starts the Python worker (`python -m modules.vexlum worker`) as so
 
 Claude Code: `.claude/settings.json` allows `mcp__vexlum__search` and `mcp__vexlum__resolve`. `execute` is left out on purpose, so writes still prompt.
 
+### One shared server behind a gateway
+
+Several MCP clients can share one vexlum process. A local gateway reads [`mcp-gateway.json`](../../mcp-gateway.json) and starts the same `dist/vexlum.js` with these variables:
+
+| Variable | Value |
+|------|--------|
+| `SYNTH_PHOTO_ENGINE_MCP_TRANSPORT` | `http` (default: `stdio`) |
+| `SYNTH_PHOTO_ENGINE_MCP_HOST` | `127.0.0.1`, the only address allowed |
+| `SYNTH_PHOTO_ENGINE_MCP_PORT` | Port to listen on |
+| `SYNTH_PHOTO_ENGINE_MCP_TOKEN` | Bearer that every request to `/mcp` needs. It is not passed on to other programs |
+
+- The shared server is called `synth-photo-engine-mcp`. The tools are the same three.
+- Connecting starts no Python worker; the first call does, and it takes some seconds longer. Up to four calls run at the same time.
+- All clients share one browser for `browser.*`, with the same pages and logins. Its files go to `synth-photo-engine-mcp` in the temporary folder, or to `PLAYWRIGHT_MCP_OUTPUT_DIR`. `MCP_PLAYWRIGHT_ENABLED=0` turns these actions off.
+- `VEXLUM_ALLOW_ELEVATED` and `VEXLUM_TOKEN_SECRET` are not in the list of variables that the gateway passes on, so destructive actions are refused there.
+- In the default Windows mode the server can run from a copy outside the repository: `mcp-gateway.json` and, from `mcp-server`, `dist`, `node_modules` and `package.json`.
+
 ### WebUI SSE
 
 The WebUI mounts the same three tools at `/mcp/sse` (port 7860). `GET /mcp-status` reports `server: "vexlum"`. `MCP_SSE_PROFILE=full` still restores the legacy ~54-tool SSE surface and logs a deprecation warning.

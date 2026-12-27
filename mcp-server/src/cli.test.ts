@@ -10,6 +10,10 @@ describe("vexlum CLI parser", () => {
         assert.equal(parseCliArgs(["mcp"]).command, "mcp");
     });
 
+    it("knows --version", () => {
+        assert.equal(parseCliArgs(["--version"]).command, "version");
+    });
+
     it("parses search with filters", () => {
         const cmd = parseCliArgs(["search", "why", "did", "scoring", "fail", "--source", "tool", "--limit", "3"]);
         assert.equal(cmd.tool, "search");
