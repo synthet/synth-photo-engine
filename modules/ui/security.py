@@ -40,8 +40,8 @@ def _validate_file_path(file_path: str) -> str:
 
     global _ALLOWED_IMAGE_ROOTS
     if _ALLOWED_IMAGE_ROOTS is None:
-        _ALLOWED_IMAGE_ROOTS = config.get_allowed_paths_from_config()
-        _ALLOWED_IMAGE_ROOTS.extend(config.get_default_allowed_paths())
+        # Assign the complete list at once: requests in other threads read it too.
+        _ALLOWED_IMAGE_ROOTS = [*config.get_allowed_paths_from_config(), *config.get_default_allowed_paths()]
 
     if _ALLOWED_IMAGE_ROOTS and not any(
         resolved.startswith(os.path.realpath(root)) for root in _ALLOWED_IMAGE_ROOTS
