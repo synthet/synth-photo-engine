@@ -1,5 +1,7 @@
 """Tests for GET /source-image endpoint behavior and schema registration."""
 
+import threading
+
 import pytest
 
 try:
@@ -135,6 +137,44 @@ def test_source_image_raw_orientation_noop_when_source_is_normal(monkeypatch, tm
     assert response.status_code == 200
     out = Image.open(io.BytesIO(response.content))
     assert out.size == (1201, 1000)
+
+
+def test_source_image_does_not_hold_up_other_requests(monkeypatch, tmp_path):
+    """A slow RAW extraction must not block the event loop (af-1q595)."""
+    raw_path = tmp_path / "slow.nef"
+    raw_path.write_bytes(b"raw")
+    monkeypatch.setattr(source_image_api.utils, "resolve_file_path", lambda p: p)
+    monkeypatch.setattr(source_image_api, "_validate_file_path", lambda p: p)
+    monkeypatch.setattr(source_image_api.thumbnails, "read_orientation", lambda _p: 1)
+    started, release, finished = threading.Event(), threading.Event(), threading.Event()
+
+    def slow_extract(*_a, **_kw):
+        started.set()
+        release.wait(timeout=5)
+        finished.set()
+        return Image.new("RGB", (1201, 1000))
+
+    monkeypatch.setattr(source_image_api.thumbnails, "extract_embedded_jpeg", slow_extract)
+    app = FastAPI()
+    app.include_router(source_image_api.router)
+
+    @app.get("/ping")
+    async def ping():
+        return "pong"
+
+    statuses = []
+    with TestClient(app) as client:
+        request = threading.Thread(
+            target=lambda: statuses.append(client.get("/source-image", params={"path": str(raw_path)}).status_code)
+        )
+        request.start()
+        assert started.wait(timeout=5)
+        assert client.get("/ping").status_code == 200
+        extraction_was_running = not finished.is_set()
+        release.set()
+        request.join(timeout=10)
+    assert extraction_was_running
+    assert statuses == [200]
 
 
 def test_source_image_returns_404_for_missing_file(monkeypatch, tmp_path):

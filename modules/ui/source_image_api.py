@@ -55,7 +55,9 @@ router = APIRouter()
     response_class=Response,
     responses=SOURCE_IMAGE_RESPONSES,
 )
-async def source_image_endpoint(
+# A plain ``def``, so that it runs in a worker thread: the file reads and exiftool calls can take over
+# a minute on a slow mount and would hold up every other request on the event loop.
+def source_image_endpoint(
     path: Annotated[
         str,
         Query(
