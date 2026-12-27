@@ -243,16 +243,6 @@ print(json.dumps({"results": results, "started": started, "backend": sorted(back
 
 
 @pytest.fixture
-def test_db_settings():
-    from modules.db_postgres import get_pg_config
-    from modules.test_db_constants import POSTGRES_TEST_DB
-
-    cfg = get_pg_config()
-    assert cfg["dbname"] == POSTGRES_TEST_DB
-    return cfg
-
-
-@pytest.fixture
 def live(test_db_settings, standalone):
     """Point standalone vexlum at the test database. The settings are read before ``standalone`` clears them."""
     cfg = test_db_settings

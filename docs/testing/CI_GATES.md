@@ -17,7 +17,8 @@ What runs on a pull request, what blocks a merge, and how to reproduce each gate
 | Workflow | Job | Enforces |
 |----------|-----|----------|
 | [`backend-tests.yml`](../../.github/workflows/backend-tests.yml) | `backend-pytest-fast` | Curated pytest smoke slice over the security, config and dispatch surfaces |
-| [`backend-tests.yml`](../../.github/workflows/backend-tests.yml) | `vexlum-tests` | `tests/vexlum/`: the vexlum MCP server and CLI, without the test that needs a database |
+| [`backend-tests.yml`](../../.github/workflows/backend-tests.yml) | `vexlum-tests` | `tests/vexlum/`: the vexlum MCP server and CLI, without the tests that need a database |
+| [`backend-tests.yml`](../../.github/workflows/backend-tests.yml) | `vexlum-package` | The standalone vexlum package: built, installed in an empty environment and tested; also the `db` tests of `tests/vexlum/` and `tests/test_readonly_sql.py` on a PostgreSQL service |
 | [`backend-tests.yml`](../../.github/workflows/backend-tests.yml) | `api-contract` | Every route in `modules/api/routers/` appears in root `openapi.json` |
 | [`validate-api-types.yml`](../../.github/workflows/validate-api-types.yml) | `api-types` | `electron/apiTypes.ts` matches root `openapi.json` |
 | [`frontend-test.yml`](../../.github/workflows/frontend-test.yml) | `frontend` | `frontend/` vitest suite |

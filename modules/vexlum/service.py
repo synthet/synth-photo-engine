@@ -234,8 +234,13 @@ def _validate(record: dict[str, Any], arguments: dict[str, Any]) -> tuple[dict[s
 
 def _standalone_status() -> dict[str, Any]:
     from modules.vexlum import availability
+    from modules.vexlum.executors.rest import api_base_url
 
     known = availability.reasons(fresh=True, wait=availability.FULL_WAIT_SECONDS)
+    try:
+        url = api_base_url()
+    except McpActionError:  # a malformed setting, which the reason names
+        url = None
 
     def target(name: str) -> dict[str, Any]:
         return {"reachable": known[name] is None, **({"error": known[name]} if known[name] else {})}
@@ -244,7 +249,7 @@ def _standalone_status() -> dict[str, Any]:
         "server": "vexlum",
         "mode": "standalone",
         "catalog": catalog.counts(),
-        "api": {"url": availability.api_base_url(), **target("api")},
+        "api": {"url": url, **target("api")},
         "db": target("db"),
         "sources": availability.status(known),
         "elevated_enabled": policy.elevated_allowed(),
@@ -254,14 +259,15 @@ def _standalone_status() -> dict[str, Any]:
 def _status(_args: dict[str, Any]) -> dict[str, Any]:
     if is_standalone():
         return _standalone_status()
-    from modules.vexlum.executors.rest import api_base_url
+    from modules.vexlum.executors.rest import api_target
 
     out: dict[str, Any] = {"server": "vexlum", "catalog": catalog.counts()}
-    base = api_base_url()
+    base = None
     try:
         import httpx
 
-        resp = httpx.get(base + "/api/health", timeout=3.0)
+        base, credentials = api_target()
+        resp = httpx.get(base + "/api/health", timeout=3.0, auth=credentials)
         out["api"] = {"url": base, "reachable": resp.status_code < 500, "http_status": resp.status_code}
     except Exception as exc:  # noqa: BLE001
         out["api"] = {"url": base, "reachable": False, "error": str(exc)}

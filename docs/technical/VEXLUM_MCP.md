@@ -143,7 +143,47 @@ The WebUI mounts the same three tools at `/mcp/sse` (port 7860). `GET /mcp-statu
 
 The catalog is snapshotted to `~/.vexlum/cache/catalog-<fingerprint>.json`; the fingerprint covers the source files (registry, overlay, `openapi.yaml`, overrides). A cold build takes about 16 s and a cached search about 1 s. `VEXLUM_CACHE_DIR` moves the cache and `VEXLUM_CATALOG_CACHE=0` disables it.
 
-`VEXLUM_STANDALONE=1` loads the packaged catalog instead and leaves this cache alone. It is a first part of the [standalone package](../specs/vexlum-standalone/spec.md), which is not finished.
+`VEXLUM_STANDALONE=1` loads the packaged catalog instead and leaves this cache alone. The [standalone package](#standalone-package) always runs this way.
+
+## Standalone package
+
+`packaging/vexlum` builds a Python package with a `vexlum` command. It holds the MCP server and the CLI, not the engine, and needs neither this repository nor a container. The plan is in [the spec](../specs/vexlum-standalone/spec.md).
+
+Install it with [uv](https://docs.astral.sh/uv/) (Python 3.12 or later). It isn't on a public package index:
+
+```bash
+uv tool install "vexlum @ git+https://github.com/synthet/synth-photo-engine#subdirectory=packaging/vexlum"
+```
+
+From a checkout, build a wheel and install that. A source distribution doesn't work, because the files come from outside `packaging/vexlum`:
+
+```bash
+uv build --wheel packaging/vexlum --out-dir dist
+uv tool install dist/vexlum-0.1.0-py3-none-any.whl
+```
+
+`vexlum status` shows what it can reach. Settings come from the environment only; no `.env`, `config.json` or `secrets.json` is read:
+
+| Variable | Use |
+|------|--------|
+| `VEXLUM_API_URL` | Address of the running app (default `http://127.0.0.1:7860`). It may hold a user name and password for a proxy in front of the app (`http://user:password@host`); see below |
+| `API_KEY` | Sent to the app, if it requires a key |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Database for `db.query` and `db.schema`; use a role that may only read |
+| `POSTGRES_HOST`, `POSTGRES_PORT` | Default `127.0.0.1` and `5432` |
+
+A user name and password in `VEXLUM_API_URL` are sent as HTTP basic authentication and never shown in results, errors or logs, in the repository too. Percent-encode special characters inside them, but not the `:` and `@` around them. A malformed address is reported by the name of the setting, without its value.
+
+Register it in an MCP client as a stdio server. The client must start it with the variables above; don't write the password into a file that is committed:
+
+```json
+{
+  "mcpServers": {
+    "vexlum": { "command": "vexlum", "args": ["mcp"], "env": { "VEXLUM_API_URL": "http://127.0.0.1:7860" } }
+  }
+}
+```
+
+Every packaged file is listed in `packaging/vexlum/pyproject.toml`. When a packaged module starts to import another one, `tests/vexlum/test_package.py` fails until that module is added to the list or marked there as used only in the repository.
 
 **Database in standalone mode:** `db.query` and `db.schema` open their own connection from `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` (all three required, nothing is guessed), plus `POSTGRES_HOST` (default `127.0.0.1`) and `POSTGRES_PORT` (default `5432`). PostgreSQL itself makes sure that a query is one reading statement: the query is opened as a cursor, which works for a single statement that returns rows, and the read-only session refuses it if it writes. The transaction is always rolled back. `db.query` and `execute_sql` in the repository and the read calls of `/api/db/query` work the same way. `db.execute` is not available, dry run included. `tool.*` actions are refused, because they need the backend code.
 

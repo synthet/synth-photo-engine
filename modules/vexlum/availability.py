@@ -13,7 +13,7 @@ from typing import Any
 
 from modules.mcp.actions.errors import McpActionError
 from modules.vexlum.executors import pg_standalone
-from modules.vexlum.executors.rest import api_base_url
+from modules.vexlum.executors.rest import api_target
 
 CACHE_SECONDS = 10.0
 QUICK_WAIT_SECONDS = 0.7  # search and resolve
@@ -60,12 +60,12 @@ def refuse_never_available(record: dict[str, Any]) -> None:
         )
 
 
-def _check_api(base: str) -> str | None:
+def _check_api(base: str, credentials: tuple[str, str] | None) -> str | None:
     import httpx
 
     hint = "Start the app or set VEXLUM_API_URL."
     try:
-        status = httpx.get(base + "/api/health", timeout=API_TIMEOUT_SECONDS).status_code
+        status = httpx.get(base + "/api/health", timeout=API_TIMEOUT_SECONDS, auth=credentials).status_code
     except (httpx.HTTPError, httpx.InvalidURL) as exc:
         return f"The app is not reachable at {base} ({type(exc).__name__}). {hint}"
     if status == 404 or status >= 500:
@@ -102,9 +102,14 @@ def _start(name: str, target: Any, check: Callable[[], str | None], fresh: bool)
 
 def reasons(*, fresh: bool = False, wait: float = QUICK_WAIT_SECONDS) -> dict[str, str | None]:
     """``{"api": reason, "db": reason}``; ``None`` means available. Takes at most about ``wait`` seconds."""
-    base = api_base_url()
     out: dict[str, str | None] = {}
-    probes = {"api": _start("api", base, lambda: _check_api(base), fresh)}
+    probes: dict[str, _Probe] = {}
+    try:
+        target = api_target()
+    except McpActionError as exc:
+        out["api"] = str(exc)
+    else:
+        probes["api"] = _start("api", target, lambda: _check_api(*target), fresh)
     try:
         settings = pg_standalone.connection_settings()
     except McpActionError as exc:

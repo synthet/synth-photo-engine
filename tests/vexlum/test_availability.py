@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import threading
 import time
@@ -38,6 +39,7 @@ def app():
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             server.requests.append(self.path)
+            server.authorization = self.headers.get("Authorization")
             self.send_response(server.answer)
             self.send_header("content-type", "application/json")
             self.end_headers()
@@ -47,7 +49,7 @@ def app():
             pass
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    server.answer, server.requests = 200, []
+    server.answer, server.requests, server.authorization = 200, [], None
     server.url = f"http://127.0.0.1:{server.server_port}"
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield server
@@ -209,3 +211,78 @@ def test_live_database_is_available(standalone):
         standalone.setenv(f"POSTGRES_{name}", str(cfg[field]))
     assert _status()["db"] == {"reachable": True}
     assert service.resolve("db.query")["available"] is True
+
+
+# --------------------------------------------------------------------------- credentials in VEXLUM_API_URL
+
+SECRETS = ("reader", "p%40ss-w0rd", "p@ss-w0rd")
+
+
+def _with_credentials(address):
+    return address.replace("http://", "http://reader:p%40ss-w0rd@")
+
+
+def _everything_shown():
+    """What each tool shows about an api action, dry run included."""
+    return json.dumps([
+        _status(),
+        service.search(source="api", limit=3),
+        service.resolve(HEALTH),
+        service.execute(HEALTH),
+        service.execute(HEALTH, dry_run=True),
+    ])
+
+
+@pytest.mark.parametrize("answer", [200, 503, None])
+def test_credentials_in_the_address_are_never_shown(standalone, app, caplog, answer):
+    caplog.set_level("DEBUG")
+    address = app.url if answer else CLOSED
+    app.answer = answer
+    standalone.setenv("VEXLUM_API_URL", _with_credentials(address))
+    shown = _everything_shown() + caplog.text
+    assert address in shown
+    assert not [s for s in SECRETS if s in shown]
+    if answer:
+        assert app.authorization == "Basic " + base64.b64encode(b"reader:p@ss-w0rd").decode()
+    assert _status()["api"]["reachable"] is (answer == 200)
+
+
+def test_other_credentials_are_checked_again(standalone, app):
+    for user in ("first", "second"):
+        standalone.setenv("VEXLUM_API_URL", app.url.replace("http://", f"http://{user}:pw@"))
+        service.resolve(HEALTH)
+        assert base64.b64decode(app.authorization.removeprefix("Basic ")) == f"{user}:pw".encode()
+
+
+def test_malformed_address_is_reported_without_its_value(standalone, caplog):
+    caplog.set_level("DEBUG")
+    standalone.setenv("VEXLUM_API_URL", "http://reader:s3c/ret@api.test")
+    api = _status()["api"]
+    assert (api["url"], api["reachable"]) == (None, False)
+    assert "VEXLUM_API_URL is not a valid address" in api["error"]
+    assert service.resolve(HEALTH)["unavailable_reason"] == api["error"]
+    assert service.execute(HEALTH)["message"] == api["error"]
+    shown = _everything_shown() + caplog.text
+    assert not [s for s in ("reader", "s3c", "ret@") if s in shown]
+
+
+@pytest.mark.parametrize("malformed", [False, True])
+def test_repository_status_does_not_show_credentials(monkeypatch, app, caplog, malformed):
+    def refuse(*_args, **_kwargs):
+        raise RuntimeError("not part of this test")
+
+    monkeypatch.delenv("VEXLUM_STANDALONE", raising=False)
+    monkeypatch.setattr("modules.vexlum.executors.sql.run_query", refuse)
+    monkeypatch.setattr("modules.mcp.webui_client.WebuiMcpClient", refuse)
+    address = "http://reader:s3c/ret@api.test" if malformed else _with_credentials(app.url)
+    monkeypatch.setenv("VEXLUM_API_URL", address)
+    caplog.set_level("DEBUG")
+    status = _status()
+    if malformed:
+        assert (status["api"]["url"], status["api"]["reachable"]) == (None, False)
+        assert "VEXLUM_API_URL is not a valid address" in status["api"]["error"]
+    else:
+        assert status["api"] == {"url": app.url, "reachable": True, "http_status": 200}
+        assert app.authorization.startswith("Basic ")
+    shown = json.dumps(status) + caplog.text
+    assert not [s for s in (*SECRETS, "s3c", "ret@") if s in shown]

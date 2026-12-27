@@ -1,0 +1,56 @@
+# The standalone vexlum package. It is built from files of the repository, so build a wheel, not an sdist:
+#   uv build --wheel packaging/vexlum
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vexlum"
+version = "0.1.0"
+description = "MCP server and CLI for the Synth Photo Engine: finds and runs its REST and read-only database actions"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28,<1",
+    "jsonschema>=4.26,<5",
+    "mcp>=1.30,<2",
+    "psycopg2-binary>=2.9,<3",
+]
+
+[project.urls]
+Repository = "https://github.com/synthet/synth-photo-engine"
+
+[project.scripts]
+vexlum = "modules.vexlum.standalone:main"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+# Every file is listed, so nothing gets into the package by accident. tests/vexlum/test_package.py checks the list.
+[tool.hatch.build.targets.wheel.force-include]
+"../../LICENSE" = "modules/vexlum/LICENSE"
+"../../modules/__init__.py" = "modules/__init__.py"
+"../../modules/readonly_sql.py" = "modules/readonly_sql.py"
+"../../modules/mcp/__init__.py" = "modules/mcp/__init__.py"
+"../../modules/mcp/bm25.py" = "modules/mcp/bm25.py"
+"../../modules/mcp/catalog.py" = "modules/mcp/catalog.py"
+"../../modules/mcp/profiles.py" = "modules/mcp/profiles.py"
+"../../modules/mcp/tool_support.py" = "modules/mcp/tool_support.py"
+"../../modules/mcp/actions/__init__.py" = "modules/mcp/actions/__init__.py"
+"../../modules/mcp/actions/errors.py" = "modules/mcp/actions/errors.py"
+"../../modules/mcp/actions/schema.py" = "modules/mcp/actions/schema.py"
+"../../modules/vexlum/__init__.py" = "modules/vexlum/__init__.py"
+"../../modules/vexlum/availability.py" = "modules/vexlum/availability.py"
+"../../modules/vexlum/catalog.py" = "modules/vexlum/catalog.py"
+"../../modules/vexlum/cli.py" = "modules/vexlum/cli.py"
+"../../modules/vexlum/mcp_stdio.py" = "modules/vexlum/mcp_stdio.py"
+"../../modules/vexlum/policy.py" = "modules/vexlum/policy.py"
+"../../modules/vexlum/runtime.py" = "modules/vexlum/runtime.py"
+"../../modules/vexlum/service.py" = "modules/vexlum/service.py"
+"../../modules/vexlum/standalone.py" = "modules/vexlum/standalone.py"
+"../../modules/vexlum/worker.py" = "modules/vexlum/worker.py"
+"../../modules/vexlum/data/catalog.json" = "modules/vexlum/data/catalog.json"
+"../../modules/vexlum/executors/__init__.py" = "modules/vexlum/executors/__init__.py"
+"../../modules/vexlum/executors/pg_standalone.py" = "modules/vexlum/executors/pg_standalone.py"
+"../../modules/vexlum/executors/rest.py" = "modules/vexlum/executors/rest.py"
+"../../modules/vexlum/executors/sql.py" = "modules/vexlum/executors/sql.py"
