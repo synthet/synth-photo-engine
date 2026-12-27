@@ -1,10 +1,12 @@
-# Vexlum Scoring — digital asset management & quality pipeline
+<img src="assets/icon-256.png" width="96" height="96" alt="Synth Photo Engine icon">
 
-A comprehensive **AI-powered Digital Asset Management** tool for photographers and creative professionals, featuring:
+# Synth Photo Engine
+
+AI photo scoring and asset management for large photo libraries, with a web UI and an API. It offers:
 
 - 🎯 **Multi-Model Quality Scoring**: Technical and aesthetic assessment using Google's MUSIQ, LIQE, and other SOTA models
 - 🖼️ **Interactive Web Gallery**: Gradio-based UI for browsing, filtering, and managing your image library
-- 💻 **Standalone Desktop App**: High-performance **[Driftara Gallery](https://github.com/synthet/image-scoring-gallery)** (Electron) for native-feeling browsing
+- 💻 **Standalone Desktop App**: High-performance **[Synth Photo Gallery](https://github.com/synthet/synth-photo-gallery)** (Electron) for native-feeling browsing
 - 🏷️ **AI Keyword Extraction**: Automatic tagging using BLIP + CLIP vision-language models
 - 📸 **RAW File Support**: Native support for Nikon NEF (Z8/Z9 HE*), Canon CR2, Sony ARW, and other RAW formats
 - ⚡ **GPU Acceleration**: CUDA support for 10-15x faster batch processing
@@ -84,7 +86,7 @@ That's it! The default Compose flow uses **PostgreSQL (`db` service on `localhos
    mkdir -p ~/.venvs
    python3 -m venv ~/.venvs/tf
    source ~/.venvs/tf/bin/activate
-   cd /path/to/image-scoring
+   cd /path/to/synth-photo-engine
    pip install --upgrade pip
    pip install -r requirements/requirements_wsl_gpu.txt  # Canonical WSL/Linux GPU requirements
    ```

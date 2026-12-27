@@ -6,6 +6,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 ---
 
+## [2026-12-26] edit | Bird species tag refresh finished
+
+[The plan](planning/bird-species-tag-refresh-plan.md) now records the result: 5,915 images got a new species tag, with the judging result and the known limits (af-6cpk3, af-dtj31). [The planning index](planning/INDEX.md) says done.
+
 ## [2026-12-25] edit | Standalone vexlum package
 
 [vexlum](technical/VEXLUM_MCP.md) now explains how to install and register the standalone package, [its architecture](architecture/VEXLUM_MCP_ARCHITECTURE.md) names the entry point, and [CI gates](testing/CI_GATES.md) lists the `vexlum-package` job (af-k7h1h).
