@@ -4,7 +4,7 @@ title: API Contract Summary
 description: "REST contract for the Vexlum Scoring FastAPI backend: endpoints, request/response models and error codes."
 resource: docs/technical/API_CONTRACT.md
 tags: [api, rest, contract]
-timestamp: 2026-10-29T14:31:18Z
+timestamp: 2026-12-27T00:00:00Z
 okf_version: 0.2
 ---
 
@@ -463,6 +463,33 @@ Used by Electron when the backend is available. Path conversion applies per back
 
 ---
 
+## Custom Metadata Entries
+
+LLM output, experimental model output, vectors of any size, notes, descriptions and EXIF/XMP dumps of a photo.
+Table and rules: [DB_SCHEMA.md](DB_SCHEMA.md#custom-metadata-entries-af-1bg5x-revision-0051). PostgreSQL only.
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/api/images/{image_id}/metadata` | Entries of one image. Query: `kind`, `source`, `include_data` |
+| PUT | `/api/images/{image_id}/metadata` | Create or replace the entry with this kind, source, name and version. A note without a name gets a unique one |
+| GET | `/api/metadata` | Search all images, newest first. Query: `kind`, `source`, `name`, `version`, `text`, `contains` (a JSON object), `include_data`, `limit` (≤ 200), `offset` |
+| GET | `/api/metadata/summary` | Which kinds, sources and versions exist, with counts |
+| POST | `/api/metadata/batch` | Create or replace up to 500 entries, all or nothing. Refuses `source: user` |
+| POST | `/api/metadata/similar` | Nearest vectors within one kind, source, name and version, by `entry_id` or `embedding` |
+| GET | `/api/metadata/{entry_id}` | One entry with its JSON; `include_embedding` adds the vector |
+| PATCH | `/api/metadata/{entry_id}` | Change `content`, `data` or `provenance`; JSON is replaced, not merged |
+| DELETE | `/api/metadata/{entry_id}` | Delete one entry; optional `expected_updated_at` |
+
+- **Edits don't overwrite each other.** Send the entry's last read `updated_at` as `expected_updated_at`. If it changed
+  since, the answer is 409. Replacing or changing an entry with `source: user` without it is also 409.
+- Lists leave out `data` and `provenance` unless `include_data` is set (`has_data` says whether there is any), and
+  show a vector only as `embedding_dim`. A search shortens `content` to 1,000 characters.
+- Limits: `content` 100,000 characters, `data` and `provenance` 1 MB each, 16,000 dimensions. Invalid input is 422, a
+  search that takes over 30 seconds is 503.
+- Not on `/public/api`: entries can hold private notes, positions and serial numbers. Show `content` as plain text.
+
+---
+
 ## Pipeline Endpoint (New)
 
 | Method | Path | Purpose |
@@ -547,6 +574,8 @@ Now includes `clustering` runner state:
 | 200 | Success |
 | 400 | Bad Request (invalid path, invalid operations, etc.) |
 | 404 | Not Found (image, job, etc.) |
+| 409 | Conflict (the entry was changed since it was read, or exists already) |
+| 422 | Invalid field or value |
 | 500 | Internal Server Error |
 | 503 | Service Unavailable (runner not initialized) |
 

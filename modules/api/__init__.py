@@ -222,6 +222,7 @@ from modules.api.routers.electron import create_electron_router
 from modules.api.routers.embedding import create_embedding_router
 from modules.api.routers.general import create_general_router
 from modules.api.routers.geo import create_geo_router
+from modules.api.routers.image_metadata import create_image_metadata_router
 from modules.api.routers.import_register import create_import_register_router
 from modules.api.routers.ipc_bridge import create_ipc_bridge_router
 from modules.api.routers.maintenance import create_maintenance_router
@@ -262,6 +263,7 @@ def create_api_router() -> APIRouter:
     router.include_router(create_embedding_router())
     router.include_router(create_clustering_router())
     router.include_router(create_data_query_router())
+    router.include_router(create_image_metadata_router())
     router.include_router(create_score_analytics_router())
     router.include_router(create_agent_cull_router())
     router.include_router(create_import_register_router())

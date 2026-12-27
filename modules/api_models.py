@@ -1,8 +1,8 @@
 """Pydantic request/response models for the REST API (extracted from modules.api)."""
 
-from typing import Any
+from typing import Annotated, Any
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, AwareDatetime, BaseModel, ConfigDict, Field
 
 
 class SelectorRequest(BaseModel):
@@ -1088,3 +1088,135 @@ class DeleteFolderCacheRequest(BaseModel):
     """Remove a folder subtree from the folders cache when no images reference it."""
 
     path: str = Field(..., description="Absolute folder path matching a cached folders.path.")
+
+
+# --- Custom metadata entries (modules/image_metadata.py) ---
+
+DbImageId = Annotated[int, Field(ge=1, le=2_147_483_647)]
+DbEntryId = Annotated[int, Field(ge=1, le=9_223_372_036_854_775_807)]
+_EXPECTED_UPDATED_AT = (
+    "The entry's `updated_at` as last read. If the entry changed since, the answer is 409. "
+    "Required to change an existing entry with source `user`."
+)
+
+
+class MetadataEntryWrite(BaseModel):
+    """One custom metadata entry. Photo, kind, source, name and version are its key."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: str = Field(
+        ..., min_length=1, max_length=64,
+        description="What it is: llm_output, model_output, embedding, description, note, exif, xmp, or another "
+        "name of lowercase letters, digits and underscores.",
+    )
+    source: str = Field(..., min_length=1, max_length=128, description="Who made it: a model or tool name, or `user`.")
+    name: str = Field("", max_length=128, description="Tells entries apart, e.g. a prompt name. A note without a name gets a unique one.")
+    version: str = Field("", max_length=64, description="Model or prompt version. A new version is stored beside the old one.")
+    content: str | None = Field(None, max_length=100_000, description="Readable text.")
+    data: dict[str, Any] | None = Field(None, description="Structured result, at most 1 MB of JSON.")
+    provenance: dict[str, Any] | None = Field(None, description="Prompt, settings, job or tool version, at most 1 MB of JSON.")
+    embedding: list[float] | None = Field(None, min_length=1, max_length=16_000, description="Optional vector of any size.")
+
+
+class MetadataEntryPutRequest(MetadataEntryWrite):
+    expected_updated_at: AwareDatetime | None = Field(None, description=_EXPECTED_UPDATED_AT)
+
+
+class MetadataEntryBatchItem(MetadataEntryWrite):
+    image_id: DbImageId
+
+
+class MetadataEntryBatchRequest(BaseModel):
+    entries: list[MetadataEntryBatchItem] = Field(..., min_length=1, max_length=500)
+
+
+class MetadataEntryPatchRequest(BaseModel):
+    """Fields that are left out stay as they are. JSON fields are replaced, not merged."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    content: str | None = Field(None, max_length=100_000)
+    data: dict[str, Any] | None = None
+    provenance: dict[str, Any] | None = None
+    expected_updated_at: AwareDatetime | None = Field(None, description=_EXPECTED_UPDATED_AT)
+
+
+class MetadataEntry(BaseModel):
+    id: int
+    image_id: int
+    kind: str
+    source: str
+    name: str
+    version: str
+    content: str | None = None
+    content_length: int = Field(..., description="Full length; a search returns only the first 1,000 characters.")
+    has_data: bool
+    data: dict[str, Any] | None = Field(None, description="Null in lists unless include_data is set.")
+    provenance: dict[str, Any] | None = Field(None, description="Null in lists unless include_data is set.")
+    embedding_dim: int | None = None
+    embedding: list[float] | None = Field(None, description="Only for a single entry with include_embedding.")
+    file_path: str | None = Field(None, description="Only in a search.")
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+
+
+class MetadataEntryListResponse(BaseModel):
+    image_id: int
+    entries: list[MetadataEntry]
+
+
+class MetadataEntrySearchResponse(BaseModel):
+    entries: list[MetadataEntry]
+    limit: int
+    offset: int
+    has_more: bool
+
+
+class MetadataEntryBatchResponse(BaseModel):
+    ids: list[int] = Field(..., description="Entry ids in the order of the request.")
+
+
+class MetadataEntryDeleteResponse(BaseModel):
+    deleted: bool
+    id: int
+
+
+class MetadataEntrySet(BaseModel):
+    kind: str
+    source: str
+    version: str
+    names: list[str] = Field(..., description="Up to 20 names; empty for entries with source `user`.")
+    entries: int
+    photos: int
+    embeddings: int
+    updated_at: AwareDatetime
+
+
+class MetadataEntrySummaryResponse(BaseModel):
+    sets: list[MetadataEntrySet]
+
+
+class MetadataSimilarRequest(BaseModel):
+    """Give `entry_id`, or `embedding` with `source` and, when used, `name` and `version`."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    entry_id: DbEntryId | None = None
+    embedding: list[float] | None = Field(None, min_length=1, max_length=16_000)
+    kind: str = Field("embedding", max_length=64)
+    source: str | None = Field(None, max_length=128)
+    name: str = Field("", max_length=128)
+    version: str = Field("", max_length=64)
+    limit: int = Field(20, ge=1, le=200)
+
+
+class MetadataSimilarMatch(BaseModel):
+    entry_id: int
+    image_id: int
+    file_path: str | None = None
+    similarity: float = Field(..., description="Cosine similarity, -1 to 1.")
+
+
+class MetadataSimilarResponse(BaseModel):
+    matches: list[MetadataSimilarMatch]

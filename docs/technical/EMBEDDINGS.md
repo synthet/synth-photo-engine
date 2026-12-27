@@ -4,7 +4,7 @@ title: Image Embeddings
 description: Embedding spaces stored in PostgreSQL (MobileNetV2, CLIP, BioCLIP full-frame and crop, BLIP, culling towers), their producers, config flags and backfill.
 resource: technical/EMBEDDINGS.md
 tags: [technical, embeddings, pgvector, bioclip]
-timestamp: 2026-12-16T00:00:00Z
+timestamp: 2026-12-27T00:00:00Z
 okf_version: 0.2
 ---
 
@@ -110,6 +110,14 @@ All these spaces share the same keyed-fact-table shape (`image_id`, `embedding_s
 3. Add an Alembic migration that inserts the registry row and any new DDL; mirror in `modules/db_postgres._init_db_transaction()` so greenfield installs match.
 4. Extract the vector inside the phase that already runs the model (see `modules/embeddings_extract.py` for templates) and flush via `db.update_image_embeddings_batch_for_space(code, rows)`.
 5. Wire consumers (`similar_search.search_similar_images(..., embedding_space=code)`, MCP `search_similar_images` / `get_embedding_stats`) when the space becomes useful for retrieval.
+
+### Experimental vectors
+
+A vector that isn't a registered space, or has another size, goes into the `embedding` column of
+`image_metadata_entries` (`kind: embedding`, the model as `source`), without a migration. Search it with
+`POST /api/metadata/similar`; that search is exact and has no index. Register a space as described above once the
+pipeline or the similarity endpoints should use it. See
+[DB_SCHEMA.md](DB_SCHEMA.md#custom-metadata-entries-af-1bg5x-revision-0051).
 
 ### Config flags
 

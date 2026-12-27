@@ -5,7 +5,7 @@ import platform
 import threading
 from typing import Any
 
-from modules import db
+from modules import db, image_metadata
 from modules.events import event_manager
 from modules.indexing_policy import (
     discovery_extensions,
@@ -321,6 +321,8 @@ def _resolve_split_brain_collision(
             for field, val in update_existing.items():
                 db.update_image_field(hash_row_id, field, val)
 
+            # Deleting the row would delete its notes and other custom metadata with it.
+            image_metadata.move_entries(track_id, hash_row_id)
             db.delete_image(file_path, delete_related=True)
 
             log(
@@ -353,6 +355,7 @@ def _resolve_split_brain_collision(
             for field, val in update_track.items():
                 db.update_image_field(track_id, field, val)
 
+            image_metadata.move_entries(hash_row_id, track_id)
             redundant_path = (existing.get("file_path") or "").strip() or None
             if redundant_path and redundant_path != file_path:
                 db.delete_image(redundant_path, delete_related=True)

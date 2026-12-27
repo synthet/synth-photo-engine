@@ -66,6 +66,7 @@ def captured_log():
 
 def _install_fake_db(monkeypatch, fake_db: _FakeDB) -> None:
     monkeypatch.setattr(indexing_runner, "db", fake_db)
+    monkeypatch.setattr(indexing_runner.image_metadata, "move_entries", lambda *_: 0)
 
 
 def test_case_a_track_id_lacks_hash_merges_into_hash_row(monkeypatch, captured_log):
