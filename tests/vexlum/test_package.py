@@ -154,13 +154,15 @@ def test_wheel_contains_exactly_the_listed_files():
 
 
 def test_cli_runs_with_nothing_reachable(command, tmp_path):
-    env = _env(tmp_path, VEXLUM_API_URL="http://127.0.0.1:9")
+    env = _env(tmp_path, VEXLUM_API_URL="http://reader:s3cret@127.0.0.1:9")
     run = subprocess.run(
         [command, "--json", "status"], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60, check=True
     )
     data = json.loads(run.stdout)["data"]
     assert (data["mode"], data["api"]["reachable"], data["db"]["reachable"]) == ("standalone", False, False)
     assert "No database is configured" in data["db"]["error"]
+    assert data["api"]["url"] == "http://127.0.0.1:9"
+    assert not [s for s in ("reader", "s3cret") if s in run.stdout + run.stderr]
 
 
 @pytest.mark.db

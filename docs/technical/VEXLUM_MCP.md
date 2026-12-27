@@ -149,10 +149,12 @@ uv tool install dist/vexlum-0.1.0-py3-none-any.whl
 
 | Variable | Use |
 |------|--------|
-| `VEXLUM_API_URL` | Address of the running app (default `http://127.0.0.1:7860`) |
+| `VEXLUM_API_URL` | Address of the running app (default `http://127.0.0.1:7860`). It may hold a user name and password for a proxy in front of the app (`http://user:password@host`); see below |
 | `API_KEY` | Sent to the app, if it requires a key |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Database for `db.query` and `db.schema`; use a role that may only read |
 | `POSTGRES_HOST`, `POSTGRES_PORT` | Default `127.0.0.1` and `5432` |
+
+A user name and password in `VEXLUM_API_URL` are sent as HTTP basic authentication and never shown in results, errors or logs, in the repository too. Percent-encode special characters in them. A malformed address is reported by the name of the setting, without its value.
 
 Register it in an MCP client as a stdio server. The client must start it with the variables above; don't write the password into a file that is committed:
 
