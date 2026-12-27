@@ -14584,7 +14584,7 @@
     "docs/technical/VEXLUM_MCP.md"
    ],
    "category": "local",
-   "description": "Returns the last lines that hold the text, ignoring case. Secret values are masked before the search. Of a file over 20 MB, only the end is searched.",
+   "description": "Returns the last lines that hold the text, ignoring case. After the name of a secret, such as password or token, the rest of a line is masked, and the search doesn't find what is masked. Of a file over 20 MB, only the end is searched.",
    "executor": {
     "kind": "local",
     "op": "search_log_file"

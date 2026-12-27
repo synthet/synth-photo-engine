@@ -78,11 +78,11 @@ The `local.*` actions read files of the machine or container that runs the Pytho
 | `local.photo_metadata` | A photo file, with [exiftool](https://exiftool.org), which must be installed | EXIF, IPTC and XMP tags; `tags` picks some of them |
 | `local.photo_sidecar` | The `.xmp` file beside a photo (`IMG.xmp` or `IMG.NEF.xmp`) | Its properties |
 | `local.check_config_file` | One `.json` file | Broken JSON, repeated keys and wrong values (the same rules as `validate_config`), and the names of settings that hold a secret |
-| `local.search_log_file` | A `.log`, `.out`, `.err` or `.jsonl` file, also a rotated one such as `webui.log.1` | The last lines that hold a text. Only the last 20 MB of a file are searched |
+| `local.search_log_file` | A `.log`, `.out`, `.err` or `.jsonl` file, also a rotated one such as `webui.log.1` | The last lines that hold a text, for at most 10 seconds and in the last 20 MB. `earlier_lines_not_searched` says whether there is more |
 
 **Allowed folders:** `VEXLUM_LOCAL_ROOTS` lists the folders that may be read, with everything below them. Separate them with `;` on Windows and `:` elsewhere, and give full paths as the machine or container that reads them sees them. Without the setting, only the folder the server was started in is allowed; if that is a whole drive, the setting is required. In gpu-shell the start folder is `/app`, which is this repository. A path outside is refused, also through `..` or a link, with the same answer whether the file exists or not. Hidden files and `secrets.json` are always refused.
 
-**Secrets:** passwords, keys and tokens are masked in every result, by the name of the setting or by their usual shape. This is a safeguard, not a guarantee: a secret that looks like ordinary text can't be recognised. The log search looks at the masked text, so it can't be used to guess a secret.
+**Secrets:** a value is masked when its name says that it is a secret, such as `password`, `token`, `api_key` or `Authorization`, or when it has the usual shape of a key. In text, everything after such a name is masked up to the end of the line, so a line can lose harmless words too. The log search doesn't find what is masked, so it can't be used to guess it. This is a safeguard, not a guarantee: a secret without such a name or shape, such as `password is abc` or a value on the next line, is shown. Allow only folders whose logs you would show to the client.
 
 ## Tier policy
 

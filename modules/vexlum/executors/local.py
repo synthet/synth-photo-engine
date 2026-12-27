@@ -10,8 +10,8 @@ import os
 import re
 import shutil
 import subprocess
+import time
 import xml.etree.ElementTree as ET
-from collections import deque
 from contextlib import suppress
 from functools import lru_cache
 from pathlib import Path
@@ -19,13 +19,15 @@ from typing import Any
 
 from modules.config_rules import value_issues
 from modules.mcp.actions.errors import McpActionError, PolicyError, ValidationError
-from modules.redact_sensitive import REDACTED, is_sensitive_key, redact_all, redact_text
+from modules.redact_sensitive import is_sensitive_key, redact_all, redact_text
 
 SETTING = "VEXLUM_LOCAL_ROOTS"
 EXIFTOOL_TIMEOUT_SECONDS = 30
 MAX_PARSED_BYTES = 5 * 1024 * 1024  # sidecar and configuration
 MAX_LOG_BYTES = 20 * 1024 * 1024
-MAX_LINE_BYTES = 16 * 1024
+MAX_LINE = 16 * 1024  # of a longer line, only the beginning is searched
+MAX_SEARCH_SECONDS = 10.0
+MAX_NAMES = 100
 MAX_TEXT = 1000
 
 _PHOTO = re.compile(
@@ -63,7 +65,7 @@ def allowed_folders() -> list[Path]:
                 "actions may read."
             )
         return [start]
-    folders = [Path(e).expanduser() for e in entries]
+    folders = [Path(os.path.expanduser(e)) for e in entries]  # leaves an unknown ~name as it is
     for number, folder in enumerate(folders, 1):
         if not folder.is_absolute():
             raise LocalSettingError(
@@ -79,8 +81,8 @@ def _inside(path: Path, folders: list[Path]) -> bool:
 
 def _allowed_path(value: str) -> Path:
     """The real path behind ``value``, if it is in an allowed folder. It doesn't have to exist."""
-    if any(ord(c) < 32 for c in value):
-        raise ValidationError("path must not contain control characters")
+    if any(ord(c) < 32 or 0xD800 <= ord(c) < 0xE000 for c in value):
+        raise ValidationError("path must not contain control characters or broken Unicode")
     folders = allowed_folders()
     real_folders = [Path(os.path.realpath(f)) for f in folders]
     # First by its text alone, so that nothing outside is touched: on Windows, a look at a network path signs in there.
@@ -234,6 +236,8 @@ def _photo_sidecar(args: dict[str, Any]) -> dict[str, Any]:
                     found.setdefault(key, value)
     except ET.ParseError as exc:
         raise LocalFileError(f"{path.name} is not valid XML (line {exc.position[0]}).") from None
+    except (LookupError, ValueError):
+        raise LocalFileError(f"{path.name} names a text encoding that can't be read.") from None
     except RecursionError:
         raise LocalFileError(f"{path.name} is nested too deeply.") from None
     if not found:
@@ -244,49 +248,65 @@ def _photo_sidecar(args: dict[str, Any]) -> dict[str, Any]:
 # --------------------------------------------------------------------------- configuration
 
 
-def _secret_keys(data: Any, prefix: str = "") -> list[str]:
-    if isinstance(data, list):
-        return [k for i, item in enumerate(data) for k in _secret_keys(item, f"{prefix}[{i}]")]
-    if not isinstance(data, dict):
-        return []
-    found = []
-    for key, value in data.items():
-        name = f"{prefix}.{key}" if prefix else str(key)
-        if is_sensitive_key(key) and isinstance(value, str) and value:
-            found.append(name)
+def _name(key: Any) -> str:
+    return redact_text(str(key)[:MAX_NAMES])
+
+
+def _holds_a_value(value: Any, *, count: bool) -> bool:
+    """Whether there is anything in ``value`` that could be a secret. A number after "tokens" is a ``count``."""
+    if isinstance(value, dict | list):
+        return any(_holds_a_value(v, count=count) for v in (value.values() if isinstance(value, dict) else value))
+    return bool(value) and not isinstance(value, bool) and not (count and isinstance(value, int | float))
+
+
+def _secret_keys(data: Any, found: list[str], prefix: str = "", parent: str = "") -> None:
+    items = data.items() if isinstance(data, dict) else enumerate(data) if isinstance(data, list) else ()
+    for key, value in items:
+        if len(found) >= MAX_NAMES:
+            return
+        if isinstance(data, list):
+            _secret_keys(value, found, f"{prefix}[{key}]")
+            continue
+        name = f"{prefix}.{_name(key)}" if prefix else _name(key)
+        # With the name above it: {"api": {"key": ...}}
+        if is_sensitive_key(key) or is_sensitive_key(f"{parent}.{key}"[-MAX_NAMES:]):
+            if _holds_a_value(value, count="tokens" in key.lower()):
+                found.append(name)
         else:
-            found += _secret_keys(value, name)
-    return found
+            _secret_keys(value, found, name, key[-MAX_NAMES:])
 
 
 def _check_config_file(args: dict[str, Any]) -> dict[str, Any]:
     path = _readable_file(args["path"], _CONFIG, ".json files, except secrets.json")
-    repeated: list[str] = []
+    repeated: dict[str, None] = {}  # in order, each name once
 
     def pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
         out: dict[str, Any] = {}
         for key, value in items:
-            if key in out:
-                repeated.append(key)
+            if key in out and len(repeated) < MAX_NAMES:
+                repeated[key] = None
             out[key] = value
         return out
 
-    issues, secrets = [], []
+    issues: list[str] = []
+    secrets: list[str] = []
     try:
         data = json.loads(_read_bytes(path).decode("utf-8"), object_pairs_hook=pairs)
         if isinstance(data, dict):
             engine = data["database"].get("engine") if isinstance(data.get("database"), dict) else None
             issues = value_issues(data, engine=str(engine).strip().lower() if engine else None)
-            secrets = _secret_keys(data)
+            _secret_keys(data, secrets)
         else:
             issues = ["The file must hold a JSON object"]
     except UnicodeDecodeError:
         issues = ["The file is not UTF-8 text"]
     except json.JSONDecodeError as exc:  # its message holds a position, but nothing from the file
         issues = [f"The file is not valid JSON: {exc}"]
+    except ValueError:
+        issues = ["The file holds a number that is too long"]
     except RecursionError:
         issues = ["The file is nested too deeply"]
-    issues += [f"The key {key!r} is there more than once in one object; the last one counts" for key in repeated]
+    issues += [f"The key {_name(key)!r} is there more than once in one object; the last one counts" for key in repeated]
     return {
         "path": str(path),
         "ok": not issues,
@@ -297,59 +317,92 @@ def _check_config_file(args: dict[str, Any]) -> dict[str, Any]:
 
 # --------------------------------------------------------------------------- log search
 
-_CONTROL = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|[\x00-\x08\x0b-\x1f\x7f]")
+# Colours, control characters and invisible ones: they could split the name of a secret.
+_CONTROL = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|[\x00-\x08\x0b-\x1f\x7f\xad\u200b-\u200f\u2060\ufeff]")
+_KEY_MARK = re.compile(r"-----(BEGIN|END) [A-Z0-9 ]{0,40}PRIVATE KEY")
+MAX_KEY = 64 * 1024  # longer than any private key
 
 
-def _log_lines(path: Path) -> tuple[bool, Any]:
+def _log_text(path: Path) -> tuple[str, int, bool]:
+    """The end of a log, where the part to search begins, and whether that is the whole file.
+
+    What comes before the part to search only shows whether a private key began there.
+    """
     size = path.stat().st_size
     start = max(0, size - MAX_LOG_BYTES)
+    before = min(start, MAX_KEY)
+    with path.open("rb") as f:
+        f.seek(start - before)
+        data = f.read(before + size - start)
+    if b"\x00" in data:
+        raise LocalFileError(f"{path.name} is not a UTF-8 text file.")
+    first, rest = (_CONTROL.sub("", part.decode("utf-8", "replace")) for part in (data[:before], data[before:]))
+    begin = rest.find("\n") + 1 if start else 0  # a line that started earlier is left out
+    return first + rest, len(first) + begin, start == 0
 
-    def lines() -> Any:
-        with path.open("rb") as f:
-            f.seek(start)
-            if start:
-                f.readline()  # the rest of a line that started earlier
-            while f.tell() < size:
-                line = f.readline(MAX_LINE_BYTES)
-                if b"\x00" in line:
-                    raise LocalFileError(f"{path.name} is not a UTF-8 text file.")
-                rest = line
-                while rest and not rest.endswith(b"\n"):  # what follows in a very long line is not searched
-                    rest = f.readline(MAX_LINE_BYTES)
-                yield _CONTROL.sub("", line.decode("utf-8", "replace")).rstrip()
 
-    return start == 0, lines()
+def _private_keys(text: str) -> list[tuple[int, int]]:
+    found: list[tuple[int, int]] = []
+    begin = None
+    for mark in _KEY_MARK.finditer(text):
+        if begin is not None and mark.start() - begin > MAX_KEY:
+            found.append((begin, begin + MAX_KEY))
+            begin = None
+        if mark.group(1) == "BEGIN":
+            begin = mark.start() if begin is None else begin
+        elif begin is not None:
+            found.append((begin, mark.end()))
+            begin = None
+    return found if begin is None else [*found, (begin, begin + MAX_KEY)]
 
 
 def _search_log_file(args: dict[str, Any]) -> dict[str, Any]:
     path = _readable_file(args["path"], _LOG, "log files (.log, .out, .err, .jsonl)")
-    text = args["text"].lower()
-    complete, lines = _log_lines(path)
-    matches: deque[dict[str, Any]] = deque(maxlen=args.get("limit") or 50)
-    total, in_key = 0, False
-    for number, line in enumerate(lines, 1):
-        if "PRIVATE KEY-----" in line:
-            in_key = "-----BEGIN" in line.rpartition("-----END")[2]
-            line = REDACTED
-        elif in_key:
-            line = REDACTED
-        if text not in line.lower():
+    wanted, limit = _lower(args["text"]), args.get("limit") or 50
+    if _CONTROL.search(wanted) or "\n" in wanted:
+        raise ValidationError("text must be a part of one line, without control characters")
+    text, begin, complete = _log_text(path)
+    keys, lowered = _private_keys(text), _lower(text)
+    number = text.count("\n") + 1
+    matches: list[dict[str, Any]] = []
+    deadline = time.monotonic() + MAX_SEARCH_SECONDS
+    stopped, end = False, len(text)
+    # From the end, because the last lines matter most.
+    while len(matches) < limit and (at := lowered.rfind(wanted, begin, end)) >= 0:
+        if time.monotonic() > deadline:
+            stopped = True
+            break
+        start = text.rfind("\n", 0, at) + 1
+        number -= text.count("\n", start, end)
+        stop = text.find("\n", at)
+        stop = len(text) if stop < 0 else stop
+        end = start
+        while keys and keys[-1][0] > stop:
+            keys.pop()
+        if keys and keys[-1][1] >= start:
             continue
         # Search what is left after masking. Otherwise a search could find out a secret piece by piece.
-        line = redact_text(line)
-        at = line.lower().find(text)
-        if at < 0:
-            continue
-        total += 1
-        begin = max(0, at - MAX_TEXT // 2) if len(line) > MAX_TEXT else 0
-        shown = line[begin : begin + MAX_TEXT]
-        matches.append({**({"line": number} if complete else {}), "text": shown})
+        line = redact_text(_first_part(text[start:stop]))
+        found = _lower(line).find(wanted)
+        if found >= 0:
+            cut = max(0, found - MAX_TEXT // 2) if len(line) > MAX_TEXT else 0
+            matches.append({**({"line": number} if complete else {}), "text": line[cut : cut + MAX_TEXT].rstrip()})
     return {
         "path": str(path),
-        "matches": list(matches),
-        "total_matches": total,
-        "whole_file_searched": complete,
+        "matches": matches[::-1],
+        "earlier_lines_not_searched": stopped or len(matches) == limit or not complete,
     }
+
+
+def _lower(text: str) -> str:
+    return text.replace("\u0130", "I").lower()  # the only character that gets longer in lower case
+
+
+def _first_part(line: str) -> str:
+    if len(line) <= MAX_LINE:
+        return line
+    line = line[:MAX_LINE]
+    return line.rpartition(" ")[0] or line  # not half a word, which could be half an address with a password
 
 
 # ---------------------------------------------------------------------------
@@ -357,7 +410,7 @@ def _search_log_file(args: dict[str, Any]) -> dict[str, Any]:
 
 def _shorten(value: Any, limit: int = MAX_TEXT) -> Any:
     if isinstance(value, dict):
-        return {k: _shorten(v, limit) for k, v in value.items()}
+        return {k[:limit]: _shorten(v, limit) for k, v in value.items()}
     if isinstance(value, list):
         return [_shorten(v, limit) for v in value]
     return f"{value[:limit]}..." if isinstance(value, str) and len(value) > limit else value
@@ -365,7 +418,7 @@ def _shorten(value: Any, limit: int = MAX_TEXT) -> Any:
 
 def _shown(value: Any) -> Any:
     """Without secrets, and with short texts. The first cut only keeps the masking fast."""
-    return _shorten(redact_all(_shorten(value, MAX_LINE_BYTES)))
+    return _shorten(redact_all(_shorten(value, MAX_LINE)))
 
 
 _OPS = {

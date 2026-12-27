@@ -75,8 +75,9 @@ def load_local_actions() -> list[dict[str, Any]]:
         _action(
             "search_log_file",
             "Search a log file for a text",
-            "Returns the last lines that hold the text, ignoring case. Secret values are masked before the search. "
-            "Of a file over 20 MB, only the end is searched.",
+            "Returns the last lines that hold the text, ignoring case. After the name of a secret, such as password or "
+            "token, the rest of a line is masked, and the search doesn't find what is masked. Of a file over 20 MB, only "
+            "the end is searched.",
             path="The log file (.log, .out, .err or .jsonl, also with a number after it).",
             more={
                 "text": {"type": "string", "minLength": 1, "maxLength": 200, "description": "Plain text, no pattern"},

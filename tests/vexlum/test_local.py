@@ -198,9 +198,29 @@ def test_photo_sidecar(folder, sidecar):
     assert _data("photo_sidecar", path=str(path)) == out
 
 
+@pytest.mark.parametrize(
+    "name", ["passphrase", "pwd", "passwd", "credential", "api-key", "private-key", "ApiKey", "apiToken", "password"]
+)
+def test_names_of_secrets(folder, exiftool, monkeypatch, name):
+    """The same names count in a sidecar, in metadata and in a configuration."""
+    sidecar = _write(folder / "a.xmp", XMP.replace("own:apiToken", f"own:{name}"))
+    assert _data("photo_sidecar", path=str(sidecar))["properties"][f"own:{name}"] == "<redacted>"
+    monkeypatch.setenv("FAKE_ANSWER", json.dumps([{f"PNG:{name}": "s3cret"}]))
+    assert _data("photo_metadata", path=str(_write(folder / "a.png")))["metadata"] == {f"PNG:{name}": "<redacted>"}
+    config = _write(folder / "a.json", json.dumps({"x": {name: "s3cret"}}))
+    assert _data("check_config_file", path=str(config))["settings_with_a_secret"] == [f"x.{name}"]
+
+
+def test_names_that_hold_a_secret_themselves(folder):
+    content = XMP.replace("<own:name>", '<name xmlns="http://u:s3cret@h/">').replace("</own:name>", "</name>")
+    assert "s3cret" not in json.dumps(_data("photo_sidecar", path=str(_write(folder / "a.xmp", content))))
+    config = _write(folder / "a.json", '{"password=s3cret": 1, "password=s3cret": 2, "x://u:s3cret@h": {"token": "a"}}')
+    assert "s3cret" not in json.dumps(_data("check_config_file", path=str(config)))
+
+
 def test_long_and_secret_sidecar_values(folder):
     key = "-----BEGIN PRIVATE KEY-----&#10;MIIs3cret&#10;-----END PRIVATE KEY-----"
-    for value, shown in ((key, "<redacted>"), ("z" * 2_000_000, "z" * local.MAX_TEXT + "...")):
+    for value, shown in ((key, "-----BEGIN PRIVATE KEY<redacted>"), ("z" * 2_000_000, "z" * local.MAX_TEXT + "...")):
         path = _write(folder / "a.xmp", XMP.replace("pond", value))
         assert _data("photo_sidecar", path=str(path))["properties"]["own:place"] == {"own:name": shown}
 
@@ -214,8 +234,9 @@ def test_long_and_secret_sidecar_values(folder):
         ('<!DOCTYPE a [<!ENTITY b "bbbb">]><a>&b;</a>', "has a DOCTYPE"),
         (XMP.replace("pond", "<own:a>" * 5000 + "</own:a>" * 5000), "a.xmp is nested too deeply"),
         (" " * (5 * 1024 * 1024 + 1), "a.xmp is larger than 5 MB"),
+        ('<?xml version="1.0" encoding="foo"?><a/>', "names a text encoding that can't be read"),
     ],
-    ids=["missing", "broken", "not xmp", "doctype", "deep", "large"],
+    ids=["missing", "broken", "not xmp", "doctype", "deep", "large", "encoding"],
 )
 def test_sidecar_that_can_not_be_read(folder, content, expected):
     photo = _write(folder / "a.NEF")
@@ -253,13 +274,36 @@ def test_check_config_file(folder):
         ('{"database": [1], "processing": "x"}', "processing must be an object"),
         (b"\xff\xfe{", "The file is not UTF-8 text"),
         ("[" * 200_000, "The file is nested too deeply"),
+        ('{"a": ' + "9" * 5000 + "}", "The file holds a number that is too long"),
     ],
-    ids=["fine", "broken", "repeated", "list", "sections", "encoding", "deep"],
+    ids=["fine", "broken", "repeated", "list", "sections", "encoding", "deep", "number"],
 )
 def test_config_file_problems(folder, content, issue):
     out = _data("check_config_file", path=str(_write(folder / "environment.json", content)))
     assert out["ok"] is (issue is None)
     assert issue is None or issue in out["issues"][0]
+
+
+@pytest.mark.parametrize(
+    ("config", "count"),
+    [
+        ({"api": {"key": "s3cret"}, "cache": {"key": "a"}}, 1),
+        ({"tokens": ["s3cret"], "token": {"v": "s3cret"}}, 2),
+        ({"token": 123456, "max_new_tokens": 512, "password": "", "cache_key": "a"}, 1),
+    ],
+)
+def test_settings_with_a_secret(folder, config, count):
+    out = _data("check_config_file", path=str(_write(folder / "a.json", json.dumps(config))))
+    assert len(out["settings_with_a_secret"]) == count
+
+
+def test_large_configuration_gives_a_small_answer(folder):
+    children = ",".join(f'"token{i}": "x"' for i in range(3000))
+    for content in ('{"' + "k" * 1_000_000 + '": {' + children + "}}", "{" + ",".join(['"a":1,"b":2'] * 200_000) + "}"):
+        started = time.perf_counter()
+        out = _data("check_config_file", path=str(_write(folder / "a.json", content)))
+        assert len(json.dumps(out)) < 50_000
+        assert time.perf_counter() - started < 5
 
 
 def test_example_configuration_is_fine(monkeypatch):
@@ -274,23 +318,41 @@ def test_search_log_file(folder):
     log = _write(folder / "webui.log", "start\nError one\nfine\n\x1b[31mERROR\x1b[0m two\nerror three")
     out = _data("search_log_file", path=str(log), text="error", limit=2)
     assert out["matches"] == [{"line": 4, "text": "ERROR two"}, {"line": 5, "text": "error three"}]
-    assert (out["total_matches"], out["whole_file_searched"]) == (3, True)
+    assert out["earlier_lines_not_searched"] is True
+    out = _data("search_log_file", path=str(log), text="ERROR")
+    assert [m["line"] for m in out["matches"]] == [2, 4, 5]
+    assert out["earlier_lines_not_searched"] is False
     assert _data("search_log_file", path=str(log), text="nothing")["matches"] == []
+    assert _error("search_log_file", path=str(log), text="one\nfine")[0] == "validation_error"
 
 
 def test_search_of_a_large_log_reads_the_end(folder, monkeypatch):
     monkeypatch.setattr(local, "MAX_LOG_BYTES", 40)
     log = _write(folder / "webui.log.1", "error early\n" + "x" * 50 + "\nerror late\n")
     out = _data("search_log_file", path=str(log), text="error")
-    assert (out["matches"], out["whole_file_searched"]) == ([{"text": "error late"}], False)
+    assert out == {"path": out["path"], "matches": [{"text": "error late"}], "earlier_lines_not_searched": True}
+
+
+def test_search_finds_lines_with_letters_that_change_their_length(folder):
+    log = _write(folder / "a.log", "\u0130\u0130\u0130 first\nsecond \u00c9t\u00e9\n")
+    found = _data("search_log_file", path=str(log), text="\u00e9T\u00c9")["matches"]
+    assert found == [{"line": 2, "text": "second \u00c9t\u00e9"}]
+    assert _data("search_log_file", path=str(log), text="first")["matches"][0]["line"] == 1
+
+
+def test_search_stops_in_time(folder, monkeypatch):
+    monkeypatch.setattr(local, "MAX_SEARCH_SECONDS", -1)
+    out = _data("search_log_file", path=str(_write(folder / "a.log", "x\nx\n")), text="x")
+    assert (out["matches"], out["earlier_lines_not_searched"]) == ([], True)
 
 
 def test_search_in_a_very_long_line(folder):
-    log = _write(folder / "a.log", "y" * 5000 + "needle" + "y" * 100_000 + "\nneedle 2\n")
+    log = _write(folder / "a.log", "y" * 5000 + " needle " + "y" * 100_000 + " far away\nneedle 2\n")
     first, second = _data("search_log_file", path=str(log), text="needle")["matches"]
     assert "needle" in first["text"]
     assert len(first["text"]) <= local.MAX_TEXT
     assert second == {"line": 2, "text": "needle 2"}
+    assert _data("search_log_file", path=str(log), text="far away")["matches"] == []
 
 
 def test_search_refuses_a_log_that_is_not_utf8(folder):
@@ -315,6 +377,27 @@ SECRET_LINES = [
     "Cookie: a=1; session=s3cret",
     "pass\x1b[0mword=s3cret",
     "key sk-s3cret0123456789abcdef used",
+    "key glpat-s3cretabcdefghijklmn used",
+    "Authorization: ApiKey s3cret",
+    "Authorization: Negotiate s3cret",
+    "Authorization: AWS4-HMAC-SHA256 Credential=AKIA/x, Signature=s3cret",
+    'run --password "two s3cret"',
+    "run --password 'two s3cret' --more",
+    '{"api_keys": ["a", "s3cret"]}',
+    '{"token": {"value": "s3cret"}}',
+    '{"tokens": ["s3cret"]}',
+    '{"api": {"key": "s3cret"}}',
+    "API key: s3cret",
+    "password:" + " " * 30 + "s3cret",
+    "password" + " " * 60 + "= s3cret",
+    "password = 'a' 's3cret'",
+    "DB_PASS=s3cret",
+    "password => s3cret",
+    "password -> s3cret",
+    "<password>s3cret</password>",
+    "('password', 's3cret')",
+    "postgresql://user:s3/cret@s3cret@host/db",
+    "pass\u200bword=s3cret",
 ]
 
 
@@ -322,17 +405,27 @@ SECRET_LINES = [
 def test_log_search_masks_secrets_and_does_not_confirm_them(folder, line):
     log = _write(folder / "a.log", f"marker {line}\n")
     out = _data("search_log_file", path=str(log), text="marker")
-    assert out["total_matches"] == 1
+    assert len(out["matches"]) == 1
     assert "s3cret" not in json.dumps(out)
     for guess in ("s3cret", "s3c"):
-        assert _data("search_log_file", path=str(log), text=guess)["total_matches"] == 0
+        assert _data("search_log_file", path=str(log), text=guess)["matches"] == []
 
 
-def test_log_search_masks_private_keys(folder):
-    key = "-----BEGIN RSA PRIVATE KEY-----\nMIIabc\nabcdef\n-----END RSA PRIVATE KEY-----"
+@pytest.mark.parametrize("kind", ["RSA PRIVATE KEY", "PRIVATE KEY", "PGP PRIVATE KEY BLOCK"])
+@pytest.mark.parametrize("before", ["", "z" * 17_000, "z" * 16_380], ids=["alone", "far in a long line", "at the cut"])
+def test_log_search_masks_private_keys(folder, monkeypatch, kind, before):
+    lines = "MIIabc\n" * 30
+    key = f"{before}-----BEGIN {kind}-----\n{lines}abc=\n-----END {kind}-----"
     log = _write(folder / "a.log", f"abc before\n{key}\nabc after\n")
-    out = _data("search_log_file", path=str(log), text="abc")
-    assert [m["text"] for m in out["matches"]] == ["abc before", "abc after"]
+    for size in (local.MAX_LOG_BYTES, 120):  # with the second one, the key begins before the part that is searched
+        monkeypatch.setattr(local, "MAX_LOG_BYTES", size)
+        found = [m["text"] for m in _data("search_log_file", path=str(log), text="abc")["matches"]]
+        assert found == (["abc before", "abc after"] if size > 120 else ["abc after"])
+
+
+def test_log_after_a_key_without_an_end_is_searched(folder):
+    log = _write(folder / "a.log", "-----BEGIN PRIVATE KEY-----\n" + "z\n" * local.MAX_KEY + "abc after\n")
+    assert len(_data("search_log_file", path=str(log), text="abc")["matches"]) == 1
 
 
 def test_ordinary_text_is_not_masked(folder):
@@ -341,12 +434,19 @@ def test_ordinary_text_is_not_masked(folder):
     assert _data("search_log_file", path=str(log), text="scored")["matches"][0]["text"] == line
 
 
-@pytest.mark.parametrize("part", ["password", '\\"', "eyJabcdefghijk.", "eyJ-", "://", "cookie", "--token-", "a", "token \\'"])
-def test_masking_is_fast_for_any_line(part):
-    line = (part * local.MAX_LINE_BYTES)[: local.MAX_LINE_BYTES]
+@pytest.mark.parametrize(
+    "part",
+    [
+        "password", '\\"', "eyJabcdefghijk.", "eyJ-", "://", "://a@", "cookie", "--token-", "--", "a", "token \\'", "sk-",
+        "api ", "bearer ", "password     ", "tokens: 5 ", "-----BEGIN ",
+    ],
+)
+def test_masking_is_fast_for_any_text(part):
+    line = (part * local.MAX_LINE)[: local.MAX_LINE]
     started = time.perf_counter()
-    redact_text(line)
-    assert time.perf_counter() - started < 1
+    for _ in range(64):  # 1 MB
+        redact_text(line)
+    assert time.perf_counter() - started < 5
 
 
 # --------------------------------------------------------------------------- where the actions may read
@@ -410,12 +510,13 @@ def test_windows_paths(folder, monkeypatch):
 @pytest.mark.parametrize("op", ACTIONS)
 def test_other_files_are_refused(folder, op):
     hidden = f".hidden{Path(ACTIONS[op][0]).suffix}"
+    for name in ("a\nb.log", "a\ud800.log"):
+        assert _error(op, path=str(folder / name), **ACTIONS[op][1])[0] == "validation_error"
     for name in ("secrets.json", "SECRETS.JSON", hidden, "notes.txt", "no_extension"):
         path = _write(folder / name, '{"password": "s3cret"}')
         out = _run(op, path=str(path), **ACTIONS[op][1])
         assert (out["status"], out["code"]) == ("error", "policy_rejected"), name
         assert "s3cret" not in json.dumps(out)
-    assert _error(op, path=str(folder / "a\nb.log"), **ACTIONS[op][1])[0] == "validation_error"
 
 
 @pytest.mark.parametrize("op", ACTIONS)
@@ -431,7 +532,7 @@ def test_start_folder_is_allowed_without_the_setting(folder, monkeypatch):
     monkeypatch.setattr(local, "_start_folder", lambda: str(folder))
     _write(folder / "sub" / "a.log", "found it")
     outside = _write(folder.parent / "b.log")
-    assert _data("search_log_file", path="sub/a.log", text="found")["total_matches"] == 1
+    assert _data("search_log_file", path="sub/a.log", text="found")["matches"] == [{"line": 1, "text": "found it"}]
     assert _error("search_log_file", path=str(outside), text="x")[0] == "policy_rejected"
     monkeypatch.setattr(local, "_start_folder", lambda: folder.anchor)
     code, message = _error("search_log_file", path=str(folder / "sub" / "a.log"), text="x")
@@ -441,7 +542,7 @@ def test_start_folder_is_allowed_without_the_setting(folder, monkeypatch):
 def test_setting_with_several_folders(folder, tmp_path, monkeypatch):
     log = _write(tmp_path / "second" / "a.log", "found it")
     monkeypatch.setenv(local.SETTING, os.pathsep.join([str(folder), str(tmp_path / "gone"), str(log.parent)]))
-    assert _data("search_log_file", path=str(log), text="found")["total_matches"] == 1
+    assert _data("search_log_file", path=str(log), text="found")["matches"] == [{"line": 1, "text": "found it"}]
     monkeypatch.setenv(local.SETTING, os.pathsep.join([str(folder), "photos"]))
     code, message = _error("search_log_file", path=str(log), text="x")  # never falls back to the start folder
     assert code == "local_setting_error"
