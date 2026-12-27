@@ -288,6 +288,7 @@ def test_config_file_problems(folder, content, issue):
     ("config", "count"),
     [
         ({"api": {"key": "s3cret"}, "cache": {"key": "a"}}, 1),
+        ({"api": [{"prod": {"url": "u", "key": "s3cret"}}, {"keywords": ["a"]}]}, 1),
         ({"tokens": ["s3cret"], "token": {"v": "s3cret"}}, 2),
         ({"token": 123456, "max_new_tokens": 512, "password": "", "cache_key": "a"}, 1),
     ],
@@ -295,6 +296,14 @@ def test_config_file_problems(folder, content, issue):
 def test_settings_with_a_secret(folder, config, count):
     out = _data("check_config_file", path=str(_write(folder / "a.json", json.dumps(config))))
     assert len(out["settings_with_a_secret"]) == count
+
+
+@pytest.mark.parametrize("item", ['"%d":1', '"n%d":{"apixx":{"kez":1}}', '"x://u:p%d@h":1', '"l%d":[1,[2],{"a":3}]'])
+def test_large_configuration_is_checked_in_time(folder, item):
+    config = _write(folder / "a.json", "{" + ",".join(item % i for i in range(5_000_000 // (len(item) + 5))) + "}")
+    started = time.perf_counter()
+    assert _data("check_config_file", path=str(config))["ok"]
+    assert time.perf_counter() - started < 12  # about 3 on a desktop
 
 
 def test_large_configuration_gives_a_small_answer(folder):
@@ -398,6 +407,34 @@ SECRET_LINES = [
     "('password', 's3cret')",
     "postgresql://user:s3/cret@s3cret@host/db",
     "pass\u200bword=s3cret",
+    "postgres://u:s3cret-pass=s3cret@h/db",
+    "postgres://u:a@s3cret-token=b@s3cret@h/db",
+    "run --db postgres://u:s3cret--password=s3cret@h/db",
+    "dbPass=s3cret",
+    "access_key=s3cret",
+    "AccessKey: s3cret",
+    "auth: s3cret",
+    "x-auth=s3cret",
+    "basicAuth = s3cret",
+    "GET /x?token%3Ds3cret",
+    "GET /x?next=%2Fy%3Fpassword%253ds3cret",
+    '{"api": {"url": "http://h", "key": "s3cret"}}',
+    "{'api': {'n': {'a': 1}, 'key': 's3cret'}}",
+    "<api><url>x</url><key>s3cret</key></api>",
+    '<api v="1"><key>s3cret</key></api>',
+    '{"api": [{"url": "u", "key": "s3cret"}]}',
+    '{"api": {"keywords": ["a"], "key": "s3cret"}}',
+    '{"api": {"prod": {"key": "s3cret"}}}',
+    r'{\"api\": {\"url\": \"u\", \"key\": \"s3cret\"}}',
+    "GET /cb%3Ftoken%3Ds3cret HTTP/1.1 status: 200",
+    "access_key%3Ds3cret&x=1",
+    "('password', 's3cret') x=1",
+    "DBPass=s3cret",
+    "SMTPPass: s3cret",
+    "APIAuth=s3cret",
+    "dbPASS=s3cret",
+    "authKey=s3cret",
+    "oauth: s3cret",
 ]
 
 
@@ -423,6 +460,28 @@ def test_log_search_masks_private_keys(folder, monkeypatch, kind, before):
         assert found == (["abc before", "abc after"] if size > 120 else ["abc after"])
 
 
+def test_masking_keeps_words_that_only_look_like_a_secret():
+    for line in ("author: Ann", "compass=north", "api keywords: bird, tree", "author_id=1", "Passed: 3", "monkey: 1", "key: 1", "x http://h/p?a=1"):
+        assert redact_text(line) == line
+
+
+def test_long_line_is_not_cut_inside_an_address(folder):
+    line = "needle:" + "y" * (local.MAX_LINE - 30) + "x://user:" + "s3cret" * 9 + "@host"
+    out = _data("search_log_file", path=str(_write(folder / "a.log", line)), text="needle")
+    assert len(out["matches"]) == 1
+    assert _data("search_log_file", path=str(folder / "a.log"), text="s3c")["matches"] == []
+    content = XMP.replace("t0ken-value", "x://user:" + "s3cret" * 4000 + "@host").replace("own:apiToken", "own:link")
+    assert _data("photo_sidecar", path=str(_write(folder / "a.xmp", content)))["properties"]["own:link"] == "x://"
+    config = _write(folder / "a.json", json.dumps({"x://user:" + "s3cret" * 40 + "@host": {"token": "a"}}))
+    assert "s3c" not in json.dumps(_data("check_config_file", path=str(config)))
+
+
+def test_key_under_api_in_a_sidecar(folder):
+    content = XMP.replace("<own:name>", "<own:api><own:url>u</own:url><own:key>s3cret</own:key></own:api><own:name>")
+    api = _data("photo_sidecar", path=str(_write(folder / "a.xmp", content)))["properties"]["own:place"]["own:api"]
+    assert api == {"own:url": "u", "own:key": "<redacted>"}
+
+
 def test_log_after_a_key_without_an_end_is_searched(folder):
     log = _write(folder / "a.log", "-----BEGIN PRIVATE KEY-----\n" + "z\n" * local.MAX_KEY + "abc after\n")
     assert len(_data("search_log_file", path=str(log), text="abc")["matches"]) == 1
@@ -438,7 +497,7 @@ def test_ordinary_text_is_not_masked(folder):
     "part",
     [
         "password", '\\"', "eyJabcdefghijk.", "eyJ-", "://", "://a@", "cookie", "--token-", "--", "a", "token \\'", "sk-",
-        "api ", "bearer ", "password     ", "tokens: 5 ", "-----BEGIN ",
+        "api ", "bearer ", "password     ", "tokens: 5 ", "-----BEGIN ", "api: {", "api key", "key: ", "oauth ", "DBPass", "x://a:pass=", "auth", "Pass", "token%25",
     ],
 )
 def test_masking_is_fast_for_any_text(part):
