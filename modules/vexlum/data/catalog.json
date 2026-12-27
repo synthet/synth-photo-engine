@@ -7084,6 +7084,791 @@
    "title": "GET /api/images/{image_id}/exif — Get cached EXIF row for an image"
   },
   {
+   "action_id": "api.images.list_image_metadata",
+   "aliases": [
+    "notes of an image",
+    "llm output of an image",
+    "full exif dump",
+    "List custom metadata entries of an image"
+   ],
+   "canonical_docs": [
+    "docs/technical/API_CONTRACT.md",
+    "docs/reference/api/openapi.yaml"
+   ],
+   "category": "api.images",
+   "description": "Notes, descriptions, LLM and model output, vectors and EXIF/XMP dumps stored for one image. JSON fields are only returned with include_data, vectors only as their size.",
+   "executor": {
+    "has_body": false,
+    "header_params": [],
+    "kind": "rest",
+    "method": "GET",
+    "operation_id": "list_image_metadata_api_images__image_id__metadata_get",
+    "path": "/api/images/{image_id}/metadata",
+    "path_params": [
+     "image_id"
+    ],
+    "query_params": [
+     "kind",
+     "source",
+     "include_data"
+    ]
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "image_id": {
+      "maximum": 2147483647,
+      "minimum": 1,
+      "title": "Image Id",
+      "type": "integer"
+     },
+     "include_data": {
+      "default": false,
+      "title": "Include Data",
+      "type": "boolean"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only this kind",
+      "title": "Kind"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only this source",
+      "title": "Source"
+     }
+    },
+    "required": [
+     "image_id"
+    ],
+    "type": "object"
+   },
+   "intent_examples": [
+    "read the notes and llm descriptions of an image"
+   ],
+   "legacy_tool_name": null,
+   "native_dry_run": false,
+   "notes": [],
+   "source": "api",
+   "tags": [
+    "api",
+    "get",
+    "id",
+    "image",
+    "images",
+    "metadata",
+    "rest"
+   ],
+   "tier": "read",
+   "title": "GET /api/images/{image_id}/metadata — List custom metadata entries of an image"
+  },
+  {
+   "action_id": "api.images.put_image_metadata",
+   "aliases": [
+    "add note",
+    "save llm output",
+    "store custom metadata",
+    "Create or replace a custom metadata entry of an image"
+   ],
+   "canonical_docs": [
+    "docs/technical/API_CONTRACT.md",
+    "docs/reference/api/openapi.yaml"
+   ],
+   "category": "api.images",
+   "description": "The key is kind, source, name and version. The same key replaces the whole entry, a new version is stored beside the old one. Replacing an entry with source user needs expected_updated_at, otherwise 409.",
+   "executor": {
+    "has_body": true,
+    "header_params": [],
+    "kind": "rest",
+    "method": "PUT",
+    "operation_id": "put_image_metadata_api_images__image_id__metadata_put",
+    "path": "/api/images/{image_id}/metadata",
+    "path_params": [
+     "image_id"
+    ],
+    "query_params": []
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "additionalProperties": false,
+      "description": "JSON request body",
+      "properties": {
+       "content": {
+        "anyOf": {},
+        "description": {},
+        "title": {}
+       },
+       "data": {
+        "anyOf": {},
+        "description": {},
+        "title": {}
+       },
+       "embedding": {
+        "anyOf": {},
+        "description": {},
+        "title": {}
+       },
+       "expected_updated_at": {
+        "anyOf": {},
+        "description": {},
+        "title": {}
+       },
+       "kind": {
+        "description": {},
+        "maxLength": {},
+        "minLength": {},
+        "title": {},
+        "type": {}
+       },
+       "name": {
+        "default": {},
+        "description": {},
+        "maxLength": {},
+        "title": {},
+        "type": {}
+       },
+       "provenance": {
+        "anyOf": {},
+        "description": {},
+        "title": {}
+       },
+       "source": {
+        "description": {},
+        "maxLength": {},
+        "minLength": {},
+        "title": {},
+        "type": {}
+       },
+       "version": {
+        "default": {},
+        "description": {},
+        "maxLength": {},
+        "title": {},
+        "type": {}
+       }
+      },
+      "required": [
+       "kind",
+       "source"
+      ],
+      "title": "MetadataEntryPutRequest",
+      "type": "object"
+     },
+     "image_id": {
+      "maximum": 2147483647,
+      "minimum": 1,
+      "title": "Image Id",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "body",
+     "image_id"
+    ],
+    "type": "object"
+   },
+   "intent_examples": [
+    "save a note for an image",
+    "store the output of an experimental model"
+   ],
+   "legacy_tool_name": null,
+   "native_dry_run": false,
+   "notes": [
+    "Entries with source user are the owner's text; use the model or tool name as source."
+   ],
+   "source": "api",
+   "tags": [
+    "api",
+    "id",
+    "image",
+    "images",
+    "metadata",
+    "put",
+    "rest"
+   ],
+   "tier": "write",
+   "title": "PUT /api/images/{image_id}/metadata — Create or replace a custom metadata entry of an image"
+  },
+  {
+   "action_id": "api.metadata.search_metadata",
+   "aliases": [
+    "search notes",
+    "search llm output",
+    "Search custom metadata entries of all images"
+   ],
+   "canonical_docs": [
+    "docs/technical/API_CONTRACT.md",
+    "docs/reference/api/openapi.yaml"
+   ],
+   "category": "api.metadata",
+   "description": "Newest first. Content is shortened to 1,000 characters.",
+   "executor": {
+    "has_body": false,
+    "header_params": [],
+    "kind": "rest",
+    "method": "GET",
+    "operation_id": "search_metadata_api_metadata_get",
+    "path": "/api/metadata",
+    "path_params": [],
+    "query_params": [
+     "kind",
+     "source",
+     "name",
+     "version",
+     "text",
+     "contains",
+     "include_data",
+     "limit",
+     "offset"
+    ]
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "contains": {
+      "anyOf": [
+       {
+        "maxLength": 10000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "JSON object that the data must contain, e.g. {\"label\": \"owl\"}",
+      "title": "Contains"
+     },
+     "include_data": {
+      "default": false,
+      "title": "Include Data",
+      "type": "boolean"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only this kind",
+      "title": "Kind"
+     },
+     "limit": {
+      "default": 50,
+      "maximum": 200,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "offset": {
+      "default": 0,
+      "maximum": 10000000,
+      "minimum": 0,
+      "title": "Offset",
+      "type": "integer"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only this source",
+      "title": "Source"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Part of the content, any case",
+      "title": "Text"
+     },
+     "version": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Version"
+     }
+    },
+    "type": "object"
+   },
+   "intent_examples": [
+    "find images whose llm description mentions a word"
+   ],
+   "legacy_tool_name": null,
+   "native_dry_run": false,
+   "notes": [],
+   "source": "api",
+   "tags": [
+    "api",
+    "get",
+    "metadata",
+    "rest"
+   ],
+   "tier": "read",
+   "title": "GET /api/metadata — Search custom metadata entries of all images"
+  },
+  {
+   "action_id": "api.metadata.get_metadata_summary",
+   "aliases": [
+    "Count custom metadata entries by kind, source and version"
+   ],
+   "canonical_docs": [
+    "docs/technical/API_CONTRACT.md",
+    "docs/reference/api/openapi.yaml"
+   ],
+   "category": "api.metadata",
+   "description": "Count custom metadata entries by kind, source and version",
+   "executor": {
+    "has_body": false,
+    "header_params": [],
+    "kind": "rest",
+    "method": "GET",
+    "operation_id": "get_metadata_summary_api_metadata_summary_get",
+    "path": "/api/metadata/summary",
+    "path_params": [],
+    "query_params": []
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+   },
+   "intent_examples": [],
+   "legacy_tool_name": null,
+   "native_dry_run": false,
+   "notes": [],
+   "source": "api",
+   "tags": [
+    "api",
+    "get",
+    "metadata",
+    "rest",
+    "summary"
+   ],
+   "tier": "read",
+   "title": "GET /api/metadata/summary — Count custom metadata entries by kind, source and version"
+  },
+  {
+   "action_id": "api.metadata.put_metadata_batch",
+   "aliases": [
+    "save many llm outputs",
+    "bulk store custom metadata",
+    "Create or replace many custom metadata entries"
+   ],
+   "canonical_docs": [
+    "docs/technical/API_CONTRACT.md",
+    "docs/reference/api/openapi.yaml"
+   ],
+   "category": "api.metadata",
+   "description": "At most 500 entries, all or nothing. Entries with source user are refused.",
+   "executor": {
+    "has_body": true,
+    "header_params": [],
+    "kind": "rest",
+    "method": "POST",
+    "operation_id": "put_metadata_batch_api_metadata_batch_post",
+    "path": "/api/metadata/batch",
+    "path_params": [],
+    "query_params": []
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "JSON request body",
+      "properties": {
+       "entries": {
+        "items": {},
+        "maxItems": {},
+        "minItems": {},
+        "title": {},
+        "type": {}
+       }
+      },
+      "required": [
+       "entries"
+      ],
+      "title": "MetadataEntryBatchRequest",
+      "type": "object"
+     }
+    },
+    "required": [
+     "body"
+    ],
+    "type": "object"
+   },
+   "intent_examples": [
+    "store llm output for many images"
+   ],
+   "legacy_tool_name": null,
+   "native_dry_run": false,
+   "notes": [],
+   "source": "api",
+   "tags": [
+    "api",
+    "batch",
+    "metadata",
+    "post",
+    "rest"
+   ],
+   "tier": "write",
+   "title": "POST /api/metadata/batch — Create or replace many custom metadata entries"
+  },
+  {
+   "action_id": "api.metadata.find_similar_metadata",
+   "aliases": [
+    "similar custom vectors",
+    "nearest experimental embeddings",
+    "Find images with similar custom vectors"
+   ],
+   "canonical_docs": [
+    "docs/technical/API_CONTRACT.md",
+    "docs/reference/api/openapi.yaml"
+   ],
+   "category": "api.metadata",
+   "description": "Exact cosine search within one kind, source, name and version. Give entry_id, or embedding with source. For the built-in embedding spaces use the similarity endpoints.",
+   "executor": {
+    "has_body": true,
+    "header_params": [],
+    "kind": "rest",
+    "method": "POST",
+    "operation_id": "find_similar_metadata_api_metadata_similar_post",
+    "path": "/api/metadata/similar",
+    "path_params": [],
+    "query_params": []
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "additionalProperties": false,
+      "description": "JSON request body",
+      "properties": {
+       "embedding": {
+        "anyOf": {},
+        "title": {}
+       },
+       "entry_id": {
+        "anyOf": {},
+        "title": {}
+       },
+       "kind": {
+        "default": {},
+        "maxLength": {},
+        "title": {},
+        "type": {}
+       },
+       "limit": {
+        "default": {},
+        "maximum": {},
+        "minimum": {},
+        "title": {},
+        "type": {}
+       },
+       "name": {
+        "default": {},
+        "maxLength": {},
+        "title": {},
+        "type": {}
+       },
+       "source": {
+        "anyOf": {},
+        "title": {}
+       },
+       "version": {
+        "default": {},
+        "maxLength": {},
+        "title": {},
+        "type": {}
+       }
+      },
+      "title": "MetadataSimilarRequest",
+      "type": "object"
+     }
+    },
+    "required": [
+     "body"
+    ],
+    "type": "object"
+   },
+   "intent_examples": [
+    "find images with a similar experimental embedding"
+   ],
+   "legacy_tool_name": null,
+   "native_dry_run": false,
+   "notes": [],
+   "source": "api",
+   "tags": [
+    "api",
+    "metadata",
+    "post",
+    "rest",
+    "similar"
+   ],
+   "tier": "read",
+   "title": "POST /api/metadata/similar — Find images with similar custom vectors"
+  },
+  {
+   "action_id": "api.metadata.get_metadata_entry",
+   "aliases": [
+    "Get one custom metadata entry"
+   ],
+   "canonical_docs": [
+    "docs/technical/API_CONTRACT.md",
+    "docs/reference/api/openapi.yaml"
+   ],
+   "category": "api.metadata",
+   "description": "Get one custom metadata entry",
+   "executor": {
+    "has_body": false,
+    "header_params": [],
+    "kind": "rest",
+    "method": "GET",
+    "operation_id": "get_metadata_entry_api_metadata__entry_id__get",
+    "path": "/api/metadata/{entry_id}",
+    "path_params": [
+     "entry_id"
+    ],
+    "query_params": [
+     "include_embedding"
+    ]
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "entry_id": {
+      "maximum": 9223372036854775807,
+      "minimum": 1,
+      "title": "Entry Id",
+      "type": "integer"
+     },
+     "include_embedding": {
+      "default": false,
+      "title": "Include Embedding",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "entry_id"
+    ],
+    "type": "object"
+   },
+   "intent_examples": [],
+   "legacy_tool_name": null,
+   "native_dry_run": false,
+   "notes": [],
+   "source": "api",
+   "tags": [
+    "api",
+    "entry",
+    "get",
+    "id",
+    "metadata",
+    "rest"
+   ],
+   "tier": "read",
+   "title": "GET /api/metadata/{entry_id} — Get one custom metadata entry"
+  },
+  {
+   "action_id": "api.metadata.patch_metadata_entry",
+   "aliases": [
+    "Change content, data or provenance of a custom metadata entry"
+   ],
+   "canonical_docs": [
+    "docs/technical/API_CONTRACT.md",
+    "docs/reference/api/openapi.yaml"
+   ],
+   "category": "api.metadata",
+   "description": "Fields that are left out stay as they are. Changing an entry with source user needs expected_updated_at, otherwise 409.",
+   "executor": {
+    "has_body": true,
+    "header_params": [],
+    "kind": "rest",
+    "method": "PATCH",
+    "operation_id": "patch_metadata_entry_api_metadata__entry_id__patch",
+    "path": "/api/metadata/{entry_id}",
+    "path_params": [
+     "entry_id"
+    ],
+    "query_params": []
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "additionalProperties": false,
+      "description": "JSON request body",
+      "properties": {
+       "content": {
+        "anyOf": {},
+        "title": {}
+       },
+       "data": {
+        "anyOf": {},
+        "title": {}
+       },
+       "expected_updated_at": {
+        "anyOf": {},
+        "description": {},
+        "title": {}
+       },
+       "provenance": {
+        "anyOf": {},
+        "title": {}
+       }
+      },
+      "title": "MetadataEntryPatchRequest",
+      "type": "object"
+     },
+     "entry_id": {
+      "maximum": 9223372036854775807,
+      "minimum": 1,
+      "title": "Entry Id",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "body",
+     "entry_id"
+    ],
+    "type": "object"
+   },
+   "intent_examples": [],
+   "legacy_tool_name": null,
+   "native_dry_run": false,
+   "notes": [],
+   "source": "api",
+   "tags": [
+    "api",
+    "entry",
+    "id",
+    "metadata",
+    "patch",
+    "rest"
+   ],
+   "tier": "write",
+   "title": "PATCH /api/metadata/{entry_id} — Change content, data or provenance of a custom metadata entry"
+  },
+  {
+   "action_id": "api.metadata.delete_metadata_entry",
+   "aliases": [
+    "Delete a custom metadata entry"
+   ],
+   "canonical_docs": [
+    "docs/technical/API_CONTRACT.md",
+    "docs/reference/api/openapi.yaml"
+   ],
+   "category": "api.metadata",
+   "description": "Delete a custom metadata entry",
+   "executor": {
+    "has_body": false,
+    "header_params": [],
+    "kind": "rest",
+    "method": "DELETE",
+    "operation_id": "delete_metadata_entry_api_metadata__entry_id__delete",
+    "path": "/api/metadata/{entry_id}",
+    "path_params": [
+     "entry_id"
+    ],
+    "query_params": [
+     "expected_updated_at"
+    ]
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "entry_id": {
+      "maximum": 9223372036854775807,
+      "minimum": 1,
+      "title": "Entry Id",
+      "type": "integer"
+     },
+     "expected_updated_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Delete only if the entry still has this updated_at",
+      "title": "Expected Updated At"
+     }
+    },
+    "required": [
+     "entry_id"
+    ],
+    "type": "object"
+   },
+   "intent_examples": [],
+   "legacy_tool_name": null,
+   "native_dry_run": false,
+   "notes": [],
+   "source": "api",
+   "tags": [
+    "api",
+    "delete",
+    "entry",
+    "id",
+    "metadata",
+    "rest"
+   ],
+   "tier": "destructive",
+   "title": "DELETE /api/metadata/{entry_id} — Delete a custom metadata entry"
+  },
+  {
    "action_id": "api.images.get_image_xmp_row",
    "aliases": [
     "Get cached XMP row for an image"

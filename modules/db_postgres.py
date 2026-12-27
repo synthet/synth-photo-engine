@@ -183,6 +183,8 @@ POSTGRES_APP_TABLES = (
     "localization_enablement",
     # Scene route classifications (#412).
     "image_scene_labels",
+    # Custom metadata entries (af-1bg5x).
+    "image_metadata_entries",
 )
 
 # Default visual-embedding catalog row (re-applied after TRUNCATE in tests).

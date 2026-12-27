@@ -4,7 +4,7 @@ title: Database Schema
 description: Routing catalog for the PostgreSQL + pgvector schema — table inventory by area, pgvector notes, and where the authoritative DDL lives.
 resource: technical/DB_SCHEMA.md
 tags: [database, postgres, pgvector, schema, migrations]
-timestamp: 2026-10-30T05:00:00Z
+timestamp: 2026-12-27T00:00:00Z
 okf_version: 0.2
 ---
 
@@ -111,6 +111,33 @@ rejected. In-place child retries reopen the parent and preserve completed stages
 Fresh Runs UI retries form independent chains. See
 [RUNS_QUEUE_AND_RESTART.md](RUNS_QUEUE_AND_RESTART.md#delegated-culling-runs) for
 recovery and deployment instructions. Downgrade refuses unfinished linked chains.
+
+## Custom metadata entries (af-1bg5x, revision 0051)
+
+`image_metadata_entries` holds anything about one photo that has no table of its own: LLM output, output of
+experimental models, vectors of any size, notes, descriptions, and complete EXIF/XMP dumps. Code goes through
+[modules/image_metadata.py](../../modules/image_metadata.py); the REST API is in
+[API_CONTRACT.md](API_CONTRACT.md#custom-metadata-entries).
+
+| Column | Meaning |
+|--------|---------|
+| `image_id` | The photo; its entries are deleted with it |
+| `kind` | What it is: `llm_output`, `model_output`, `embedding`, `description`, `note`, `exif`, `xmp`, or another name of lowercase letters, digits and underscores |
+| `source` | Who made it: a model or tool name, or `user` for the owner's own text |
+| `name`, `version` | Tell entries apart, such as a prompt name and a model version; empty by default |
+| `content` | Readable text |
+| `data`, `provenance` | JSON objects: the result, and how it was made (prompt, settings, tool version) |
+| `embedding` | Optional `vector` of any size up to 16,000 |
+
+- The key is `(image_id, kind, source, name, version)`. The same key replaces the entry; a new version is stored
+  beside the old one.
+- A `user` entry is replaced or changed only by a caller that names the `updated_at` it read, and never in a batch.
+- When indexing finds two rows of one photo, `move_entries` moves the entries to the row that stays before the other
+  is deleted. With equal keys, `user` entries are both kept and the moved one gets a new name; of all others the
+  newer one stays. Code that merges or deletes duplicate rows elsewhere must call it too.
+- `image_exif`, `image_xmp`, `image_model_scores` and the embedding tables stay the source for the pipeline's own
+  results. Entries never replace them.
+- There is no index on `data` or `embedding`. Searches are exact and stop after 30 seconds.
 
 ## PostgreSQL / pgvector Notes
 

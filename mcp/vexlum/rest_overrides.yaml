@@ -26,6 +26,25 @@ operations:
     tier: read
   "POST /api/images/{image_id}/geocode/reverse":
     tier: read
+  "POST /api/metadata/similar":
+    tier: read
+    aliases: [similar custom vectors, nearest experimental embeddings]
+    intent_examples: [find images with a similar experimental embedding]
+
+  # --- Custom metadata entries ---------------------------------------------------------
+  "GET /api/images/{image_id}/metadata":
+    aliases: [notes of an image, llm output of an image, full exif dump]
+    intent_examples: [read the notes and llm descriptions of an image]
+  "GET /api/metadata":
+    aliases: [search notes, search llm output]
+    intent_examples: [find images whose llm description mentions a word]
+  "PUT /api/images/{image_id}/metadata":
+    aliases: [add note, save llm output, store custom metadata]
+    intent_examples: [save a note for an image, store the output of an experimental model]
+    notes: [Entries with source user are the owner's text; use the model or tool name as source.]
+  "POST /api/metadata/batch":
+    aliases: [save many llm outputs, bulk store custom metadata]
+    intent_examples: [store llm output for many images]
 
   # --- Common writes: better search hits ---------------------------------------------
   "POST /api/runs/submit":
