@@ -101,7 +101,7 @@ The SPA has no HTML sinks today, so the first three are regression guards; their
 |---|---|---|
 | keywords and folder names from the API render as text and never run | Payload shown as text; nothing executes; no probe request | Pass |
 | log lines from the Logs page and the live run log render as text and never run | Same, through the log linkifier | Pass |
-| image fields and backend error messages render as text and never run | Same, in the inspector and the DB explorer error | Pass |
+| image fields and backend error messages render as text and never run | Same, in the inspector (also stored model text and its JSON) and the DB explorer error | Pass |
 | image endpoints are requested only with paths the API supplied | `/source-image` paths and image ids come from fixtures | Pass |
 | links that open a new tab use rel="noopener noreferrer" and no link uses javascript: | None exist today; guards future ones | Pass |
 

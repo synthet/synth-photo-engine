@@ -10,7 +10,7 @@
  */
 import type { Page } from '@playwright/test'
 import { test, expect } from '../fixtures'
-import { folderDetail, image, installPages, keywordCloud, logTails, dbBackend } from '../builders'
+import { folderDetail, image, installPages, keywordCloud, logTails, dbBackend, metadataEntry } from '../builders'
 
 // Payloads without "/" so they also fit inside a path segment.
 const IMG = '<img src=xss-probe onerror=window.__xss=1>'
@@ -62,8 +62,16 @@ test('image fields and backend error messages render as text and never run', asy
   const hits = await trackProbe(page)
   installPages(api, [image(1, { file_name: `DSC_0001 ${IMG}.NEF`, title: SCRIPT, description: SVG })])
   dbBackend(api, { images: [] })
+  const entry = metadataEntry(1, { content: `a heron ${IMG} ${SCRIPT}`, name: SVG, has_data: true, data: { tag: IMG } })
+  api
+    .on('GET', '/api/images/{image_id}/metadata', { json: { image_id: 1, entries: [{ ...entry, data: null }] } })
+    .on('GET', '/api/metadata/{entry_id}', { json: entry })
   await page.goto('/ui/images/1')
   await expect(page.getByText(`DSC_0001 ${IMG}.NEF`).first()).toBeVisible()
+  await expect(page.getByText(`a heron ${IMG} ${SCRIPT}`)).toBeVisible()
+  await page.getByRole('button', { name: 'View JSON' }).click()
+  await expect(page.getByText(`"tag": "${IMG}"`)).toBeVisible()
+  await expectInert(page, hits)
 
   // A backend error detail shown verbatim by the DB explorer.
   api.onUndocumented('POST', '/api/db/query', '#770', { status: 400, json: { detail: `syntax error near ${IMG}` } })

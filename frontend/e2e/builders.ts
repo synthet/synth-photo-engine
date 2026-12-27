@@ -13,6 +13,7 @@ import type { FolderDetail, FolderPhaseStatusResponse } from '../src/api/folders
 import type { CullingStacksResponse } from '../src/features/culling/api/culling'
 import type { ImageListResponse, NeighborResponse } from '../src/api/gallery'
 import type { KeywordCloudResponse } from '../src/api/keywords'
+import type { MetadataEntry } from '../src/api/metadata'
 import type { StackAnalytics } from '../src/api/stacks'
 import type { LogTailsResponse } from '../src/types/statusLogs'
 import type { ApiFake } from './fixtures'
@@ -120,6 +121,13 @@ export function imageDetail(id: number, overrides: Partial<ImageDetail> = {}): I
   return { ...image(id), file_paths: [image(id).file_path], phase_statuses: {}, ...overrides } as ImageDetail
 }
 
+export function metadataEntry(id: number, overrides: Partial<MetadataEntry> = {}): MetadataEntry {
+  return {
+    id, image_id: 1, kind: 'llm_output', source: 'model-a', name: '', version: '1', content: 'a heron', content_length: 7,
+    has_data: false, data: null, provenance: null, embedding_dim: null, created_at: iso(0), updated_at: iso(0), ...overrides,
+  }
+}
+
 export function imageList(images: Image[], page = 1, pageSize = 50): ImageListResponse {
   const start = (page - 1) * pageSize
   return {
@@ -198,6 +206,7 @@ export function installPages(api: ApiFake, images: Image[] = [image(1), image(2)
     }))
     .on('GET', '/api/runs/{run_id}/report', { json: { available: false, reason: 'not_supported' } satisfies RunReportResponse })
     .on('GET', '/api/runs/{run_id}/stages/{stage_code}/steps', { json: [] })
+    .on('GET', '/api/images/{image_id}/metadata', ({ params }) => ({ json: { image_id: Number(params.image_id), entries: [] satisfies MetadataEntry[] } }))
     .on('GET', '/api/images/{image_id}/auditlog', ({ params }) => ({ json: { image_id: Number(params.image_id), items: [] } satisfies ImageAuditlogResponse }))
     .on('GET', '/api/folders/phase-status', ({ query }) => ({
       json: { folder_path: query.get('folder_path') ?? '/mnt/d/Photos/2026/2026-10-01', phases: [] } satisfies FolderPhaseStatusResponse,
