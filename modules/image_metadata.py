@@ -71,14 +71,22 @@ def _clean_text(value: str) -> str:
     return value.replace("\x00", "").encode("utf-8", "replace").decode("utf-8")
 
 
-def _clean_json(value: Any) -> Any:
-    if isinstance(value, str):
-        return _clean_text(value)
-    if isinstance(value, dict):
-        return {_clean_text(str(k)): _clean_json(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_clean_json(v) for v in value]
-    return value
+def clean_json(value: Any) -> Any:
+    """The same value with every string in it cleaned. Raises ``ValueError`` when it is nested too deeply."""
+
+    def clean(item: Any) -> Any:
+        if isinstance(item, str):
+            return _clean_text(item)
+        if isinstance(item, dict):
+            return {_clean_text(str(k)): clean(v) for k, v in item.items()}
+        if isinstance(item, (list, tuple)):
+            return [clean(v) for v in item]
+        return item
+
+    try:
+        return clean(value)
+    except RecursionError:
+        raise ValueError("the JSON is nested too deeply") from None
 
 
 def _json_object(value: Any, field: str) -> str:
@@ -87,7 +95,7 @@ def _json_object(value: Any, field: str) -> str:
     if not isinstance(value, dict):
         raise ValueError(f"{field} must be a JSON object")
     try:
-        text = json.dumps(_clean_json(value), ensure_ascii=False, allow_nan=False)
+        text = json.dumps(clean_json(value), ensure_ascii=False, allow_nan=False)
     except (TypeError, ValueError, RecursionError) as e:
         raise ValueError(f"{field} isn't valid JSON: {e}") from None
     if len(text.encode("utf-8")) > MAX_JSON_BYTES:

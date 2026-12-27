@@ -338,6 +338,44 @@ def test_api_errors(client, photo):
     assert client.patch(f"/api/metadata/{entry['id']}", json={"content": "y"}).json()["content"] == "y"
 
 
+HALF_EMOJI = chr(92) + "ud83e"  # as raw JSON: half of a character, as in text that was cut
+
+
+def _send(client, method: str, url: str, body: str):
+    return client.request(method, url, content=body, headers={"content-type": "application/json"})
+
+
+def test_api_cleans_text_cut_inside_an_emoji(client, photo):
+    entry = '"kind": "llm_output", "source": "m", "content": "owl %s", "data": {"%s": ["%s"]}' % ((HALF_EMOJI,) * 3)
+    put = _send(client, "PUT", f"/api/images/{photo}/metadata", "{%s}" % entry)
+    assert put.status_code == 200 and put.json()["content"] == "owl ?" and put.json()["data"] == {"?": ["?"]}
+    batch = _send(client, "POST", "/api/metadata/batch", '{"entries": [{"image_id": %d, %s}]}' % (photo, entry))
+    assert batch.json() == {"ids": [put.json()["id"]]}
+    patch = _send(client, "PATCH", f"/api/metadata/{put.json()['id']}", '{"content": "%s"}' % HALF_EMOJI)
+    assert patch.json()["content"] == "?"
+    similar = _send(client, "POST", "/api/metadata/similar", '{"source": "%s", "embedding": [1]}' % HALF_EMOJI)
+    assert similar.status_code == 200 and similar.json() == {"matches": []}
+
+
+@pytest.mark.parametrize("body", [
+    '{"kind": "x", "data": {"a": NaN}}',  # source is missing, and the answer can't repeat NaN
+    '{"kind": "x", "source": "m", "data": {"a": %s1%s}}' % ("[" * 900, "]" * 900),
+    '{"kind": "x", "source": "m", "data": {"a": %s1%s}}' % ("[" * 5000, "]" * 5000),
+    '{"kind": "%s", "source": "m", "content": "x"}' % HALF_EMOJI,
+    '{"%s": 1}' % HALF_EMOJI, '["%s"]' % HALF_EMOJI, '"%s"' % HALF_EMOJI, "{", "",
+])
+def test_api_refuses_broken_bodies_without_a_server_error(client, photo, body):
+    for method, url in (("PUT", f"/api/images/{photo}/metadata"), ("POST", "/api/metadata/batch"),
+                        ("POST", "/api/metadata/similar"), ("PATCH", "/api/metadata/1")):
+        status = _send(client, method, url, body).status_code
+        assert status in (400, 404, 422) or (status == 200 and "[[[" in body), (method, url, status)
+
+
+@pytest.mark.parametrize("contains", ["[" * 5000, '{"a":' * 1500 + "1" + "}" * 1500, "NaN", '{"a": NaN}'])
+def test_api_refuses_broken_filters(client, contains):
+    assert client.get("/api/metadata", params={"contains": contains}).status_code == 422
+
+
 def test_conflict_compares_the_exact_time(photo):
     note = _note(photo, "x")
     with pytest.raises(store.EntryConflict):

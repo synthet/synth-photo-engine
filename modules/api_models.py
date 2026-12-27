@@ -2,7 +2,7 @@
 
 from typing import Annotated, Any
 
-from pydantic import AliasChoices, AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 
 class SelectorRequest(BaseModel):
@@ -1100,10 +1100,21 @@ _EXPECTED_UPDATED_AT = (
 )
 
 
-class MetadataEntryWrite(BaseModel):
-    """One custom metadata entry. Photo, kind, source, name and version are its key."""
+class _MetadataRequest(BaseModel):
+    """Cleans text that can't be stored, such as LLM output cut inside an emoji, before Pydantic refuses it."""
 
     model_config = ConfigDict(extra="forbid")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _clean(cls, value: Any) -> Any:
+        from modules.image_metadata import clean_json
+
+        return clean_json(value)
+
+
+class MetadataEntryWrite(_MetadataRequest):
+    """One custom metadata entry. Photo, kind, source, name and version are its key."""
 
     kind: str = Field(
         ..., min_length=1, max_length=64,
@@ -1131,10 +1142,8 @@ class MetadataEntryBatchRequest(BaseModel):
     entries: list[MetadataEntryBatchItem] = Field(..., min_length=1, max_length=500)
 
 
-class MetadataEntryPatchRequest(BaseModel):
+class MetadataEntryPatchRequest(_MetadataRequest):
     """Fields that are left out stay as they are. JSON fields are replaced, not merged."""
-
-    model_config = ConfigDict(extra="forbid")
 
     content: str | None = Field(None, max_length=100_000)
     data: dict[str, Any] | None = None
@@ -1197,10 +1206,8 @@ class MetadataEntrySummaryResponse(BaseModel):
     sets: list[MetadataEntrySet]
 
 
-class MetadataSimilarRequest(BaseModel):
+class MetadataSimilarRequest(_MetadataRequest):
     """Give `entry_id`, or `embedding` with `source` and, when used, `name` and `version`."""
-
-    model_config = ConfigDict(extra="forbid")
 
     entry_id: DbEntryId | None = None
     embedding: list[float] | None = Field(None, min_length=1, max_length=16_000)

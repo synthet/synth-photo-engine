@@ -6,11 +6,13 @@ Not mirrored on /public/api, because entries can hold private notes, positions a
 from __future__ import annotations
 
 import json
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, HTTPException, Path, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.routing import APIRoute
 from pydantic import AwareDatetime
 
 from modules import image_metadata as store
@@ -51,8 +53,31 @@ def _http_errors() -> Iterator[None]:
         raise HTTPException(status_code=422, detail=str(e)) from None
 
 
+def _json_param(text: str, name: str) -> object:
+    try:
+        return json.loads(text)
+    except (ValueError, RecursionError):
+        raise ValueError(f"{name} isn't valid JSON") from None
+
+
+class _MetadataRoute(APIRoute):
+    """Answers 422 without repeating the input, which can be large or not valid in JSON (NaN, deep nesting)."""
+
+    def get_route_handler(self) -> Callable:
+        handler = super().get_route_handler()
+
+        async def handle(request: Request):
+            try:
+                return await handler(request)
+            except RequestValidationError as e:
+                errors = [{key: error[key] for key in ("type", "loc", "msg")} for error in e.errors()]
+                raise HTTPException(status_code=422, detail=errors) from None
+
+        return handle
+
+
 def create_image_metadata_router() -> APIRouter:
-    router = APIRouter()
+    router = APIRouter(route_class=_MetadataRoute)
 
     # Plain functions: FastAPI runs them in its thread pool, so database work never blocks the server.
 
@@ -103,7 +128,7 @@ def create_image_metadata_router() -> APIRouter:
         with _http_errors():
             entries, has_more = store.search(
                 kind=kind, source=source, name=name, version=version, text=text,
-                contains=json.loads(contains) if contains else None,
+                contains=_json_param(contains, "contains") if contains else None,
                 include_data=include_data, limit=limit, offset=offset,
             )
         return {"entries": entries, "limit": limit, "offset": offset, "has_more": has_more}
