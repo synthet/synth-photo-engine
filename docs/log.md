@@ -10,6 +10,10 @@ Parse with: `grep "^## \[" docs/log.md | tail -10`
 
 [vexlum](technical/VEXLUM_MCP.md), [its architecture](architecture/VEXLUM_MCP_ARCHITECTURE.md), [CI gates](testing/CI_GATES.md) and [the spec](specs/vexlum-standalone/spec.md) now use the new name of the package (af-ybdcn).
 
+## [2026-12-27] edit | Hung vexlum workers
+
+[vexlum's architecture](architecture/VEXLUM_MCP_ARCHITECTURE.md) now says what happens to a worker whose call timed out (af-vh7om).
+
 ## [2026-12-27] edit | One shared vexlum server
 
 [vexlum](technical/VEXLUM_MCP.md) and [its architecture](architecture/VEXLUM_MCP_ARCHITECTURE.md) now describe the HTTP mode for one shared server behind a gateway, and the pool of Python workers (af-b5587).
