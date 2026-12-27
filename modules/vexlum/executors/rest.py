@@ -29,16 +29,18 @@ def _split_credentials(setting: str, value: str) -> tuple[str, tuple[str, str] |
     try:
         parts = urlsplit(value)
         userinfo, _, host = parts.netloc.rpartition("@")
-        rest = parts.path + parts.query + parts.fragment
-        # An "@" after the host means that a "/", "?" or "#" in the password ended the host too early.
+        rest = unquote(parts.path + parts.query + parts.fragment)
+        # An "@" after the host means that a "/", "?" or "#" in the password ended the host too early. A "%" in the
+        # host, outside the brackets of an IPv6 address, means that the ":" or "@" around the password is encoded.
         valid = parts.scheme in ("http", "https") and parts.hostname and "@" not in rest
+        valid = valid and "%" not in host.rpartition("]")[2]
         valid = valid and not parts.query and not parts.fragment and parts.port != 0
     except ValueError:  # its text can hold a part of the password
         valid = False
     if not valid:
         raise WebuiUnavailableError(
-            f"{setting} is not a valid address. Use one like http://127.0.0.1:7860, and percent-encode special "
-            "characters in a user name or password."
+            f"{setting} is not a valid address. Use one like http://127.0.0.1:7860 or http://user:password@host. "
+            "Percent-encode special characters inside the user name and password, but not the : and @ around them."
         )
     if "@" not in parts.netloc:
         return value, None

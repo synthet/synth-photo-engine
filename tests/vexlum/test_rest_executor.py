@@ -132,7 +132,7 @@ def test_credentials_of_the_sse_address_are_not_shown(monkeypatch):
     assert rest.api_base_url() == "http://webui:7860"
 
 
-@pytest.mark.parametrize("address", ["http://127.0.0.1:7860", "https://Api.test/base", "http://[::1]:7860"])
+@pytest.mark.parametrize("address", ["http://127.0.0.1:7860", "https://Api.test/base%20x", "http://[::1]:7860", "http://[fe80::1%25eth0]:7860"])
 def test_address_without_credentials_is_used_as_it_is(monkeypatch, address):
     monkeypatch.setenv("VEXLUM_API_URL", address)
     assert rest.api_target() == (address, None)
@@ -151,6 +151,10 @@ def test_address_without_credentials_is_used_as_it_is(monkeypatch, address):
         "http://reader:12?s3cret@api.test",
         "http://reader:12#s3cret@api.test",
         "http://api.test?token=s3cret",
+        "http://reader%3As3cret%40api.test:7860",
+        "http://reader:s3cret%40api.test",
+        "http://reader:12/s3cret%40api.test",
+        "http://[::1]%40s3cret:7860",
     ],
 )
 def test_malformed_address_names_the_setting_but_not_the_value(monkeypatch, address):
