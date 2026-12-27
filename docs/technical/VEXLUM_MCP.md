@@ -171,7 +171,7 @@ uv tool install dist/synth_photo_engine_mcp-0.1.0-py3-none-any.whl
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Database for `db.query` and `db.schema`; use a role that may only read |
 | `POSTGRES_HOST`, `POSTGRES_PORT` | Default `127.0.0.1` and `5432` |
 
-A user name and password in `VEXLUM_API_URL` are sent as HTTP basic authentication and never shown in results, errors or logs, in the repository too. Percent-encode special characters inside them, but not the `:` and `@` around them. A malformed address is reported by the name of the setting, without its value.
+A user name and password in `VEXLUM_API_URL` are sent as HTTP basic authentication and never shown in results, errors or logs, in the repository too. Percent-encode special characters inside them, but not the `:` and `@` around them. A malformed address is reported by the name of the setting, without its value. The same is true for `IMGSCORE_WEBUI_MCP_SSE_URL`, the address of the live MCP server, which may also hold a token in its query (`?token=...`).
 
 Register it in an MCP client as a stdio server. The client must start it with the variables above; don't write the password into a file that is committed:
 
