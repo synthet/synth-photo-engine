@@ -18,6 +18,8 @@ interface Worker {
     buffer: string;
     /** The call the worker is busy with. It stays after a timeout, because the worker still works on it. */
     call: Call | null;
+    /** The caller has its error already, but the worker may still work on the call. */
+    lost: boolean;
 }
 
 /**
@@ -31,7 +33,7 @@ export class WorkerPool {
     private readonly workers = new Set<Worker>();
     private readonly queue: Call[] = [];
     private starting = 0;
-    private setAside = 0;
+    private readonly setAside = new Set<Worker>();
     private closed = false;
     /** A limit, so that workers that never end cannot pile up. A single worker is never set aside: its calls run in order. */
     private readonly maxSetAside: number;
@@ -72,11 +74,11 @@ export class WorkerPool {
     async close(waitMs = 0): Promise<void> {
         this.closed = true;
         const error = new Error("vexlum Python worker shut down");
-        const ended = [...this.workers].map((worker) => {
+        const ended = [...this.workers, ...this.setAside].map((worker) => {
             this.fail(worker, error);
             return new Promise<void>((resolve) => {
                 worker.proc.once("exit", () => resolve());
-                worker.proc.stdin.end("__shutdown__\n");
+                if (!worker.proc.stdin.writableEnded) worker.proc.stdin.end("__shutdown__\n");
             });
         });
         this.failQueue(error);
@@ -113,7 +115,7 @@ export class WorkerPool {
             return;
         }
 
-        const worker: Worker = { proc, buffer: "", call: null };
+        const worker: Worker = { proc, buffer: "", call: null, lost: false };
         this.workers.add(worker);
         proc.stdout.setEncoding("utf8");
         proc.stdout.on("data", (chunk: string) => this.read(worker, chunk));
@@ -132,10 +134,7 @@ export class WorkerPool {
     private send(worker: Worker, call: Call): void {
         clearTimeout(call.timer);
         call.timer = setTimeout(
-            () => {
-                call.reject(new Error(`vexlum tool '${call.tool}' timed out after ${call.timeoutMs}ms`));
-                this.replace(worker);
-            },
+            () => this.lose(worker, new Error(`vexlum tool '${call.tool}' timed out after ${call.timeoutMs}ms`)),
             call.timeoutMs,
         );
         worker.call = call;
@@ -157,27 +156,49 @@ export class WorkerPool {
         try {
             payload = JSON.parse(line) as Answer;
         } catch (err) {
-            this.fail(worker, err instanceof Error ? err : new Error(String(err)));
-            this.replace(worker);
+            this.unreadable(worker, err instanceof Error ? err : new Error(String(err)));
             return;
         }
-        const { _request_id: id, ...rest } = payload;
+        const { _request_id: id, ...rest } = payload ?? {};
         if (typeof id !== "string" || !id) {
-            this.fail(worker, new Error("Python worker response missing _request_id"));
-            this.replace(worker);
+            this.unreadable(worker, new Error("Python worker response missing _request_id"));
             return;
         }
         if (worker.call?.id !== id) return;
         clearTimeout(worker.call.timer);
         worker.call.resolve(rest);
         worker.call = null;
+        worker.lost = false;
     }
 
-    private replace(worker: Worker): void {
-        if (this.setAside >= this.maxSetAside || !this.workers.delete(worker)) return;
-        this.setAside++;
-        worker.proc.once("exit", () => this.setAside--);
-        worker.proc.stdin.end("__shutdown__\n");
+    /** The line can be the answer or only noise. A single worker goes on; in a shared pool nobody has to wait behind it. */
+    private unreadable(worker: Worker, error: Error): void {
+        if (this.maxSetAside === 0) this.fail(worker, error);
+        else this.lose(worker, error);
+    }
+
+    private lose(worker: Worker, error: Error): void {
+        if (!worker.call) return;
+        clearTimeout(worker.call.timer);
+        worker.call.reject(error);
+        worker.lost = true;
+        this.replaceLost();
+    }
+
+    /** Runs again whenever a worker that was set aside has ended, because that makes room for the next one. */
+    private replaceLost(): void {
+        if (this.closed) return;
+        for (const worker of this.workers) {
+            if (this.setAside.size >= this.maxSetAside) break;
+            if (!worker.lost) continue;
+            this.workers.delete(worker);
+            this.setAside.add(worker);
+            worker.proc.once("exit", () => {
+                this.setAside.delete(worker);
+                this.replaceLost();
+            });
+            worker.proc.stdin.end("__shutdown__\n");
+        }
         this.pump();
     }
 
@@ -186,6 +207,7 @@ export class WorkerPool {
         clearTimeout(worker.call.timer);
         worker.call.reject(error);
         worker.call = null;
+        worker.lost = false;
     }
 
     private failQueue(error: Error): void {
