@@ -16,6 +16,7 @@ import {
 } from '@/components/images/InspectorPrimitives'
 import { partitionScalars } from '@/components/images/imageInspectorPartition'
 import { BirdBoxPreview } from '@/components/images/BirdBoxPreview'
+import { CustomMetadataSection } from '@/components/images/CustomMetadataSection'
 import {
   CullingInspectorSection,
   ProvenanceInspectorSection,
@@ -49,6 +50,7 @@ const INSPECTOR_NAV: { id: string; label: string }[] = [
   { id: 'paths', label: 'Paths' },
   { id: 'scores', label: 'Scores' },
   { id: 'user', label: 'Metadata' },
+  { id: 'custom', label: 'Custom' },
   { id: 'culling', label: 'Culling' },
   { id: 'dates', label: 'Dates' },
   { id: 'phases', label: 'Phases' },
@@ -588,6 +590,8 @@ export function ImageInspectorPage() {
                 <KeyValueTable entries={parts.user} dense />
               )}
             </CollapsibleInspectorSection>
+
+            <CustomMetadataSection imageId={id} collapseAllToken={collapseAllToken} />
 
             <CullingInspectorSection
               data={data}

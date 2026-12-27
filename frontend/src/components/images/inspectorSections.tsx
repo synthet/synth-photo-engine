@@ -19,8 +19,7 @@ export type InspectorSectionAnchors = {
   collapseAllToken?: number
 }
 
-function RawJsonExpander({ label, raw }: { label: string; raw: unknown }) {
-  const [open, setOpen] = useState(false)
+export function RawJson({ raw }: { raw: unknown }) {
   const text =
     typeof raw === 'string'
       ? raw
@@ -32,6 +31,15 @@ function RawJsonExpander({ label, raw }: { label: string; raw: unknown }) {
           }
         })()
   return (
+    <pre className="mt-2 text-[10px] font-mono text-[var(--color-text-secondary)] whitespace-pre-wrap break-all max-h-48 overflow-auto border border-[var(--color-border-muted)] rounded p-2 bg-[var(--color-bg-preview)]">
+      {text}
+    </pre>
+  )
+}
+
+function RawJsonExpander({ label, raw }: { label: string; raw: unknown }) {
+  const [open, setOpen] = useState(false)
+  return (
     <div className="mt-2">
       <button
         type="button"
@@ -40,11 +48,7 @@ function RawJsonExpander({ label, raw }: { label: string; raw: unknown }) {
       >
         {open ? 'Hide' : 'View'} {label}
       </button>
-      {open && (
-        <pre className="mt-2 text-[10px] font-mono text-[var(--color-text-secondary)] whitespace-pre-wrap break-all max-h-48 overflow-auto border border-[var(--color-border-muted)] rounded p-2 bg-[var(--color-bg-preview)]">
-          {text}
-        </pre>
-      )}
+      {open && <RawJson raw={raw} />}
     </div>
   )
 }
