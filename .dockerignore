@@ -52,6 +52,7 @@ dumps/
 image-scoring-pipeline.code-workspace
 secrets.json
 webui.lock
+.write-locks/
 # Per-machine config: compose bind-mounts it; never bake one host's settings into the image.
 config.json
 environment.json

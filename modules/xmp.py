@@ -22,6 +22,7 @@ from typing import NamedTuple
 from xml.etree import ElementTree as ET
 
 from modules import utils
+from modules.file_write_lock import WriteTargetMissingError
 
 logger = logging.getLogger(__name__)
 
@@ -1171,6 +1172,8 @@ def write_metadata_result(image_path: str,
                 ),
             )
             embedded = bool(embedded_success) and not skip_keywords
+        except WriteTargetMissingError:
+            raise
         except Exception as e:
             embedded = False
             logger.error(f"Failed to write embedded metadata for {image_path}: {e}")
@@ -1268,6 +1271,8 @@ def _write_metadata_embedded(image_path: str,
     except FileNotFoundError:
         logger.error("exiftool not found in PATH")
         return False
+    except WriteTargetMissingError:
+        raise
     except Exception as e:
         logger.error(f"Embedded metadata write failed: {e}")
         return False
@@ -1335,6 +1340,8 @@ def write_gps_and_location_to_files(
                 logger.warning("exiftool embedded GPS/location: %s", result.stderr)
         except subprocess.TimeoutExpired:
             logger.error("exiftool timeout writing GPS to %s", local_path)
+        except WriteTargetMissingError:
+            raise
         except Exception as e:
             logger.error("exiftool embedded GPS/location failed: %s", e)
     if write_sidecar:
@@ -1349,6 +1356,8 @@ def write_gps_and_location_to_files(
                     logger.warning("exiftool XMP GPS/location: %s", result.stderr)
             except subprocess.TimeoutExpired:
                 logger.error("exiftool timeout writing GPS to XMP %s", xmp_path)
+            except WriteTargetMissingError:
+                raise
             except Exception as e:
                 logger.error("exiftool XMP GPS/location failed: %s", e)
         else:

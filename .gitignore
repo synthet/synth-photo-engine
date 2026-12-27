@@ -254,6 +254,7 @@ models/*.pt
 TestResults/
 
 webui.lock
+.write-locks/
 
 # Moltbook skill (agent skills)
 .agent/skills/moltbook/
