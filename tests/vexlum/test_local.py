@@ -288,6 +288,7 @@ def test_config_file_problems(folder, content, issue):
     ("config", "count"),
     [
         ({"api": {"key": "s3cret"}, "cache": {"key": "a"}}, 1),
+        ({"api": [{"prod": {"url": "u", "key": "s3cret"}}, {"keywords": ["a"]}]}, 1),
         ({"tokens": ["s3cret"], "token": {"v": "s3cret"}}, 2),
         ({"token": 123456, "max_new_tokens": 512, "password": "", "cache_key": "a"}, 1),
     ],
@@ -420,6 +421,20 @@ SECRET_LINES = [
     '{"api": {"url": "http://h", "key": "s3cret"}}',
     "{'api': {'n': {'a': 1}, 'key': 's3cret'}}",
     "<api><url>x</url><key>s3cret</key></api>",
+    '<api v="1"><key>s3cret</key></api>',
+    '{"api": [{"url": "u", "key": "s3cret"}]}',
+    '{"api": {"keywords": ["a"], "key": "s3cret"}}',
+    '{"api": {"prod": {"key": "s3cret"}}}',
+    r'{\"api\": {\"url\": \"u\", \"key\": \"s3cret\"}}',
+    "GET /cb%3Ftoken%3Ds3cret HTTP/1.1 status: 200",
+    "access_key%3Ds3cret&x=1",
+    "('password', 's3cret') x=1",
+    "DBPass=s3cret",
+    "SMTPPass: s3cret",
+    "APIAuth=s3cret",
+    "dbPASS=s3cret",
+    "authKey=s3cret",
+    "oauth: s3cret",
 ]
 
 
@@ -446,7 +461,7 @@ def test_log_search_masks_private_keys(folder, monkeypatch, kind, before):
 
 
 def test_masking_keeps_words_that_only_look_like_a_secret():
-    for line in ("author: Ann", "compass=north", "api keywords: bird, tree", "monkey: 1", "key: 1", "x http://h/p?a=1"):
+    for line in ("author: Ann", "compass=north", "api keywords: bird, tree", "author_id=1", "Passed: 3", "monkey: 1", "key: 1", "x http://h/p?a=1"):
         assert redact_text(line) == line
 
 
@@ -482,7 +497,7 @@ def test_ordinary_text_is_not_masked(folder):
     "part",
     [
         "password", '\\"', "eyJabcdefghijk.", "eyJ-", "://", "://a@", "cookie", "--token-", "--", "a", "token \\'", "sk-",
-        "api ", "bearer ", "password     ", "tokens: 5 ", "-----BEGIN ", "api: {", "key: ", "x://a:pass=", "auth", "Pass", "token%25",
+        "api ", "bearer ", "password     ", "tokens: 5 ", "-----BEGIN ", "api: {", "api key", "key: ", "oauth ", "DBPass", "x://a:pass=", "auth", "Pass", "token%25",
     ],
 )
 def test_masking_is_fast_for_any_text(part):
@@ -490,7 +505,7 @@ def test_masking_is_fast_for_any_text(part):
     started = time.perf_counter()
     for _ in range(64):  # 1 MB
         redact_text(line)
-    assert time.perf_counter() - started < 8  # up to 2 on an idle desktop
+    assert time.perf_counter() - started < 5
 
 
 # --------------------------------------------------------------------------- where the actions may read

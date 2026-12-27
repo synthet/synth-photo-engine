@@ -19,7 +19,12 @@ from typing import Any
 
 from modules.config_rules import value_issues
 from modules.mcp.actions.errors import McpActionError, PolicyError, ValidationError
-from modules.redact_sensitive import is_sensitive_key, redact_all, redact_text
+from modules.redact_sensitive import (
+    is_sensitive_key,
+    names_above,
+    redact_all,
+    redact_text,
+)
 
 SETTING = "VEXLUM_LOCAL_ROOTS"
 EXIFTOOL_TIMEOUT_SECONDS = 30
@@ -259,21 +264,21 @@ def _holds_a_value(value: Any, *, count: bool) -> bool:
     return bool(value) and not isinstance(value, bool) and not (count and isinstance(value, int | float))
 
 
-def _secret_keys(data: Any, found: list[str], path: tuple[str | int, ...] = (), parent: str = "") -> None:
+def _secret_keys(data: Any, found: list[str], path: tuple[str | int, ...] = (), above: str = "") -> None:
     if isinstance(data, list):
         for number, value in enumerate(data):
             if isinstance(value, dict | list):
-                _secret_keys(value, found, (*path, number), parent)
+                _secret_keys(value, found, (*path, number), above)
         return
     for key, value in data.items():
         if len(found) >= MAX_NAMES:
             return
-        if is_sensitive_key(key, parent):
+        if is_sensitive_key(key, above):
             if _holds_a_value(value, count="tokens" in key.lower()):
                 parts = (f"[{part}]" if isinstance(part, int) else f".{_name(part)}" for part in (*path, key))
                 found.append("".join(parts).removeprefix("."))
         elif isinstance(value, dict | list):
-            _secret_keys(value, found, (*path, key), key)
+            _secret_keys(value, found, (*path, key), names_above(key, above))
 
 
 def _check_config_file(args: dict[str, Any]) -> dict[str, Any]:
