@@ -6,7 +6,10 @@ used in the codebase.  No database connection required.
 """
 
 import sys
+import time
 from pathlib import Path
+
+import pytest
 
 project_root = str(Path(__file__).resolve().parent.parent)
 if project_root not in sys.path:
@@ -359,6 +362,50 @@ class TestCombined:
         assert pg.count("LIMIT 1") == 1
         assert ") AS cover_path FROM stacks s" in pg.replace("\n", " ")
         assert "DESC NULLS LAST" in pg
+
+
+# ---------------------------------------------------------------------------
+# 8b. Exact results and speed of the patterns that used to be slow
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    ("fb", "pg"),
+    [
+        (
+            (
+                "update or insert into t (a, b) values (?, f(?)) matching (A) returning id;"
+                " UPDATE OR INSERT INTO u(x,y) VALUES(1,'?')MATCHING(x)"
+            ),
+            (
+                "INSERT INTO t (a, b) VALUES (%s, f(%s)) ON CONFLICT (A) DO UPDATE SET b = EXCLUDED.b returning id;"
+                " INSERT INTO u (x, y) VALUES (1,'?') ON CONFLICT (x) DO UPDATE SET y = EXCLUDED.y"
+            ),
+        ),
+        ("UPDATE OR INSERT INTO t (a) VALUES (?)", "UPDATE OR INSERT INTO t (a) VALUES (%s)"),
+        ("UPDATE OR INSERT INTO t (a) VALUES (?) MATCHING (a", "UPDATE OR INSERT INTO t (a) VALUES (%s) MATCHING (a"),
+        (
+            "a.path STARTING WITH ?b STARTING  WITH ? OR x-y starting with ?",
+            "a.path LIKE (%s || '%')b LIKE (%s || '%') OR x-y LIKE (%s || '%')",
+        ),
+    ],
+    ids=["two upserts", "no matching", "not closed", "starting with"],
+)
+def test_exact_translation(fb, pg):
+    assert _translate_fb_to_pg(fb) == pg
+
+
+@pytest.mark.parametrize(
+    "part",
+    [
+        "a", "1", "a.", " ", "(", ")", "a STARTING ", "UPDATE OR INSERT INTO t (", "UPDATE OR INSERT INTO t (a) VALUES (",
+        "UPDATE OR INSERT INTO t (a) VALUES (?) MATCHING (", "DATEDIFF(DAY FROM a ", "OFFSET 1 ROWS ", "FETCH FIRST 1 ",
+    ],
+)
+def test_long_query_is_translated_in_time(part):
+    query = "SELECT id FROM images WHERE x = " + (part * 100_000)[:100_000]
+    started = time.perf_counter()
+    _translate_fb_to_pg(query)
+    assert time.perf_counter() - started < 1
 
 
 # ---------------------------------------------------------------------------

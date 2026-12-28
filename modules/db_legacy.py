@@ -303,16 +303,12 @@ class PostgresCursorProxy:
 
 # UPDATE OR INSERT INTO t (cols) VALUES (?) MATCHING (col) [RETURNING col]
 # UPDATE OR INSERT INTO t (cols) VALUES (...) MATCHING (col) [RETURNING col]
-# Uses a more non-greedy approach for parens to avoid over-matching, 
-# though truly nested parens still require a parser.
-_FB_UPSERT_RE = re.compile(
-    r'UPDATE\s+OR\s+INSERT\s+INTO\s+(\w+)\s*'   # 1: table name
-    r'\((.*?)\)\s*'                              # 2: (col_list)
-    r'VALUES\s*\((.*?)\)\s*'                    # 3: VALUES (val_list)
-    r'MATCHING\s*\((.*?)\)'                     # 4: MATCHING (match_cols)
-    r'((?:\s+RETURNING\s+\w+)?)',               # 5: optional RETURNING
-    re.IGNORECASE | re.DOTALL,
-)
+# Each part ends where the next one begins for the first time; truly nested parens still require a parser.
+# One pattern for the whole statement would try all combinations, which takes minutes for a long query.
+_FB_UPSERT_START_RE = re.compile(r'UPDATE\s+OR\s+INSERT\s+INTO\s+(\w+)\s*\(', re.IGNORECASE)
+_FB_UPSERT_VALUES_RE = re.compile(r'\)\s*VALUES\s*\(', re.IGNORECASE)
+_FB_UPSERT_MATCHING_RE = re.compile(r'\)\s*MATCHING\s*\(', re.IGNORECASE)
+_FB_UPSERT_RETURNING_RE = re.compile(r'\s+RETURNING\s+\w+', re.IGNORECASE)
 
 # DATEDIFF(UNIT FROM col1 TO col2)
 _FB_DATEDIFF_RE = re.compile(
@@ -325,6 +321,34 @@ _FB_FIRST_RE = re.compile(
     r'\bSELECT\s+FIRST\s+(\d+)\s+',
     re.IGNORECASE,
 )
+
+
+def _translate_upserts(query: str) -> str:
+    """Firebird ``UPDATE OR INSERT`` → PostgreSQL ``INSERT … ON CONFLICT``."""
+    out = []
+    pos = 0
+    while start := _FB_UPSERT_START_RE.search(query, pos):
+        values = _FB_UPSERT_VALUES_RE.search(query, start.end())
+        matching = _FB_UPSERT_MATCHING_RE.search(query, values.end()) if values else None
+        end = query.find(')', matching.end()) if matching else -1
+        if end < 0:
+            break  # what is missing here is missing for every later statement too
+        returning = _FB_UPSERT_RETURNING_RE.match(query, end + 1)
+
+        table     = start.group(1)
+        cols      = [c.strip() for c in query[start.end():values.start()].split(',')]
+        vals_raw  = query[values.end():matching.start()].strip()
+        match_raw = query[matching.end():end]
+        match_set = {c.strip().lower() for c in match_raw.split(',')}
+        set_parts = [f"{c} = EXCLUDED.{c}" for c in cols if c.strip().lower() not in match_set]
+
+        pg = (
+            f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({vals_raw})"
+            f" ON CONFLICT ({match_raw.strip()}) DO UPDATE SET {', '.join(set_parts)}"
+        )
+        out += [query[pos:start.start()], f"{pg} {returning.group().strip()}" if returning else pg]
+        pos = returning.end() if returning else end + 1
+    return ''.join([*out, query[pos:]])
 
 
 def _translate_fb_to_pg(query: str) -> str:
@@ -340,24 +364,7 @@ def _translate_fb_to_pg(query: str) -> str:
     4. ``?`` → ``%s``  (placeholder style, outside string literals)
     """
     # 1 – Firebird upsert → PostgreSQL ON CONFLICT
-    def _upsert_replace(m: re.Match) -> str:
-        table     = m.group(1).strip()
-        cols_raw  = m.group(2)
-        vals_raw  = m.group(3).strip()
-        match_raw = m.group(4)
-        returning = (m.group(5) or '').strip()
-
-        cols      = [c.strip() for c in cols_raw.split(',')]
-        match_set = {c.strip().lower() for c in match_raw.split(',')}
-        set_parts = [f"{c} = EXCLUDED.{c}" for c in cols if c.strip().lower() not in match_set]
-
-        pg = (
-            f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({vals_raw})"
-            f" ON CONFLICT ({match_raw.strip()}) DO UPDATE SET {', '.join(set_parts)}"
-        )
-        return f"{pg} {returning}".rstrip() if returning else pg
-
-    query = _FB_UPSERT_RE.sub(_upsert_replace, query)
+    query = _translate_upserts(query)
 
     # 2 – SELECT FIRST n (top-level only)
     m = _FB_FIRST_RE.search(query)
@@ -411,8 +418,9 @@ def _translate_fb_to_pg(query: str) -> str:
 
     # 3g – Firebird "expr STARTING WITH ?" → PostgreSQL prefix LIKE
     # Emit single '%'; _escape_pct_in_string_literals() escapes it for psycopg2 at execute time.
+    # The lookbehind keeps it fast: without it, a long word is tried again from each of its characters.
     query = re.sub(
-        r"([\w.]+)\s+STARTING\s+WITH\s+\?",
+        r"(?<![\w.])([\w.]+)\s+STARTING\s+WITH\s+\?",
         r"\1 LIKE (? || '%')",
         query,
         flags=re.IGNORECASE,
