@@ -73,6 +73,13 @@ def _status():
     return service.execute("system.status")["data"]
 
 
+def _resolve_after_check():
+    """What ``resolve`` says once the check that it starts has ended. On a busy PC that takes longer than its short wait."""
+    service.resolve(HEALTH)
+    assert all(probe.done.wait(20) for probe in list(availability._probes.values()))
+    return service.resolve(HEALTH)
+
+
 @pytest.mark.parametrize("db_on", [True, False])
 @pytest.mark.parametrize("app_on", [True, False])
 def test_four_combinations(standalone, app, app_on, db_on):
@@ -161,6 +168,7 @@ def test_search_is_fast_when_nothing_ever_answers(standalone):
 
 def test_answers_are_reused_and_status_asks_again(standalone, app):
     standalone.setenv("VEXLUM_API_URL", app.url)
+    assert _resolve_after_check()["available"] is True
     for _ in range(4):
         service.search("images")
     assert len(app.requests) == 1
@@ -171,9 +179,9 @@ def test_answers_are_reused_and_status_asks_again(standalone, app):
 
 
 def test_other_address_is_checked_again(standalone, app):
-    assert service.resolve(HEALTH)["available"] is False
+    assert _resolve_after_check()["available"] is False
     standalone.setenv("VEXLUM_API_URL", app.url)
-    assert service.resolve(HEALTH)["available"] is True
+    assert _resolve_after_check()["available"] is True
 
 
 def test_unexpected_error_text_is_not_shown(standalone):
@@ -251,7 +259,7 @@ def test_credentials_in_the_address_are_never_shown(standalone, app, caplog, ans
 def test_other_credentials_are_checked_again(standalone, app):
     for user in ("first", "second"):
         standalone.setenv("VEXLUM_API_URL", app.url.replace("http://", f"http://{user}:pw@"))
-        service.resolve(HEALTH)
+        _resolve_after_check()
         assert base64.b64decode(app.authorization.removeprefix("Basic ")) == f"{user}:pw".encode()
 
 
