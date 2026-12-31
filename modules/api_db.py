@@ -246,7 +246,10 @@ def update_embeddings_batch(payload: list[dict[str, Any]] = Body(...)):
         (item["image_id"], np.asarray(item["embedding"], dtype=np.float32).tobytes())
         for item in payload
     ]
-    db.update_image_embeddings_batch(updates)
+    stored = db.update_image_embeddings_batch(updates)
+    if stored < len(updates):
+        logger.error("batch-embeddings: stored %d of %d rows", stored, len(updates))
+        raise HTTPException(status_code=500, detail=f"Stored {stored} of {len(updates)} embeddings")
     return {"success": True}
 
 @router.get("/images/{image_id}/paths")

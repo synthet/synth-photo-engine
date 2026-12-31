@@ -10735,9 +10735,13 @@ def update_image_embeddings_batch(pairs, model_version=None):
     """
     Batch-update embeddings.  pairs: list of (image_id, embedding_bytes).
     Postgres dual-writes image_embeddings for the default visual space.
+
+    Returns the number of rows written. The batch is one transaction, so an error is
+    reported and returns 0.
     """
     if not pairs:
-        return
+        return 0
+    written = 0
     try:
         conn = get_connector()
         if conn.type == 'postgres':
@@ -10748,12 +10752,14 @@ def update_image_embeddings_batch(pairs, model_version=None):
                 with pg_conn.cursor() as cur:
                     for image_id, embedding_bytes in pairs:
                         vec = _embedding_bytes_to_pg(embedding_bytes) if embedding_bytes is not None else None
-                        if _write_legacy_image_embedding_column():
+                        write_column = _write_legacy_image_embedding_column()
+                        write_row = sid is not None and vec is not None
+                        if write_column:
                             cur.execute(
                                 "UPDATE images SET image_embedding = %s WHERE id = %s",
                                 (vec, image_id),
                             )
-                        if sid is not None and vec is not None:
+                        if write_row:
                             cur.execute(
                                 """
                                 INSERT INTO image_embeddings (image_id, embedding_space_id, embedding, model_version, updated_at)
@@ -10765,13 +10771,18 @@ def update_image_embeddings_batch(pairs, model_version=None):
                                 """,
                                 (image_id, sid, vec, model_version),
                             )
+                        if write_column or write_row:
+                            written += 1
         else:
             def _tx(tx):
                 for image_id, embedding_bytes in pairs:
                     tx.execute("UPDATE images SET image_embedding = ? WHERE id = ?", (embedding_bytes, image_id))
             conn.run_transaction(_tx)
+            written = len(pairs)
+        return written
     except Exception as e:
         print(f"Error batch-updating embeddings: {e}")
+        return 0
 
 
 def _pg_embedding_table_for_dim(dim: int) -> str:

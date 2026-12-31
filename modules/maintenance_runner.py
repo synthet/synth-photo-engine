@@ -654,12 +654,16 @@ class MaintenanceRunner:
                         embedding_pairs.append((batch_ids[orig_idx], vec.tobytes()))
                     
                     if embedding_pairs:
-                        db.update_image_embeddings_batch(embedding_pairs)
-                        updated += len(embedding_pairs)
-                        touch_folders_for_image_ids(
-                            "backfill_embeddings",
-                            [pair[0] for pair in embedding_pairs],
-                        )
+                        stored = db.update_image_embeddings_batch(embedding_pairs)
+                        updated += stored
+                        if stored < len(embedding_pairs):
+                            logger.error("Backfill embeddings: stored %d of %d rows", stored, len(embedding_pairs))
+                            errors += len(embedding_pairs) - stored
+                        else:
+                            touch_folders_for_image_ids(
+                                "backfill_embeddings",
+                                [pair[0] for pair in embedding_pairs],
+                            )
             except Exception as e:
                 logger.error("Error in backfill embeddings batch: %s", e)
                 errors += len(batch_paths)
@@ -752,7 +756,7 @@ class MaintenanceRunner:
                             
                         vec = extract_clip_image_features_from_outputs(outputs)
                         if vec is not None:
-                            db.update_image_embeddings_batch_for_space(
+                            stored = db.update_image_embeddings_batch_for_space(
                                 'clip_vit_b32_image',
                                 [
                                     (
@@ -762,8 +766,12 @@ class MaintenanceRunner:
                                     )
                                 ],
                             )
-                            updated += 1
-                            touch_folders_for_image_ids("backfill_clip_vectors", [img_id])
+                            if stored:
+                                updated += 1
+                                touch_folders_for_image_ids("backfill_clip_vectors", [img_id])
+                            else:
+                                logger.error("CLIP vector for image %d was not stored", img_id)
+                                errors += 1
                     except Exception as e:
                         logger.error("Error extracting CLIP for image %d: %s", img_id, e)
                         errors += 1
