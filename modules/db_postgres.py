@@ -343,7 +343,11 @@ def truncate_app_tables() -> None:
 
 
 class PGConnectionManager:
-    """Context manager for PostgreSQL connections from the pool."""
+    """Context manager for PostgreSQL connections from the pool.
+
+    With ``commit=True`` a failed COMMIT raises, because the data may not be stored. A failed
+    rollback is only logged. The connection goes back to the pool in every case.
+    """
     def __init__(self, commit=False):
         self.commit = commit
         self.conn = None
@@ -353,15 +357,26 @@ class PGConnectionManager:
         return self.conn
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        if self.conn:
-            try:
-                if exc_type is None and self.commit:
+        if not self.conn:
+            return
+        try:
+            if exc_type is None and self.commit:
+                try:
                     self.conn.commit()
-                else:
-                    self.conn.rollback()
-            except Exception:
-                pass
+                except Exception:
+                    self._rollback()
+                    raise
+            else:
+                self._rollback()
+        finally:
             release_pg_connection(self.conn)
+
+    def _rollback(self):
+        """Roll back without raising, so that a failure here can't replace the caller's exception."""
+        try:
+            self.conn.rollback()
+        except Exception:
+            logger.warning("PostgreSQL rollback failed", exc_info=True)
 
 def is_deadlock_error(exc: BaseException) -> bool:
     """True when ``exc`` is a PostgreSQL deadlock (SQLSTATE 40P01)."""

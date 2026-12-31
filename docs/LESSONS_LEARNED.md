@@ -86,9 +86,10 @@ repeat the expression or group by it. Postgres POSIX regex does **not** support
 `\d`; use `[0-9]`.
 
 ### Pooled-connection read-only safety
-`PGConnectionManager.__exit__` must roll back on any non-commit path and guard
-commit/rollback/release in `try/except` so a borked session never returns to the
-pool dirty. For read-only work, `set_session(readonly=True)` and **restore it in
+`PGConnectionManager.__exit__` must roll back on any non-commit path and release in
+`finally`, so a borked session never returns to the pool dirty. A failed rollback is
+only logged, but **a failed COMMIT must raise**: swallowing it reported lost writes
+as saved. For read-only work, `set_session(readonly=True)` and **restore it in
 `finally` before releasing** the connection.
 
 ### Phantom scores (finalization gap)

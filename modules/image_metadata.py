@@ -170,7 +170,7 @@ def _row(
 
 
 def _transaction(fn: Callable[[Any], Any], op_name: str) -> Any:
-    """Run ``fn(cursor)`` in one transaction. Commits here, because the manager hides a failed commit."""
+    """Run ``fn(cursor)`` in one transaction. Commits here, so a failed commit raises."""
     _require_postgres()
 
     def run() -> Any:
