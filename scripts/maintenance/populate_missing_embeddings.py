@@ -196,8 +196,12 @@ def main():
 
         if embedding_pairs:
             try:
-                db.update_image_embeddings_batch(embedding_pairs)
-                updated_count += len(embedding_pairs)
+                stored = db.update_image_embeddings_batch(embedding_pairs)
+                updated_count += stored
+                if stored < len(embedding_pairs):
+                    logger.error("Stored %d of %d embeddings in this batch", stored, len(embedding_pairs))
+                    error_count += len(embedding_pairs) - stored
+                    continue
                 logger.info("Progress: %d/%d images updated", min(i + len(batch), len(to_process)), len(to_process))
             except Exception as e:
                 logger.error("Error updating embeddings: %s", e)
