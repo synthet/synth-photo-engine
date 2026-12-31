@@ -124,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
     if failed:
         logger.warning("Not stored: %d image(s): %s", len(failed), failed)
 
-    # A failed COMMIT is swallowed by PGConnectionManager, so ``persisted`` can be too high: ask the database.
+    # ``persisted`` is only what the writes reported: ask the database what is really stored.
     selection["limit"] = None
     missing = {int(r["id"]) for r in db.get_images_missing_embedding_for_space(BLIP_IMAGE_SPACE_CODE, **selection)}
     lost = sorted(missing.intersection(int(r["id"]) for r in rows).difference(failed))
